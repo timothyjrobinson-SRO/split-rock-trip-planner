@@ -5,29 +5,46 @@
  * Records are edited one at a time, so two people editing different things never
  * overwrite each other (last write wins per record).
  *
- * - Demo mode (no Supabase configured): records live in this browser's localStorage and
+ * - Demo mode (no Sheet configured): records live in this browser's localStorage and
  *   sync between tabs on the same device.
- * - Shared mode (Supabase configured): records are cached locally (so the app works with
- *   no signal on the river), queued while offline, and synced live to everyone on the trip.
+ * - Shared mode (Google Sheet web app configured): records are cached on the device (so the
+ *   app works with no signal on the river), edits queue while offline and are sent when
+ *   signal returns, and the app checks the Sheet for other people's changes every 20 seconds
+ *   while it is open. The Sheet's Apps Script is in apps-script/Code.gs.
  */
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 export type Rec<T = any> = { id: string; kind: string; data: T; updated_at: string; updated_by?: string; deleted?: boolean };
 type TripCache = Record<string, Record<string, Rec>>; // kind -> id -> record
 
-// Settings come from public/config.js (editable after deploying) or build-time env vars.
-const RUNTIME = ((window as any).SRTP_CONFIG || {}) as { supabaseUrl?: string; supabaseAnonKey?: string };
-const SUPA_URL = RUNTIME.supabaseUrl || (import.meta.env.VITE_SUPABASE_URL as string | undefined);
-const SUPA_KEY = RUNTIME.supabaseAnonKey || (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined);
-export const supabase: SupabaseClient | null = SUPA_URL && SUPA_KEY ? createClient(SUPA_URL, SUPA_KEY) : null;
-export const isShared = !!supabase;
+// The Sheet's web app URL comes from public/config.js (editable after deploying) or a build-time env var.
+const RUNTIME = ((window as any).SRTP_CONFIG || {}) as { sheetUrl?: string };
+const SHEET_URL = (RUNTIME.sheetUrl || (import.meta.env.VITE_SHEET_URL as string | undefined) || '').trim();
+export const isShared = !!SHEET_URL;
+
+/** Talks to the Apps Script web app. POSTs use text/plain so the browser sends them without a CORS preflight. */
+async function sheetApi(params: Record<string, string> | null, body?: unknown): Promise<any> {
+  const url = params ? SHEET_URL + (SHEET_URL.includes('?') ? '&' : '?') + new URLSearchParams(params) : SHEET_URL;
+  const res = await fetch(
+    url,
+    body === undefined ? { method: 'GET' } : { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) },
+  );
+  if (!res.ok) throw new Error('Sheet HTTP ' + res.status);
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error || 'Sheet error');
+  return j;
+}
+
+const POLL_MS = 20000;
+const PULL_OVERLAP_MS = 120000; // re-ask for the last 2 minutes each time, so no change slips through
+const PUSH_BATCH_CHARS = 3_000_000;
 
 export const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
 const now = () => new Date().toISOString();
 
 const cacheKey = (trip: string) => `srtp:trip:${trip}`;
 const outboxKey = (trip: string) => `srtp:outbox:${trip}`;
+const sinceKey = (trip: string) => `srtp:since:${trip}`;
 
 class TripStore {
   cache: TripCache;
@@ -38,7 +55,10 @@ class TripStore {
   me = '';
 
   constructor(public tripId: string) {
-    this.cache = JSON.parse(localStorage.getItem(cacheKey(tripId)) || '{}');
+    const saved = localStorage.getItem(cacheKey(tripId));
+    this.cache = JSON.parse(saved || '{}');
+    // No saved copy on this device: fetch the whole trip, not just recent changes.
+    if (!saved) localStorage.removeItem(sinceKey(tripId));
     if ('BroadcastChannel' in window) {
       this.channel = new BroadcastChannel(cacheKey(tripId));
       this.channel.onmessage = () => {
@@ -46,7 +66,7 @@ class TripStore {
         this.emit();
       };
     }
-    if (supabase) this.connect();
+    if (isShared) this.connect();
   }
 
   private persist(broadcast = true) {
@@ -84,6 +104,7 @@ class TripStore {
     const bucket = (this.cache[rec.kind] ||= {});
     const cur = bucket[rec.id];
     if (fromRemote && cur && cur.updated_at > rec.updated_at) return false;
+    if (fromRemote && cur && cur.updated_at === rec.updated_at && !!cur.deleted === !!rec.deleted) return false;
     bucket[rec.id] = rec;
     return true;
   }
@@ -144,37 +165,59 @@ class TripStore {
     }
   }
 
-  // ---------- Shared (Supabase) sync ----------
+  // ---------- Shared (Google Sheet) sync ----------
   private outbox(): Rec[] {
     return JSON.parse(localStorage.getItem(outboxKey(this.tripId)) || '[]');
   }
   private queue(rec: Rec, flush = true) {
-    if (!supabase) return;
+    if (!isShared) return;
     const ob = this.outbox().filter((r) => !(r.kind === rec.kind && r.id === rec.id));
     ob.push(rec);
-    localStorage.setItem(outboxKey(this.tripId), JSON.stringify(ob));
+    try {
+      localStorage.setItem(outboxKey(this.tripId), JSON.stringify(ob));
+    } catch (e) {
+      alertOnce('This device is out of storage space for unsent changes.');
+    }
     if (flush) this.flush();
   }
 
   private flushing = false;
+  /** Sends queued edits to the Sheet. Safe to call any time; does nothing offline or when nothing is queued. */
   async flush() {
-    if (!supabase || this.flushing) return;
+    if (!isShared || this.flushing || !navigator.onLine) return;
     const ob = this.outbox();
     if (!ob.length) return;
     this.flushing = true;
-    const rows = ob.map((r) => ({ trip_id: this.tripId, kind: r.kind, id: r.id, data: r.data, updated_at: r.updated_at, updated_by: r.updated_by, deleted: !!r.deleted }));
-    const { error } = await supabase.from('trip_items').upsert(rows);
-    this.flushing = false;
-    if (error) {
+    try {
+      // Send in batches so a few big items (photos inside a profile) don't make one huge request.
+      let batch: Rec[] = [];
+      let size = 0;
+      const send = async () => {
+        if (!batch.length) return;
+        const rows = batch.map((r) => ({ kind: r.kind, id: r.id, data: r.data, updated_at: r.updated_at, updated_by: r.updated_by || '', deleted: !!r.deleted }));
+        await sheetApi(null, { action: 'push', trip: this.tripId, rows });
+        // Remove only what was sent (new edits may have been queued meanwhile).
+        const sent = new Set(batch.map((r) => `${r.kind}/${r.id}/${r.updated_at}`));
+        const rest = this.outbox().filter((r) => !sent.has(`${r.kind}/${r.id}/${r.updated_at}`));
+        localStorage.setItem(outboxKey(this.tripId), JSON.stringify(rest));
+        batch = [];
+        size = 0;
+      };
+      for (const r of ob) {
+        const n = JSON.stringify(r.data ?? null).length;
+        if (batch.length && (size + n > PUSH_BATCH_CHARS || batch.length >= 200)) await send();
+        batch.push(r);
+        size += n;
+      }
+      await send();
+      this.setStatus('online');
+    } catch (e) {
       this.setStatus('offline');
       return;
+    } finally {
+      this.flushing = false;
     }
-    // Remove only what we sent (new edits may have been queued meanwhile).
-    const sent = new Set(ob.map((r) => `${r.kind}/${r.id}/${r.updated_at}`));
-    const rest = this.outbox().filter((r) => !sent.has(`${r.kind}/${r.id}/${r.updated_at}`));
-    localStorage.setItem(outboxKey(this.tripId), JSON.stringify(rest));
-    this.setStatus('online');
-    if (rest.length) this.flush();
+    if (this.outbox().length) this.flush();
   }
 
   private setStatus(s: TripStore['status']) {
@@ -184,39 +227,52 @@ class TripStore {
     }
   }
 
-  private async connect() {
-    if (!supabase) return;
-    const pull = async () => {
-      const { data, error } = await supabase!.from('trip_items').select('*').eq('trip_id', this.tripId);
-      if (error) return this.setStatus('offline');
+  private pulling = false;
+  /** Sends anything queued, then fetches everything changed in the Sheet since the last check. */
+  pull = async () => {
+    if (!isShared || this.pulling) return;
+    if (!navigator.onLine) return this.setStatus('offline');
+    this.pulling = true;
+    try {
+      await this.flush();
+      const last = localStorage.getItem(sinceKey(this.tripId)) || '';
+      const since = last ? new Date(Date.parse(last) - PULL_OVERLAP_MS).toISOString() : '';
+      const j = await sheetApi({ action: 'pull', trip: this.tripId, since });
       let changed = false;
-      for (const row of data || []) changed = this.apply(rowToRec(row), true) || changed;
+      let newest = last;
+      for (const row of j.rows || []) {
+        changed = this.apply(rowToRec(row), true) || changed;
+        if (row.server_at > newest) newest = row.server_at;
+      }
       if (changed) {
         this.persist();
         this.emit();
       }
+      if (newest) localStorage.setItem(sinceKey(this.tripId), newest);
       this.setStatus('online');
-      this.flush();
-    };
-    await pull();
-    supabase
-      .channel(`trip:${this.tripId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_items', filter: `trip_id=eq.${this.tripId}` }, (payload) => {
-        const row = payload.new as any;
-        if (row && row.id && this.apply(rowToRec(row), true)) {
-          this.persist();
-          this.emit();
-        }
-      })
-      .subscribe();
-    window.addEventListener('online', pull);
+    } catch (e) {
+      this.setStatus('offline');
+    } finally {
+      this.pulling = false;
+    }
+  };
+
+  private connect() {
+    this.pull();
+    window.addEventListener('online', this.pull);
     window.addEventListener('offline', () => this.setStatus('offline'));
-    setInterval(() => this.flush(), 30000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') this.pull();
+    });
+    // Check for other people's changes while the app is open on screen.
+    setInterval(() => {
+      if (document.visibilityState === 'visible') this.pull();
+    }, POLL_MS);
   }
 }
 
 function rowToRec(row: any): Rec {
-  return { id: row.id, kind: row.kind, data: row.data, updated_at: row.updated_at, updated_by: row.updated_by, deleted: row.deleted };
+  return { id: row.id, kind: row.kind, data: row.data, updated_at: row.updated_at, updated_by: row.updated_by || undefined, deleted: !!row.deleted };
 }
 
 let alerted = false;
@@ -273,40 +329,52 @@ export async function shrinkImage(file: File, maxSize = 1280, quality = 0.75): P
   return new Promise((res) => canvas.toBlob((b) => res(b!), 'image/jpeg', quality));
 }
 
-/** Returns a URL for the stored photo. Shared mode uses the central `trip-photos` bucket. */
-export async function uploadPhoto(tripId: string, file: File, folder: string): Promise<string> {
-  if (supabase) {
-    const blob = await shrinkImage(file);
-    const path = `${tripId}/${folder}/${uid()}.jpg`;
-    const { error } = await supabase.storage.from('trip-photos').upload(path, blob, { contentType: 'image/jpeg' });
-    if (error) throw error;
-    return supabase.storage.from('trip-photos').getPublicUrl(path).data.publicUrl;
-  }
-  // Demo mode: keep a small copy in the browser.
-  const blob = await shrinkImage(file, 800, 0.6);
-  return new Promise((res) => {
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((res, rej) => {
     const r = new FileReader();
     r.onload = () => res(r.result as string);
+    r.onerror = () => rej(r.error);
     r.readAsDataURL(blob);
   });
+}
+
+/** Sends a file to the Sheet's Drive folder and returns its link. */
+async function uploadToDrive(tripId: string, folder: string, blob: Blob, name: string, type: string): Promise<string> {
+  const dataUrl = await blobToDataUrl(blob);
+  const j = await sheetApi(null, { action: 'upload', trip: tripId, folder, name, type, base64: dataUrl.slice(dataUrl.indexOf(',') + 1) });
+  return j.url as string;
+}
+
+/**
+ * Returns a URL for the stored photo. Shared mode saves it to Drive (in the Sheet owner's
+ * "Split Rock Trip Planner files" folder). With no signal, or in demo mode, a small copy is
+ * kept inside the trip data instead, so taking photos on the river still works.
+ */
+export async function uploadPhoto(tripId: string, file: File, folder: string): Promise<string> {
+  if (isShared && navigator.onLine) {
+    try {
+      const blob = await shrinkImage(file);
+      return await uploadToDrive(tripId, folder, blob, `${uid()}.jpg`, 'image/jpeg');
+    } catch (e) {
+      // fall through to a local copy
+    }
+  }
+  return blobToDataUrl(await shrinkImage(file, 800, 0.6));
 }
 
 /** Any file (permit PDF, photo of a permit). Images are shrunk; other files are stored as-is. */
 export async function uploadFile(tripId: string, file: File, folder: string): Promise<{ url: string; name: string; type: string }> {
   if (file.type.startsWith('image/')) return { url: await uploadPhoto(tripId, file, folder), name: file.name, type: 'image/jpeg' };
-  if (supabase) {
-    const path = `${tripId}/${folder}/${uid()}-${file.name.replace(/[^\w.-]+/g, '_')}`;
-    const { error } = await supabase.storage.from('trip-photos').upload(path, file, { contentType: file.type });
-    if (error) throw error;
-    return { url: supabase.storage.from('trip-photos').getPublicUrl(path).data.publicUrl, name: file.name, type: file.type };
+  if (isShared && navigator.onLine) {
+    if (file.size > 20_000_000) throw new Error('Files must be under 20 MB.');
+    try {
+      return { url: await uploadToDrive(tripId, folder, file, `${uid()}-${file.name}`, file.type || 'application/octet-stream'), name: file.name, type: file.type };
+    } catch (e) {
+      // fall through to a local copy
+    }
   }
-  if (file.size > 2_500_000) throw new Error('In demo mode files must be under 2.5 MB. Try a photo of the permit instead.');
-  const url = await new Promise<string>((res) => {
-    const r = new FileReader();
-    r.onload = () => res(r.result as string);
-    r.readAsDataURL(file);
-  });
-  return { url, name: file.name, type: file.type };
+  if (file.size > 2_500_000) throw new Error(isShared ? 'No connection right now. Files over 2.5 MB can be added once you have signal.' : 'In demo mode files must be under 2.5 MB. Try a photo of the permit instead.');
+  return { url: await blobToDataUrl(file), name: file.name, type: file.type };
 }
 
 export function useOnline() {

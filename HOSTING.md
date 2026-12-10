@@ -1,34 +1,33 @@
 # Putting the app online
 
-Two free accounts, about 15 minutes. After this, the app is at a web address anyone can open on
-a phone or desktop, and everyone on a trip sees the same data live.
+The app is hosted free on GitHub Pages and shares its data through a Google Sheet.
 
-## 1. Shared database (Supabase)
+## Website (GitHub Pages)
 
-1. Sign up at https://supabase.com and click **New project** (any name, e.g. `split-rock`; pick the Canada region).
-2. When it's ready, open **SQL Editor**, click **New query**, paste everything from `supabase/schema.sql`, and click **Run**.
-3. Open **Project Settings > API** and copy two values: the **Project URL** and the **anon public** key.
-   (The anon key is designed to be public; it is safe in the app.)
+Already set up for `timothyjrobinson-SRO/split-rock-trip-planner`: every push to `main` publishes
+the app to https://timothyjrobinson-sro.github.io/split-rock-trip-planner/ (Settings > Pages > Source: GitHub Actions).
 
-## 2. Website (GitHub Pages)
+## Shared data (Google Sheet + Apps Script), once
 
-1. Sign up at https://github.com and create a new repository, e.g. `split-rock-trip-planner` (public, empty).
-2. Tell Claude the repository name. Claude pushes the code to it.
-3. In the repository: **Settings > Pages > Source: GitHub Actions**.
-4. **Settings > Secrets and variables > Actions > New repository secret**: add `SUPABASE_URL` and
-   `SUPABASE_ANON_KEY` with the two values from step 1.3.
-5. **Actions** tab > **Deploy to GitHub Pages** > **Run workflow**. A few minutes later the app is live at
-   `https://<your-github-name>.github.io/split-rock-trip-planner/`.
+1. Create a new Google Sheet, e.g. "Split Rock Trip Planner data".
+2. Open **Extensions > Apps Script**, delete what is there, and paste in all of `apps-script/Code.gs`. Save.
+3. In the function list at the top choose **setup** and click **Run**. Approve the permissions
+   (Sheets and Drive). This adds the `items` tab and the Drive folders.
+4. Click **Deploy > New deployment**, gear icon > **Web app**.
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+   Click **Deploy** and copy the **Web app URL** (ends in `/exec`).
+5. Put that URL in `public/config.js` as `sheetUrl` and push. The app switches from demo mode to shared.
 
-Every later change Claude pushes goes live automatically.
+### Updating the script later
 
-## Alternative: Netlify (no GitHub needed)
+Paste the new `Code.gs`, then **Deploy > Manage deployments > edit (pencil) > Version: New version > Deploy**.
+This keeps the same URL, so the app needs no change.
 
-1. Run `npm run build` (or ask Claude for the built `dist` folder).
-2. Put the Supabase URL and key into `dist/config.js`.
-3. Drag the `dist` folder onto https://app.netlify.com/drop.
+## What lives where
 
-## Linking from splitrockoutdoors.ca
-
-Add a link or button to the app's address on the website. You can also point a subdomain such as
-`trips.splitrockoutdoors.ca` at GitHub Pages or Netlify (both have a "custom domain" setting).
+| What | Where |
+|---|---|
+| Trip data (one row per item) | Sheet tab `items` |
+| Items too big for one cell (e.g. a profile with a photo) | Drive folder "Split Rock Trip Planner large items" |
+| Uploaded photos and files (receipts, campsite photos, permits) | Drive folder "Split Rock Trip Planner files", shared as view-only links |

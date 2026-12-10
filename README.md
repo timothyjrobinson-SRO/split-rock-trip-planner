@@ -29,24 +29,22 @@ npm run build      # production build in dist/
 
 `dist/` is a static site: host it anywhere (GitHub Pages, Netlify, Cloudflare Pages, or a subfolder of the Split Rock website).
 
-## Sharing between people (Supabase)
+## Sharing between people (Google Sheet)
 
 Without configuration the app runs in **demo mode**: everything is saved in that one browser.
-To let the whole crew edit the same trip live:
+To let the whole crew share the same trip, the app talks to a Google Sheet through an Apps Script
+web app (free). Setup steps are in `HOSTING.md`; the script is `apps-script/Code.gs`.
 
-1. Create a free project at [supabase.com](https://supabase.com).
-2. In the SQL editor, run `supabase/schema.sql` (creates the data table, live updates, and the `trip-photos` storage bucket).
-3. Copy `.env.example` to `.env` and fill in the project URL and anon key (Project Settings > API).
-4. Rebuild and deploy.
-
-How sync works: every item (a meal, a gear tick, a receipt) is its own record, so people editing different
-things never overwrite each other. Everything is cached on the phone, so the app keeps working with no
-signal on the river; changes queue up and sync when signal returns.
+How sync works: every item (a meal, a gear tick, a receipt) is its own row, so people editing different
+things never overwrite each other, and the newest edit of an item wins. Everything is cached on the phone,
+so the app keeps working with no signal on the river; changes queue up and are sent when signal returns.
+While the app is open it checks the Sheet for other people's changes every 20 seconds.
+Photos and files go to a Drive folder owned by the Sheet's owner.
 
 Rapids, campsites, comments and campsite photos are stored per **river**, not per trip, so every trip on the
 Petawawa sees (and improves) the same map and photo library.
 
-Access in v1 is "anyone with the trip link can edit". Add Supabase Auth (email magic links) before a public launch.
+Access is "anyone with the trip link can edit". Add a sign-in before a public launch.
 
 ## Known placeholders
 

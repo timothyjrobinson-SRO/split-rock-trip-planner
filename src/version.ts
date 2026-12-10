@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.18.0',
+    date: '2026-12-10',
+    notes: [
+      'Tim\'s version, now hosted on GitHub Pages.',
+      'Shared trips are saved in a Google Sheet (through Apps Script) instead of Supabase. The app still works with no signal: changes wait on the phone and are sent when signal returns, and the app checks for other people\'s changes every 20 seconds while it is open.',
+      'Photos and files are saved to Google Drive. Taken with no signal, a smaller copy is kept with the trip instead.',
+    ],
+  },
+  {
     version: '0.17.1',
     date: '2026-11-23',
     notes: [
