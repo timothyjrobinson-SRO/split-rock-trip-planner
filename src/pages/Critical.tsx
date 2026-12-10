@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { CWFIS, FIRE_CLASSES, FIRE_COLORS, ago, clock, fetchFire, useLive, type Fire } from '../lib/live';
-import { InfoList } from '../components/ui';
+import { InfoList, Loader } from '../components/ui';
 import { useOnline } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { WMO, fetchGauge, fetchWeather, type Day } from './Conditions';
+import { More } from '../components/ui';
 
 /**
  * Critical information: water level, weather and fire danger on one screen, reachable from
@@ -45,7 +46,7 @@ export default function Critical() {
               {band && <p className="small">{band.note}</p>}
             </>
           ) : (
-            <p className="muted">{!river.gauge.stationId ? 'No Water Office gauge for this route.' : gauge.error ? 'Live gauge unavailable.' : 'Loading…'}</p>
+            <div className="muted">{!river.gauge.stationId ? 'No Water Office gauge for this route.' : gauge.error ? 'Live gauge unavailable.' : <Loader label="Loading the water level" />}</div>
           )}
           <p className="muted small">
             Reading from {gauge.data?.latest ? new Date(gauge.data.latest.time).toLocaleString() : '—'}{gauge.stale && gauge.at ? ` · saved ${ago(gauge.at)}` : ''}
@@ -72,7 +73,7 @@ export default function Critical() {
               </div>
             </>
           ) : (
-            <p className="muted">{wx.error ? 'Forecast unavailable.' : 'Loading…'}</p>
+            <div className="muted">{wx.error ? 'Forecast unavailable.' : <Loader label="Loading the forecast" />}</div>
           )}
           <p className="muted small">
             {wx.stale && wx.at ? `Saved ${ago(wx.at)} · ` : ''}
@@ -88,7 +89,7 @@ export default function Critical() {
               <div className="firebar">{FIRE_CLASSES.map((c, i) => <span key={c} style={{ background: FIRE_COLORS[i], opacity: i === fireIdx ? 1 : 0.25 }} title={c} />)}</div>
             </>
           ) : (
-            <p className="muted">{fire.error ? 'Live fire rating unavailable here. Check the map and links below.' : 'Loading…'}</p>
+            <div className="muted">{fire.error ? 'Live fire rating unavailable here. Check the map and links below.' : <Loader label="Loading the fire rating" />}</div>
           )}
           {fireLogs[0] && (
             <p className={fireLogs[0].ban ? 'pill band-high' : 'small'}>
@@ -115,8 +116,7 @@ export default function Critical() {
             { name: 'CWFIS fire danger map (Canada)', url: 'https://cwfis.cfs.nrcan.gc.ca/maps/fm3' },
           ]}
         />
-        <h4>Log the posted rating or a ban</h4>
-        <p className="muted small">Saw the sign at the access point or heard from a ranger? Log it so the whole group sees it.</p>
+        <More label="Log the posted rating or a ban" hint="(saw a sign or heard from a ranger?)">
         <div className="row wrap">
           <select value={posted.rating} onChange={(e) => setPosted({ ...posted, rating: e.target.value })}>
             <option value="">Rating…</option>
@@ -126,6 +126,7 @@ export default function Critical() {
           <input placeholder="Note (e.g. 'stoves only')" value={posted.note} onChange={(e) => setPosted({ ...posted, note: e.target.value })} />
           <button disabled={!posted.rating && !posted.ban} onClick={() => { store.add('fireLog', { ...posted, by: me, at: new Date().toISOString() }); setPosted({ rating: '', ban: false, note: '' }); }}>Log</button>
         </div>
+        </More>
       </section>
 
       <CrewMedical />

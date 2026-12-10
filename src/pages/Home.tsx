@@ -11,6 +11,7 @@ import { myProfileId, profileStore, type Profile } from '../lib/profile';
 import { missingCore, skillSummary } from '../lib/profile';
 import { FleetReminder } from '../components/Reminders';
 import { CHANGELOG, VERSION_LABEL } from '../version';
+import { CREDIT_TEXT, Credit, More } from '../components/ui';
 
 function MyProfileCard() {
   const id = myProfileId();
@@ -82,39 +83,41 @@ export default function Home() {
 
       {!isShared && <div className="banner">Demo mode: trips are saved on this device only until the shared database is connected.</div>}
 
-      <FleetReminder where="home" />
-      <MyProfileCard />
-
-      {trips.length > 0 && <TripsTable trips={trips} onForget={(id) => { forgetTrip(id); setTrips(knownTrips()); }} />}
-
       <section className="card plancta">
-        <h2>Plan Your Trip</h2>
+        <h2>Plan a trip</h2>
         {draftName() && <p><button className="primary" onClick={() => go('plan-trip')}>▶ Continue planning: {draftName()}</button> <span className="muted small">Not saved as a trip yet</span></p>}
         <div className="ctagrid">
           <button className={draftName() ? 'big' : 'primary big'} onClick={() => go('plan-trip')}>🏕️ Plan an overnight trip</button>
-          <button className="big" onClick={() => go('day-trip')}>☀️ Plan a day trip</button>
-          <button className="big" onClick={() => go('join')}>🤝 Join Trip{inviteCount() ? <span className="badge">{inviteCount()}</span> : null}</button>
+          <button className="big" onClick={() => go('join')}>🤝 Join a trip{inviteCount() ? <span className="badge">{inviteCount()}</span> : null}</button>
         </div>
-        <p className="small"><button className="linkish" onClick={openExample}>Or open the Petawawa 2026 example trip</button></p>
+        <More label="Other options">
+          <div className="row">
+            <button onClick={() => go('day-trip')}>☀️ Plan a day trip</button>
+            <button onClick={openExample}>Open the example trip (Petawawa)</button>
+          </div>
+        </More>
       </section>
 
-      <section className="card">
-        <details>
-          <summary><strong>What's new</strong> <span className="muted small">{VERSION_LABEL}</span></summary>
+      {trips.length > 0 && <TripsTable trips={trips} onForget={(id) => { forgetTrip(id); setTrips(knownTrips()); }} />}
+
+      <FleetReminder where="home" />
+      <MyProfileCard />
+
+      <footer className="muted foot small">
+        <span>Split Rock Outdoors Trip Planner {VERSION_LABEL}</span> {'·'}{' '}
+        <a href="https://www.splitrockoutdoors.ca/handbook" target="_blank" rel="noreferrer">Whitewater Handbook</a> {'·'}{' '}
+        <a href="https://www.splitrockoutdoors.ca" target="_blank" rel="noreferrer">splitrockoutdoors.ca</a>
+        <details className="whatsnew">
+          <summary>What's new</summary>
           {CHANGELOG.map((c) => (
             <div key={c.version} className="small">
               <h4>v{c.version} <span className="muted">· {c.date}</span></h4>
               <ul>{c.notes.map((n) => <li key={n}>{n}</li>)}</ul>
             </div>
           ))}
+          <p className="small"><button className="linkish" onClick={() => go('todo')}>TP To Do</button> <span className="muted">· what's still to build, by page</span></p>
         </details>
-        <p className="small"><button className="linkish" onClick={() => go('todo')}>TP To Do</button> <span className="muted">· what's still to build, by page</span></p>
-      </section>
-
-      <footer className="muted foot">
-        <span>Split Rock Outdoors Trip Planner {VERSION_LABEL}</span> {'·'}{' '}
-        <a href="https://www.splitrockoutdoors.ca/handbook" target="_blank" rel="noreferrer">Whitewater Handbook</a> {'·'}{' '}
-        <a href="https://www.splitrockoutdoors.ca" target="_blank" rel="noreferrer">splitrockoutdoors.ca</a>
+        <Credit text={CREDIT_TEXT} />
       </footer>
     </div>
   );

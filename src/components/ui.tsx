@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { InfoItem } from '../data/rivers';
 import { safeUrl } from '../lib/safe';
 
@@ -86,4 +86,99 @@ export function dayLabel(start: string, day: number) {
   const d = new Date(start + 'T12:00:00');
   d.setDate(d.getDate() + day);
   return `Day ${day + 1} · ${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}`;
+}
+
+// ---------- Layout building blocks (v0.19 redesign) ----------
+
+/**
+ * A page section: a clear heading, an optional one-line lead, and the content.
+ * `collapsible` sections start closed unless `defaultOpen`, and show `summary` while closed.
+ */
+export function Section({ title, icon, lead, actions, children, collapsible, defaultOpen, summary, className, id }: {
+  title: ReactNode; icon?: string; lead?: ReactNode; actions?: ReactNode; children?: ReactNode;
+  collapsible?: boolean; defaultOpen?: boolean; summary?: ReactNode; className?: string; id?: string;
+}) {
+  const head = (
+    <>
+      <span className="sec-title">{icon && <span className="sec-icon" aria-hidden="true">{icon}</span>}{title}</span>
+      {collapsible && summary !== undefined && <span className="sec-summary">{summary}</span>}
+    </>
+  );
+  if (collapsible) {
+    return (
+      <details className={'card sec collapsible ' + (className || '')} open={defaultOpen} id={id}>
+        <summary className="sec-head"><h2>{head}</h2><span className="chev" aria-hidden="true" /></summary>
+        <div className="sec-body">
+          {lead && <p className="lead">{lead}</p>}
+          {children}
+          {actions && <div className="sec-actions">{actions}</div>}
+        </div>
+      </details>
+    );
+  }
+  return (
+    <section className={'card sec ' + (className || '')} id={id}>
+      <div className="sec-head"><h2>{head}</h2>{actions && <div className="sec-actions top">{actions}</div>}</div>
+      {lead && <p className="lead">{lead}</p>}
+      {children}
+    </section>
+  );
+}
+
+/** Tucks optional fields and power-user features out of the way until someone asks for them. */
+export function More({ label = 'More options', children, defaultOpen, hint }: { label?: ReactNode; children: ReactNode; defaultOpen?: boolean; hint?: ReactNode }) {
+  return (
+    <details className="more" open={defaultOpen}>
+      <summary><span className="more-label">{label}</span>{hint && <span className="more-hint">{hint}</span>}</summary>
+      <div className="more-body">{children}</div>
+    </details>
+  );
+}
+
+/** A form field: label above, optional help below the label, then the control. */
+export function Field({ label, help, children, optional }: { label: ReactNode; help?: ReactNode; children: ReactNode; optional?: boolean }) {
+  return (
+    <label className="field">
+      <span className="field-label">{label}{optional && <span className="opt"> (optional)</span>}</span>
+      {help && <span className="field-help">{help}</span>}
+      {children}
+    </label>
+  );
+}
+
+/** The standard Split Rock wave loader. */
+export function Loader({ label = 'Loading' }: { label?: string }) {
+  return (
+    <div className="sro-loader" role="status" aria-label={label}>
+      <svg viewBox="0 0 132 44" aria-hidden="true"><path className="lw" d="M-4,12 q11,-8 22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0" /><path className="lw b" d="M-4,24 q11,-8 22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0" /><path className="lw c" d="M-4,36 q11,-8 22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0" /></svg>
+    </div>
+  );
+}
+
+/** Wording for the credit pop-up. It must stay true for this app. */
+export const CREDIT_TEXT = 'The interactive coding elements were developed using Claude AI, and the text was written and reviewed by humans.';
+
+/** "How was this made?" credit, standard on every public Split Rock tool. */
+export function Credit({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const click = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('click', click);
+    document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('click', click); document.removeEventListener('keydown', key); };
+  }, [open]);
+  return (
+    <div className="credit" ref={box}>
+      <button type="button" className="credit-link" aria-haspopup="dialog" aria-expanded={open} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}>How was this made?</button>
+      {open && (
+        <div className="credit-pop" role="dialog" aria-label="How this was made">
+          <button type="button" className="credit-close" aria-label="Close" onClick={() => setOpen(false)}>&times;</button>
+          {text}
+        </div>
+      )}
+    </div>
+  );
 }

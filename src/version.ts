@@ -5,6 +5,20 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.19.0',
+    date: '2026-12-10',
+    notes: [
+      'A cleaner look everywhere: more breathing room, clear heading sizes, navy main buttons with pink accents, bigger touch targets, and nothing wider than a phone screen.',
+      'Less on screen at once: optional questions and power-user tools are folded into sections and "More options" you open when you need them.',
+      'Profile: the required questions are five short sections that show what is left, and the optional extras are folded away. About half the length it was.',
+      'Gear: every list folds up with its item count, and the remove and add tools only appear under Edit lists. About a sixth of the length it was.',
+      'My Deckplate leads with what you need to do; trip basics show as a summary with Change dates or route underneath.',
+      'Menu: on phones each day is its own card. Costs and Notes open their forms only when you add something.',
+      'The join prompt and reminders show on My Deckplate instead of every page. Review mode is off unless the app is opened with ?review=1.',
+      'Security: profiles can no longer be read in bulk or changed by anyone but their owner; uploads are checked; only the app\'s own scripts can run.',
+    ],
+  },
+  {
     version: '0.18.0',
     date: '2026-12-10',
     notes: [

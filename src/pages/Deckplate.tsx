@@ -12,6 +12,7 @@ import { CalendarList } from './PlanTrip';
 import { DatePollCard, RentalDecision, TentDecision, type DatePoll, type RentalRec } from './Decisions';
 import { useOwnTents } from './Tents';
 import { CONDITIONAL_SECTIONS } from '../data/template';
+import { More, Section } from '../components/ui';
 
 /**
  * My Deckplate: the trip dashboard. Your paddler card, then Trip Decisions: My Decisions (what's
@@ -41,44 +42,48 @@ export default function Deckplate() {
     <div className="stack">
       <WelcomePrompt big />
       <ProposedDates />
-      <section className="card">
-        <h2>My paddler card</h2>
-        {prof ? (
-          <>
-            <ProfileCard id={pid} p={prof} compact />
-            {missingCore(prof).length > 0 && <p className="warn small">{missingCore(prof).length} required item(s) left on your profile.</p>}
-            <div className="row wrap"><button className={missingCore(prof).length ? 'primary' : ''} onClick={() => go('profile')}>{missingCore(prof).length ? 'Finish My Profile' : 'My Profile'}</button></div>
-          </>
-        ) : (
-          <>
-            <p className="muted">Your profile holds your details, paddling, safety training, medical needs, boats and gear. It comes with you to every trip.</p>
-            <button className="primary" onClick={() => go('profile')}>Create My Profile</button>
-          </>
-        )}
-      </section>
       <TripDecisions />
       <MyToDo />
       <MyItinerary prof={prof} />
-      <section className="card">
-        <h2>Trip basics</h2>
-        <div className="form">
-          <div className="row">
-            <label>First river day<input type="date" value={meta.startDate} onChange={(e) => set({ startDate: e.target.value })} /></label>
-            <label>Days<input type="number" min={1} max={21} value={meta.days} onChange={(e) => set({ days: +e.target.value })} /></label>
+      {prof && !missingCore(prof).length ? (
+        <section className="card meline">
+          <div className="row spread">
+            <span className="row nowrap"><Avatar name={prof.name} photo={prof.photo} size={40} /><span><strong>{prof.name}</strong><br /><span className="muted small">Paddler card up to date</span></span></span>
+            <button className="small" onClick={() => go('profile')}>My profile</button>
           </div>
-          <div className="row">
-            <label>Travel days before<input type="number" min={0} max={7} value={meta.travelBefore ?? 0} onChange={(e) => set({ travelBefore: Math.max(0, +e.target.value) })} /></label>
-            <label>Travel days after<input type="number" min={0} max={7} value={meta.travelAfter ?? 0} onChange={(e) => set({ travelAfter: Math.max(0, +e.target.value) })} /></label>
+        </section>
+      ) : (
+        <Section title="My paddler card" icon="🪪" lead={prof ? `${missingCore(prof).length} required item${missingCore(prof).length === 1 ? '' : 's'} left before you can join trips.` : 'Your profile holds your details, paddling, safety training, medical needs, boats and gear. It comes with you to every trip.'}>
+          {prof && <ProfileCard id={pid} p={prof} compact />}
+          <div className="row wrap"><button className="primary" onClick={() => go('profile')}>{prof ? 'Finish my profile' : 'Create my profile'}</button></div>
+        </Section>
+      )}
+      <Section title="Trip basics" icon="📅">
+        <dl className="facts">
+          <dt>Dates</dt><dd>{meta.startDate ? new Date(meta.startDate + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : 'Not set yet'} · {meta.days} day{meta.days === 1 ? '' : 's'} on the water</dd>
+          <dt>Route</dt><dd>{river.routes.find((r) => r.id === meta.routeId)?.name || 'Not chosen'}</dd>
+          {(meta.travelBefore || meta.travelAfter) ? <><dt>Travel</dt><dd>{meta.travelBefore || 0} day{meta.travelBefore === 1 ? '' : 's'} before, {meta.travelAfter || 0} after</dd></> : null}
+          {meta.tripType && <><dt>Type</dt><dd>{meta.paddling || 'Whitewater'} · {meta.tripType}{meta.draft ? ' · draft plan' : ''}</dd></>}
+        </dl>
+        <More label="Change dates or route" defaultOpen={!meta.startDate}>
+          <div className="form">
+            <div className="row">
+              <label>First river day<input type="date" value={meta.startDate} onChange={(e) => set({ startDate: e.target.value })} /></label>
+              <label>Days on the water<input type="number" min={1} max={21} value={meta.days} onChange={(e) => set({ days: +e.target.value })} /></label>
+            </div>
+            <div className="row">
+              <label>Travel days before<input type="number" min={0} max={7} value={meta.travelBefore ?? 0} onChange={(e) => set({ travelBefore: Math.max(0, +e.target.value) })} /></label>
+              <label>Travel days after<input type="number" min={0} max={7} value={meta.travelAfter ?? 0} onChange={(e) => set({ travelAfter: Math.max(0, +e.target.value) })} /></label>
+            </div>
+            <label>Route
+              <select value={meta.routeId} onChange={(e) => set({ routeId: e.target.value })}>{river.routes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
+            </label>
           </div>
-          <label>Route
-            <select value={meta.routeId} onChange={(e) => set({ routeId: e.target.value })}>{river.routes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
-          </label>
-        </div>
-        {meta.tripType && <p className="muted small">{meta.paddling || 'Whitewater'} · {meta.tripType}{meta.draft ? ' · draft plan' : ''}</p>}
-        <h3>Trip calendar</h3>
-        <CalendarList days={tripCalendar(meta)} />
-        {!meta.startDate && <p className="muted small">No dates yet. Set the first river day above and the calendar fills in.</p>}
-      </section>
+        </More>
+        <More label="Trip calendar" hint={meta.startDate ? undefined : '(fills in once dates are set)'}>
+          <CalendarList days={tripCalendar(meta)} />
+        </More>
+      </Section>
     </div>
   );
 }

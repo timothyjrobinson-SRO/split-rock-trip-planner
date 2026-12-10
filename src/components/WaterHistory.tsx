@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cached, keep } from '../lib/live';
+import { Loader } from './ui';
 
 type Pt = { md: string; d: number; median: number; lo: number; hi: number; n: number };
 
@@ -35,7 +36,7 @@ export function WaterHistory({ station, start, end, url, bands }: { station: str
   }, [rows, win]);
   if (!station) return <p className="muted small">No Water Office gauge for this destination, so there's no historical record to show.</p>;
   if (err && !rows) return <p className="warn small">Couldn't load the historical record ({err}). {url && <a href={url} target="_blank" rel="noreferrer">Open the gauge on Water Office</a>}</p>;
-  if (!rows) return <p className="muted small">Loading the historical record…</p>;
+  if (!rows) return <Loader label="Loading the historical record" />;
   const ok = pts.filter((p) => !isNaN(p.median));
   if (!ok.length) return <p className="muted small">The gauge has no flow record for these dates.</p>;
   const W = 640, H = 220, L = 44, R = 12, T = 12, B = 28;

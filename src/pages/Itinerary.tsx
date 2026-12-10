@@ -16,6 +16,7 @@ import { useTripSteps, type Step } from '../components/TripPrompts';
 import { VehiclePicker, vehicleLabel } from '../components/Vehicles';
 import { Welcome, WelcomePrompt, useTrailerOptions } from '../components/Welcome';
 import type { RentalRec } from './Decisions';
+import { Section } from '../components/ui';
 
 /** The steps from "Finish your trip plan" that belong on this page, still to do (v0.16: embedded, not a separate card). */
 function StillToDo({ match }: { match: RegExp }) {
@@ -72,14 +73,11 @@ function PreTrip() {
       <PlanSummary plan={plan} />
       <TravelSchedule />
 
-      <section className="card">
-        <div className="row spread wrap">
-          <h2>Trip set-up</h2>
-          <label className="row small">
-            Planner:
-            <PersonSelect value={plannerId} people={people} placeholder="Choose the Planner" onChange={(v) => store.patch('meta', 'trip', { plannerId: v })} />
-          </label>
-        </div>
+      <Section collapsible icon="🧭" title="Trip set-up" defaultOpen={isPlanner} summary={<span className="muted">Put-in, shuttle, take-out, stays and meeting place · Planner: {plannerId ? nameOf(plannerId) : 'not chosen'}</span>}>
+        <label className="row small plannerpick">
+          Planner
+          <PersonSelect value={plannerId} people={people} placeholder="Choose the Planner" onChange={(v) => store.patch('meta', 'trip', { plannerId: v })} />
+        </label>
         <p className="muted small">
           {isPlanner
             ? 'You are the Planner. Your answers set the plan for everyone who joins. Leave anything blank that you want the group to fill in.'
@@ -163,7 +161,7 @@ function PreTrip() {
             <Q label="Meeting date and time" by={by('meetDateTime')}><Field type="datetime-local" value={setup.meetDateTime} onSave={(meetDateTime) => setSetup({ meetDateTime })} /></Q>
           </div>
         )}
-      </section>
+      </Section>
 
       <section className="card">
         <div className="row spread wrap">

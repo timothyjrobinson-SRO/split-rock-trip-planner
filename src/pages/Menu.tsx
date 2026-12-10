@@ -162,7 +162,7 @@ export default function Menu() {
               <section className="card menutable">
                 <h3>Menu</h3>
                 <div className="tblwrap">
-                  <table className="tbl">
+                  <table className="tbl menutable">
                     <thead><tr><th>Day</th>{mealCats.map((c) => <th key={c}>{slotLabel(c)}</th>)}{cats.includes('Snacks') && <th>Snacks</th>}</tr></thead>
                     <tbody>
                       {rows.map(({ day, label, travelDay }) => (
@@ -172,10 +172,10 @@ export default function Menu() {
                             const m = store.get<Meal>('meal', `${day}-${slot}`);
                             const r = recipes.find((x) => x.id === m?.recipeId);
                             const road = m?.skip === 'road';
-                            if (m?.skip === 'none') return <td key={slot} className="muted small"><button className="linkish small" onClick={() => setMeal(day, slot, { skip: undefined })}>+ {slotLabel(slot)}</button></td>;
-                            if (road) return <td key={slot} className="road small">🚗 On the road <button className="linkish small" onClick={() => setMeal(day, slot, { skip: undefined, recipeId: null })}>change</button></td>;
+                            if (m?.skip === 'none') return <td key={slot} data-label={slotLabel(slot)} className="muted small"><button className="linkish small" onClick={() => setMeal(day, slot, { skip: undefined })}>+ {slotLabel(slot)}</button></td>;
+                            if (road) return <td key={slot} data-label={slotLabel(slot)} className="road small">🚗 On the road <button className="linkish small" onClick={() => setMeal(day, slot, { skip: undefined, recipeId: null })}>change</button></td>;
                             return (
-                              <td key={slot}>
+                              <td key={slot} data-label={slotLabel(slot)}>
                                 <select value={m?.recipeId || ''} aria-label={`${label} ${slotLabel(slot)}`} onChange={(e) => (e.target.value === '__road' ? setMeal(day, slot, { skip: 'road', recipeId: null }) : setMeal(day, slot, { recipeId: e.target.value || null }))}>
                                   <option value="">{m?.title ? m.title : '— recipe —'}</option>
                                   {(travelDay || day === 0 || day === meta.days - 1) && <option value="__road">🚗 On the road (no meal to plan)</option>}
@@ -183,10 +183,10 @@ export default function Menu() {
                                   <optgroup label="Other recipes">{recipes.filter((x) => !x.meal.includes(slot as any)).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
                                 </select>
                                 {survey.resp === 'one' ? <div className="muted small">{survey.person ? `${nameOf(survey.person)} plans and cooks` : 'person not picked'}</div> : (
-                                  <>
-                                    <label className="menurole"><span>Who's responsible for planning?</span><PersonSelect value={m?.planner} people={people} placeholder="Choose" onChange={(v) => setMeal(day, slot, { planner: v || undefined })} /></label>
-                                    <label className="menurole"><span>Who's cooking?</span><PersonSelect value={m?.cooks?.[0]} people={people} placeholder="Choose" onChange={(v) => setMeal(day, slot, { cooks: v ? [v] : [] })} /></label>
-                                  </>
+                                  <div className="menuroles">
+                                    <label className="menurole" title="Who's responsible for planning (plan, prep and buy)?"><span>Planner</span><PersonSelect value={m?.planner} people={people} placeholder="Choose" onChange={(v) => setMeal(day, slot, { planner: v || undefined })} /></label>
+                                    <label className="menurole"><span>Cook</span><PersonSelect value={m?.cooks?.[0]} people={people} placeholder="Choose" onChange={(v) => setMeal(day, slot, { cooks: v ? [v] : [] })} /></label>
+                                  </div>
                                 )}
                                 <div className="row wrap">
                                   {r && <button className="linkish small" onClick={() => { setOpen(r.id); setView('recipes'); }}>Recipe</button>}
@@ -195,7 +195,7 @@ export default function Menu() {
                               </td>
                             );
                           })}
-                          {cats.includes('Snacks') && <td><Snacks day={day} /></td>}
+                          {cats.includes('Snacks') && <td data-label="Snacks"><Snacks day={day} /></td>}
                         </tr>
                       ))}
                     </tbody>

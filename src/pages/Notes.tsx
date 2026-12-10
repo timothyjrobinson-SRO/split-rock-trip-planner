@@ -13,6 +13,8 @@ export default function Notes() {
   const [tag, setTag] = useState('');
   const [draft, setDraft] = useState({ title: '', body: '', tag: 'Planning' });
   const [edit, setEdit] = useState<string | null>(null);
+  const [writing, setWriting] = useState(false);
+  const allCount = store.list<Note>('note').length;
   const notes = store
     .list<Note>('note')
     .filter((n) => (!tag || n.tag === tag) && (n.title + n.body).toLowerCase().includes(q.toLowerCase()))
@@ -21,10 +23,14 @@ export default function Notes() {
     if (!draft.title.trim() && !draft.body.trim()) return;
     store.add('note', { ...draft, title: draft.title.trim() || draft.body.slice(0, 40), author: me, created: new Date().toISOString() });
     setDraft({ title: '', body: '', tag: draft.tag });
+    setWriting(false);
   };
   return (
     <div className="stack">
-      <section className="card">
+      {!writing ? (
+        <div className="row"><button className="primary" onClick={() => setWriting(true)}>+ New note</button></div>
+      ) : (
+      <section className="card formcard">
         <h2>New note</h2>
         <div className="form">
           <input placeholder="Title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
@@ -32,15 +38,18 @@ export default function Notes() {
           <div className="row">
             <select value={draft.tag} onChange={(e) => setDraft({ ...draft, tag: e.target.value })}>{TAGS.map((t) => <option key={t}>{t}</option>)}</select>
             <button className="primary" onClick={add}>Save note</button>
+            <button className="ghost" onClick={() => setWriting(false)}>Cancel</button>
           </div>
         </div>
       </section>
-      <section className="card">
+      )}
+      {allCount > 3 && <section className="card">
         <div className="row wrap">
           <input placeholder="Search notes" value={q} onChange={(e) => setQ(e.target.value)} />
           <select value={tag} onChange={(e) => setTag(e.target.value)}><option value="">All tags</option>{TAGS.map((t) => <option key={t}>{t}</option>)}</select>
         </div>
-      </section>
+      </section>}
+      {!allCount && <div className="empty"><strong>No notes yet</strong>Plans, ideas, or what happened today. Everyone on the trip can read them.</div>}
       {notes.map((n) => (
         <section className="card note" key={n.id}>
           <div className="row spread">

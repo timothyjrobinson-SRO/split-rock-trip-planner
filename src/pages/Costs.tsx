@@ -71,6 +71,7 @@ export default function Costs() {
   const [amt, setAmt] = useState('');
   const [busy, setBusy] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
 
   const save = () => {
     const amount = parseFloat(amt.replace(/[$,]/g, ''));
@@ -81,6 +82,7 @@ export default function Costs() {
     setR(blank());
     setAmt('');
     setEditId(null);
+    setAdding(false);
   };
   const photo = async (f: FileList | null) => {
     if (!f?.[0]) return;
@@ -131,7 +133,10 @@ export default function Costs() {
         )}
       </section>
 
-      <section className="card">
+      {!adding && !editId ? (
+        <div className="row"><button className="primary" onClick={() => setAdding(true)}>+ Add a receipt</button></div>
+      ) : (
+      <section className="card formcard">
         <h2>{editId ? 'Edit receipt' : 'Add a receipt'}</h2>
         <div className="form">
           <label>What for<input value={r.desc} placeholder="Groceries at No Frills" onChange={(e) => setR({ ...r, desc: e.target.value })} /></label>
@@ -156,11 +161,12 @@ export default function Costs() {
           <div className="row wrap">
             <label className="button">{busy ? 'Uploading…' : r.photo ? '✓ Receipt photo added' : '📷 Photo of receipt'}<input type="file" accept="image/*" hidden onChange={(e) => photo(e.target.files)} /></label>
             <button className="primary" onClick={save} disabled={busy}>{editId ? 'Save changes' : 'Add receipt'}</button>
-            {editId && <button className="ghost" onClick={() => { setEditId(null); setR(blank()); setAmt(''); }}>Cancel</button>}
+            <button className="ghost" onClick={() => { setEditId(null); setAdding(false); setR(blank()); setAmt(''); }}>Cancel</button>
           </div>
           {!me && <p className="muted small">Pick your name at the top so the app records who entered each receipt.</p>}
         </div>
       </section>
+      )}
 
       <section className="card">
         <h2>Receipts ({receipts.length})</h2>

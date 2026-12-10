@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { ago, clock, useLive } from '../lib/live';
+import { Loader } from '../components/ui';
 
 type Reading = { time: string; level?: number; flow?: number };
 export type Day = { date: string; max: number; min: number; rain: number; pop: number; wind: number; code: number; sunrise?: string; sunset?: string; hours?: Hour[] };
@@ -105,7 +106,7 @@ export default function Conditions() {
           <a href={river.gauge.url} target="_blank" rel="noreferrer">Open on Water Office</a>
         </p>}
         {gErr && <p className="warn">Couldn't load live gauge data ({gErr}). Use the Water Office link above, or log a reading below.</p>}
-        {!gauge && !gErr && river.gauge.stationId && <p>Loading…</p>}
+        {!gauge && !gErr && river.gauge.stationId && <Loader label="Loading the water level" />}
         {gauge?.latest && (
           <div className="bigstat">
             <div>

@@ -7,6 +7,7 @@ import { go } from '../lib/useHash';
 import { Editable } from '../components/ui';
 import { useTripCtx } from '../lib/trip';
 import { useMenuGear } from './Menu';
+import { More, Section } from '../components/ui';
 
 type GearItem = { name: string; group: 'communal' | 'personal'; category: string; notes?: string; qty?: number; order?: number; fromMenu?: boolean; /** recommended number set by hand */ need?: number; /** why the app added it (v0.17.1) */ why?: string; /** taken off the list (kept so the app doesn't add it back) */ removed?: boolean };
 type Status = 'have' | 'borrow' | 'lend';
@@ -14,10 +15,15 @@ type GS = { gearId: string; personId: string; status: Status; spare?: number; le
 
 const LABEL: Record<Status, string> = { have: '✓ Have it', borrow: 'Need to borrow', lend: 'Can lend' };
 
+const GEAR_ICONS: Record<string, string> = { 'Camp Gear': '⛺', 'Kitchen Gear': '🍳', 'Emergency Gear': '🩹', 'Packing Gear': '🛢️', 'Dog Gear': '🐕', Children: '🧒' };
+
 export default function Gear() {
   const { store, people, me, nameOf, meta } = useTripCtx();
   const rescuePfds = people.filter((p: any) => p.rescuePfd).map((p) => p.name);
   const [view, setView] = useState<'list' | 'mine' | 'grid' | 'borrow'>('list');
+  // Remove buttons, "add item" boxes and removed-item lines only show while editing the lists.
+  const [editing, setEditing] = useState(false);
+  const countLabel = (n: number) => <span className="muted">{n} item{n === 1 ? '' : 's'}</span>;
   const kids = store.list<{ name: string; guardian?: string }>('child');
   const dogs = store.list<{ name: string; owner?: string }>('dog');
   const groupSize = people.length + kids.length;
@@ -234,13 +240,12 @@ export default function Gear() {
   const dogGear = () => {
     const items = gear.filter((g) => g.group === 'communal' && (g.category === 'Dog Gear' || g.category === 'Dogs'));
     return (
-      <section className="card">
-        <h3>{dogs.length === 1 ? `${dogs[0].name}'s Gear` : 'Dog Gear'}</h3>
+      <Section collapsible icon="🐕" title={dogs.length === 1 ? `${dogs[0].name}'s gear` : 'Dog gear'} summary={countLabel(items.length)}>
         {eachTable([{ items }], dogCols, dogs.length > 1 ? '1 per dog' : '1')}
         <p className="muted small">{dogs.length ? `The owner ticks each dog's gear: ${dogs.map((d) => `${d.name} (${nameOf(d.owner) || 'owner not set'})`).join(', ')}.` : 'The dog owner ticks this off.'}</p>
         <AddGear group="communal" category="Dog Gear" count={gear.length} />
         <RemovedLine items={allGear.filter((g) => g.removed && (g.category === 'Dog Gear' || g.category === 'Dogs'))} />
-      </section>
+      </Section>
     );
   };
   /** Children's gear: added when children are coming (Plan a Trip), ticked by the adult responsible. */
@@ -248,19 +253,18 @@ export default function Gear() {
     const items = gear.filter((g) => g.category === 'Children');
     if (!kids.length && !items.length) return null;
     return (
-      <section className="card">
-        <h3>Children's Gear</h3>
+      <Section collapsible icon="🧒" title="Children's gear" summary={countLabel(items.length)}>
         {eachTable([{ items }], kidCols.length ? kidCols : [{ id: 'child', name: 'Child', kid: true }], '1 each')}
         <AddGear group="communal" category="Children" count={gear.length} />
         <RemovedLine items={allGear.filter((g) => g.removed && g.category === 'Children')} />
-      </section>
+      </Section>
     );
   };
   const borrowReqs = statuses.filter((s) => s.status === 'borrow');
   const unmatched = borrowReqs.filter((b) => !b.lenderId).length;
 
   return (
-    <div className="stack">
+    <div className={'stack gearpage' + (editing ? ' gear-editing' : '')}>
       <div className="segmented">
         <button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>Gear list</button>
         <button className={view === 'mine' ? 'active' : ''} onClick={() => setView('mine')}>My gear (borrow and lend)</button>
@@ -271,35 +275,36 @@ export default function Gear() {
 
       {view === 'list' && (
         <div className="stack">
-          <h2 className="grouphead">Group gear</h2>
-          <p className="muted small">Tick what you're bringing. Each item takes only as many ticks as its recommended number, so once it's covered nobody else needs to bring one. Kitchen, emergency and packing numbers follow the group size ({groupSize}); camp gear is set by hand.</p>
+          <div className="row spread nowrap gearhead">
+            <h2 className="grouphead">Group gear</h2>
+            <button className={'small' + (editing ? ' primary' : '')} onClick={() => setEditing(!editing)}>{editing ? '✓ Done editing' : '✏️ Edit lists'}</button>
+          </div>
+          <p className="lead">Tick what you're bringing. Once an item has enough ticks, it's covered.</p>
+          <More label="How the numbers work"><p className="muted small">Each item takes only as many ticks as its recommended number, so once it's covered nobody else needs to bring one. Kitchen, emergency and packing numbers follow the group size ({groupSize}); camp gear is set by hand.</p></More>
           <BoatsSection />
           {sections.filter((c) => c !== 'Dog Gear').map((cat) => (
-            <section className="card" key={cat}>
-              <h3>{cat}</h3>
+            <Section collapsible key={cat} icon={GEAR_ICONS[cat] || '📦'} title={cat} summary={countLabel(gear.filter((g) => g.group === 'communal' && g.category === cat).length)}>
               {cat === 'Emergency Gear' && <p className="muted small">Bring more than one first aid kit on a group trip.</p>}
               {cat === 'Packing Gear' && <p className="muted small">Barrels and big dry bags for packing the group's gear and food, worked out from the group size. Add anything else you pack with.</p>}
               {sharedTable(cat, gear.filter((g) => g.group === 'communal' && g.category === cat))}
               <AddGear group="communal" category={cat} count={gear.length} />
               <RemovedLine items={removedIn('communal', [cat])} />
-            </section>
+            </Section>
           ))}
           {dogsComing && dogGear()}
           {kidGear()}
           <h2 className="grouphead">Personal gear</h2>
-          <p className="muted small">Everyone needs their own. Tick your column when you have it, so nobody forgets anything.{kids.length ? ' Children have their own column, ticked by the adult responsible.' : ''}</p>
-          <section className="card">
-            <h3>Personal Gear</h3>
+          <p className="lead">Everyone needs their own. Tick your column when you have it.{kids.length ? ' Children have their own column, ticked by the adult responsible.' : ''}</p>
+          <Section collapsible icon="🎒" title="Personal gear" summary={countLabel(gear.filter((g) => g.group === 'personal' && g.category !== 'Clothing').length)}>
             {personalTable(personalCats.filter((c) => c !== 'Clothing'))}
             <AddGear group="personal" category="Personal items" count={gear.length} />
             <RemovedLine items={removedIn('personal', personalCats.filter((c) => c !== 'Clothing'))} />
-          </section>
-          <section className="card">
-            <h3>Clothing</h3>
+          </Section>
+          <Section collapsible icon="🧥" title="Clothing" summary={countLabel(gear.filter((g) => g.group === 'personal' && g.category === 'Clothing').length)}>
             {personalTable(['Clothing'])}
             <AddGear group="personal" category="Clothing" count={gear.length} />
             <RemovedLine items={removedIn('personal', ['Clothing'])} />
-          </section>
+          </Section>
         </div>
       )}
 
@@ -441,15 +446,14 @@ function BoatsSection() {
   const addKit = () => { const label = newItem.trim(); if (!label) return; saveKit({ extra: [...(kitCfg.extra || []), { id: 'x' + Date.now().toString(36), label }] }); setNewItem(''); };
   const goneKit = [...BOAT_KIT, ...(kitCfg.extra || [])].filter((k) => hidden.includes(k.id));
   return (
-    <section className="card">
-      <h3>Boats</h3>
+    <Section collapsible icon="🛶" title="Boats" summary={<span className="muted">{plan.boats.length} boat{plan.boats.length === 1 ? '' : 's'}, kit for each</span>}>
       {!plan.boats.length && <p className="muted small">No boats yet. Paddlers say which boat they're bringing on Trip Details › Boats and seats.</p>}
       {plan.boats.map((b) => {
         const crew = Object.values(b.seats).filter(Boolean) as string[];
         const pinOn = crew.filter((id) => person(id).pinKitOnPerson);
         return (
-          <div key={b.ownerId} className="boatkit">
-            <h4>{boatName(nameOf, b)} <span className="muted small">{crew.length ? crew.map(nameOf).join(' and ') : 'no one seated yet'}</span></h4>
+          <details key={b.ownerId} className="boatkit">
+            <summary><strong>{boatName(nameOf, b)}</strong> <span className="muted small">{crew.length ? crew.map(nameOf).join(' and ') : 'no one seated yet'} · {kit.filter((k) => (k.id === 'pinkit' && pinOn.length > 0) || store.get<{ done: boolean }>('boatGear', `${b.ownerId}:${k.id}`)?.done).length} of {kit.length} packed</span></summary>
             <ul className="checklist">
               {kit.map((k: { id: string; label: string; qty?: (n: number) => number; note?: string }) => {
                 const id = `${b.ownerId}:${k.id}`;
@@ -465,7 +469,7 @@ function BoatsSection() {
                 );
               })}
             </ul>
-          </div>
+          </details>
         );
       })}
       {plan.boats.length > 0 && (
@@ -475,8 +479,8 @@ function BoatsSection() {
         </div>
       )}
       {goneKit.length > 0 && <div className="removedline small muted">Taken off the boat kit: {goneKit.map((k) => <span key={k.id}>{k.label} <button className="linkish small" onClick={() => saveKit({ hidden: hidden.filter((h) => h !== k.id) })}>Put back</button> </span>)}</div>}
-      <p className="muted small">Whitewater list for now. A pin kit is ticked on its own when a paddler's profile says they carry one on their person at all times.</p>
-    </section>
+      <p className="muted small">A pin kit is ticked on its own when a paddler's profile says they carry one on their person at all times.</p>
+    </Section>
   );
 }
 

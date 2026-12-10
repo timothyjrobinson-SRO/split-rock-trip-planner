@@ -6,7 +6,7 @@ import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
 
 /** Shown until this device knows who you are on the trip. Joining = importing your profile. */
-export function JoinBanner() {
+export function JoinBanner({ visible = true }: { visible?: boolean }) {
   const { me, store, setMe, tripId, meta, river, people } = useTripCtx();
   const ps = useTrip(profileStore());
   const pid = myProfileId();
@@ -26,6 +26,7 @@ export function JoinBanner() {
     importProfileIntoTrip(store, pid, prof, { id: tripId, name: meta.name, river: river.name, dates: meta.startDate });
     setMe(link.personId);
   }, [prof, incomplete, tripId]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!visible) return null;
   // On the roster as a leader-added entry (no profile): link it to my profile, or ask for one.
   if (meP && !meP.profileId) {
     return (

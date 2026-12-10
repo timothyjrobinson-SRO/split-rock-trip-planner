@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { OWNED_GEAR, ROLES, SAT_KINDS, TRIP_PREFS } from '../data/profile';
 import { CoreProfileForm, CoreProfileSummary } from '../components/ProfileCore';
 import { ProfileCard } from '../components/ProfileCard';
-import { Editable } from '../components/ui';
+import { Editable, More, Section } from '../components/ui';
 import { useTrip } from '../lib/store';
 import { decodeProfile, deviceLink, encodeProfile, missingCore, setProfileKey, myProfileId, newProfileId, profileLink, profileStore, setMyProfileId, skillSummary, syncProfileToTrips, trainingList, type Profile } from '../lib/profile';
 import { go } from '../lib/useHash';
@@ -155,10 +155,10 @@ export function ProfileForm({ id, p, editable }: { id: string; p: Profile; edita
     <>
       <div id="paddlercard"><ProfileCard id={id} p={p} /></div>
       {editable && saved && <div className="banner">{saved}</div>}
-      {editable && surveyProgress(p.survey) < SURVEY_QS.length && (
+      {editable && !missingCore(p).length && surveyProgress(p.survey) < SURVEY_QS.length && (
         <div className="banner survey-nudge">
           🧭 <strong>{surveyProgress(p.survey) ? 'Finish' : 'Take'} the paddler survey</strong> ({surveyProgress(p.survey)} of {SURVEY_QS.length} answered, about 5 minutes). It tailors trip suggestions and recommendations to how you like to paddle.{' '}
-          <button className="small primary" onClick={() => document.getElementById('paddlersurvey')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Go to the survey</button>
+          <button className="small primary" onClick={() => { const d = document.getElementById('survey-sec') as HTMLDetailsElement | null; if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }}>Go to the survey</button>
         </div>
       )}
       <section className="card">
@@ -172,23 +172,26 @@ export function ProfileForm({ id, p, editable }: { id: string; p: Profile; edita
           </div>
           <div className="row wrap">
             <button className="primary small" onClick={() => copy('link')}>{copied === 'link' ? 'Link copied' : 'Share profile'}</button>
-            <button className="small" onClick={() => copy('code')}>{copied === 'code' ? 'Code copied' : 'Copy profile code'}</button>
           </div>
         </div>
+        <More label="Sharing options">
+          <div className="row wrap">
+            <button className="small" onClick={() => copy('code')}>{copied === 'code' ? 'Code copied' : 'Copy profile code'}</button>
+            {editable && <button className="small" onClick={() => copy('device')}>{copied === 'device' ? 'Link copied: open it on your other device' : 'Use my profile on another device'}</button>}
+          </div>
+          {editable && <p className="muted small">The “another device” link lets that phone or computer edit your profile. Keep it to yourself; don't post it in a group chat.</p>}
+          <p className="muted small">A shared profile link includes your contact details, so send it only to people planning trips with you.</p>
+        </More>
         {editable && <p className="muted small">Share your profile link with a trip planner, or open a trip and tap “Join with my profile”. Your answers are copied into each trip you join and kept up to date there.</p>}
         {ro && <p className="muted small">You're viewing someone else's profile. To add them to a trip, open the trip's Crew tab and choose “Add from profile”.</p>}
         {ro && <ConnectButton id={id} name={p.name} />}
       </section>
 
-      {editable && <Connections p={p} set={set} />}
-
       {editable ? <CoreProfileForm p={p} set={set} /> : <CoreProfileSummary p={p} />}
 
-      <h2 className="sectionhead">More about you <span className="muted small">(optional)</span></h2>
+      <div className="groupdivider"><h2>Optional extras</h2><p className="muted small">Not needed to join a trip, but they help planners match boats, tents, gear and roles.</p></div>
 
-      <section className="card">
-        <h3>Role on a camping trip</h3>
-        <p className="muted small">Pick any that fit.</p>
+      <Section collapsible icon="🏕️" title="Role on a camping trip" summary={<span className="muted">{(p.roles || []).length ? (p.roles || []).map((r) => ROLES.find((x) => x.id === r)?.label || r).join(', ') : 'None picked'}</span>} lead="Pick any that fit.">
         <div className="roles">
           {ROLES.map((r) => {
             const on = p.roles?.includes(r.id);
@@ -199,10 +202,9 @@ export function ProfileForm({ id, p, editable }: { id: string; p: Profile; edita
             );
           })}
         </div>
-      </section>
+      </Section>
 
-      <section className="card">
-        <h3>Trip preferences</h3>
+      <Section collapsible icon="⭐" title="Trip preferences" summary={<span className="muted">{Object.keys(p.prefs || {}).length} of {TRIP_PREFS.length} answered</span>}>
         <table className="tbl">
           <tbody>
             {TRIP_PREFS.map((t) => (
@@ -214,13 +216,13 @@ export function ProfileForm({ id, p, editable }: { id: string; p: Profile; edita
           </tbody>
         </table>
         {field('Anything else', 'prefNotes', 'e.g. love fishing, bad knee on long portages', true)}
-      </section>
+      </Section>
 
-      <PaddlerSurvey p={p} set={set} ro={ro} />
+      <Section collapsible className="wraps" id="survey-sec" icon="🧭" title="Paddler survey" summary={<span className="muted">{surveyProgress(p.survey)} of {SURVEY_QS.length} answered</span>}>
+        <PaddlerSurvey p={p} set={set} ro={ro} />
+      </Section>
 
-      <section className="card">
-        <h3>Camping gear I own</h3>
-        <p className="muted small">Whitewater gear is in My Gear above. Ticked gear here is marked “Have it” on a trip's gear list when you join. Tick “spare” if you can lend one.</p>
+      <Section collapsible icon="⛺" title="Camping gear I own" summary={<span className="muted">{Object.values(p.gear || {}).filter((g) => g.has).length} items ticked</span>} lead="Ticked gear is marked “Have it” on a trip's gear list when you join. Tick “spare” if you can lend one. Whitewater gear is under My whitewater gear.">
         <ul className="gearlist">
           {OWNED_GEAR.map((g) => {
             const v = p.gear?.[g.id] || { has: false };
@@ -242,12 +244,12 @@ export function ProfileForm({ id, p, editable }: { id: string; p: Profile; edita
             );
           })}
         </ul>
-      </section>
+      </Section>
 
-      {editable && <MyVehicles p={p} set={set} />}
-      {editable && <Lending p={p} set={set} />}
-
-      <TripHistory id={id} p={p} editable={editable} set={set} />
+      {editable && <Section collapsible className="wraps" icon="🚗" title="Vehicles and trailers" summary={<span className="muted">{(p.vehicles || []).length} vehicle{(p.vehicles || []).length === 1 ? '' : 's'}, {(p.trailers || []).length} trailer{(p.trailers || []).length === 1 ? '' : 's'}</span>}><MyVehicles p={p} set={set} /></Section>}
+      {editable && <Section collapsible className="wraps" icon="🤝" title="Lending" summary={<span className="muted">Boats and gear you'd lend</span>}><Lending p={p} set={set} /></Section>}
+      {editable && <Section collapsible className="wraps" icon="👥" title="Connections" summary={<span className="muted">{(p.connections || []).length} connected</span>}><Connections p={p} set={set} /></Section>}
+      <Section collapsible className="wraps" icon="📍" title="Trip history" summary={<span className="muted">{(p.trips || []).length} trip{(p.trips || []).length === 1 ? '' : 's'}</span>}><TripHistory id={id} p={p} editable={editable} set={set} /></Section>
 
       {editable && (
         <div className="savebar">

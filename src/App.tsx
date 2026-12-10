@@ -24,13 +24,27 @@ import Boats, { RepairNudge } from './pages/Boats';
 import { FleetReminder, MedsPrompt } from './components/Reminders';
 import { VERSION_LABEL } from './version';
 import logoUrl from './assets/logo.png';
+import { CREDIT_TEXT, Credit, Loader } from './components/ui';
+
+/** Review mode (click-to-comment) is for whoever is reviewing the app: open the app once with ?review=1 to turn it on, ?review=0 to turn it off. */
+function reviewEnabled() {
+  try {
+    const q = new URLSearchParams(location.search).get('review');
+    if (q === '1') localStorage.setItem('srtp:reviewer', '1');
+    if (q === '0') localStorage.removeItem('srtp:reviewer');
+    return !!(window as any).SRTP_REVIEWER || localStorage.getItem('srtp:reviewer') === '1';
+  } catch {
+    return false;
+  }
+}
+const REVIEW_ON = reviewEnabled();
 
 /** The Split Rock Outdoors logo when the app starts (once per visit). */
 function Splash() {
   const [show] = useState(() => !sessionStorage.getItem('srtp:splash') && !navigator.webdriver);
   useEffect(() => { sessionStorage.setItem('srtp:splash', '1'); }, []);
   if (!show) return null;
-  return <div className="splash" aria-hidden="true"><div><img src={logoUrl} alt="" /><p className="splashtitle">Trip Planner</p></div></div>;
+  return <div className="splash" aria-hidden="true"><div><img src={logoUrl} alt="" /><p className="splashtitle">Trip Planner</p><Loader /></div></div>;
 }
 import Menu from './pages/Menu';
 import Gear from './pages/Gear';
@@ -118,7 +132,7 @@ function DayTripSoon() {
 }
 
 export default function App() {
-  return <><Splash /><Routes /><Review /></>;
+  return <><Splash /><Routes />{REVIEW_ON && <Review />}</>;
 }
 
 function Routes() {
@@ -174,10 +188,9 @@ function TripShell({ tab }: { tab: string }) {
         </nav>
       )}
       <main className="page">
-        <JoinBanner />
-        <RepairNudge />
-        <MedsPrompt />
-        <FleetReminder where="trip" />
+        {/* Reminders and the join prompt live on My Deckplate (and Crew), not on every page. */}
+        <JoinBanner visible={T.id === 'deckplate' || T.id === 'roster'} />
+        {T.id === 'deckplate' && <><RepairNudge /><MedsPrompt /><FleetReminder where="trip" /></>}
         {!isShared && T.id === 'deckplate' && (
           <div className="banner">
             Demo mode: this trip is saved on this device only. Shared, live editing turns on once the database is connected.
@@ -185,7 +198,7 @@ function TripShell({ tab }: { tab: string }) {
         )}
         <Page />
         <DailyInfo />
-        <footer className="muted small foot">Split Rock Outdoors Trip Planner {VERSION_LABEL}</footer>
+        <footer className="muted small foot">Split Rock Outdoors Trip Planner {VERSION_LABEL}<Credit text={CREDIT_TEXT} /></footer>
       </main>
     </div>
   );

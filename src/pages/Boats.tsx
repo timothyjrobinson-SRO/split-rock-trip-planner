@@ -13,6 +13,7 @@ import { positionPrefs, profileStore, type Profile } from '../lib/profile';
 import { uid, useTrip } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
+import { More } from '../components/ui';
 
 export type Repair = { id: string; text: string; by?: string; done?: boolean };
 export type BoatAnswers = {
@@ -133,7 +134,7 @@ export default function Boats() {
           <h2>🛶 Boat plan</h2>
           <span className="muted small">{plan.boats.length} boat{plan.boats.length === 1 ? '' : 's'} · {seated} of {seatsTotal} seats filled · {people.length} paddlers</span>
         </div>
-        <p className="muted small">Each paddler's seat comes from their answers below and the bow/stern preference in their profile. Every boat is drawn to the same scale from its real length and width. Each paddler sits in their seat with the paddle on the side they like. Change a seat with the pickers under the boat, and plan where the barrels, packs and dog go with "Plan the packing".</p>
+        <More label="How seating works"><p className="muted small">Each paddler's seat comes from their answers below and the bow/stern preference in their profile. Every boat is drawn to the same scale from its real length and width. Each paddler sits in their seat with the paddle on the side they like. Change a seat with the pickers under the boat, and plan where the barrels, packs and dog go with "Plan the packing".</p></More>
         <div className="boats scaled">
           {plan.boats.map((b) => <BoatDiagram key={b.ownerId} boat={b} />)}
           {!plan.boats.length && <p className="muted">No boats yet. Answer "Are you bringing a boat?" below.</p>}
