@@ -1,7 +1,7 @@
 import { OWNED_GEAR } from '../data/profile';
 import { MY_GEAR } from '../data/myGear';
 import { CRAFTS, DIET_ALLERGY, DIET_RELIGIOUS, EXPERT, NO_EXPERIENCE, hasBackcountry, shortSkill, type Craft } from '../data/profileQuestions';
-import { getStore, uid, type TripStore } from './store';
+import { getStore, setProfileKeysProvider, uid, type TripStore } from './store';
 
 type YN = 'yes' | 'no' | '';
 /** One training certificate: when it expires, or that it doesn't. */
@@ -234,7 +234,9 @@ export function positionPrefs(p: Profile): Record<string, string> {
 }
 export { CRAFTS };
 
-/** All profiles live in one shared record set (shared mode) or this browser (demo mode). */
+setProfileKeysProvider(() => ownedProfileKeys());
+
+/** Profiles this device knows about (shared mode: fetched one by one, never as a set) or this browser's (demo mode). */
 export const profileStore = () => getStore('profiles');
 export const myProfileId = () => localStorage.getItem('srtp:myProfile') || '';
 /**
@@ -249,10 +251,42 @@ export function profileIdFor(person?: { profileId?: string; name?: string }) {
   const first = (n?: string) => (n || '').trim().split(/\s+/)[0].toLowerCase();
   return prof && first(prof.name) && first(prof.name) === first(person.name) ? mine : undefined;
 }
-export const setMyProfileId = (id: string) => localStorage.setItem('srtp:myProfile', id);
+export const setMyProfileId = (id: string) => {
+  localStorage.setItem('srtp:myProfile', id);
+  if (!profileKey(id)) setProfileKey(id, newKey());
+};
 
+// ---------- Profile edit keys ----------
+// Each profile has a private key that only its owner's devices hold. The shared Sheet lets a
+// profile be changed (and its invitations be read) only with that key. Share links never carry it,
+// except the "my other devices" link.
+const keyName = (id: string) => 'srtp:pkey:' + id;
+const newKey = () => (uid() + uid()).replace(/-/g, '');
+export const profileKey = (id: string) => localStorage.getItem(keyName(id)) || '';
+export const setProfileKey = (id: string, key: string) => {
+  if (/^[A-Za-z0-9]{20,200}$/.test(key)) localStorage.setItem(keyName(id), key);
+};
+/** Every profile this device owns, with its key. */
+export function ownedProfileKeys(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i) || '';
+    if (k.startsWith('srtp:pkey:')) out[k.slice(10)] = localStorage.getItem(k) || '';
+  }
+  const mine = myProfileId();
+  if (mine && !out[mine]) {
+    const key = newKey();
+    setProfileKey(mine, key);
+    out[mine] = key;
+  }
+  return out;
+}
+
+/** A profile made on this device belongs to it: the new id comes with its key. */
 export function newProfileId() {
-  return uid().replace(/-/g, '').slice(0, 16);
+  const id = uid().replace(/-/g, '').slice(0, 16);
+  setProfileKey(id, newKey());
+  return id;
 }
 
 /** A self-contained profile code, so a profile can be shared even without the shared database. */
@@ -261,14 +295,15 @@ export function encodeProfile(id: string, p: Profile) {
   return 'SRP1.' + btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-export function decodeProfile(text: string): { id: string; p: Profile } | null {
+export function decodeProfile(text: string): { id: string; p: Profile; key?: string } | null {
   const t = text.trim();
+  const key = t.match(/[?&]k=([A-Za-z0-9]{20,200})/)?.[1];
   const code = t.match(/SRP1\.([A-Za-z0-9_-]+)/);
   if (code) {
     try {
       const b64 = code[1].replace(/-/g, '+').replace(/_/g, '/');
       const obj = JSON.parse(decodeURIComponent(escape(atob(b64))));
-      if (obj?.p?.name) return { id: obj.id || newProfileId(), p: obj.p };
+      if (obj?.p?.name) return { id: obj.id || newProfileId(), p: obj.p, key };
     } catch {
       return null;
     }
@@ -276,13 +311,18 @@ export function decodeProfile(text: string): { id: string; p: Profile } | null {
   const link = t.match(/profile\/([A-Za-z0-9]+)/);
   if (link) {
     const p = profileStore().get<Profile>('profile', link[1]);
-    if (p) return { id: link[1], p };
+    if (p) return { id: link[1], p, key };
   }
   return null;
 }
 
 export function profileLink(id: string, p: Profile) {
   return `${location.origin}${location.pathname}#/profile/${id}?c=${encodeProfile(id, p)}`;
+}
+
+/** Your own link for your other devices: includes the edit key, so keep it to yourself. */
+export function deviceLink(id: string, p: Profile) {
+  return `${profileLink(id, p)}&k=${profileKey(id)}&mine=1`;
 }
 
 export function summary(p: Profile) {

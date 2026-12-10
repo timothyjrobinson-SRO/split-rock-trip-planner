@@ -9,6 +9,7 @@ import { go } from '../lib/useHash';
 import { resvConflicts, type Reservation } from '../lib/newTrip';
 import type { DatePoll, RentalRec } from '../pages/Decisions';
 import { ReservationForm, fmtRange } from '../pages/PlanTrip';
+import { safeUrl } from '../lib/safe';
 
 const when = (t?: string) => (t ? new Date(t).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
 const mapLink = (text?: string) => (text ? <a href={placeUrl({ text })} target="_blank" rel="noreferrer">🗺️ Map</a> : null);
@@ -47,7 +48,7 @@ function ResvFacts({ r }: { r: Reservation }) {
       {r.sites && <><dt>Site number(s)</dt><dd>{r.sites}</dd></>}
       {(r.noCost || r.cost != null) && <><dt>Cost</dt><dd>{r.noCost ? 'No cost' : `$${r.cost}`}</dd></>}
       {r.notes && <><dt>Notes</dt><dd>{r.notes}</dd></>}
-      {r.file && <><dt>Confirmation</dt><dd><a href={r.file.url} download={r.file.name} target="_blank" rel="noreferrer">📎 {r.file.name}</a></dd></>}
+      {r.file && <><dt>Confirmation</dt><dd><a href={safeUrl(r.file.url)} download={r.file.name} target="_blank" rel="noreferrer">📎 {r.file.name}</a></dd></>}
     </dl>
   );
 }
@@ -104,7 +105,7 @@ export function Reservations() {
               {rental.pickup && <><dt>Pick-up</dt><dd>{rental.pickup}{rental.pickupTime ? `, ${when(rental.pickupTime)}` : ''}</dd></>}
               {rental.dropoff && <><dt>Drop-off</dt><dd>{rental.dropoff}{rental.dropoffTime ? `, ${when(rental.dropoffTime)}` : ''}</dd></>}
               {rental.cost != null && <><dt>Cost</dt><dd>${rental.cost}</dd></>}
-              {rental.file && <><dt>Confirmation</dt><dd><a href={rental.file.url} download={rental.file.name} target="_blank" rel="noreferrer">📎 {rental.file.name}</a></dd></>}
+              {rental.file && <><dt>Confirmation</dt><dd><a href={safeUrl(rental.file.url)} download={rental.file.name} target="_blank" rel="noreferrer">📎 {rental.file.name}</a></dd></>}
             </dl>
           ) : <p className="small">Still to book. It's on the planner's Trip Decisions.</p>}
         </section>

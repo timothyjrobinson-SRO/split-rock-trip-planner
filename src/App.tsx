@@ -137,8 +137,10 @@ function Routes() {
   if (parts[0] === 'todo') return <TodoPage />;
   if (parts[0]?.startsWith('profile')) {
     const [id, query] = (parts[1] || '').split('?');
-    const code = new URLSearchParams(query || '').get('c') || undefined;
-    return <ProfilePage key={id || 'me'} id={id || undefined} code={code} />;
+    const q = new URLSearchParams(query || '');
+    const code = q.get('c') || undefined;
+    const ownKey = q.get('mine') === '1' ? q.get('k') || undefined : undefined;
+    return <ProfilePage key={id || 'me'} id={id || undefined} code={code} ownKey={ownKey} />;
   }
   return <Home />;
 }

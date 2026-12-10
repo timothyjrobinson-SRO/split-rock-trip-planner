@@ -5,6 +5,7 @@ import { CANOES } from '../data/canoes';
 import type { BoatKind, CatalogBoat } from '../data/canoeTypes';
 import type { FleetBoat, Profile } from '../lib/profile';
 import { uid } from '../lib/store';
+import { safeUrl } from '../lib/safe';
 
 export const KINDS: BoatKind[] = ['Tandem canoe', 'Solo canoe', 'Kayak'];
 export const COLOUR_OPTIONS = ['Red', 'Orange', 'Yellow', 'Blue', 'Green', 'Other'];
@@ -134,7 +135,7 @@ function BoatForm({ owner, b, save, remove }: { owner: string; b: FleetBoat; sav
           {cat && (
             <p className="muted small">
               {cat.use}{weight?.weight ? ` · ${b.material}: ${weight.weight}` : ''}{cat.capacity ? ` · Capacity ${cat.capacity}` : ''}{interiorLitres(cat) ? ` · Interior about ${interiorLitres(cat)} L` : ''}
-              {cat.url && <> · <a href={cat.url} target="_blank" rel="noreferrer">Maker's page</a></>}
+              {cat.url && <> · <a href={safeUrl(cat.url)} target="_blank" rel="noreferrer">Maker's page</a></>}
               {cat.note && <><br />Note: {cat.note}</>}
             </p>
           )}

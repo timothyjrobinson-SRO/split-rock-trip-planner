@@ -6,6 +6,7 @@ import { chainage, fmtKm, haversine, locate, parseLatLng } from '../lib/geo';
 import { uploadPhoto, uid } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { saveTilesForOffline } from '../lib/offlineTiles';
+import { escapeHtml, safeUrl } from '../lib/safe';
 
 type Rapid = RapidSeed & { id: string };
 type Camp = CampsiteSeed & { id: string };
@@ -119,7 +120,7 @@ export default function MapPage() {
     g.clearLayers();
     const add = (kind: Feature['kind'], id: string, p: LatLng, icon: L.DivIcon, title: string) => {
       const mk = L.marker(p, { icon, draggable: editMode, title }).addTo(g);
-      mk.bindTooltip(title, { direction: 'top', offset: [0, -12] });
+      mk.bindTooltip(escapeHtml(title), { direction: 'top', offset: [0, -12] });
       mk.on('click', () => setSelected({ kind, id }));
       mk.on('dragend', () => {
         const ll = mk.getLatLng();
@@ -369,7 +370,7 @@ function FeatureSheet({ feature, edit, km, distFromMe, onClose }: { feature: Fea
             {f.links?.length > 0 && (
               <div>
                 <strong>Maps and guides</strong>
-                <ul>{f.links.map((l: any) => <li key={l.url + l.label}><a href={l.url} target="_blank" rel="noreferrer">{l.label}</a></li>)}</ul>
+                <ul>{f.links.map((l: any) => <li key={l.url + l.label}><a href={safeUrl(l.url)} target="_blank" rel="noreferrer">{l.label}</a></li>)}</ul>
               </div>
             )}
             {edit && <LinkAdder onAdd={(l) => set({ links: [...(f.links || []), l] })} />}
@@ -470,7 +471,7 @@ function CampPhotos({ campId }: { campId: string }) {
             <div className="thumbs">
               {ps.map((p) => (
                 <figure key={p.id} onClick={() => setView(p.url)}>
-                  <img src={p.url} alt={c.label} loading="lazy" />
+                  <img src={safeUrl(p.url)} alt={c.label} loading="lazy" />
                   <figcaption>{p.by}</figcaption>
                 </figure>
               ))}

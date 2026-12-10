@@ -10,6 +10,7 @@ import { useReservations, resvDates } from '../components/TripExtras';
 import { vehicleLabel } from '../components/Vehicles';
 import { useRiverDays } from './Route';
 import { BoatDiagram, boatName } from './Boats';
+import { safeUrl } from '../lib/safe';
 
 /**
  * Trip Itinerary (v0.16): a high-level overview with the key details. The trip calendar (dates,
@@ -127,7 +128,7 @@ export default function FullItinerary() {
       {s.lines.map((l, i) => (
         <div key={i} className={'iline' + (l.warn ? ' warnline' : '')}>
           {l.label && <dt>{l.label}</dt>}
-          <dd>{l.text}{l.url && <> <a href={l.url} target="_blank" rel="noreferrer" className="noprint">{l.url.includes('/dir/') ? 'Directions' : 'Map'}</a></>}</dd>
+          <dd>{l.text}{l.url && <> <a href={safeUrl(l.url)} target="_blank" rel="noreferrer" className="noprint">{l.url.includes('/dir/') ? 'Directions' : 'Map'}</a></>}</dd>
         </div>
       ))}
     </dl>

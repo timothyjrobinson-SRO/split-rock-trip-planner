@@ -15,6 +15,7 @@ import { RouteStats } from './PlanTrip';
 import { destinationById } from '../data/destinations';
 import { LOCAL_EMERGENCY, LOCAL_GUIDES, LOCAL_OUTFITTERS, mapsFor, withRegion, type MapItem } from '../data/localResources';
 import { uid } from '../lib/store';
+import { safeUrl } from '../lib/safe';
 
 const TABS = ['River Details', 'Water Level', 'Fees & Permits', 'Outfitters & Shuttles', 'Maps & Guides', 'Safety & Emergency'] as const;
 type Tab = (typeof TABS)[number];
@@ -147,7 +148,7 @@ function MapsAndGuides() {
         <ul className="info">
           {maps.map((m) => (
             <li key={m.name}>
-              {m.url ? <a href={m.url} target="_blank" rel="noreferrer">{m.name}</a> : <strong>{m.name}</strong>}
+              {safeUrl(m.url) ? <a href={safeUrl(m.url)} target="_blank" rel="noreferrer">{m.name}</a> : <strong>{m.name}</strong>}
               {' '}<span className="tag">{m.kind}</span>{m.price && <span className="tag ok">{m.price}</span>}
               {m.id && <button className="ghost small" title="Take this map off the list" onClick={() => drop(m.id!)}>✕</button>}
               {m.detail && <div className="muted small">{m.detail}</div>}

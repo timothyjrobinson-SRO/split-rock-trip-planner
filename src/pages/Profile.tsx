@@ -9,13 +9,23 @@ import { CoreProfileForm, CoreProfileSummary } from '../components/ProfileCore';
 import { ProfileCard } from '../components/ProfileCard';
 import { Editable } from '../components/ui';
 import { useTrip } from '../lib/store';
-import { decodeProfile, encodeProfile, missingCore, myProfileId, newProfileId, profileLink, profileStore, setMyProfileId, skillSummary, syncProfileToTrips, trainingList, type Profile } from '../lib/profile';
+import { decodeProfile, deviceLink, encodeProfile, missingCore, setProfileKey, myProfileId, newProfileId, profileLink, profileStore, setMyProfileId, skillSummary, syncProfileToTrips, trainingList, type Profile } from '../lib/profile';
 import { go } from '../lib/useHash';
 
 /** #/profile = my profile (create if none). #/profile/<id>?c=<code> = someone's shared profile. */
-export default function ProfilePage({ id: routeId, code }: { id?: string; code?: string }) {
+export default function ProfilePage({ id: routeId, code, ownKey }: { id?: string; code?: string; ownKey?: string }) {
   const ps = useTrip(profileStore());
   const [mine, setMine] = useState(myProfileId());
+
+  // "My other devices" link: this device becomes one of the profile owner's devices.
+  useEffect(() => {
+    if (!routeId || !ownKey) return;
+    setProfileKey(routeId, ownKey);
+    setMyProfileId(routeId);
+    setMine(routeId);
+    // Drop the key from the address bar so it isn't left in history or copied by accident.
+    history.replaceState(null, '', `${location.pathname}${location.search}#/profile`);
+  }, [routeId, ownKey]);
 
   // Opening a shared profile link saves a copy on this device so it can be added to a trip.
   useEffect(() => {
@@ -90,7 +100,7 @@ function ImportMine({ onDone }: { onDone: (id: string) => void }) {
   return (
     <div className="row">
       <input placeholder="Paste your profile link or code" value={t} onChange={(e) => setT(e.target.value)} />
-      <button onClick={() => { const d = decodeProfile(t); if (!d) return alert('That doesn’t look like a profile link or code.'); profileStore().put('profile', d.id, d.p); setMyProfileId(d.id); onDone(d.id); }}>Use as my profile</button>
+      <button onClick={() => { const d = decodeProfile(t); if (!d) return alert('That doesn’t look like a profile link or code.'); if (d.key) setProfileKey(d.id, d.key); profileStore().put('profile', d.id, d.p); setMyProfileId(d.id); onDone(d.id); }}>Use as my profile</button>
     </div>
   );
 }
@@ -104,7 +114,13 @@ export function ProfileForm({ id, p, editable }: { id: string; p: Profile; edita
     syncProfileToTrips(id, next);
   };
   const [copied, setCopied] = useState('');
-  const copy = async (what: 'link' | 'code') => {
+  const copy = async (what: 'link' | 'code' | 'device') => {
+    if (what === 'device') {
+      await navigator.clipboard?.writeText(deviceLink(id, p));
+      setCopied('device');
+      setTimeout(() => setCopied(''), 2500);
+      return;
+    }
     const text = what === 'link' ? profileLink(id, p) : encodeProfile(id, p);
     if (what === 'link' && navigator.share) {
       try { await navigator.share({ title: `${p.name}'s paddler profile`, url: text }); return; } catch { /* copy instead */ }

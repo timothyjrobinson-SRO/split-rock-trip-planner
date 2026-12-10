@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { InfoItem } from '../data/rivers';
+import { safeUrl } from '../lib/safe';
 
 /** Text input that saves on blur, so typing doesn't spam the shared database. */
 export function Editable({ value, onSave, multiline, placeholder, className }: { value: string; onSave: (v: string) => void; multiline?: boolean; placeholder?: string; className?: string }) {
@@ -28,7 +29,7 @@ export function InfoList({ items }: { items: InfoItem[] }) {
       {items.map((i) => (
         <li key={i.name}>
           {i.url ? (
-            <a href={i.url} target="_blank" rel="noreferrer">
+            <a href={safeUrl(i.url)} target="_blank" rel="noreferrer">
               {i.name}
             </a>
           ) : (
@@ -54,7 +55,7 @@ export function Linkify({ text }: { text: string }) {
     <>
       {parts.map((p, i) =>
         /^https?:\/\//.test(p) ? (
-          <a key={i} href={p} target="_blank" rel="noreferrer">
+          <a key={i} href={safeUrl(p)} target="_blank" rel="noreferrer">
             {p}
           </a>
         ) : (

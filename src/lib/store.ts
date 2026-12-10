@@ -45,6 +45,31 @@ const now = () => new Date().toISOString();
 const cacheKey = (trip: string) => `srtp:trip:${trip}`;
 const outboxKey = (trip: string) => `srtp:outbox:${trip}`;
 const sinceKey = (trip: string) => `srtp:since:${trip}`;
+const PROFILES = 'profiles';
+
+/**
+ * Paddler profiles hold personal details, so the Sheet never hands them out as a set.
+ * This device asks only for the profiles it already knows about (its own, its connections,
+ * and the people on its trips), and proves which ones it owns with their edit keys.
+ */
+let keysProvider: () => Record<string, string> = () => ({});
+export function setProfileKeysProvider(f: () => Record<string, string>) {
+  keysProvider = f;
+}
+function knownProfileIds(cache: TripCache): string[] {
+  const ids = new Set<string>(Object.keys(cache.profile || {}));
+  Object.keys(keysProvider()).forEach((id) => ids.add(id));
+  for (const r of Object.values(cache.profile || {})) for (const c of (r.data as any)?.connections || []) ids.add(String(c));
+  for (const t of knownTrips()) {
+    try {
+      const tc = JSON.parse(localStorage.getItem(cacheKey(t.id)) || '{}') as TripCache;
+      for (const r of Object.values(tc.person || {})) if ((r.data as any)?.profileId) ids.add(String((r.data as any).profileId));
+    } catch {
+      /* skip */
+    }
+  }
+  return [...ids].filter((x) => /^[A-Za-z0-9:_.-]{1,120}$/.test(x)).sort().slice(0, 300);
+}
 
 class TripStore {
   cache: TripCache;
@@ -195,7 +220,7 @@ class TripStore {
       const send = async () => {
         if (!batch.length) return;
         const rows = batch.map((r) => ({ kind: r.kind, id: r.id, data: r.data, updated_at: r.updated_at, updated_by: r.updated_by || '', deleted: !!r.deleted }));
-        await sheetApi(null, { action: 'push', trip: this.tripId, rows });
+        await sheetApi(null, { action: 'push', trip: this.tripId, rows, ...(this.tripId === PROFILES ? { keys: keysProvider() } : {}) });
         // Remove only what was sent (new edits may have been queued meanwhile).
         const sent = new Set(batch.map((r) => `${r.kind}/${r.id}/${r.updated_at}`));
         const rest = this.outbox().filter((r) => !sent.has(`${r.kind}/${r.id}/${r.updated_at}`));
@@ -235,9 +260,23 @@ class TripStore {
     this.pulling = true;
     try {
       await this.flush();
+      const params: Record<string, string> = { action: 'pull', trip: this.tripId };
+      if (this.tripId === PROFILES) {
+        const ids = knownProfileIds(this.cache).join(',');
+        const own = Object.entries(keysProvider()).map(([id, k]) => `${id}:${k}`).join(',');
+        // A new profile id to follow: fetch everything again, not just recent changes.
+        const sig = ids + '|' + own;
+        if (localStorage.getItem(sinceKey(this.tripId) + ':ids') !== sig) {
+          localStorage.removeItem(sinceKey(this.tripId));
+          localStorage.setItem(sinceKey(this.tripId) + ':ids', sig);
+        }
+        params.ids = ids;
+        params.own = own;
+      }
       const last = localStorage.getItem(sinceKey(this.tripId)) || '';
-      const since = last ? new Date(Date.parse(last) - PULL_OVERLAP_MS).toISOString() : '';
-      const j = await sheetApi({ action: 'pull', trip: this.tripId, since });
+      params.since = last ? new Date(Date.parse(last) - PULL_OVERLAP_MS).toISOString() : '';
+      // Profile requests carry keys and many ids, so they go in a POST body, not the web address.
+      const j = this.tripId === PROFILES ? await sheetApi(null, params) : await sheetApi(params);
       let changed = false;
       let newest = last;
       for (const row of j.rows || []) {
