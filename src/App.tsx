@@ -1,0 +1,190 @@
+import { useEffect, useState } from 'react';
+import Home, { JoinTrip } from './pages/Home';
+import ProfilePage from './pages/Profile';
+import PlanTrip from './pages/PlanTrip';
+import { JoinBanner } from './components/JoinBanner';
+import { TripProvider, detailsLabel, useTripCtx } from './lib/trip';
+import { go, useHash } from './lib/useHash';
+import { isShared, rememberTrip } from './lib/store';
+import Overview from './pages/Overview';
+import Deckplate from './pages/Deckplate';
+import { Reservations } from './components/TripExtras';
+import Tents from './pages/Tents';
+import { DailyInfo } from './components/DailyInfo';
+import { Review } from './components/Review';
+import Critical from './pages/Critical';
+import MapPage from './pages/MapPage';
+import Plan from './pages/Plan';
+import { OnRiverPage, PostTripPage, PreTripPage } from './pages/Itinerary';
+import TripItinerary from './pages/FullItinerary';
+import { DebriefPage, SafetyPage } from './pages/Logistics';
+import { TodoPage } from './components/TodoPage';
+import RoutePage from './pages/Route';
+import Boats, { RepairNudge } from './pages/Boats';
+import { FleetReminder, MedsPrompt } from './components/Reminders';
+import { VERSION_LABEL } from './version';
+import logoUrl from './assets/logo.png';
+
+/** The Split Rock Outdoors logo when the app starts (once per visit). */
+function Splash() {
+  const [show] = useState(() => !sessionStorage.getItem('srtp:splash') && !navigator.webdriver);
+  useEffect(() => { sessionStorage.setItem('srtp:splash', '1'); }, []);
+  if (!show) return null;
+  return <div className="splash" aria-hidden="true"><div><img src={logoUrl} alt="" /><p className="splashtitle">Trip Planner</p></div></div>;
+}
+import Menu from './pages/Menu';
+import Gear from './pages/Gear';
+import Costs from './pages/Costs';
+import Notes from './pages/Notes';
+import Report from './pages/Report';
+import Roster from './pages/Roster';
+import { TopBar } from './components/TopBar';
+
+/** Every page of a trip. Ids stay stable so links keep working; GROUPS sets the six main tabs. */
+export const TABS = [
+  { id: 'critical', label: 'Critical', icon: '⚠️', el: Critical },
+  { id: 'deckplate', label: 'Deckplate', icon: '🛶', el: Deckplate },
+  { id: 'roster', label: 'Crew and Skills', icon: '👥', el: Roster },
+  { id: 'overview', label: 'River Details', icon: '🏞️', el: Overview },
+  { id: 'route', label: 'Route Planner', icon: '〰️', el: RoutePage },
+  { id: 'reservations', label: 'Reservations', icon: '📋', el: Reservations },
+  { id: 'boats', label: 'Boats and seats', icon: '🛶', el: Boats },
+  // Trip Decisions now live on My Deckplate; the old link opens it.
+  { id: 'decisions', label: 'Trip Decisions', icon: '🧭', el: Deckplate },
+  { id: 'tents', label: 'Tent Arrangements', icon: '⛺', el: Tents },
+  { id: 'map', label: 'Map', icon: '🗺️', el: MapPage },
+  { id: 'itinerary', label: 'Trip Itinerary', icon: '🧭', el: TripItinerary },
+  { id: 'pretrip', label: 'Pre-Trip', icon: '🚗', el: PreTripPage },
+  { id: 'onriver', label: 'On the River', icon: '🛶', el: OnRiverPage },
+  { id: 'posttrip', label: 'Post-Trip', icon: '🏠', el: PostTripPage },
+  { id: 'plan', label: 'Checklists', icon: '✅', el: Plan },
+  { id: 'safety', label: 'Safety on the River', icon: '🛟', el: SafetyPage },
+  { id: 'debrief', label: 'Post-Trip Debrief', icon: '🗒️', el: DebriefPage },
+  { id: 'menu', label: 'Menu', icon: '🍳', el: Menu },
+  { id: 'gear', label: 'Gear', icon: '🎒', el: Gear },
+  { id: 'costs', label: 'Costs', icon: '💵', el: Costs },
+  { id: 'notes', label: 'Notes', icon: '📝', el: Notes },
+  { id: 'report', label: 'Trip report', icon: '📖', el: Report },
+];
+
+export const GROUPS = [
+  { id: 'deckplate', label: 'My Deckplate', icon: '🛶', pages: ['deckplate', 'decisions'] },
+  { id: 'details', label: 'Trip Details', icon: '🏞️', pages: ['overview', 'roster', 'route', 'reservations', 'boats', 'tents', 'map'] },
+  { id: 'itinerary', label: 'Itinerary', icon: '🧭', pages: ['pretrip', 'onriver', 'posttrip', 'itinerary'] },
+  { id: 'menu', label: 'Menu', icon: '🍳', pages: ['menu'] },
+  { id: 'gear', label: 'Gear', icon: '🎒', pages: ['gear'] },
+  { id: 'logistics', label: 'Logistics', icon: '💵', pages: ['plan', 'safety', 'debrief', 'costs', 'notes', 'report'] },
+];
+
+/** Pages that belong to a group but don't get their own subtab. */
+const HIDDEN_SUBTABS = ['decisions'];
+
+/** Day trips get their own (lighter) planner. Placeholder until it's built. */
+function FindTrips() {
+  return (
+    <div className="home">
+      <header className="hero devhero">
+        <img src={logoUrl} alt="Split Rock Outdoors" width={96} height={96} />
+        <div>
+          <h1><small className="herokick">Find Trips</small></h1>
+          <p>This pathway is currently under construction.</p>
+        </div>
+      </header>
+      <div className="row"><button onClick={() => go('')}>← Home</button></div>
+    </div>
+  );
+}
+
+function DayTripSoon() {
+  return (
+    <div className="home">
+      <header className="hero devhero">
+        <img src={logoUrl} alt="Split Rock Outdoors" width={96} height={96} />
+        <div>
+          <h1><small className="herokick">Plan a day trip</small> <span className="herotitle">Coming soon</span></h1>
+          <p>This part of the app is under development.</p>
+        </div>
+      </header>
+      <section className="card">
+        <p>Day trips will get their own plan: a lighter itinerary, little or no menu, and a shorter gear list. Until then, you can plan an overnight trip or open the example trip.</p>
+        <div className="row wrap">
+          <button className="primary" onClick={() => go('plan-trip')}>Plan an overnight trip</button>
+          <button onClick={() => go('')}>← Home</button>
+        </div>
+      </section>
+      <footer className="muted small foot">Split Rock Outdoors Trip Planner {VERSION_LABEL}</footer>
+    </div>
+  );
+}
+
+export default function App() {
+  return <><Splash /><Routes /><Review /></>;
+}
+
+function Routes() {
+  const parts = useHash();
+  if (parts[0] === 'trip' && parts[1]) {
+    return (
+      <TripProvider tripId={parts[1]}>
+        <TripShell tab={parts[2] || 'deckplate'} />
+      </TripProvider>
+    );
+  }
+  if (parts[0] === 'plan-trip') return <PlanTrip />;
+  if (parts[0] === 'day-trip') return <DayTripSoon />;
+  if (parts[0] === 'join') return <JoinTrip />;
+  if (parts[0] === 'find-trips') return <FindTrips />;
+  if (parts[0] === 'todo') return <TodoPage />;
+  if (parts[0]?.startsWith('profile')) {
+    const [id, query] = (parts[1] || '').split('?');
+    const code = new URLSearchParams(query || '').get('c') || undefined;
+    return <ProfilePage key={id || 'me'} id={id || undefined} code={code} />;
+  }
+  return <Home />;
+}
+
+function TripShell({ tab }: { tab: string }) {
+  const ctx = useTripCtx();
+  // The Levels and weather tab was removed in v0.17.1; its old links open River Details.
+  const T = TABS.find((t) => t.id === (tab === 'conditions' ? 'overview' : tab)) || TABS[1];
+  const G = GROUPS.find((g) => g.pages.includes(T.id));
+  useEffect(() => {
+    if (ctx.meta.name && ctx.meta.name !== 'Loading trip…')
+      rememberTrip({ id: ctx.tripId, name: ctx.meta.name, river: ctx.river.name, dates: ctx.meta.startDate });
+  }, [ctx.meta.name, ctx.meta.startDate, ctx.tripId, ctx.river.name]);
+  const Page = T.el;
+  return (
+    <div className={'shell tab-' + T.id}>
+      <TopBar />
+      <nav className="tabs">
+        {GROUPS.map((g) => (
+          <button key={g.id} className={g.id === G?.id ? 'active' : ''} onClick={() => go(`trip/${ctx.tripId}/${g.pages[0]}`)}>
+            <span className="ti">{g.icon}</span>
+            <span>{g.label}</span>
+          </button>
+        ))}
+      </nav>
+      {G && G.pages.filter((x) => !HIDDEN_SUBTABS.includes(x)).length > 1 && (
+        <nav className="subtabs">
+          {G.pages.filter((x) => !HIDDEN_SUBTABS.includes(x)).map((id) => { const t = TABS.find((x) => x.id === id)!; return (
+            <button key={id} className={id === T.id ? 'active' : ''} onClick={() => go(`trip/${ctx.tripId}/${id}`)}>{t.icon} {id === 'overview' ? detailsLabel(ctx.meta, ctx.river) : t.label}</button>
+          ); })}
+        </nav>
+      )}
+      <main className="page">
+        <JoinBanner />
+        <RepairNudge />
+        <MedsPrompt />
+        <FleetReminder where="trip" />
+        {!isShared && T.id === 'deckplate' && (
+          <div className="banner">
+            Demo mode: this trip is saved on this device only. Shared, live editing turns on once the database is connected.
+          </div>
+        )}
+        <Page />
+        <DailyInfo />
+        <footer className="muted small foot">Split Rock Outdoors Trip Planner {VERSION_LABEL}</footer>
+      </main>
+    </div>
+  );
+}

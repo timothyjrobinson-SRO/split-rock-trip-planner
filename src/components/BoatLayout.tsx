@@ -1,0 +1,165 @@
+import { useId, useState } from 'react';
+import { ITEMS, LAYOUTS, LOADOUTS, halfWidthAt, packZone, type BoatLoad, type ItemKind, type LayoutKind, type LoadItem } from '../data/loadout';
+
+/** Every boat is drawn on the same 600 cm wide canvas, so boats compare at the same scale. */
+const VW = 600;
+const X0 = 30;
+
+export type SeatedPaddler = { seat: 'bow' | 'stern' | 'solo'; name: string; side?: string };
+
+/**
+ * Overhead view of a boat drawn from its real length and width: stick-figure paddlers in their
+ * seats with the paddle on their side, and the load (barrels, packs, dog…) placed in each space.
+ */
+export function BoatLayout({ L, W, layout, colour, paddlers, load }: { L: number; W: number; layout: LayoutKind; colour?: string; paddlers: SeatedPaddler[]; load: BoatLoad }) {
+  const clip = useId().replace(/:/g, '');
+  const def = LAYOUTS[layout];
+  const CY = W / 2 + 52;
+  const H = W + 104;
+  const X = (f: number) => X0 + L * f;
+  const hull = layout === 'kayak'
+    ? `M${X0} ${CY} C ${X(0.25)} ${CY - W / 2}, ${X(0.75)} ${CY - W / 2}, ${X(1)} ${CY} C ${X(0.75)} ${CY + W / 2}, ${X(0.25)} ${CY + W / 2}, ${X0} ${CY} Z`
+    : `M${X0} ${CY} C ${X(0.12)} ${CY - W * 0.62}, ${X(0.88)} ${CY - W * 0.62}, ${X(1)} ${CY} C ${X(0.88)} ${CY + W * 0.62}, ${X(0.12)} ${CY + W * 0.62}, ${X0} ${CY} Z`;
+  const fill = colour || '#c9a66b';
+  // Paddle sides: use each paddler's own side; in a tandem with no preference, take the opposite of the partner.
+  const sideOf = (p?: SeatedPaddler, other?: SeatedPaddler): 1 | -1 => {
+    const s = p?.side === 'Left' ? -1 : p?.side === 'Right' ? 1 : 0;
+    if (s) return s;
+    const o = other?.side === 'Left' ? -1 : other?.side === 'Right' ? 1 : 0;
+    return o ? (-o as 1 | -1) : p?.seat === 'bow' ? 1 : -1;
+  };
+  return (
+    <svg className="boatlayout" viewBox={`0 0 ${VW} ${H}`} role="img" aria-label={`Overhead view of the boat, ${Math.round(L)} cm long and ${Math.round(W)} cm wide`}>
+      <defs><clipPath id={clip}><path d={hull} /></clipPath></defs>
+      <path d={hull} fill={fill} fillOpacity={0.28} stroke={fill} strokeWidth={2.5} />
+      <path d={hull} fill="none" stroke="#5a4a32" strokeOpacity={0.55} strokeWidth={1} />
+      {/* The spaces, then what's packed in them */}
+      <g clipPath={`url(#${clip})`}>
+        {def.zones.map((z, n) => {
+          const items = load.zones[z.id] || [];
+          const pk = packZone(z, items, L, W);
+          const hasFloat = items.some((i) => i.kind === 'float');
+          const paddles = items.filter((i) => i.kind === 'paddle').length;
+          return (
+            <g key={z.id}>
+              <rect x={X(z.from)} y={CY - W / 2} width={(z.to - z.from) * L} height={W} fill={pk.over ? '#e5484d' : '#ffffff'} fillOpacity={pk.over ? 0.18 : 0.22} stroke={pk.over ? '#c62828' : '#5a4a32'} strokeOpacity={0.5} strokeDasharray="5 4" />
+              {hasFloat && <rect x={X(z.from)} y={CY - W / 2} width={(z.to - z.from) * L} height={W} fill="#1aa0d8" fillOpacity={0.35} />}
+              {Array.from({ length: paddles }, (_, k) => <line key={k} x1={X(z.from) + 4} x2={X(z.from) + Math.min(150, (z.to - z.from) * L + 60)} y1={CY + 10 + k * 6} y2={CY + 10 + k * 6} stroke="#5a3d1a" strokeWidth={3} strokeLinecap="round" />)}
+              {pk.placed.map((p) => {
+                const it = ITEMS[p.kind];
+                const cx = p.x + p.len / 2;
+                const cy = CY + p.y + p.wid / 2;
+                return (
+                  <g key={p.i}>
+                    {it.shape === 'circle' && <circle cx={cx} cy={cy} r={p.len / 2 - 1} fill="#2f6fb3" fillOpacity={0.85} stroke="#0a0f5c" />}
+                    {it.shape === 'rect' && <rect x={p.x + 1} y={cy - p.wid / 2 + 1} width={p.len - 2} height={p.wid - 2} rx={6} fill={p.kind === 'foodpack' ? '#3f8f4a' : '#e8792b'} fillOpacity={0.85} stroke="#5a3d1a" />}
+                    {it.shape === 'oval' && <ellipse cx={cx} cy={cy} rx={p.len / 2 - 1} ry={p.wid / 2 - 1} fill={p.kind === 'dog' ? '#9b7b4a' : '#ea2088'} fillOpacity={0.8} stroke="#3d2a12" />}
+                    <text x={cx} y={cy + (p.label ? 12 : 6)} fontSize={16} textAnchor="middle">{it.icon}</text>
+                    {p.label && <text x={cx} y={cy - 3} fontSize={9.5} textAnchor="middle" fill="#fff" fontWeight={700}>{p.label}</text>}
+                  </g>
+                );
+              })}
+              <text x={X((z.from + z.to) / 2)} y={CY + W * 0.36} fontSize={10} textAnchor="middle" fill="#5a4a32" fontWeight={700}>{n + 1}</text>
+            </g>
+          );
+        })}
+      </g>
+      {/* Seats, yoke and thwarts */}
+      {def.stations.map((st) => {
+        const hw = halfWidthAt(W, st.at);
+        return st.kind === 'seat'
+          ? <rect key={st.label} x={X(st.at) - 8} y={CY - hw * 0.82} width={16} height={hw * 1.64} rx={3} fill="#c9a66b" stroke="#8a6a3d" />
+          : <line key={st.label} x1={X(st.at)} x2={X(st.at)} y1={CY - hw * 0.96} y2={CY + hw * 0.96} stroke="#8a6a3d" strokeWidth={st.kind === 'yoke' ? 5 : 3} />;
+      })}
+      {/* Paddlers */}
+      {def.stations.filter((st) => st.seat).map((st) => {
+        const p = paddlers.find((x) => x.seat === st.seat) || (st.seat === 'solo' ? paddlers[0] : undefined);
+        const other = paddlers.find((x) => x !== p);
+        const sx = X(st.at);
+        const hw = halfWidthAt(W, st.at);
+        if (!p) return <text key={st.label} x={sx} y={CY - hw - 10} fontSize={11} textAnchor="middle" fill="#8a8a8a">Open seat</text>;
+        const sd = sideOf(p, other);
+        const grip = { x: sx + 20, y: CY - sd * 10 };
+        const blade = { x: sx + 34, y: CY + sd * (hw + 26) };
+        const low = { x: grip.x + (blade.x - grip.x) * 0.55, y: grip.y + (blade.y - grip.y) * 0.55 };
+        return (
+          <g key={st.label} className="paddler">
+            <line x1={sx} y1={CY - 17} x2={grip.x} y2={grip.y} stroke="#0a0f5c" strokeWidth={4} strokeLinecap="round" />
+            <line x1={sx} y1={CY + 17} x2={low.x} y2={low.y} stroke="#0a0f5c" strokeWidth={4} strokeLinecap="round" />
+            <line x1={grip.x} y1={grip.y} x2={blade.x} y2={blade.y} stroke="#5a3d1a" strokeWidth={3.5} strokeLinecap="round" />
+            <ellipse cx={blade.x} cy={blade.y} rx={15} ry={5.5} fill="#e9c53a" stroke="#5a3d1a" />
+            <ellipse cx={sx} cy={CY} rx={10} ry={21} fill="#ea2088" stroke="#0a0f5c" strokeWidth={1.5} />
+            <circle cx={sx + 4} cy={CY} r={9} fill="#f2c9a0" stroke="#0a0f5c" strokeWidth={1.5} />
+            <text x={sx} y={sd === 1 ? CY - hw - 10 : CY + hw + 20} fontSize={13} textAnchor="middle" fill="#0a0f5c" fontWeight={700}>{p.name}</text>
+            <text x={sx} y={sd === 1 ? CY - hw - 24 : CY + hw + 33} fontSize={9.5} textAnchor="middle" fill="#5a4a32">{st.seat === 'solo' ? 'solo' : st.seat}{p.side === 'Left' || p.side === 'Right' ? `, paddles ${p.side.toLowerCase()}` : ''}</text>
+          </g>
+        );
+      })}
+      <text x={X(1) + 6} y={CY + 4} fontSize={11} fill="#5a4a32">BOW ▸</text>
+      {/* Scale bar: 1 metre */}
+      <g fontSize={9.5} fill="#5a4a32">
+        <line x1={X0} x2={X0 + 100} y1={H - 6} y2={H - 6} stroke="#5a4a32" strokeWidth={2} />
+        <line x1={X0} x2={X0} y1={H - 10} y2={H - 2} stroke="#5a4a32" /><line x1={X0 + 100} x2={X0 + 100} y1={H - 10} y2={H - 2} stroke="#5a4a32" />
+        <text x={X0 + 106} y={H - 3}>1 m · {Math.round(L)} × {Math.round(W)} cm</text>
+      </g>
+    </svg>
+  );
+}
+
+/** Lay out the rest of the boat's space: start from a load-out model, then add or remove items in each space. */
+export function LoadEditor({ L, W, layout, load, onChange, dogNames }: { L: number; W: number; layout: LayoutKind; load: BoatLoad; onChange: (l: BoatLoad) => void; dogNames: string[] }) {
+  const def = LAYOUTS[layout];
+  const [adding, setAdding] = useState<Record<string, ItemKind | ''>>({});
+  const models = LOADOUTS.filter((m) => m.layout === layout);
+  const set = (zone: string, items: LoadItem[]) => onChange({ ...load, layout, zones: { ...load.zones, [zone]: items } });
+  const used = new Set(Object.values(load.zones).flat().filter((i) => i.kind === 'dog').map((i) => i.label));
+  const add = (zone: string, kind: ItemKind) => {
+    const label = kind === 'dog' ? dogNames.find((n) => !used.has(n)) : undefined;
+    set(zone, [...(load.zones[zone] || []), { kind, ...(label ? { label } : {}) }]);
+  };
+  const tpl = LOADOUTS.find((m) => m.id === load.template);
+  return (
+    <div className="loadedit">
+      <div className="row wrap">
+        <label className="small">Start from a load-out model{' '}
+          <select value={load.template || ''} onChange={(e) => {
+            const m = LOADOUTS.find((x) => x.id === e.target.value);
+            if (!m) return onChange({ layout, zones: {}, template: '' });
+            const seen = new Set<string>();
+            onChange({ layout, template: m.id, zones: Object.fromEntries(Object.entries(m.zones).map(([z, ks]) => [z, ks.map((kind) => { const label = kind === 'dog' ? dogNames.find((n) => !seen.has(n)) : undefined; if (label) seen.add(label); return { kind, ...(label ? { label } : {}) }; })])) });
+          }}>
+            <option value="">Empty boat</option>
+            {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </select>
+        </label>
+      </div>
+      {tpl && <p className="muted small">{tpl.note}</p>}
+      <ol className="zones">
+        {def.zones.map((z) => {
+          const items = load.zones[z.id] || [];
+          const pk = packZone(z, items, L, W);
+          return (
+            <li key={z.id} className={pk.over ? 'over' : ''}>
+              <div className="row spread wrap">
+                <strong>{z.label}</strong>
+                <span className="muted small">{Math.round(pk.length)} cm long{pk.used ? `, ${Math.round(pk.used)} cm used` : ''}{pk.over ? '' : ''}</span>
+              </div>
+              {pk.over > 0 && <div className="warn small">Doesn't fit: about {Math.round(pk.over)} cm too long. Move something to another space.</div>}
+              <div className="chips">
+                {items.map((it, i) => (
+                  <span key={i} className="chip on">{ITEMS[it.kind].icon} {it.label || ITEMS[it.kind].label}
+                    <button className="ghost small" aria-label="Remove" onClick={() => set(z.id, items.filter((_, k) => k !== i))}>✕</button>
+                  </span>
+                ))}
+                <select className="addsel" value={adding[z.id] || ''} onChange={(e) => { const k = e.target.value as ItemKind; if (k) add(z.id, k); setAdding({ ...adding, [z.id]: '' }); }}>
+                  <option value="">+ Add…</option>
+                  {(Object.keys(ITEMS) as ItemKind[]).map((k) => <option key={k} value={k}>{ITEMS[k].icon} {ITEMS[k].label}</option>)}
+                </select>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}

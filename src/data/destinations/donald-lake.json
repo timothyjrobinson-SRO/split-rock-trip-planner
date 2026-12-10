@@ -1,0 +1,3446 @@
+{
+ "schemaVersion": 1,
+ "id": "donald-lake",
+ "name": "Donald Lake",
+ "kind": "lake-route",
+ "paddling": [
+  "flatwater"
+ ],
+ "region": "Chiniguchi Waterway Provincial Park, southern Temagami, Ontario",
+ "province": "ON",
+ "summary": "A backcountry oasis with cliffs, islands and solitude, reached by hard routes from Kukagami or Maskinonge Lake. Not Algonquin: portages are often unmarked and full of blowdown, and the big lakes get dangerous in wind.",
+ "skill": "Intermediate tripping (rough portages, big lakes)",
+ "season": "Spring (high water); some spots impassable in summer",
+ "links": {
+  "splitRock": "https://www.splitrockoutdoors.ca/routes/donald-lake",
+  "handbook": "https://www.splitrockoutdoors.ca/handbook",
+  "splitRockMaps": [
+   "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+  ]
+ },
+ "booking": {
+  "model": "none",
+  "notes": "Non-operating park, no permits at time of writing. Kukagami Lake and Carafel Creek are Crown land."
+ },
+ "weatherPoint": [
+  46.723,
+  -80.515
+ ],
+ "accessPoints": [
+  {
+   "id": "sportsmans",
+   "name": "Sportsman's Lodge (Kukagami Lake)",
+   "kind": "both",
+   "parking": {
+    "paid": true,
+    "rule": "About $10 to $15 per vehicle per day."
+   },
+   "pos": [
+    46.723839,
+    -80.577995
+   ],
+   "mapUrl": "https://maps.app.goo.gl/Z4mCWa6Dhmgi9mpN7",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/donald-lake"
+   },
+   "verified": false
+  },
+  {
+   "id": "jonas",
+   "name": "Jona's Camp (Maskinonge Lake)",
+   "kind": "both",
+   "parking": {
+    "paid": true,
+    "rule": "About $10 to $15 per vehicle per day."
+   },
+   "pos": [
+    46.7223,
+    -80.452749
+   ],
+   "mapUrl": "https://maps.app.goo.gl/aFy9va6XWmkv6bG46",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/donald-lake"
+   },
+   "verified": false
+  }
+ ],
+ "routes": [
+  {
+   "id": "donald-loop",
+   "name": "Donald Lake loop",
+   "putIn": "sportsmans",
+   "takeOut": "sportsmans",
+   "loop": true,
+   "nights": {
+    "min": 2,
+    "max": 5
+   },
+   "typical": true,
+   "portages": "9 to 16 portages, longest 1 km. Several on Donald Creek choked with log jams.",
+   "summary": "Distances deceive: Donald to Maskinonge via Kukagami is 17 km but took 8 hours."
+  }
+ ],
+ "features": [
+  {
+   "id": "access-1",
+   "type": "access",
+   "name": "Launch",
+   "pos": [
+    46.7235,
+    -80.57746
+   ],
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-1",
+   "type": "segment",
+   "name": "760m",
+   "km": 0.74,
+   "line": [
+    [
+     46.7235,
+     -80.57746
+    ],
+    [
+     46.72342,
+     -80.57526
+    ],
+    [
+     46.72294,
+     -80.57272
+    ],
+    [
+     46.72256,
+     -80.57178
+    ],
+    [
+     46.72113,
+     -80.57005
+    ],
+    [
+     46.72088,
+     -80.56918
+    ]
+   ],
+   "statedKm": 0.76,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-1",
+   "type": "portage",
+   "name": "Portage 20m",
+   "km": 0.02,
+   "line": [
+    [
+     46.72088,
+     -80.56918
+    ],
+    [
+     46.72095,
+     -80.56896
+    ]
+   ],
+   "lengthM": 20,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-2",
+   "type": "segment",
+   "name": "5km",
+   "km": 4.99,
+   "line": [
+    [
+     46.72095,
+     -80.56896
+    ],
+    [
+     46.7212,
+     -80.56768
+    ],
+    [
+     46.72373,
+     -80.5631
+    ],
+    [
+     46.72617,
+     -80.56053
+    ],
+    [
+     46.72885,
+     -80.55817
+    ],
+    [
+     46.72867,
+     -80.55475
+    ],
+    [
+     46.72807,
+     -80.55047
+    ],
+    [
+     46.72835,
+     -80.54712
+    ],
+    [
+     46.73026,
+     -80.54651
+    ],
+    [
+     46.73045,
+     -80.54473
+    ],
+    [
+     46.73262,
+     -80.54265
+    ],
+    [
+     46.73489,
+     -80.54111
+    ],
+    [
+     46.73939,
+     -80.5412
+    ],
+    [
+     46.74681,
+     -80.54306
+    ],
+    [
+     46.75043,
+     -80.5443
+    ],
+    [
+     46.75229,
+     -80.54281
+    ]
+   ],
+   "statedKm": 5.0,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-2",
+   "type": "portage",
+   "name": "Portage 318m",
+   "km": 0.32,
+   "line": [
+    [
+     46.75417,
+     -80.54034
+    ],
+    [
+     46.754,
+     -80.54113
+    ],
+    [
+     46.75358,
+     -80.54201
+    ],
+    [
+     46.75259,
+     -80.54291
+    ],
+    [
+     46.75229,
+     -80.54281
+    ]
+   ],
+   "lengthM": 318,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-3",
+   "type": "segment",
+   "name": "2.2km",
+   "km": 2.17,
+   "line": [
+    [
+     46.76483,
+     -80.51887
+    ],
+    [
+     46.76445,
+     -80.51934
+    ],
+    [
+     46.76315,
+     -80.51991
+    ],
+    [
+     46.76179,
+     -80.52149
+    ],
+    [
+     46.76077,
+     -80.5234
+    ],
+    [
+     46.75755,
+     -80.52814
+    ],
+    [
+     46.75425,
+     -80.53456
+    ],
+    [
+     46.75414,
+     -80.53722
+    ],
+    [
+     46.75459,
+     -80.53852
+    ],
+    [
+     46.75417,
+     -80.54034
+    ]
+   ],
+   "statedKm": 2.2,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-3",
+   "type": "portage",
+   "name": "Portage 956m",
+   "km": 0.95,
+   "line": [
+    [
+     46.77025,
+     -80.51031
+    ],
+    [
+     46.77006,
+     -80.51177
+    ],
+    [
+     46.76984,
+     -80.51226
+    ],
+    [
+     46.76912,
+     -80.51268
+    ],
+    [
+     46.76745,
+     -80.51606
+    ],
+    [
+     46.76643,
+     -80.51696
+    ],
+    [
+     46.76556,
+     -80.51815
+    ],
+    [
+     46.76508,
+     -80.51836
+    ],
+    [
+     46.76483,
+     -80.51887
+    ]
+   ],
+   "lengthM": 956,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-4",
+   "type": "segment",
+   "name": "2.6km",
+   "km": 2.6,
+   "line": [
+    [
+     46.79191,
+     -80.50739
+    ],
+    [
+     46.78913,
+     -80.50605
+    ],
+    [
+     46.78486,
+     -80.50469
+    ],
+    [
+     46.78216,
+     -80.50414
+    ],
+    [
+     46.77865,
+     -80.50428
+    ],
+    [
+     46.77714,
+     -80.50479
+    ],
+    [
+     46.7741,
+     -80.50665
+    ],
+    [
+     46.77125,
+     -80.50791
+    ],
+    [
+     46.77068,
+     -80.5087
+    ],
+    [
+     46.77025,
+     -80.51031
+    ]
+   ],
+   "statedKm": 2.6,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-1",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    46.79196,
+    -80.5075
+   ],
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-5",
+   "type": "segment",
+   "name": "4.2km",
+   "km": 4.13,
+   "line": [
+    [
+     46.79191,
+     -80.50739
+    ],
+    [
+     46.79164,
+     -80.50743
+    ],
+    [
+     46.79176,
+     -80.50803
+    ],
+    [
+     46.79581,
+     -80.50869
+    ],
+    [
+     46.79844,
+     -80.51058
+    ],
+    [
+     46.79903,
+     -80.51085
+    ],
+    [
+     46.79976,
+     -80.51068
+    ],
+    [
+     46.80175,
+     -80.51199
+    ],
+    [
+     46.80432,
+     -80.51322
+    ],
+    [
+     46.80538,
+     -80.51313
+    ],
+    [
+     46.80805,
+     -80.51249
+    ],
+    [
+     46.81158,
+     -80.51081
+    ],
+    [
+     46.81412,
+     -80.50991
+    ],
+    [
+     46.81458,
+     -80.50955
+    ],
+    [
+     46.81609,
+     -80.50761
+    ],
+    [
+     46.82083,
+     -80.50263
+    ],
+    [
+     46.82238,
+     -80.50041
+    ],
+    [
+     46.8248,
+     -80.49951
+    ]
+   ],
+   "statedKm": 4.2,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-4",
+   "type": "portage",
+   "name": "Portage 124m",
+   "km": 0.12,
+   "line": [
+    [
+     46.8248,
+     -80.49951
+    ],
+    [
+     46.82528,
+     -80.49889
+    ],
+    [
+     46.8257,
+     -80.49875
+    ]
+   ],
+   "lengthM": 124,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-6",
+   "type": "segment",
+   "name": "1km",
+   "km": 1.12,
+   "line": [
+    [
+     46.8257,
+     -80.49877
+    ],
+    [
+     46.82587,
+     -80.49865
+    ],
+    [
+     46.82739,
+     -80.50078
+    ],
+    [
+     46.82856,
+     -80.50201
+    ],
+    [
+     46.83201,
+     -80.50506
+    ],
+    [
+     46.83263,
+     -80.50721
+    ],
+    [
+     46.83266,
+     -80.50825
+    ]
+   ],
+   "statedKm": 1.0,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-5",
+   "type": "portage",
+   "name": "Portage 123m",
+   "km": 0.12,
+   "line": [
+    [
+     46.83266,
+     -80.50825
+    ],
+    [
+     46.83271,
+     -80.50843
+    ],
+    [
+     46.83363,
+     -80.50845
+    ]
+   ],
+   "lengthM": 123,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-7",
+   "type": "segment",
+   "name": "569m",
+   "km": 0.57,
+   "line": [
+    [
+     46.83363,
+     -80.50845
+    ],
+    [
+     46.83454,
+     -80.5085
+    ],
+    [
+     46.83497,
+     -80.5097
+    ],
+    [
+     46.83493,
+     -80.51448
+    ]
+   ],
+   "statedKm": 0.57,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-6",
+   "type": "portage",
+   "name": "Portage 293m",
+   "km": 0.29,
+   "line": [
+    [
+     46.83493,
+     -80.51448
+    ],
+    [
+     46.8355,
+     -80.51578
+    ],
+    [
+     46.83668,
+     -80.51708
+    ]
+   ],
+   "lengthM": 293,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-8",
+   "type": "segment",
+   "name": "8km",
+   "km": 7.94,
+   "line": [
+    [
+     46.83668,
+     -80.51708
+    ],
+    [
+     46.83734,
+     -80.51929
+    ],
+    [
+     46.83773,
+     -80.52223
+    ],
+    [
+     46.83862,
+     -80.52589
+    ],
+    [
+     46.83926,
+     -80.53073
+    ],
+    [
+     46.83948,
+     -80.53846
+    ],
+    [
+     46.84233,
+     -80.54888
+    ],
+    [
+     46.84132,
+     -80.55389
+    ],
+    [
+     46.83831,
+     -80.55976
+    ],
+    [
+     46.83539,
+     -80.56211
+    ],
+    [
+     46.82559,
+     -80.56927
+    ],
+    [
+     46.8209,
+     -80.5754
+    ],
+    [
+     46.81449,
+     -80.57974
+    ],
+    [
+     46.80252,
+     -80.5804
+    ],
+    [
+     46.80219,
+     -80.58089
+    ]
+   ],
+   "statedKm": 8.0,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-2",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    46.80197,
+    -80.5811
+   ],
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "poi-1",
+   "type": "poi",
+   "name": "Pictographs",
+   "pos": [
+    46.79991,
+    -80.58458
+   ],
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-9",
+   "type": "segment",
+   "name": "2km",
+   "km": 2.14,
+   "line": [
+    [
+     46.80224,
+     -80.58084
+    ],
+    [
+     46.80258,
+     -80.58071
+    ],
+    [
+     46.80262,
+     -80.58129
+    ],
+    [
+     46.7999,
+     -80.58454
+    ],
+    [
+     46.79478,
+     -80.58702
+    ],
+    [
+     46.79107,
+     -80.58786
+    ],
+    [
+     46.78987,
+     -80.5885
+    ],
+    [
+     46.78878,
+     -80.58845
+    ],
+    [
+     46.78548,
+     -80.58709
+    ]
+   ],
+   "statedKm": 2.0,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-7",
+   "type": "portage",
+   "name": "Portage 1000m",
+   "km": 1.06,
+   "line": [
+    [
+     46.78548,
+     -80.58709
+    ],
+    [
+     46.78362,
+     -80.58595
+    ],
+    [
+     46.78356,
+     -80.58562
+    ],
+    [
+     46.78319,
+     -80.58522
+    ],
+    [
+     46.78216,
+     -80.58462
+    ],
+    [
+     46.78142,
+     -80.58341
+    ],
+    [
+     46.78113,
+     -80.58279
+    ],
+    [
+     46.78123,
+     -80.58263
+    ],
+    [
+     46.7794,
+     -80.58172
+    ],
+    [
+     46.77892,
+     -80.58065
+    ],
+    [
+     46.77894,
+     -80.57954
+    ],
+    [
+     46.77869,
+     -80.57944
+    ]
+   ],
+   "lengthM": 1000,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "poi-2",
+   "type": "poi",
+   "name": "Old Logging Road",
+   "pos": [
+    46.78053,
+    -80.58237
+   ],
+   "description": "Possible evac route to Kukagami Heli-pad",
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-10",
+   "type": "segment",
+   "name": "1.6km",
+   "km": 1.59,
+   "line": [
+    [
+     46.7787,
+     -80.57945
+    ],
+    [
+     46.77756,
+     -80.57686
+    ],
+    [
+     46.77742,
+     -80.57383
+    ],
+    [
+     46.77696,
+     -80.56946
+    ],
+    [
+     46.77588,
+     -80.56562
+    ],
+    [
+     46.77647,
+     -80.56206
+    ],
+    [
+     46.77725,
+     -80.56062
+    ],
+    [
+     46.77772,
+     -80.56041
+    ]
+   ],
+   "statedKm": 1.6,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-8",
+   "type": "portage",
+   "name": "Portage 217m",
+   "km": 0.22,
+   "line": [
+    [
+     46.77772,
+     -80.56041
+    ],
+    [
+     46.77833,
+     -80.56107
+    ],
+    [
+     46.77857,
+     -80.56081
+    ],
+    [
+     46.7794,
+     -80.5607
+    ]
+   ],
+   "lengthM": 217,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-11",
+   "type": "segment",
+   "name": "340m",
+   "km": 0.34,
+   "line": [
+    [
+     46.7794,
+     -80.5607
+    ],
+    [
+     46.77951,
+     -80.56052
+    ],
+    [
+     46.77949,
+     -80.55984
+    ],
+    [
+     46.77909,
+     -80.55822
+    ],
+    [
+     46.7788,
+     -80.55768
+    ],
+    [
+     46.77843,
+     -80.55746
+    ],
+    [
+     46.77809,
+     -80.55752
+    ]
+   ],
+   "statedKm": 0.34,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-3",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    46.77806,
+    -80.55754
+   ],
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-12",
+   "type": "segment",
+   "name": "6.8km",
+   "km": 6.77,
+   "line": [
+    [
+     46.77809,
+     -80.55752
+    ],
+    [
+     46.77786,
+     -80.55728
+    ],
+    [
+     46.77668,
+     -80.55724
+    ],
+    [
+     46.77484,
+     -80.55761
+    ],
+    [
+     46.7728,
+     -80.55757
+    ],
+    [
+     46.7693,
+     -80.5581
+    ],
+    [
+     46.76385,
+     -80.55647
+    ],
+    [
+     46.76094,
+     -80.55428
+    ],
+    [
+     46.76013,
+     -80.55447
+    ],
+    [
+     46.75908,
+     -80.55514
+    ],
+    [
+     46.75717,
+     -80.55534
+    ],
+    [
+     46.75535,
+     -80.55512
+    ],
+    [
+     46.7528,
+     -80.55323
+    ],
+    [
+     46.75211,
+     -80.55319
+    ],
+    [
+     46.748,
+     -80.55364
+    ],
+    [
+     46.73949,
+     -80.55523
+    ],
+    [
+     46.73767,
+     -80.556
+    ],
+    [
+     46.73624,
+     -80.55793
+    ],
+    [
+     46.73474,
+     -80.55928
+    ],
+    [
+     46.73281,
+     -80.56205
+    ],
+    [
+     46.72952,
+     -80.56458
+    ],
+    [
+     46.72809,
+     -80.56563
+    ],
+    [
+     46.72299,
+     -80.56761
+    ],
+    [
+     46.72095,
+     -80.56896
+    ]
+   ],
+   "statedKm": 6.8,
+   "group": "Route 1",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-2",
+   "type": "access",
+   "name": "Launch",
+   "pos": [
+    46.7224,
+    -80.45069
+   ],
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-13",
+   "type": "segment",
+   "name": "1.2km",
+   "km": 1.17,
+   "line": [
+    [
+     46.72247,
+     -80.45061
+    ],
+    [
+     46.72232,
+     -80.45019
+    ],
+    [
+     46.72254,
+     -80.44881
+    ],
+    [
+     46.72345,
+     -80.44679
+    ],
+    [
+     46.7251,
+     -80.44565
+    ],
+    [
+     46.72679,
+     -80.4455
+    ],
+    [
+     46.73077,
+     -80.44659
+    ]
+   ],
+   "statedKm": 1.2,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-14",
+   "type": "segment",
+   "name": "3.7km",
+   "km": 3.69,
+   "line": [
+    [
+     46.73077,
+     -80.44659
+    ],
+    [
+     46.73643,
+     -80.44535
+    ],
+    [
+     46.73849,
+     -80.44462
+    ],
+    [
+     46.74214,
+     -80.44411
+    ],
+    [
+     46.74901,
+     -80.44372
+    ],
+    [
+     46.75853,
+     -80.44449
+    ],
+    [
+     46.76341,
+     -80.44179
+    ]
+   ],
+   "statedKm": 3.7,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "poi-3",
+   "type": "poi",
+   "name": "Beach",
+   "pos": [
+    46.75854,
+    -80.44459
+   ],
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-4",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    46.76163,
+    -80.44224
+   ],
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-5",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    46.76358,
+    -80.44139
+   ],
+   "description": "Well used",
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-6",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    46.76323,
+    -80.44714
+   ],
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "falls-1",
+   "type": "falls",
+   "name": "Falls",
+   "pos": [
+    46.80193,
+    -80.45864
+   ],
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-15",
+   "type": "segment",
+   "name": "5.2km",
+   "km": 5.22,
+   "line": [
+    [
+     46.76341,
+     -80.44179
+    ],
+    [
+     46.76331,
+     -80.44099
+    ],
+    [
+     46.7635,
+     -80.44059
+    ],
+    [
+     46.76566,
+     -80.4411
+    ],
+    [
+     46.7696,
+     -80.44518
+    ],
+    [
+     46.77213,
+     -80.446
+    ],
+    [
+     46.77363,
+     -80.44685
+    ],
+    [
+     46.77598,
+     -80.44565
+    ],
+    [
+     46.783,
+     -80.44402
+    ],
+    [
+     46.78459,
+     -80.44454
+    ],
+    [
+     46.7863,
+     -80.44681
+    ],
+    [
+     46.79014,
+     -80.44837
+    ],
+    [
+     46.79228,
+     -80.44882
+    ],
+    [
+     46.79491,
+     -80.44814
+    ],
+    [
+     46.79602,
+     -80.44857
+    ],
+    [
+     46.79713,
+     -80.44833
+    ],
+    [
+     46.79953,
+     -80.44975
+    ],
+    [
+     46.80107,
+     -80.45146
+    ],
+    [
+     46.80283,
+     -80.45756
+    ],
+    [
+     46.80263,
+     -80.45818
+    ],
+    [
+     46.80201,
+     -80.45849
+    ]
+   ],
+   "statedKm": 5.2,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-9",
+   "type": "portage",
+   "name": "Portage 167m",
+   "km": 0.17,
+   "line": [
+    [
+     46.80201,
+     -80.45849
+    ],
+    [
+     46.80115,
+     -80.45826
+    ],
+    [
+     46.80069,
+     -80.45847
+    ]
+   ],
+   "lengthM": 167,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-16",
+   "type": "segment",
+   "name": "151m",
+   "km": 0.16,
+   "line": [
+    [
+     46.80069,
+     -80.45847
+    ],
+    [
+     46.80053,
+     -80.45869
+    ],
+    [
+     46.7994,
+     -80.45916
+    ]
+   ],
+   "statedKm": 0.15,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-10",
+   "type": "portage",
+   "name": "Portage 355m",
+   "km": 0.35,
+   "line": [
+    [
+     46.7994,
+     -80.45916
+    ],
+    [
+     46.79811,
+     -80.46053
+    ],
+    [
+     46.79794,
+     -80.46091
+    ],
+    [
+     46.79691,
+     -80.46131
+    ],
+    [
+     46.79699,
+     -80.46138
+    ]
+   ],
+   "lengthM": 355,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-17",
+   "type": "segment",
+   "name": "823m",
+   "km": 0.82,
+   "line": [
+    [
+     46.79699,
+     -80.46138
+    ],
+    [
+     46.79683,
+     -80.46179
+    ],
+    [
+     46.79635,
+     -80.46216
+    ],
+    [
+     46.79532,
+     -80.46398
+    ],
+    [
+     46.79451,
+     -80.46487
+    ],
+    [
+     46.79286,
+     -80.46597
+    ],
+    [
+     46.79196,
+     -80.46683
+    ],
+    [
+     46.79147,
+     -80.46795
+    ]
+   ],
+   "statedKm": 0.82,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-11",
+   "type": "portage",
+   "name": "Portage 46m",
+   "km": 0.05,
+   "line": [
+    [
+     46.79147,
+     -80.46795
+    ],
+    [
+     46.79124,
+     -80.4684
+    ]
+   ],
+   "lengthM": 46,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-18",
+   "type": "segment",
+   "name": "404m",
+   "km": 0.4,
+   "line": [
+    [
+     46.79124,
+     -80.4684
+    ],
+    [
+     46.79106,
+     -80.46895
+    ],
+    [
+     46.79119,
+     -80.4696
+    ],
+    [
+     46.79296,
+     -80.47216
+    ],
+    [
+     46.79301,
+     -80.47246
+    ]
+   ],
+   "statedKm": 0.4,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-12",
+   "type": "portage",
+   "name": "Portage 75m",
+   "km": 0.07,
+   "line": [
+    [
+     46.79301,
+     -80.47246
+    ],
+    [
+     46.79328,
+     -80.47322
+    ]
+   ],
+   "lengthM": 75,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-19",
+   "type": "segment",
+   "name": "1.5km",
+   "km": 1.49,
+   "line": [
+    [
+     46.79328,
+     -80.47322
+    ],
+    [
+     46.79351,
+     -80.47376
+    ],
+    [
+     46.79326,
+     -80.48089
+    ],
+    [
+     46.79303,
+     -80.48371
+    ],
+    [
+     46.79271,
+     -80.48524
+    ],
+    [
+     46.79174,
+     -80.48627
+    ],
+    [
+     46.79143,
+     -80.48687
+    ],
+    [
+     46.78981,
+     -80.48743
+    ],
+    [
+     46.78905,
+     -80.4879
+    ],
+    [
+     46.78857,
+     -80.48883
+    ]
+   ],
+   "statedKm": 1.5,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-13",
+   "type": "portage",
+   "name": "Portage 60m",
+   "km": 0.06,
+   "line": [
+    [
+     46.78857,
+     -80.48883
+    ],
+    [
+     46.78834,
+     -80.48927
+    ]
+   ],
+   "lengthM": 60,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-20",
+   "type": "segment",
+   "name": "78m",
+   "km": 0.08,
+   "line": [
+    [
+     46.78834,
+     -80.48927
+    ],
+    [
+     46.78774,
+     -80.48974
+    ]
+   ],
+   "statedKm": 0.08,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-14",
+   "type": "portage",
+   "name": "Liftover",
+   "km": 0.0,
+   "line": [
+    [
+     46.78774,
+     -80.48974
+    ],
+    [
+     46.78771,
+     -80.48978
+    ]
+   ],
+   "lengthM": 0,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-21",
+   "type": "segment",
+   "name": "598m",
+   "km": 0.6,
+   "line": [
+    [
+     46.78771,
+     -80.48978
+    ],
+    [
+     46.78741,
+     -80.49041
+    ],
+    [
+     46.78788,
+     -80.49156
+    ],
+    [
+     46.78768,
+     -80.49225
+    ],
+    [
+     46.78604,
+     -80.49383
+    ],
+    [
+     46.7856,
+     -80.49438
+    ],
+    [
+     46.78522,
+     -80.49536
+    ]
+   ],
+   "statedKm": 0.6,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-15",
+   "type": "portage",
+   "name": "Portage 38m",
+   "km": 0.04,
+   "line": [
+    [
+     46.78522,
+     -80.49536
+    ],
+    [
+     46.78538,
+     -80.49574
+    ]
+   ],
+   "lengthM": 38,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-22",
+   "type": "segment",
+   "name": "1.2km",
+   "km": 1.19,
+   "line": [
+    [
+     46.78538,
+     -80.49574
+    ],
+    [
+     46.78682,
+     -80.50147
+    ],
+    [
+     46.78907,
+     -80.50458
+    ],
+    [
+     46.79191,
+     -80.50739
+    ]
+   ],
+   "statedKm": 1.2,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-23",
+   "type": "segment",
+   "name": "2.8km",
+   "km": 2.81,
+   "line": [
+    [
+     46.75229,
+     -80.54281
+    ],
+    [
+     46.75024,
+     -80.54387
+    ],
+    [
+     46.7491,
+     -80.54346
+    ],
+    [
+     46.74806,
+     -80.54129
+    ],
+    [
+     46.74578,
+     -80.53554
+    ],
+    [
+     46.74467,
+     -80.53013
+    ],
+    [
+     46.74471,
+     -80.52654
+    ],
+    [
+     46.74382,
+     -80.52187
+    ],
+    [
+     46.74308,
+     -80.51516
+    ],
+    [
+     46.74272,
+     -80.51428
+    ],
+    [
+     46.74221,
+     -80.51408
+    ]
+   ],
+   "statedKm": 2.8,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-16",
+   "type": "portage",
+   "name": "Portage 160m",
+   "km": 0.16,
+   "line": [
+    [
+     46.74221,
+     -80.51408
+    ],
+    [
+     46.74175,
+     -80.5138
+    ],
+    [
+     46.74132,
+     -80.51277
+    ]
+   ],
+   "lengthM": 160,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-7",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    46.74177,
+    -80.51327
+   ],
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "falls-2",
+   "type": "falls",
+   "name": "Falls",
+   "pos": [
+    46.74157,
+    -80.5127
+   ],
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-24",
+   "type": "segment",
+   "name": "110m",
+   "km": 0.8,
+   "line": [
+    [
+     46.74132,
+     -80.51277
+    ],
+    [
+     46.74069,
+     -80.51168
+    ],
+    [
+     46.74043,
+     -80.51197
+    ],
+    [
+     46.74024,
+     -80.51166
+    ],
+    [
+     46.74043,
+     -80.51004
+    ],
+    [
+     46.74107,
+     -80.50875
+    ],
+    [
+     46.7414,
+     -80.50735
+    ],
+    [
+     46.74144,
+     -80.50553
+    ],
+    [
+     46.74129,
+     -80.50465
+    ],
+    [
+     46.74105,
+     -80.50419
+    ]
+   ],
+   "statedKm": 0.11,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-17",
+   "type": "portage",
+   "name": "Portage 80m",
+   "km": 0.08,
+   "line": [
+    [
+     46.74069,
+     -80.51168
+    ],
+    [
+     46.7403,
+     -80.51078
+    ]
+   ],
+   "lengthM": 80,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-1",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    46.7404,
+    -80.51194
+   ],
+   "unnamed": true,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-25",
+   "type": "segment",
+   "name": "146m",
+   "km": 0.15,
+   "line": [
+    [
+     46.74069,
+     -80.51168
+    ],
+    [
+     46.74054,
+     -80.51195
+    ],
+    [
+     46.74024,
+     -80.51189
+    ],
+    [
+     46.7403,
+     -80.51078
+    ]
+   ],
+   "statedKm": 0.15,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-2",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    46.74025,
+    -80.51085
+   ],
+   "unnamed": true,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-26",
+   "type": "segment",
+   "name": "545m",
+   "km": 0.54,
+   "line": [
+    [
+     46.7403,
+     -80.51078
+    ],
+    [
+     46.74035,
+     -80.50996
+    ],
+    [
+     46.74123,
+     -80.50739
+    ],
+    [
+     46.74136,
+     -80.50464
+    ],
+    [
+     46.74105,
+     -80.50419
+    ]
+   ],
+   "statedKm": 0.55,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-18",
+   "type": "portage",
+   "name": "Portage 87m",
+   "km": 0.09,
+   "line": [
+    [
+     46.74105,
+     -80.50419
+    ],
+    [
+     46.74063,
+     -80.50382
+    ],
+    [
+     46.74055,
+     -80.50348
+    ]
+   ],
+   "lengthM": 87,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "falls-3",
+   "type": "falls",
+   "name": "Falls",
+   "pos": [
+    46.74082,
+    -80.50351
+   ],
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-27",
+   "type": "segment",
+   "name": "518m",
+   "km": 0.52,
+   "line": [
+    [
+     46.74055,
+     -80.50348
+    ],
+    [
+     46.74057,
+     -80.50299
+    ],
+    [
+     46.73999,
+     -80.50146
+    ],
+    [
+     46.73751,
+     -80.49876
+    ]
+   ],
+   "statedKm": 0.52,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-19",
+   "type": "portage",
+   "name": "Portage 391m",
+   "km": 0.39,
+   "line": [
+    [
+     46.73751,
+     -80.49876
+    ],
+    [
+     46.73744,
+     -80.49885
+    ],
+    [
+     46.73691,
+     -80.4978
+    ],
+    [
+     46.7368,
+     -80.49681
+    ],
+    [
+     46.73636,
+     -80.49655
+    ],
+    [
+     46.73591,
+     -80.4958
+    ],
+    [
+     46.73551,
+     -80.49554
+    ],
+    [
+     46.7355,
+     -80.49533
+    ]
+   ],
+   "lengthM": 391,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "falls-4",
+   "type": "falls",
+   "name": "Falls",
+   "pos": [
+    46.73584,
+    -80.49538
+   ],
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-28",
+   "type": "segment",
+   "name": "5.5km",
+   "km": 5.53,
+   "line": [
+    [
+     46.7355,
+     -80.49533
+    ],
+    [
+     46.7349,
+     -80.49469
+    ],
+    [
+     46.73413,
+     -80.49262
+    ],
+    [
+     46.73375,
+     -80.49226
+    ],
+    [
+     46.73247,
+     -80.49351
+    ],
+    [
+     46.73174,
+     -80.49337
+    ],
+    [
+     46.73139,
+     -80.49292
+    ],
+    [
+     46.73135,
+     -80.49237
+    ],
+    [
+     46.73175,
+     -80.4918
+    ],
+    [
+     46.73264,
+     -80.49145
+    ],
+    [
+     46.73275,
+     -80.49116
+    ],
+    [
+     46.73265,
+     -80.49055
+    ],
+    [
+     46.73237,
+     -80.49034
+    ],
+    [
+     46.73139,
+     -80.49034
+    ],
+    [
+     46.72946,
+     -80.48888
+    ],
+    [
+     46.72932,
+     -80.48854
+    ],
+    [
+     46.72959,
+     -80.48791
+    ],
+    [
+     46.73266,
+     -80.4845
+    ],
+    [
+     46.73327,
+     -80.48248
+    ],
+    [
+     46.73405,
+     -80.47848
+    ],
+    [
+     46.73357,
+     -80.47163
+    ],
+    [
+     46.73359,
+     -80.46701
+    ],
+    [
+     46.7334,
+     -80.46374
+    ],
+    [
+     46.73274,
+     -80.46299
+    ],
+    [
+     46.7318,
+     -80.46098
+    ],
+    [
+     46.73045,
+     -80.45948
+    ],
+    [
+     46.7295,
+     -80.45639
+    ],
+    [
+     46.72911,
+     -80.45649
+    ],
+    [
+     46.72914,
+     -80.45631
+    ],
+    [
+     46.72897,
+     -80.45625
+    ],
+    [
+     46.72891,
+     -80.45646
+    ],
+    [
+     46.72823,
+     -80.45617
+    ],
+    [
+     46.72789,
+     -80.45575
+    ],
+    [
+     46.7278,
+     -80.45495
+    ],
+    [
+     46.72799,
+     -80.45453
+    ],
+    [
+     46.72939,
+     -80.45416
+    ],
+    [
+     46.72988,
+     -80.45377
+    ],
+    [
+     46.73059,
+     -80.45243
+    ],
+    [
+     46.7315,
+     -80.45227
+    ],
+    [
+     46.7322,
+     -80.4514
+    ],
+    [
+     46.73262,
+     -80.45028
+    ],
+    [
+     46.73265,
+     -80.44892
+    ],
+    [
+     46.73168,
+     -80.44802
+    ],
+    [
+     46.73077,
+     -80.44659
+    ]
+   ],
+   "statedKm": 5.5,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-3",
+   "type": "rapid",
+   "name": "Swift",
+   "pos": [
+    46.73325,
+    -80.46354
+   ],
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-20",
+   "type": "portage",
+   "name": "Portage 40m",
+   "km": 0.04,
+   "line": [
+    [
+     46.72911,
+     -80.45649
+    ],
+    [
+     46.72903,
+     -80.45666
+    ],
+    [
+     46.72891,
+     -80.45646
+    ]
+   ],
+   "lengthM": 40,
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-4",
+   "type": "rapid",
+   "name": "Swift",
+   "pos": [
+    46.72908,
+    -80.45629
+   ],
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "dam-1",
+   "type": "dam",
+   "name": "Beaver Dam",
+   "pos": [
+    46.73155,
+    -80.45218
+   ],
+   "description": "Passable in high water",
+   "group": "Route 2",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-29",
+   "type": "segment",
+   "name": "6.5km",
+   "km": 6.53,
+   "line": [
+    [
+     46.80107,
+     -80.45146
+    ],
+    [
+     46.80927,
+     -80.45593
+    ],
+    [
+     46.81549,
+     -80.45971
+    ],
+    [
+     46.81913,
+     -80.46228
+    ],
+    [
+     46.8199,
+     -80.46263
+    ],
+    [
+     46.82037,
+     -80.46203
+    ],
+    [
+     46.8209,
+     -80.46185
+    ],
+    [
+     46.82125,
+     -80.46275
+    ],
+    [
+     46.82116,
+     -80.46503
+    ],
+    [
+     46.8226,
+     -80.46863
+    ],
+    [
+     46.82624,
+     -80.47361
+    ],
+    [
+     46.82789,
+     -80.47417
+    ],
+    [
+     46.83006,
+     -80.47597
+    ],
+    [
+     46.84033,
+     -80.48348
+    ],
+    [
+     46.84613,
+     -80.48563
+    ],
+    [
+     46.84896,
+     -80.48953
+    ],
+    [
+     46.84991,
+     -80.49138
+    ]
+   ],
+   "statedKm": 6.5,
+   "group": "Route 3",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-21",
+   "type": "portage",
+   "name": "Portage 160m",
+   "km": 0.16,
+   "line": [
+    [
+     46.84991,
+     -80.49138
+    ],
+    [
+     46.85048,
+     -80.4933
+    ]
+   ],
+   "lengthM": 160,
+   "group": "Route 3",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-30",
+   "type": "segment",
+   "name": "877m",
+   "km": 0.84,
+   "line": [
+    [
+     46.85048,
+     -80.4933
+    ],
+    [
+     46.85142,
+     -80.49839
+    ],
+    [
+     46.85208,
+     -80.50062
+    ],
+    [
+     46.85243,
+     -80.503
+    ],
+    [
+     46.85227,
+     -80.5039
+    ]
+   ],
+   "statedKm": 0.88,
+   "group": "Route 3",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-22",
+   "type": "portage",
+   "name": "Portage 160m",
+   "km": 0.16,
+   "line": [
+    [
+     46.85227,
+     -80.5039
+    ],
+    [
+     46.85248,
+     -80.5047
+    ],
+    [
+     46.85221,
+     -80.5059
+    ]
+   ],
+   "lengthM": 160,
+   "group": "Route 3",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-31",
+   "type": "segment",
+   "name": "528m",
+   "km": 0.53,
+   "line": [
+    [
+     46.85221,
+     -80.5059
+    ],
+    [
+     46.85162,
+     -80.50656
+    ],
+    [
+     46.85122,
+     -80.50776
+    ],
+    [
+     46.85068,
+     -80.51143
+    ],
+    [
+     46.85085,
+     -80.51214
+    ]
+   ],
+   "statedKm": 0.53,
+   "group": "Route 3",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-23",
+   "type": "portage",
+   "name": "Portage 315m",
+   "km": 0.31,
+   "line": [
+    [
+     46.85085,
+     -80.51214
+    ],
+    [
+     46.85007,
+     -80.51384
+    ],
+    [
+     46.84985,
+     -80.51475
+    ],
+    [
+     46.84926,
+     -80.51542
+    ]
+   ],
+   "lengthM": 315,
+   "group": "Route 3",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-32",
+   "type": "segment",
+   "name": "491m",
+   "km": 0.49,
+   "line": [
+    [
+     46.84926,
+     -80.51542
+    ],
+    [
+     46.84911,
+     -80.51536
+    ],
+    [
+     46.84838,
+     -80.51683
+    ],
+    [
+     46.84796,
+     -80.51815
+    ],
+    [
+     46.84685,
+     -80.51875
+    ],
+    [
+     46.84616,
+     -80.51941
+    ]
+   ],
+   "statedKm": 0.49,
+   "group": "Route 3",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-24",
+   "type": "portage",
+   "name": "Portage 100m",
+   "km": 0.09,
+   "line": [
+    [
+     46.84616,
+     -80.51941
+    ],
+    [
+     46.84608,
+     -80.51975
+    ],
+    [
+     46.84564,
+     -80.52015
+    ]
+   ],
+   "lengthM": 100,
+   "group": "Route 3",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-33",
+   "type": "segment",
+   "name": "1km",
+   "km": 1.03,
+   "line": [
+    [
+     46.84564,
+     -80.52015
+    ],
+    [
+     46.84498,
+     -80.5198
+    ],
+    [
+     46.84055,
+     -80.51902
+    ],
+    [
+     46.83873,
+     -80.51827
+    ],
+    [
+     46.83668,
+     -80.51708
+    ]
+   ],
+   "statedKm": 1.0,
+   "group": "Route 3",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "shuttle-1",
+   "type": "shuttle",
+   "name": "Directions to Maskinonge (from Trans-Canada HWY)",
+   "km": 38.38,
+   "line": [
+    [
+     46.45488,
+     -80.41626
+    ],
+    [
+     46.45719,
+     -80.41516
+    ],
+    [
+     46.4618,
+     -80.41814
+    ],
+    [
+     46.47553,
+     -80.41091
+    ],
+    [
+     46.48489,
+     -80.41057
+    ],
+    [
+     46.48756,
+     -80.4117
+    ],
+    [
+     46.49167,
+     -80.4157
+    ],
+    [
+     46.49535,
+     -80.42435
+    ],
+    [
+     46.49963,
+     -80.42636
+    ],
+    [
+     46.50285,
+     -80.42549
+    ],
+    [
+     46.5107,
+     -80.41721
+    ],
+    [
+     46.51523,
+     -80.41846
+    ],
+    [
+     46.52128,
+     -80.41747
+    ],
+    [
+     46.52555,
+     -80.41951
+    ],
+    [
+     46.5295,
+     -80.41853
+    ],
+    [
+     46.55401,
+     -80.41871
+    ],
+    [
+     46.55558,
+     -80.42082
+    ],
+    [
+     46.55743,
+     -80.41867
+    ],
+    [
+     46.58707,
+     -80.41897
+    ],
+    [
+     46.58903,
+     -80.42046
+    ],
+    [
+     46.60104,
+     -80.42006
+    ],
+    [
+     46.60714,
+     -80.42205
+    ],
+    [
+     46.61105,
+     -80.42169
+    ],
+    [
+     46.61586,
+     -80.41632
+    ],
+    [
+     46.62682,
+     -80.40931
+    ],
+    [
+     46.62912,
+     -80.41636
+    ],
+    [
+     46.63187,
+     -80.41712
+    ],
+    [
+     46.63467,
+     -80.41962
+    ],
+    [
+     46.63592,
+     -80.42367
+    ],
+    [
+     46.63879,
+     -80.42304
+    ],
+    [
+     46.64316,
+     -80.42594
+    ],
+    [
+     46.64254,
+     -80.44283
+    ],
+    [
+     46.6447,
+     -80.44454
+    ],
+    [
+     46.64705,
+     -80.44337
+    ],
+    [
+     46.65022,
+     -80.44441
+    ],
+    [
+     46.65299,
+     -80.44905
+    ],
+    [
+     46.65282,
+     -80.45181
+    ],
+    [
+     46.65551,
+     -80.46386
+    ],
+    [
+     46.65371,
+     -80.4672
+    ],
+    [
+     46.65405,
+     -80.47211
+    ],
+    [
+     46.66491,
+     -80.48186
+    ],
+    [
+     46.66758,
+     -80.48854
+    ],
+    [
+     46.67486,
+     -80.4953
+    ],
+    [
+     46.67641,
+     -80.49893
+    ],
+    [
+     46.68188,
+     -80.50136
+    ],
+    [
+     46.68473,
+     -80.50128
+    ],
+    [
+     46.68881,
+     -80.49577
+    ],
+    [
+     46.68912,
+     -80.49241
+    ],
+    [
+     46.69057,
+     -80.49032
+    ],
+    [
+     46.6943,
+     -80.48987
+    ],
+    [
+     46.70145,
+     -80.48592
+    ],
+    [
+     46.7044,
+     -80.47908
+    ],
+    [
+     46.70763,
+     -80.47515
+    ],
+    [
+     46.70707,
+     -80.47166
+    ],
+    [
+     46.70973,
+     -80.46491
+    ],
+    [
+     46.72048,
+     -80.45778
+    ],
+    [
+     46.72171,
+     -80.45617
+    ],
+    [
+     46.72221,
+     -80.45313
+    ]
+   ],
+   "group": "Directions to Maskinonge (from Trans-Canada HWY)",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "shuttle-2",
+   "type": "shuttle",
+   "name": "Directions from 2921 Trans-Canada Hwy, Wahnapitae, ON P0M 1H0, Canada to 240 Kukagami Lk Rd, Wahnapitae, ON P0H 2C0, Canada",
+   "km": 27.59,
+   "line": [
+    [
+     46.52242,
+     -80.64785
+    ],
+    [
+     46.53041,
+     -80.64339
+    ],
+    [
+     46.53709,
+     -80.64281
+    ],
+    [
+     46.54236,
+     -80.6282
+    ],
+    [
+     46.55606,
+     -80.62755
+    ],
+    [
+     46.56165,
+     -80.62941
+    ],
+    [
+     46.5732,
+     -80.62953
+    ],
+    [
+     46.58248,
+     -80.62619
+    ],
+    [
+     46.58939,
+     -80.62538
+    ],
+    [
+     46.60582,
+     -80.61415
+    ],
+    [
+     46.60767,
+     -80.61214
+    ],
+    [
+     46.60951,
+     -80.60765
+    ],
+    [
+     46.61067,
+     -80.61175
+    ],
+    [
+     46.61376,
+     -80.61627
+    ],
+    [
+     46.61875,
+     -80.6144
+    ],
+    [
+     46.62299,
+     -80.61437
+    ],
+    [
+     46.62928,
+     -80.60979
+    ],
+    [
+     46.64353,
+     -80.61385
+    ],
+    [
+     46.64783,
+     -80.61387
+    ],
+    [
+     46.65079,
+     -80.61194
+    ],
+    [
+     46.65851,
+     -80.61738
+    ],
+    [
+     46.6608,
+     -80.62125
+    ],
+    [
+     46.67347,
+     -80.62281
+    ],
+    [
+     46.67884,
+     -80.62838
+    ],
+    [
+     46.68326,
+     -80.62805
+    ],
+    [
+     46.68557,
+     -80.62657
+    ],
+    [
+     46.69032,
+     -80.6268
+    ],
+    [
+     46.69333,
+     -80.62476
+    ],
+    [
+     46.69168,
+     -80.62109
+    ],
+    [
+     46.69124,
+     -80.6149
+    ],
+    [
+     46.69447,
+     -80.61237
+    ],
+    [
+     46.69867,
+     -80.61295
+    ],
+    [
+     46.70078,
+     -80.61017
+    ],
+    [
+     46.7069,
+     -80.60839
+    ],
+    [
+     46.70978,
+     -80.60496
+    ],
+    [
+     46.7125,
+     -80.60496
+    ],
+    [
+     46.71622,
+     -80.60264
+    ],
+    [
+     46.71861,
+     -80.59746
+    ],
+    [
+     46.71833,
+     -80.59168
+    ],
+    [
+     46.72188,
+     -80.58699
+    ],
+    [
+     46.72384,
+     -80.57815
+    ]
+   ],
+   "group": "Directions from 2921 Trans-Canada Hwy, Wahnapitae, ON P0M 1H0, Canada to 240 Kukagami Lk Rd, Wahnapitae, ON P0H 2C0, Canada",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  },
+  {
+   "id": "evacuation-1",
+   "type": "evacuation",
+   "name": "Emergency Evac (Kukagami Heli-pad)",
+   "km": 7.17,
+   "line": [
+    [
+     46.78077,
+     -80.58251
+    ],
+    [
+     46.77804,
+     -80.58419
+    ],
+    [
+     46.77309,
+     -80.58425
+    ],
+    [
+     46.76992,
+     -80.58291
+    ],
+    [
+     46.76879,
+     -80.5801
+    ],
+    [
+     46.76627,
+     -80.57976
+    ],
+    [
+     46.76084,
+     -80.58165
+    ],
+    [
+     46.75912,
+     -80.58088
+    ],
+    [
+     46.75581,
+     -80.583
+    ],
+    [
+     46.75206,
+     -80.5803
+    ],
+    [
+     46.75147,
+     -80.57839
+    ],
+    [
+     46.7432,
+     -80.58051
+    ],
+    [
+     46.74034,
+     -80.58287
+    ],
+    [
+     46.73688,
+     -80.58151
+    ],
+    [
+     46.73138,
+     -80.58531
+    ],
+    [
+     46.72455,
+     -80.58794
+    ],
+    [
+     46.72272,
+     -80.58759
+    ]
+   ],
+   "group": "Emergency Evac (Kukagami Heli-pad)",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=11X131qVbwolU8TGC4v0DiOv3XNzu8vQ"
+   },
+   "verified": false
+  }
+ ],
+ "resources": {
+  "maps": [
+   {
+    "name": "West Temagami Maps by Jeff",
+    "url": "https://mapsbyjeff.com/products/westtemagami",
+    "detail": "Possibly the only paper map. Carry a hard copy."
+   }
+  ]
+ },
+ "notes": [
+  "Written by Bill Wilkie (@thunderboxdiaries). The peninsula site on Donald is great but very exposed to north wind."
+ ],
+ "provenance": {
+  "status": "curated",
+  "curator": "Split Rock Outdoors",
+  "builtOn": "2026-11-23",
+  "sources": [
+   "https://www.splitrockoutdoors.ca/routes/donald-lake"
+  ],
+  "licence": "Split Rock route text and maps: CC BY-NC 4.0 (splitrockoutdoors.ca)"
+ },
+ "gauges": []
+}

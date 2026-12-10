@@ -1,0 +1,857 @@
+{
+ "schemaVersion": 1,
+ "id": "york",
+ "name": "York River",
+ "kind": "river",
+ "paddling": [
+  "flatwater"
+ ],
+ "region": "Southern Algonquin Park, Ontario",
+ "province": "ON",
+ "summary": "A two-night near-loop of river and lakes at the bottom of Algonquin's panhandle. No whitewater, a doozy of a 1.4 km portage, and lots of beaver dams to pull over.",
+ "skill": "Beginner tripping",
+ "season": "Spring to fall",
+ "links": {
+  "splitRock": "https://www.splitrockoutdoors.ca/routes/york",
+  "handbook": "https://www.splitrockoutdoors.ca/handbook",
+  "splitRockMaps": [
+   "https://www.google.com/maps/d/viewer?mid=1ZmUnGPkEAVsjVsaNQk8Gof4vUVACJhs"
+  ]
+ },
+ "booking": {
+  "system": "Ontario Parks",
+  "url": "https://reservations.ontarioparks.ca/",
+  "model": "site-specific",
+  "notes": "Kingscote has jump-off sites at the parking lot (backcountry rules, 9 people)."
+ },
+ "weatherPoint": [
+  45.19,
+  -78.19
+ ],
+ "accessPoints": [
+  {
+   "id": "kingscote",
+   "name": "Kingscote Lake (Algonquin Access Point 15)",
+   "kind": "put-in",
+   "pos": [
+    45.188188,
+    -78.232866
+   ],
+   "mapUrl": "https://maps.app.goo.gl/KSGqSuBV8pyuE9rU7",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/york"
+   },
+   "verified": false
+  },
+  {
+   "id": "eagle-rd",
+   "name": "Eagle Road (informal take-out)",
+   "kind": "take-out",
+   "note": "No official safe parking.",
+   "pos": [
+    45.192709,
+    -78.146989
+   ],
+   "mapUrl": "https://maps.app.goo.gl/ZZwoiHro6HnWyJeD9",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/york"
+   },
+   "verified": false
+  }
+ ],
+ "routes": [
+  {
+   "id": "kingscote-eagle",
+   "name": "Kingscote Lake to Eagle Road",
+   "putIn": "kingscote",
+   "takeOut": "eagle-rd",
+   "paddleKm": 15,
+   "nights": {
+    "min": 2,
+    "max": 2
+   },
+   "typical": true,
+   "shuttle": {
+    "km": 7,
+    "note": "Self-shuttle, or lock a bike at the take-out."
+   },
+   "portages": "1,400 m, 600 m and 650 m",
+   "line": [
+    [
+     45.18819,
+     -78.23287
+    ],
+    [
+     45.18844,
+     -78.23213
+    ],
+    [
+     45.20561,
+     -78.21828
+    ],
+    [
+     45.21517,
+     -78.22617
+    ],
+    [
+     45.21704,
+     -78.22197
+    ],
+    [
+     45.2191,
+     -78.20875
+    ],
+    [
+     45.22224,
+     -78.20162
+    ],
+    [
+     45.22716,
+     -78.19917
+    ],
+    [
+     45.22979,
+     -78.19136
+    ],
+    [
+     45.2272,
+     -78.18552
+    ],
+    [
+     45.22704,
+     -78.18475
+    ],
+    [
+     45.22754,
+     -78.18267
+    ],
+    [
+     45.22629,
+     -78.18006
+    ],
+    [
+     45.22601,
+     -78.17805
+    ],
+    [
+     45.22598,
+     -78.17551
+    ],
+    [
+     45.22497,
+     -78.17417
+    ],
+    [
+     45.22447,
+     -78.16985
+    ],
+    [
+     45.22398,
+     -78.16909
+    ],
+    [
+     45.22339,
+     -78.16921
+    ],
+    [
+     45.22269,
+     -78.17056
+    ],
+    [
+     45.21893,
+     -78.17161
+    ],
+    [
+     45.21586,
+     -78.16944
+    ],
+    [
+     45.21529,
+     -78.17006
+    ],
+    [
+     45.21488,
+     -78.17166
+    ],
+    [
+     45.21399,
+     -78.17177
+    ],
+    [
+     45.21212,
+     -78.16663
+    ],
+    [
+     45.21147,
+     -78.16581
+    ],
+    [
+     45.21119,
+     -78.16738
+    ],
+    [
+     45.21068,
+     -78.16757
+    ],
+    [
+     45.20911,
+     -78.16416
+    ],
+    [
+     45.20884,
+     -78.15942
+    ],
+    [
+     45.20619,
+     -78.15441
+    ],
+    [
+     45.20538,
+     -78.15173
+    ],
+    [
+     45.20342,
+     -78.15113
+    ],
+    [
+     45.20359,
+     -78.14961
+    ],
+    [
+     45.2028,
+     -78.14704
+    ],
+    [
+     45.20103,
+     -78.14641
+    ],
+    [
+     45.20024,
+     -78.14581
+    ],
+    [
+     45.20023,
+     -78.1448
+    ],
+    [
+     45.20132,
+     -78.14332
+    ],
+    [
+     45.19979,
+     -78.14279
+    ],
+    [
+     45.19953,
+     -78.14223
+    ],
+    [
+     45.20015,
+     -78.14176
+    ],
+    [
+     45.20005,
+     -78.14105
+    ],
+    [
+     45.19932,
+     -78.14073
+    ],
+    [
+     45.19841,
+     -78.1391
+    ],
+    [
+     45.19736,
+     -78.13828
+    ],
+    [
+     45.19655,
+     -78.13946
+    ],
+    [
+     45.19652,
+     -78.14144
+    ],
+    [
+     45.19553,
+     -78.14277
+    ],
+    [
+     45.19518,
+     -78.14498
+    ],
+    [
+     45.19468,
+     -78.14562
+    ],
+    [
+     45.19271,
+     -78.14699
+    ]
+   ],
+   "lineKm": 15.1,
+   "lineSource": "Chained from Split Rock map segments"
+  }
+ ],
+ "features": [
+  {
+   "id": "segment-1",
+   "type": "segment",
+   "name": "Paddling segment",
+   "km": 3.82,
+   "line": [
+    [
+     45.18844,
+     -78.23213
+    ],
+    [
+     45.20561,
+     -78.21828
+    ],
+    [
+     45.21517,
+     -78.22617
+    ],
+    [
+     45.21704,
+     -78.22197
+    ]
+   ],
+   "unnamed": true,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ZmUnGPkEAVsjVsaNQk8Gof4vUVACJhs"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-1",
+   "type": "portage",
+   "name": "Portage (1300m)",
+   "km": 1.06,
+   "line": [
+    [
+     45.21704,
+     -78.22197
+    ],
+    [
+     45.2191,
+     -78.20875
+    ]
+   ],
+   "lengthM": 1300,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ZmUnGPkEAVsjVsaNQk8Gof4vUVACJhs"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-2",
+   "type": "segment",
+   "name": "Paddling segment",
+   "km": 0.66,
+   "line": [
+    [
+     45.2191,
+     -78.20875
+    ],
+    [
+     45.22224,
+     -78.20162
+    ]
+   ],
+   "unnamed": true,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ZmUnGPkEAVsjVsaNQk8Gof4vUVACJhs"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-2",
+   "type": "portage",
+   "name": "Portage (660m)",
+   "km": 0.57,
+   "line": [
+    [
+     45.22224,
+     -78.20162
+    ],
+    [
+     45.22706,
+     -78.1993
+    ]
+   ],
+   "lengthM": 660,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ZmUnGPkEAVsjVsaNQk8Gof4vUVACJhs"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-3",
+   "type": "segment",
+   "name": "Paddling segment",
+   "km": 1.22,
+   "line": [
+    [
+     45.22716,
+     -78.19917
+    ],
+    [
+     45.22979,
+     -78.19136
+    ],
+    [
+     45.2272,
+     -78.18552
+    ]
+   ],
+   "unnamed": true,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ZmUnGPkEAVsjVsaNQk8Gof4vUVACJhs"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-3",
+   "type": "portage",
+   "name": "Portage (145m)",
+   "km": 0.06,
+   "line": [
+    [
+     45.2272,
+     -78.18552
+    ],
+    [
+     45.22704,
+     -78.18475
+    ]
+   ],
+   "lengthM": 145,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ZmUnGPkEAVsjVsaNQk8Gof4vUVACJhs"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-4",
+   "type": "segment",
+   "name": "Paddling segment",
+   "km": 4.27,
+   "line": [
+    [
+     45.22704,
+     -78.18475
+    ],
+    [
+     45.22754,
+     -78.18267
+    ],
+    [
+     45.22629,
+     -78.18006
+    ],
+    [
+     45.22601,
+     -78.17805
+    ],
+    [
+     45.22598,
+     -78.17551
+    ],
+    [
+     45.22497,
+     -78.17417
+    ],
+    [
+     45.22447,
+     -78.16985
+    ],
+    [
+     45.22398,
+     -78.16909
+    ],
+    [
+     45.22339,
+     -78.16921
+    ],
+    [
+     45.22269,
+     -78.17056
+    ],
+    [
+     45.21893,
+     -78.17161
+    ],
+    [
+     45.21586,
+     -78.16944
+    ],
+    [
+     45.21529,
+     -78.17006
+    ],
+    [
+     45.21488,
+     -78.17166
+    ],
+    [
+     45.21399,
+     -78.17177
+    ],
+    [
+     45.21212,
+     -78.16663
+    ],
+    [
+     45.21147,
+     -78.16581
+    ],
+    [
+     45.21119,
+     -78.16738
+    ],
+    [
+     45.21068,
+     -78.16757
+    ],
+    [
+     45.20911,
+     -78.16416
+    ],
+    [
+     45.20884,
+     -78.15942
+    ],
+    [
+     45.2079,
+     -78.15764
+    ]
+   ],
+   "unnamed": true,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ZmUnGPkEAVsjVsaNQk8Gof4vUVACJhs"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-4",
+   "type": "portage",
+   "name": "Portage (445m)",
+   "km": 0.32,
+   "line": [
+    [
+     45.2079,
+     -78.15764
+    ],
+    [
+     45.20619,
+     -78.15441
+    ]
+   ],
+   "lengthM": 445,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ZmUnGPkEAVsjVsaNQk8Gof4vUVACJhs"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-5",
+   "type": "segment",
+   "name": "Paddling segment",
+   "km": 4.98,
+   "line": [
+    [
+     45.20619,
+     -78.15441
+    ],
+    [
+     45.20587,
+     -78.15291
+    ],
+    [
+     45.20538,
+     -78.15173
+    ],
+    [
+     45.20342,
+     -78.15113
+    ],
+    [
+     45.20359,
+     -78.14961
+    ],
+    [
+     45.2028,
+     -78.14704
+    ],
+    [
+     45.20103,
+     -78.14641
+    ],
+    [
+     45.20024,
+     -78.14581
+    ],
+    [
+     45.20023,
+     -78.1448
+    ],
+    [
+     45.20132,
+     -78.14332
+    ],
+    [
+     45.19979,
+     -78.14279
+    ],
+    [
+     45.19953,
+     -78.14223
+    ],
+    [
+     45.20015,
+     -78.14176
+    ],
+    [
+     45.20005,
+     -78.14105
+    ],
+    [
+     45.19932,
+     -78.14073
+    ],
+    [
+     45.19841,
+     -78.1391
+    ],
+    [
+     45.19736,
+     -78.13828
+    ],
+    [
+     45.19655,
+     -78.13946
+    ],
+    [
+     45.19652,
+     -78.14144
+    ],
+    [
+     45.19553,
+     -78.14277
+    ],
+    [
+     45.19518,
+     -78.14498
+    ],
+    [
+     45.19468,
+     -78.14562
+    ],
+    [
+     45.1938,
+     -78.14577
+    ],
+    [
+     45.19335,
+     -78.14746
+    ],
+    [
+     45.19106,
+     -78.14796
+    ],
+    [
+     45.19042,
+     -78.14901
+    ],
+    [
+     45.18923,
+     -78.15176
+    ],
+    [
+     45.18896,
+     -78.15309
+    ],
+    [
+     45.18807,
+     -78.15481
+    ],
+    [
+     45.18488,
+     -78.15614
+    ],
+    [
+     45.18484,
+     -78.15858
+    ],
+    [
+     45.18437,
+     -78.16504
+    ]
+   ],
+   "unnamed": true,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ZmUnGPkEAVsjVsaNQk8Gof4vUVACJhs"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-1",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    45.22888,
+    -78.19205
+   ],
+   "unnamed": true,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ZmUnGPkEAVsjVsaNQk8Gof4vUVACJhs"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-2",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    45.22748,
+    -78.1848
+   ],
+   "unnamed": true,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ZmUnGPkEAVsjVsaNQk8Gof4vUVACJhs"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-3",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    45.23562,
+    -78.22247
+   ],
+   "unnamed": true,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ZmUnGPkEAVsjVsaNQk8Gof4vUVACJhs"
+   },
+   "verified": false
+  },
+  {
+   "id": "shuttle-1",
+   "type": "shuttle",
+   "name": "Shuttle (7km)",
+   "km": 7.04,
+   "line": [
+    [
+     45.18713,
+     -78.23387
+    ],
+    [
+     45.18466,
+     -78.23044
+    ],
+    [
+     45.18058,
+     -78.22995
+    ],
+    [
+     45.17905,
+     -78.22802
+    ],
+    [
+     45.17777,
+     -78.22488
+    ],
+    [
+     45.17832,
+     -78.22094
+    ],
+    [
+     45.17583,
+     -78.21563
+    ],
+    [
+     45.17419,
+     -78.21435
+    ],
+    [
+     45.17479,
+     -78.20533
+    ],
+    [
+     45.17754,
+     -78.19666
+    ],
+    [
+     45.17937,
+     -78.19469
+    ],
+    [
+     45.17911,
+     -78.18247
+    ],
+    [
+     45.1811,
+     -78.18266
+    ],
+    [
+     45.18197,
+     -78.17915
+    ],
+    [
+     45.18425,
+     -78.17543
+    ],
+    [
+     45.18512,
+     -78.16554
+    ],
+    [
+     45.1844,
+     -78.16523
+    ]
+   ],
+   "group": "Shuttle (7km)",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ZmUnGPkEAVsjVsaNQk8Gof4vUVACJhs"
+   },
+   "verified": false
+  }
+ ],
+ "resources": {
+  "outfitters": [
+   {
+    "name": "Deep Roots Adventure",
+    "url": "https://deeprootsadventure.com/",
+    "detail": "May offer shuttles. Ask for a price."
+   }
+  ]
+ },
+ "provenance": {
+  "status": "curated",
+  "curator": "Split Rock Outdoors",
+  "builtOn": "2026-11-23",
+  "sources": [
+   "https://www.splitrockoutdoors.ca/routes/york"
+  ],
+  "licence": "Split Rock route text and maps: CC BY-NC 4.0 (splitrockoutdoors.ca)"
+ },
+ "gauges": []
+}

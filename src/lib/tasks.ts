@@ -1,0 +1,76 @@
+/**
+ * Trip checklists (v0.16). One list of tasks in three stages (Pre-Trip, On the River, Post-Trip).
+ * A task is for everyone (each paddler ticks their own), for named paddlers, or for the group
+ * (one tick). Some tasks are made by the app from the trip itself (emergency contacts, trailer
+ * pick-ups, shuttle keys), so they appear and go away on their own.
+ */
+import type { TripStore } from './store';
+import type { Setup, Travel } from './itinerary';
+
+export type Stage = 'pre' | 'river' | 'post';
+export const STAGES: { id: Stage; label: string; icon: string }[] = [
+  { id: 'pre', label: 'Pre-Trip To Do List', icon: '🚗' },
+  { id: 'river', label: 'On the River', icon: '🛶' },
+  { id: 'post', label: 'Post-Trip', icon: '🏠' },
+];
+
+/** Stored task ('task' records; older ones have only text, assignee and done). */
+export type StoredTask = { text: string; assignee?: string; done: boolean; order: number; stage?: Stage; everyone?: boolean };
+export type GroupTask = { id: string; text: string; stage: Stage; who: 'all' | 'group' | string[]; auto?: boolean; detail?: string; order: number };
+
+export const POST_TASKS = ['Tell the home contact we are off the river safely', 'Retrieve shuttle vehicles', 'Return rentals and borrowed gear', 'Dry and clean tents, tarps and barrels', 'Enter final receipts and settle costs', 'Upload campsite photos and rapid notes'];
+
+export function tripTasks(store: TripStore, people: { id: string; name: string }[], nameOf: (id?: string) => string): GroupTask[] {
+  const stored: GroupTask[] = store.list<StoredTask>('task').map((t) => ({ id: t.id, text: t.text, stage: t.stage || 'pre', who: t.everyone ? 'all' : t.assignee ? [t.assignee] : 'group', order: t.order ?? 0 }));
+  const auto: GroupTask[] = [{ id: 'auto:emergency', text: 'Confirm Emergency Contact Details', detail: 'Check your emergency contact on your profile is current.', stage: 'pre', who: 'all', auto: true, order: -10 }];
+  const unwelcomed = people.filter((p) => !store.get<Travel>('travel', p.id)?.welcomed).map((p) => p.id);
+  if (unwelcomed.length) auto.push({ id: 'auto:welcome', text: 'Answer the Welcome to the Trip questions (travel, boat, return trip)', stage: 'pre', who: unwelcomed, auto: true, order: -9 });
+  for (const p of people) {
+    const tp = store.get<Travel>('travel', p.id)?.trailerPlan;
+    if (tp?.ownerId && tp.ownerId !== p.id && tp.pickup === 'advance') auto.push({ id: `auto:trailer:${p.id}`, text: `Pick up ${tp.name || 'the trailer'} from ${nameOf(tp.ownerId)}${tp.where ? ` at ${tp.where}` : ''}${tp.time ? ` (${new Date(tp.time).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })})` : ''}`, stage: 'pre', who: [p.id], auto: true, order: -8 });
+  }
+  const s = store.get<Setup>('itin', 'setup') || {};
+  if (s.shuttle === 'yes' && s.selfShuttle === 'yes') {
+    const drivers = [...new Set([...(s.shuttleDriverIds || []), ...(s.dropOffDriver ? [s.dropOffDriver] : [])])];
+    if (drivers.length) auto.push({ id: 'auto:keys', text: 'Shuttle drivers: take your keys with you (and leave a spare with the group)', stage: 'river', who: drivers, auto: true, order: -7 });
+  }
+  const menu = store.get<{ resp?: string; person?: string; done?: boolean }>('itin', 'menuSurvey');
+  if (menu?.done && menu.resp === 'one' && menu.person) auto.push({ id: 'auto:menu', text: 'Plan, shop and pack the whole menu', detail: 'You are doing the food for this trip (Menu).', stage: 'pre', who: [menu.person], auto: true, order: -6 });
+  // Children (note 118): the adult responsible packs the children's medication.
+  const guardians = [...new Set(store.list<{ guardian?: string }>('child').map((c) => c.guardian).filter((g): g is string => !!g))];
+  if (guardians.length) auto.push({ id: 'auto:kidsmeds', text: "Ensure you have children's medication (Tylenol, Benadryl, etc.)", detail: 'Doses by weight. Pack it with the first aid kit.', stage: 'pre', who: guardians, auto: true, order: -5 });
+  else if (store.list('child').length) auto.push({ id: 'auto:kidsmeds', text: "Ensure you have children's medication (Tylenol, Benadryl, etc.)", detail: 'Doses by weight. Pack it with the first aid kit.', stage: 'pre', who: 'group', auto: true, order: -5 });
+  // Meal planners (note 113): one task each, listing the meals they plan, prep and buy.
+  if (!(menu?.resp === 'one')) {
+    const mine = new Map<string, string[]>();
+    for (const m of store.list<{ day: number; slot: string; planner?: string; skip?: string }>('meal')) {
+      if (!m.planner || m.skip) continue;
+      mine.set(m.planner, [...(mine.get(m.planner) || []), `${m.day >= 0 ? `Day ${m.day + 1}` : 'Travel day'} ${m.slot === 'Supper' ? 'Dinner' : m.slot}`]);
+    }
+    for (const [pid, meals] of mine) auto.push({ id: `auto:mealplan:${pid}`, text: `Plan, prep and buy your meals (${meals.length})`, detail: meals.join(', '), stage: 'pre', who: [pid], auto: true, order: -6 });
+  }
+  for (const d of store.list<{ name?: string; owner?: string }>('dog')) if (d.owner) auto.push({ id: `auto:dogfood:${d.id}`, text: `Pack ${d.name || 'your dog'}'s food`, stage: 'pre', who: [d.owner], auto: true, order: -5 });
+  const post: GroupTask[] = POST_TASKS.map((t, i) => ({ id: `post:${t}`, text: t, stage: 'post', who: 'group', order: 100 + i }));
+  return [...auto, ...stored, ...post.filter((p) => !stored.some((x) => x.text === p.text))].sort((a, b) => a.order - b.order);
+}
+
+/** Who has to tick it. */
+export const assignees = (t: GroupTask, people: { id: string }[]) => (t.who === 'all' ? people.map((p) => p.id) : t.who === 'group' ? [] : t.who);
+
+export function isDone(store: TripStore, t: GroupTask, personId?: string) {
+  if (t.who === 'group') return t.id.startsWith('post:') ? !!store.get<{ done: boolean }>('postTask', t.text)?.done : !!store.get<StoredTask>('task', t.id)?.done;
+  return !!personId && !!store.get<{ done: boolean }>('taskDone', `${t.id}|${personId}`)?.done;
+}
+
+export function setDone(store: TripStore, t: GroupTask, personId: string | undefined, done: boolean) {
+  if (t.who === 'group') {
+    if (t.id.startsWith('post:')) store.put('postTask', t.text, { done });
+    else store.patch('task', t.id, { done });
+    return;
+  }
+  if (personId) store.put('taskDone', `${t.id}|${personId}`, { done });
+}
+
+/** Paddlers who still have to do it. */
+export const waitingOn = (store: TripStore, t: GroupTask, people: { id: string }[]) => assignees(t, people).filter((id) => !isDone(store, t, id));
+export const complete = (store: TripStore, t: GroupTask, people: { id: string }[]) => (t.who === 'group' ? isDone(store, t) : waitingOn(store, t, people).length === 0);

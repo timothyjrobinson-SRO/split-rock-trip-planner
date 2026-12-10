@@ -1,0 +1,2853 @@
+{
+ "schemaVersion": 1,
+ "id": "french",
+ "name": "French River",
+ "kind": "river",
+ "paddling": [
+  "flatwater"
+ ],
+ "region": "French River Provincial Park, Ontario",
+ "province": "ON",
+ "summary": "Weathered Shield at its finest: a delta of islands and pines where the Canadian Heritage River meets Georgian Bay, tight canoe-only channels south of the Pickerel, and the South Channel's drop-and-pool Five Mile Rapids.",
+ "skill": "Beginner to intermediate",
+ "season": "Spring to fall",
+ "links": {
+  "splitRock": "https://www.splitrockoutdoors.ca/routes/french",
+  "handbook": "https://www.splitrockoutdoors.ca/handbook",
+  "splitRockMaps": [
+   "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE",
+   "https://www.google.com/maps/d/viewer?mid=1dem9vgscZ4qPMv_bTlCcGRQnAoBZCaHf"
+  ]
+ },
+ "booking": {
+  "system": "Ontario Parks",
+  "url": "https://reservations.ontarioparks.ca/",
+  "model": "site-specific",
+  "notes": "Site-specific booking up to five months ahead. Wardens enforce the 9-person site limit."
+ },
+ "weatherPoint": [
+  46.058,
+  -80.402
+ ],
+ "accessPoints": [
+  {
+   "id": "pine-cove",
+   "name": "The Lodge at Pine Cove",
+   "kind": "put-in",
+   "parking": {
+    "paid": true,
+    "rule": "About $10 to $15 per vehicle per day."
+   },
+   "pos": [
+    46.094242,
+    -80.228916
+   ],
+   "mapUrl": "https://maps.app.goo.gl/oFRP2jed8ZHRnZy17",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/french"
+   },
+   "verified": false
+  },
+  {
+   "id": "supply-post",
+   "name": "French River Supply Post and Marina",
+   "kind": "take-out",
+   "parking": {
+    "paid": true,
+    "rule": "About $10 to $15 per vehicle per day, or a launch fee."
+   },
+   "pos": [
+    46.021217,
+    -80.574101
+   ],
+   "mapUrl": "https://maps.app.goo.gl/MN6v1UvC4tjkUUYG9",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/french"
+   },
+   "verified": false
+  },
+  {
+   "id": "cross-island",
+   "name": "Cross Island memorial",
+   "kind": "poi",
+   "pos": [
+    46.037942,
+    -80.331146
+   ],
+   "mapUrl": "https://maps.app.goo.gl/UqyLkCiRkh1P5LyDA",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/french"
+   },
+   "verified": false
+  }
+ ],
+ "routes": [
+  {
+   "id": "south-channel",
+   "name": "South Channel and Five Mile Rapids",
+   "putIn": "pine-cove",
+   "takeOut": "supply-post",
+   "nights": {
+    "min": 3,
+    "max": 4
+   },
+   "typical": true,
+   "portages": "5 portages (longest 211 m); most avoidable with basic whitewater skills or by lining. Watch for poison ivy.",
+   "summary": "Get going early: afternoon headwinds off Georgian Bay are a constant struggle.",
+   "line": [
+    [
+     46.09424,
+     -80.22892
+    ],
+    [
+     46.09449,
+     -80.22908
+    ],
+    [
+     46.09455,
+     -80.22502
+    ],
+    [
+     46.09416,
+     -80.22112
+    ],
+    [
+     46.09273,
+     -80.21441
+    ],
+    [
+     46.08993,
+     -80.20805
+    ],
+    [
+     46.0895,
+     -80.20582
+    ],
+    [
+     46.08886,
+     -80.20468
+    ],
+    [
+     46.08766,
+     -80.20429
+    ],
+    [
+     46.08615,
+     -80.20327
+    ],
+    [
+     46.08171,
+     -80.1995
+    ],
+    [
+     46.07916,
+     -80.19609
+    ],
+    [
+     46.07798,
+     -80.19353
+    ],
+    [
+     46.0763,
+     -80.19254
+    ],
+    [
+     46.07491,
+     -80.19352
+    ],
+    [
+     46.07422,
+     -80.19366
+    ],
+    [
+     46.07327,
+     -80.195
+    ],
+    [
+     46.07136,
+     -80.20055
+    ],
+    [
+     46.06904,
+     -80.20482
+    ],
+    [
+     46.06739,
+     -80.20675
+    ],
+    [
+     46.0668,
+     -80.20684
+    ],
+    [
+     46.06533,
+     -80.20779
+    ],
+    [
+     46.06448,
+     -80.20884
+    ],
+    [
+     46.0625,
+     -80.21545
+    ],
+    [
+     46.062,
+     -80.21643
+    ],
+    [
+     46.06184,
+     -80.21613
+    ],
+    [
+     46.06127,
+     -80.21685
+    ],
+    [
+     46.0608,
+     -80.21689
+    ],
+    [
+     46.0581,
+     -80.21496
+    ],
+    [
+     46.05688,
+     -80.21541
+    ],
+    [
+     46.05613,
+     -80.21646
+    ],
+    [
+     46.05347,
+     -80.2158
+    ],
+    [
+     46.05339,
+     -80.21438
+    ],
+    [
+     46.05375,
+     -80.21199
+    ],
+    [
+     46.05406,
+     -80.21153
+    ],
+    [
+     46.05395,
+     -80.21004
+    ],
+    [
+     46.05415,
+     -80.20881
+    ],
+    [
+     46.05479,
+     -80.20873
+    ],
+    [
+     46.05497,
+     -80.2096
+    ],
+    [
+     46.05479,
+     -80.21044
+    ],
+    [
+     46.05637,
+     -80.21163
+    ],
+    [
+     46.0581,
+     -80.21495
+    ],
+    [
+     46.05479,
+     -80.21044
+    ],
+    [
+     46.05406,
+     -80.21153
+    ],
+    [
+     46.05397,
+     -80.21125
+    ],
+    [
+     46.05474,
+     -80.21028
+    ],
+    [
+     46.0529,
+     -80.21764
+    ],
+    [
+     46.05202,
+     -80.22419
+    ],
+    [
+     46.05223,
+     -80.22537
+    ],
+    [
+     46.05195,
+     -80.22544
+    ],
+    [
+     46.05166,
+     -80.22646
+    ],
+    [
+     46.0519,
+     -80.22681
+    ],
+    [
+     46.05186,
+     -80.2272
+    ],
+    [
+     46.0513,
+     -80.22866
+    ],
+    [
+     46.05043,
+     -80.23521
+    ],
+    [
+     46.0495,
+     -80.24002
+    ],
+    [
+     46.04927,
+     -80.24366
+    ],
+    [
+     46.04836,
+     -80.24864
+    ],
+    [
+     46.04633,
+     -80.25573
+    ],
+    [
+     46.0452,
+     -80.26202
+    ],
+    [
+     46.04497,
+     -80.26466
+    ],
+    [
+     46.0444,
+     -80.26651
+    ],
+    [
+     46.04341,
+     -80.26789
+    ],
+    [
+     46.04335,
+     -80.26738
+    ],
+    [
+     46.04311,
+     -80.26746
+    ],
+    [
+     46.04255,
+     -80.26918
+    ],
+    [
+     46.03897,
+     -80.28624
+    ],
+    [
+     46.03757,
+     -80.30135
+    ],
+    [
+     46.03877,
+     -80.31576
+    ],
+    [
+     46.03873,
+     -80.32187
+    ],
+    [
+     46.03818,
+     -80.32743
+    ],
+    [
+     46.03731,
+     -80.33062
+    ],
+    [
+     46.03727,
+     -80.33184
+    ],
+    [
+     46.03755,
+     -80.33228
+    ],
+    [
+     46.03732,
+     -80.3325
+    ],
+    [
+     46.03666,
+     -80.3356
+    ],
+    [
+     46.03624,
+     -80.33624
+    ],
+    [
+     46.03353,
+     -80.35129
+    ],
+    [
+     46.03244,
+     -80.36112
+    ],
+    [
+     46.03234,
+     -80.36869
+    ],
+    [
+     46.03301,
+     -80.376
+    ],
+    [
+     46.03502,
+     -80.38747
+    ],
+    [
+     46.03514,
+     -80.39579
+    ],
+    [
+     46.03593,
+     -80.4057
+    ],
+    [
+     46.03695,
+     -80.42868
+    ],
+    [
+     46.03591,
+     -80.43459
+    ],
+    [
+     46.03558,
+     -80.44102
+    ],
+    [
+     46.03463,
+     -80.45195
+    ],
+    [
+     46.03495,
+     -80.46035
+    ],
+    [
+     46.03427,
+     -80.4632
+    ],
+    [
+     46.03465,
+     -80.46346
+    ],
+    [
+     46.03491,
+     -80.46502
+    ],
+    [
+     46.03616,
+     -80.47631
+    ],
+    [
+     46.03473,
+     -80.48205
+    ],
+    [
+     46.03297,
+     -80.497
+    ],
+    [
+     46.03303,
+     -80.50596
+    ],
+    [
+     46.03232,
+     -80.51154
+    ],
+    [
+     46.03267,
+     -80.51872
+    ],
+    [
+     46.03239,
+     -80.51997
+    ],
+    [
+     46.0315,
+     -80.5204
+    ],
+    [
+     46.02889,
+     -80.52013
+    ],
+    [
+     46.0275,
+     -80.51919
+    ],
+    [
+     46.02679,
+     -80.51915
+    ],
+    [
+     46.02624,
+     -80.51958
+    ],
+    [
+     46.02388,
+     -80.5239
+    ],
+    [
+     46.02281,
+     -80.53197
+    ],
+    [
+     46.02031,
+     -80.53867
+    ],
+    [
+     46.02003,
+     -80.54025
+    ],
+    [
+     46.01959,
+     -80.54416
+    ],
+    [
+     46.02055,
+     -80.55034
+    ],
+    [
+     46.02165,
+     -80.55407
+    ],
+    [
+     46.02162,
+     -80.55515
+    ],
+    [
+     46.02027,
+     -80.55926
+    ],
+    [
+     46.01899,
+     -80.56226
+    ],
+    [
+     46.01862,
+     -80.56503
+    ],
+    [
+     46.01865,
+     -80.56867
+    ],
+    [
+     46.01901,
+     -80.56986
+    ],
+    [
+     46.02125,
+     -80.57258
+    ],
+    [
+     46.02122,
+     -80.5741
+    ]
+   ],
+   "lineKm": 39.5,
+   "lineSource": "Chained from Split Rock map segments"
+  },
+  {
+   "id": "delta",
+   "name": "French River delta (loops and base camps)",
+   "loop": true,
+   "summary": "As many nights as you like. Stay off the big motorboat channels; take the tight passages south of the Pickerel. Paddle out to the Bustard Islands if it is calm."
+  }
+ ],
+ "features": [
+  {
+   "id": "access-1",
+   "type": "access",
+   "name": "PUT-IN",
+   "pos": [
+    46.0945,
+    -80.2291
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-1",
+   "type": "segment",
+   "name": "4km",
+   "km": 3.93,
+   "line": [
+    [
+     46.09449,
+     -80.22908
+    ],
+    [
+     46.09455,
+     -80.22502
+    ],
+    [
+     46.09416,
+     -80.22112
+    ],
+    [
+     46.09289,
+     -80.21578
+    ],
+    [
+     46.09273,
+     -80.21441
+    ],
+    [
+     46.09221,
+     -80.21297
+    ],
+    [
+     46.09155,
+     -80.2118
+    ],
+    [
+     46.08993,
+     -80.20805
+    ],
+    [
+     46.0895,
+     -80.20582
+    ],
+    [
+     46.08886,
+     -80.20468
+    ],
+    [
+     46.08766,
+     -80.20429
+    ],
+    [
+     46.08615,
+     -80.20327
+    ],
+    [
+     46.08398,
+     -80.20124
+    ],
+    [
+     46.08171,
+     -80.1995
+    ],
+    [
+     46.07916,
+     -80.19609
+    ],
+    [
+     46.07798,
+     -80.19353
+    ],
+    [
+     46.0763,
+     -80.19254
+    ],
+    [
+     46.07598,
+     -80.19261
+    ],
+    [
+     46.07491,
+     -80.19352
+    ]
+   ],
+   "statedKm": 4.0,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-1",
+   "type": "rapid",
+   "name": "Little Pine Rapids",
+   "pos": [
+    46.07461,
+    -80.19315
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-1",
+   "type": "portage",
+   "name": "Portage 85m",
+   "km": 0.08,
+   "line": [
+    [
+     46.07491,
+     -80.19352
+    ],
+    [
+     46.07422,
+     -80.19366
+    ]
+   ],
+   "lengthM": 85,
+   "description": "Easily avoided by lining or running boat down rapids",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-2",
+   "type": "segment",
+   "name": "1km",
+   "km": 1.15,
+   "line": [
+    [
+     46.07422,
+     -80.19366
+    ],
+    [
+     46.07327,
+     -80.195
+    ],
+    [
+     46.07136,
+     -80.20055
+    ],
+    [
+     46.06904,
+     -80.20482
+    ],
+    [
+     46.06835,
+     -80.2056
+    ]
+   ],
+   "statedKm": 1.0,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-2",
+   "type": "rapid",
+   "name": "Big Pine Rapids",
+   "pos": [
+    46.06805,
+    -80.20529
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-2",
+   "type": "portage",
+   "name": "Portage 146m",
+   "km": 0.15,
+   "line": [
+    [
+     46.06835,
+     -80.2056
+    ],
+    [
+     46.0679,
+     -80.20592
+    ],
+    [
+     46.06739,
+     -80.20675
+    ]
+   ],
+   "lengthM": 146,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-3",
+   "type": "segment",
+   "name": "1km",
+   "km": 1.02,
+   "line": [
+    [
+     46.06739,
+     -80.20675
+    ],
+    [
+     46.0668,
+     -80.20684
+    ],
+    [
+     46.06533,
+     -80.20779
+    ],
+    [
+     46.06448,
+     -80.20884
+    ],
+    [
+     46.06399,
+     -80.20999
+    ],
+    [
+     46.06329,
+     -80.21299
+    ],
+    [
+     46.0625,
+     -80.21545
+    ],
+    [
+     46.062,
+     -80.21643
+    ]
+   ],
+   "statedKm": 1.0,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-1",
+   "type": "campsite",
+   "name": "Campsite 403",
+   "pos": [
+    46.06186,
+    -80.21644
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-4",
+   "type": "segment",
+   "name": "650m",
+   "km": 0.65,
+   "line": [
+    [
+     46.062,
+     -80.21643
+    ],
+    [
+     46.06184,
+     -80.21613
+    ],
+    [
+     46.06127,
+     -80.21685
+    ],
+    [
+     46.0608,
+     -80.21689
+    ],
+    [
+     46.06042,
+     -80.21644
+    ],
+    [
+     46.05977,
+     -80.21619
+    ],
+    [
+     46.0581,
+     -80.21496
+    ],
+    [
+     46.05688,
+     -80.21541
+    ]
+   ],
+   "statedKm": 0.65,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-3",
+   "type": "rapid",
+   "name": "The Ladder Rapids",
+   "pos": [
+    46.0565,
+    -80.21554
+   ],
+   "description": "The Ladder completely dries up in low water. Take Blue Chute if this is the case",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-3",
+   "type": "portage",
+   "name": "Portage 50m",
+   "km": 0.05,
+   "line": [
+    [
+     46.05688,
+     -80.21541
+    ],
+    [
+     46.05652,
+     -80.21574
+    ]
+   ],
+   "lengthM": 50,
+   "description": "Easily avoidable by lining or running rapids",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-5",
+   "type": "segment",
+   "name": "72m",
+   "km": 0.07,
+   "line": [
+    [
+     46.05652,
+     -80.21574
+    ],
+    [
+     46.05613,
+     -80.21646
+    ]
+   ],
+   "statedKm": 0.07,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-4",
+   "type": "rapid",
+   "name": "The Ladder Part 2",
+   "pos": [
+    46.05592,
+    -80.21597
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-4",
+   "type": "portage",
+   "name": "Portage 56m",
+   "km": 0.06,
+   "line": [
+    [
+     46.05613,
+     -80.21646
+    ],
+    [
+     46.05574,
+     -80.21618
+    ]
+   ],
+   "lengthM": 56,
+   "description": "Easily avoidable by running or lining rapids",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-6",
+   "type": "segment",
+   "name": "1.3km",
+   "km": 1.29,
+   "line": [
+    [
+     46.0581,
+     -80.21495
+    ],
+    [
+     46.05713,
+     -80.21339
+    ],
+    [
+     46.05637,
+     -80.21163
+    ],
+    [
+     46.05479,
+     -80.21044
+    ],
+    [
+     46.05497,
+     -80.2096
+    ],
+    [
+     46.05479,
+     -80.20873
+    ],
+    [
+     46.05415,
+     -80.20881
+    ],
+    [
+     46.05395,
+     -80.21004
+    ],
+    [
+     46.05406,
+     -80.21153
+    ],
+    [
+     46.05375,
+     -80.21199
+    ],
+    [
+     46.05339,
+     -80.21438
+    ],
+    [
+     46.05347,
+     -80.2158
+    ]
+   ],
+   "statedKm": 1.3,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-5",
+   "type": "portage",
+   "name": "Portage 126m",
+   "km": 0.13,
+   "line": [
+    [
+     46.05479,
+     -80.21044
+    ],
+    [
+     46.05464,
+     -80.21085
+    ],
+    [
+     46.05406,
+     -80.21153
+    ]
+   ],
+   "lengthM": 126,
+   "description": "Very difficult take-out and put-in low water. Advisable to run Blue Chute or cross between island and mainland.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-7",
+   "type": "segment",
+   "name": "254m",
+   "km": 0.25,
+   "line": [
+    [
+     46.05574,
+     -80.21618
+    ],
+    [
+     46.05347,
+     -80.2158
+    ]
+   ],
+   "statedKm": 0.25,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-2",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    46.05453,
+    -80.20987
+   ],
+   "description": "Currently closed on Ontario Parks website due to a fire in 2018. Excellent view.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-5",
+   "type": "rapid",
+   "name": "Blue Chute",
+   "pos": [
+    46.05398,
+    -80.20952
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-8",
+   "type": "segment",
+   "name": "62m",
+   "km": 0.07,
+   "line": [
+    [
+     46.05479,
+     -80.21044
+    ],
+    [
+     46.05474,
+     -80.21028
+    ],
+    [
+     46.05439,
+     -80.21074
+    ]
+   ],
+   "statedKm": 0.06,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-6",
+   "type": "portage",
+   "name": "Portage 30m (Unofficial - rock scramble)",
+   "km": 0.03,
+   "line": [
+    [
+     46.05439,
+     -80.21074
+    ],
+    [
+     46.05418,
+     -80.21096
+    ]
+   ],
+   "lengthM": 30,
+   "description": "Not easy, but the best alternative in low water if you are not running Blue Chute",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-9",
+   "type": "segment",
+   "name": "32m",
+   "km": 0.03,
+   "line": [
+    [
+     46.05418,
+     -80.21096
+    ],
+    [
+     46.05397,
+     -80.21125
+    ]
+   ],
+   "statedKm": 0.03,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-10",
+   "type": "segment",
+   "name": "754m",
+   "km": 0.75,
+   "line": [
+    [
+     46.05347,
+     -80.2158
+    ],
+    [
+     46.0529,
+     -80.21764
+    ],
+    [
+     46.05261,
+     -80.22077
+    ],
+    [
+     46.05202,
+     -80.22419
+    ],
+    [
+     46.0522,
+     -80.2252
+    ]
+   ],
+   "statedKm": 0.75,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-7",
+   "type": "portage",
+   "name": "Portage 211m",
+   "km": 0.21,
+   "line": [
+    [
+     46.0522,
+     -80.2252
+    ],
+    [
+     46.05223,
+     -80.22537
+    ],
+    [
+     46.05195,
+     -80.22544
+    ],
+    [
+     46.05166,
+     -80.22646
+    ],
+    [
+     46.0519,
+     -80.22681
+    ],
+    [
+     46.05186,
+     -80.2272
+    ]
+   ],
+   "lengthM": 211,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-6",
+   "type": "rapid",
+   "name": "Big Parisien Rapids",
+   "pos": [
+    46.05181,
+    -80.22497
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-11",
+   "type": "segment",
+   "name": "3.1km",
+   "km": 3.32,
+   "line": [
+    [
+     46.05186,
+     -80.22719
+    ],
+    [
+     46.0513,
+     -80.22866
+    ],
+    [
+     46.05043,
+     -80.23521
+    ],
+    [
+     46.0495,
+     -80.24002
+    ],
+    [
+     46.04927,
+     -80.24366
+    ],
+    [
+     46.04836,
+     -80.24864
+    ],
+    [
+     46.04787,
+     -80.25053
+    ],
+    [
+     46.04717,
+     -80.25229
+    ],
+    [
+     46.04633,
+     -80.25573
+    ],
+    [
+     46.0452,
+     -80.26202
+    ],
+    [
+     46.04497,
+     -80.26466
+    ],
+    [
+     46.0444,
+     -80.26651
+    ],
+    [
+     46.04341,
+     -80.26789
+    ]
+   ],
+   "statedKm": 3.1,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-7",
+   "type": "rapid",
+   "name": "Swift",
+   "pos": [
+    46.04994,
+    -80.23761
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-8",
+   "type": "rapid",
+   "name": "Devil Chute (Swift)",
+   "pos": [
+    46.04938,
+    -80.24283
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-3",
+   "type": "campsite",
+   "name": "Campsite 425",
+   "pos": [
+    46.04335,
+    -80.26799
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-9",
+   "type": "rapid",
+   "name": "Crooked Rapids",
+   "pos": [
+    46.04299,
+    -80.26792
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-12",
+   "type": "segment",
+   "name": "5.2km",
+   "km": 5.21,
+   "line": [
+    [
+     46.04341,
+     -80.26789
+    ],
+    [
+     46.04335,
+     -80.26738
+    ],
+    [
+     46.04311,
+     -80.26746
+    ],
+    [
+     46.04298,
+     -80.26823
+    ],
+    [
+     46.04255,
+     -80.26918
+    ],
+    [
+     46.0418,
+     -80.27319
+    ],
+    [
+     46.0404,
+     -80.27937
+    ],
+    [
+     46.03981,
+     -80.28281
+    ],
+    [
+     46.03897,
+     -80.28624
+    ],
+    [
+     46.0384,
+     -80.29371
+    ],
+    [
+     46.03757,
+     -80.30135
+    ],
+    [
+     46.03877,
+     -80.31576
+    ],
+    [
+     46.03873,
+     -80.32187
+    ],
+    [
+     46.03818,
+     -80.32743
+    ],
+    [
+     46.03731,
+     -80.33062
+    ],
+    [
+     46.03727,
+     -80.33184
+    ],
+    [
+     46.03755,
+     -80.33227
+    ]
+   ],
+   "statedKm": 5.2,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "poi-1",
+   "type": "poi",
+   "name": "Cross Island",
+   "pos": [
+    46.03775,
+    -80.33236
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-13",
+   "type": "segment",
+   "name": "10km",
+   "km": 10.28,
+   "line": [
+    [
+     46.03755,
+     -80.33228
+    ],
+    [
+     46.03732,
+     -80.3325
+    ],
+    [
+     46.03666,
+     -80.3356
+    ],
+    [
+     46.03624,
+     -80.33624
+    ],
+    [
+     46.03532,
+     -80.34072
+    ],
+    [
+     46.03353,
+     -80.35129
+    ],
+    [
+     46.03244,
+     -80.36112
+    ],
+    [
+     46.03234,
+     -80.36869
+    ],
+    [
+     46.03301,
+     -80.376
+    ],
+    [
+     46.03502,
+     -80.38747
+    ],
+    [
+     46.03514,
+     -80.39579
+    ],
+    [
+     46.03593,
+     -80.4057
+    ],
+    [
+     46.03695,
+     -80.42868
+    ],
+    [
+     46.03591,
+     -80.43459
+    ],
+    [
+     46.03558,
+     -80.44102
+    ],
+    [
+     46.03463,
+     -80.45195
+    ],
+    [
+     46.03495,
+     -80.46035
+    ],
+    [
+     46.03471,
+     -80.46188
+    ],
+    [
+     46.03427,
+     -80.4632
+    ]
+   ],
+   "statedKm": 10.0,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-4",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    46.03233,
+    -80.46049
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-5",
+   "type": "campsite",
+   "name": "Campsite 521",
+   "pos": [
+    46.03413,
+    -80.46331
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-14",
+   "type": "segment",
+   "name": "9.8km",
+   "km": 9.77,
+   "line": [
+    [
+     46.03427,
+     -80.4632
+    ],
+    [
+     46.03465,
+     -80.46346
+    ],
+    [
+     46.03491,
+     -80.46502
+    ],
+    [
+     46.03573,
+     -80.47135
+    ],
+    [
+     46.03616,
+     -80.47631
+    ],
+    [
+     46.03569,
+     -80.47876
+    ],
+    [
+     46.03473,
+     -80.48205
+    ],
+    [
+     46.03297,
+     -80.497
+    ],
+    [
+     46.03303,
+     -80.50596
+    ],
+    [
+     46.03232,
+     -80.51154
+    ],
+    [
+     46.03267,
+     -80.51872
+    ],
+    [
+     46.03239,
+     -80.51997
+    ],
+    [
+     46.0315,
+     -80.5204
+    ],
+    [
+     46.02889,
+     -80.52013
+    ],
+    [
+     46.0275,
+     -80.51919
+    ],
+    [
+     46.02679,
+     -80.51915
+    ],
+    [
+     46.02624,
+     -80.51958
+    ],
+    [
+     46.02388,
+     -80.5239
+    ],
+    [
+     46.02281,
+     -80.53197
+    ],
+    [
+     46.02031,
+     -80.53867
+    ],
+    [
+     46.02003,
+     -80.54025
+    ],
+    [
+     46.01959,
+     -80.54416
+    ],
+    [
+     46.02055,
+     -80.55034
+    ],
+    [
+     46.02165,
+     -80.55407
+    ],
+    [
+     46.02162,
+     -80.55515
+    ],
+    [
+     46.02027,
+     -80.55926
+    ],
+    [
+     46.01899,
+     -80.56226
+    ],
+    [
+     46.01862,
+     -80.56503
+    ],
+    [
+     46.01865,
+     -80.56867
+    ],
+    [
+     46.01901,
+     -80.56986
+    ],
+    [
+     46.02125,
+     -80.57258
+    ],
+    [
+     46.02128,
+     -80.5734
+    ]
+   ],
+   "statedKm": 9.8,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-2",
+   "type": "access",
+   "name": "FINISH",
+   "pos": [
+    46.02129,
+    -80.57344
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-3",
+   "type": "access",
+   "name": "The Organic Boat Shop",
+   "pos": [
+    46.11304,
+    -80.60623
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "shuttle-1",
+   "type": "shuttle",
+   "name": "Directions from French River Supply Post & Marina Limited, French River Supply Post Road, Alban, ON to The Lodge at Pine Cove, ON-528, Noëlville, ON",
+   "km": 42.27,
+   "line": [
+    [
+     46.02126,
+     -80.57403
+    ],
+    [
+     46.02268,
+     -80.57949
+    ],
+    [
+     46.0202,
+     -80.58467
+    ],
+    [
+     46.02988,
+     -80.59441
+    ],
+    [
+     46.03259,
+     -80.60013
+    ],
+    [
+     46.03749,
+     -80.59322
+    ],
+    [
+     46.05004,
+     -80.60901
+    ],
+    [
+     46.0545,
+     -80.61213
+    ],
+    [
+     46.06808,
+     -80.61286
+    ],
+    [
+     46.07153,
+     -80.60821
+    ],
+    [
+     46.07285,
+     -80.60057
+    ],
+    [
+     46.07445,
+     -80.59886
+    ],
+    [
+     46.09543,
+     -80.59876
+    ],
+    [
+     46.1034,
+     -80.60117
+    ],
+    [
+     46.10048,
+     -80.58996
+    ],
+    [
+     46.10228,
+     -80.58272
+    ],
+    [
+     46.1001,
+     -80.57509
+    ],
+    [
+     46.10509,
+     -80.56648
+    ],
+    [
+     46.10836,
+     -80.55405
+    ],
+    [
+     46.10494,
+     -80.54197
+    ],
+    [
+     46.10459,
+     -80.53793
+    ],
+    [
+     46.10541,
+     -80.29578
+    ],
+    [
+     46.10501,
+     -80.2855
+    ],
+    [
+     46.10242,
+     -80.28415
+    ],
+    [
+     46.09864,
+     -80.27923
+    ],
+    [
+     46.09851,
+     -80.25993
+    ],
+    [
+     46.09661,
+     -80.25564
+    ],
+    [
+     46.09872,
+     -80.24363
+    ],
+    [
+     46.09727,
+     -80.23902
+    ],
+    [
+     46.09374,
+     -80.23504
+    ],
+    [
+     46.09343,
+     -80.23194
+    ],
+    [
+     46.09451,
+     -80.23038
+    ]
+   ],
+   "group": "Directions from French River Supply Post & Marina Limited, French River Supply Post Road, Alban, ON to The Lodge at Pine Cove, ON-528, Noëlville, ON",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1LkZ_E8LaMHhZAJk2keftjn3gCuZZbbE"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-15",
+   "type": "segment",
+   "name": "Loop",
+   "km": 53.13,
+   "line": [
+    [
+     46.03463,
+     -80.76015
+    ],
+    [
+     46.03404,
+     -80.76153
+    ],
+    [
+     46.04411,
+     -80.79758
+    ],
+    [
+     46.03451,
+     -80.80728
+    ],
+    [
+     46.03225,
+     -80.80564
+    ],
+    [
+     46.0276,
+     -80.80839
+    ],
+    [
+     46.02748,
+     -80.80676
+    ],
+    [
+     46.0254,
+     -80.8065
+    ],
+    [
+     46.02248,
+     -80.80393
+    ],
+    [
+     46.01938,
+     -80.79895
+    ],
+    [
+     46.01205,
+     -80.79123
+    ],
+    [
+     46.0048,
+     -80.78002
+    ],
+    [
+     46.00424,
+     -80.77436
+    ],
+    [
+     46.0028,
+     -80.77086
+    ],
+    [
+     46.00266,
+     -80.75436
+    ],
+    [
+     46.00111,
+     -80.74934
+    ],
+    [
+     45.99973,
+     -80.75041
+    ],
+    [
+     45.99897,
+     -80.75262
+    ],
+    [
+     45.99839,
+     -80.75363
+    ],
+    [
+     45.99456,
+     -80.75711
+    ],
+    [
+     45.989,
+     -80.76069
+    ],
+    [
+     45.98762,
+     -80.76118
+    ],
+    [
+     45.98729,
+     -80.76101
+    ],
+    [
+     45.98522,
+     -80.76173
+    ],
+    [
+     45.98049,
+     -80.76238
+    ],
+    [
+     45.9793,
+     -80.76132
+    ],
+    [
+     45.9791,
+     -80.76342
+    ],
+    [
+     45.97575,
+     -80.76333
+    ],
+    [
+     45.9715,
+     -80.76361
+    ],
+    [
+     45.97127,
+     -80.76322
+    ],
+    [
+     45.9703,
+     -80.76292
+    ],
+    [
+     45.96984,
+     -80.76048
+    ],
+    [
+     45.96766,
+     -80.76041
+    ],
+    [
+     45.96596,
+     -80.76
+    ],
+    [
+     45.96281,
+     -80.7608
+    ],
+    [
+     45.95965,
+     -80.76307
+    ],
+    [
+     45.9547,
+     -80.76393
+    ],
+    [
+     45.95154,
+     -80.76365
+    ],
+    [
+     45.94436,
+     -80.7643
+    ],
+    [
+     45.93866,
+     -80.76788
+    ],
+    [
+     45.93247,
+     -80.77367
+    ],
+    [
+     45.92718,
+     -80.77623
+    ],
+    [
+     45.92551,
+     -80.77601
+    ],
+    [
+     45.92006,
+     -80.77882
+    ],
+    [
+     45.91924,
+     -80.78
+    ],
+    [
+     45.9182,
+     -80.78331
+    ],
+    [
+     45.91102,
+     -80.7847
+    ],
+    [
+     45.90021,
+     -80.78743
+    ],
+    [
+     45.89831,
+     -80.78869
+    ],
+    [
+     45.89407,
+     -80.79749
+    ],
+    [
+     45.89998,
+     -80.82358
+    ],
+    [
+     45.91378,
+     -80.84727
+    ],
+    [
+     45.91957,
+     -80.85543
+    ],
+    [
+     45.92011,
+     -80.86513
+    ],
+    [
+     45.92465,
+     -80.86873
+    ],
+    [
+     45.93157,
+     -80.88118
+    ],
+    [
+     45.94077,
+     -80.90178
+    ],
+    [
+     45.96774,
+     -80.88993
+    ],
+    [
+     45.9675,
+     -80.88143
+    ],
+    [
+     45.96941,
+     -80.88118
+    ],
+    [
+     45.97048,
+     -80.87311
+    ],
+    [
+     45.97203,
+     -80.85277
+    ],
+    [
+     46.01264,
+     -80.83174
+    ],
+    [
+     46.04518,
+     -80.79831
+    ],
+    [
+     46.03463,
+     -80.76157
+    ],
+    [
+     46.03508,
+     -80.76058
+    ]
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1dem9vgscZ4qPMv_bTlCcGRQnAoBZCaHf"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-16",
+   "type": "segment",
+   "name": "Optional Route",
+   "km": 24.36,
+   "line": [
+    [
+     46.01282,
+     -80.8338
+    ],
+    [
+     46.00996,
+     -80.85972
+    ],
+    [
+     46.0121,
+     -80.89766
+    ],
+    [
+     46.01437,
+     -80.9107
+    ],
+    [
+     45.99338,
+     -80.93679
+    ],
+    [
+     45.98766,
+     -80.94812
+    ],
+    [
+     45.97048,
+     -80.96649
+    ],
+    [
+     45.9638,
+     -80.97336
+    ],
+    [
+     45.95545,
+     -80.9725
+    ],
+    [
+     45.95091,
+     -80.96872
+    ],
+    [
+     45.93897,
+     -80.97885
+    ],
+    [
+     45.93492,
+     -80.97147
+    ],
+    [
+     45.93109,
+     -80.95207
+    ],
+    [
+     45.92871,
+     -80.95585
+    ],
+    [
+     45.92262,
+     -80.93422
+    ],
+    [
+     45.92847,
+     -80.9107
+    ],
+    [
+     45.93969,
+     -80.90178
+    ]
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1dem9vgscZ4qPMv_bTlCcGRQnAoBZCaHf"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-17",
+   "type": "segment",
+   "name": "Optional Route",
+   "km": 13.46,
+   "line": [
+    [
+     46.03457,
+     -80.75745
+    ],
+    [
+     46.0352,
+     -80.75556
+    ],
+    [
+     46.04092,
+     -80.74805
+    ],
+    [
+     46.03952,
+     -80.74097
+    ],
+    [
+     46.03404,
+     -80.72303
+    ],
+    [
+     46.0293,
+     -80.71286
+    ],
+    [
+     46.02739,
+     -80.71127
+    ],
+    [
+     46.01815,
+     -80.69947
+    ],
+    [
+     46.01464,
+     -80.69733
+    ],
+    [
+     46.01473,
+     -80.72664
+    ],
+    [
+     46.01678,
+     -80.7414
+    ],
+    [
+     46.01595,
+     -80.74689
+    ],
+    [
+     46.01669,
+     -80.75488
+    ],
+    [
+     46.01529,
+     -80.76496
+    ],
+    [
+     46.01568,
+     -80.76934
+    ],
+    [
+     46.01267,
+     -80.78887
+    ],
+    [
+     46.01079,
+     -80.78925
+    ]
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1dem9vgscZ4qPMv_bTlCcGRQnAoBZCaHf"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-18",
+   "type": "segment",
+   "name": "Rocky loop",
+   "km": 11.03,
+   "line": [
+    [
+     45.90013,
+     -80.81732
+    ],
+    [
+     45.92254,
+     -80.79966
+    ],
+    [
+     45.93489,
+     -80.7953
+    ],
+    [
+     45.94037,
+     -80.80359
+    ],
+    [
+     45.90631,
+     -80.83353
+    ],
+    [
+     45.8997,
+     -80.81741
+    ]
+   ],
+   "description": "possible juant",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1dem9vgscZ4qPMv_bTlCcGRQnAoBZCaHf"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-8",
+   "type": "portage",
+   "name": "Portage",
+   "km": 0.18,
+   "line": [
+    [
+     45.97035,
+     -80.76279
+    ],
+    [
+     45.97019,
+     -80.76081
+    ],
+    [
+     45.96999,
+     -80.7607
+    ]
+   ],
+   "lengthM": 180,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1dem9vgscZ4qPMv_bTlCcGRQnAoBZCaHf"
+   },
+   "verified": false
+  },
+  {
+   "id": "area-1",
+   "type": "area",
+   "name": "Loop",
+   "km": 46.44,
+   "line": [
+    [
+     46.01971,
+     -80.57225
+    ],
+    [
+     46.01834,
+     -80.57854
+    ],
+    [
+     46.01852,
+     -80.58673
+    ],
+    [
+     46.01804,
+     -80.59527
+    ],
+    [
+     46.01614,
+     -80.60884
+    ],
+    [
+     46.01608,
+     -80.63051
+    ],
+    [
+     46.01444,
+     -80.6478
+    ],
+    [
+     46.01533,
+     -80.64767
+    ],
+    [
+     46.01599,
+     -80.65141
+    ],
+    [
+     46.01661,
+     -80.67892
+    ],
+    [
+     46.01521,
+     -80.68119
+    ],
+    [
+     46.01435,
+     -80.72771
+    ],
+    [
+     46.01721,
+     -80.74106
+    ],
+    [
+     46.01581,
+     -80.74634
+    ],
+    [
+     46.01664,
+     -80.7511
+    ],
+    [
+     46.01554,
+     -80.76157
+    ],
+    [
+     46.01605,
+     -80.76603
+    ],
+    [
+     46.01357,
+     -80.78766
+    ],
+    [
+     46.01125,
+     -80.78831
+    ],
+    [
+     46.00576,
+     -80.78093
+    ],
+    [
+     46.00457,
+     -80.77445
+    ],
+    [
+     46.00293,
+     -80.77294
+    ],
+    [
+     46.00156,
+     -80.7481
+    ],
+    [
+     46.00138,
+     -80.70934
+    ],
+    [
+     46.0004,
+     -80.69235
+    ],
+    [
+     46.00081,
+     -80.68209
+    ],
+    [
+     46.00251,
+     -80.67956
+    ],
+    [
+     46.00257,
+     -80.67235
+    ],
+    [
+     45.9995,
+     -80.65776
+    ],
+    [
+     45.98594,
+     -80.65201
+    ],
+    [
+     45.99175,
+     -80.62257
+    ],
+    [
+     45.99822,
+     -80.59875
+    ],
+    [
+     45.99918,
+     -80.58927
+    ],
+    [
+     45.99837,
+     -80.5842
+    ],
+    [
+     45.99885,
+     -80.57772
+    ],
+    [
+     45.99706,
+     -80.56704
+    ],
+    [
+     45.99351,
+     -80.55094
+    ],
+    [
+     45.99056,
+     -80.53429
+    ],
+    [
+     45.99178,
+     -80.53253
+    ],
+    [
+     45.9985,
+     -80.53866
+    ],
+    [
+     46.00509,
+     -80.54364
+    ],
+    [
+     46.00613,
+     -80.53926
+    ],
+    [
+     46.00634,
+     -80.53608
+    ],
+    [
+     46.00813,
+     -80.53059
+    ],
+    [
+     46.01254,
+     -80.53063
+    ],
+    [
+     46.02019,
+     -80.53603
+    ],
+    [
+     46.01924,
+     -80.54942
+    ],
+    [
+     46.0221,
+     -80.55354
+    ],
+    [
+     46.0184,
+     -80.56281
+    ],
+    [
+     46.01781,
+     -80.56865
+    ],
+    [
+     46.01971,
+     -80.57225
+    ]
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1dem9vgscZ4qPMv_bTlCcGRQnAoBZCaHf"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-19",
+   "type": "segment",
+   "name": "Extra loop",
+   "km": 11.09,
+   "line": [
+    [
+     46.04949,
+     -80.80284
+    ],
+    [
+     46.04931,
+     -80.80747
+    ],
+    [
+     46.04758,
+     -80.81159
+    ],
+    [
+     46.04621,
+     -80.82018
+    ],
+    [
+     46.04496,
+     -80.83142
+    ],
+    [
+     46.04931,
+     -80.83511
+    ],
+    [
+     46.05312,
+     -80.84215
+    ],
+    [
+     46.05485,
+     -80.84945
+    ],
+    [
+     46.04764,
+     -80.85588
+    ],
+    [
+     46.04192,
+     -80.85829
+    ],
+    [
+     46.03787,
+     -80.85769
+    ],
+    [
+     46.03275,
+     -80.8576
+    ],
+    [
+     46.02691,
+     -80.86069
+    ],
+    [
+     46.02161,
+     -80.86429
+    ],
+    [
+     46.01481,
+     -80.85932
+    ],
+    [
+     46.01249,
+     -80.84902
+    ],
+    [
+     46.0132,
+     -80.83219
+    ]
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1dem9vgscZ4qPMv_bTlCcGRQnAoBZCaHf"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-20",
+   "type": "segment",
+   "name": "Paddling segment",
+   "km": 7.83,
+   "line": [
+    [
+     46.00159,
+     -80.77727
+    ],
+    [
+     45.99718,
+     -80.78242
+    ],
+    [
+     45.98835,
+     -80.78997
+    ],
+    [
+     45.97738,
+     -80.78654
+    ],
+    [
+     45.967,
+     -80.78997
+    ],
+    [
+     45.95853,
+     -80.78997
+    ],
+    [
+     45.95328,
+     -80.79117
+    ],
+    [
+     45.94731,
+     -80.79066
+    ],
+    [
+     45.9411,
+     -80.79237
+    ],
+    [
+     45.93489,
+     -80.7953
+    ]
+   ],
+   "unnamed": true,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1dem9vgscZ4qPMv_bTlCcGRQnAoBZCaHf"
+   },
+   "verified": false
+  }
+ ],
+ "resources": {
+  "outfitters": [
+   {
+    "name": "Organic Boat Shop (French River)",
+    "url": "https://www.organicboatshop.com/",
+    "detail": "Rentals, logistics and guided trips; close to both South Channel access points."
+   }
+  ],
+  "maps": [
+   {
+    "name": "Maps by Jeff: French River",
+    "url": "https://mapsbyjeff.com/pages/frenchriver",
+    "detail": "Best map; waterproof polymer."
+   },
+   {
+    "name": "Ontario Parks French River map",
+    "url": "https://reservations.ontarioparks.ca/store/product/-2147479205",
+    "detail": "Older, less detail. Usually at Hartley Marina."
+   }
+  ],
+  "tripReports": [
+   {
+    "name": "Ramblin' Boy: French River top to bottom",
+    "url": "https://albinger.me/2019/07/22/canoeing-the-french-river-from-top-to-bottom-intro-logistics-planning-and-maps/"
+   },
+   {
+    "name": "Canoe Daddy: Little French to the Pickerel",
+    "url": "https://www.canoedaddy.com/home/trip-reports/french-river-trips/little-french-to-the-pickerel-river"
+   }
+  ]
+ },
+ "hazards": [
+  "Massasauga rattlesnakes.",
+  "Forest fires: Split Rock was evacuated in July 2018."
+ ],
+ "provenance": {
+  "status": "curated",
+  "curator": "Split Rock Outdoors",
+  "builtOn": "2026-11-23",
+  "sources": [
+   "https://www.splitrockoutdoors.ca/routes/french"
+  ],
+  "licence": "Split Rock route text and maps: CC BY-NC 4.0 (splitrockoutdoors.ca)"
+ },
+ "gauges": []
+}

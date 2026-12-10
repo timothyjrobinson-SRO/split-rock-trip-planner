@@ -1,0 +1,2532 @@
+{
+ "schemaVersion": 1,
+ "id": "magnetawan",
+ "name": "Magnetawan River",
+ "kind": "river",
+ "paddling": [
+  "whitewater"
+ ],
+ "region": "Northeast of Parry Sound, Ontario",
+ "province": "ON",
+ "summary": "A punchy little whitewater river. Ahmic Lake to Wahwashkesh is a fantastic two-night stretch that Split Rock runs every June.",
+ "skill": "Intermediate",
+ "season": "May (big water) or June (Split Rock's sweet spot); barely runnable by summer",
+ "links": {
+  "splitRock": "https://www.splitrockoutdoors.ca/routes/magnetawan",
+  "handbook": "https://www.splitrockoutdoors.ca/handbook",
+  "splitRockMaps": [
+   "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+  ]
+ },
+ "booking": {
+  "model": "first-come",
+  "notes": "Crown land sites. Not confirmed."
+ },
+ "gauges": [
+  {
+   "stationId": "02EA011",
+   "name": "Magnetawan River near Britt (far downstream)",
+   "url": "https://wateroffice.ec.gc.ca/report/real_time_e.html?stn=02EA011",
+   "provider": "wateroffice",
+   "proxy": true,
+   "guidance": [
+    {
+     "label": "Summer low",
+     "maxCms": 15,
+     "note": "Summer low flow is about 15 cms."
+    },
+    {
+     "label": "Ideal",
+     "minCms": 40,
+     "maxCms": 60,
+     "note": "WCA ideal range 40 to 60 cms."
+    },
+    {
+     "label": "Spring flood",
+     "minCms": 100,
+     "note": "Spring 2026 peaked at 341 cms."
+    }
+   ],
+   "source": "https://wildernesscanoe.ca/content/river-water-levels",
+   "note": "No gauge on Ahmic to Wahwashkesh. A big spike at Britt likely means higher water upstream too."
+  }
+ ],
+ "weatherPoint": [
+  45.717,
+  -80.039
+ ],
+ "accessPoints": [
+  {
+   "id": "ahmic",
+   "name": "Near Ahmic Lake Resort",
+   "kind": "put-in",
+   "parking": {
+    "paid": false,
+    "rule": "Free overnight parking at a small lot off Hwy 224 west of the put-in, or pay to park at Ahmic Lake Resort."
+   },
+   "pos": [
+    45.667831,
+    -79.740975
+   ],
+   "mapUrl": "https://maps.app.goo.gl/fU91M1evQ4tTGPya7",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/magnetawan"
+   },
+   "verified": false
+  },
+  {
+   "id": "ahmic-parking",
+   "name": "Free parking off Hwy 224",
+   "kind": "parking",
+   "pos": [
+    45.66906,
+    -79.745471
+   ],
+   "mapUrl": "https://maps.app.goo.gl/poaGQgU4cgRqdMS58",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/magnetawan"
+   },
+   "verified": false
+  },
+  {
+   "id": "maple-island",
+   "name": "Maple Island",
+   "kind": "take-out",
+   "note": "Shorter-run take-out. Watch for the culvert shortcut here at safe (low) levels.",
+   "pos": [
+    45.707215,
+    -79.877499
+   ],
+   "mapUrl": "https://maps.app.goo.gl/PTfi1eooCXwXhyi77",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/magnetawan"
+   },
+   "verified": false
+  },
+  {
+   "id": "indian-narrows",
+   "name": "Indian Narrows public boat launch (Wahwashkesh Lake)",
+   "kind": "both",
+   "parking": {
+    "paid": false,
+    "rule": "Free public parking."
+   },
+   "pos": [
+    45.718471,
+    -80.035828
+   ],
+   "mapUrl": "https://maps.app.goo.gl/WJNeVBmWb188n1MC8",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/magnetawan"
+   },
+   "verified": false
+  },
+  {
+   "id": "wahwashkesh-launch",
+   "name": "Wahwashkesh public boat launch",
+   "kind": "put-in",
+   "pos": [
+    45.718337,
+    -80.035712
+   ],
+   "mapUrl": "https://maps.app.goo.gl/77qfWDQsXabLNaZ39",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/magnetawan"
+   },
+   "verified": false
+  },
+  {
+   "id": "mag-resort",
+   "name": "Magnetawan River Resort",
+   "kind": "take-out",
+   "note": "Parking can likely be arranged. Not confirmed by Split Rock.",
+   "pos": [
+    45.775305,
+    -80.505967
+   ],
+   "mapUrl": "https://maps.app.goo.gl/ZWLd4nMqw7aUQV6a7",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/magnetawan"
+   },
+   "verified": false
+  }
+ ],
+ "routes": [
+  {
+   "id": "ahmic-wahwashkesh",
+   "name": "Ahmic Lake to Wahwashkesh Lake",
+   "putIn": "ahmic",
+   "takeOut": "indian-narrows",
+   "altTakeOuts": [
+    "maple-island"
+   ],
+   "paddleKm": 29,
+   "nights": {
+    "min": 2,
+    "max": 3
+   },
+   "typical": true,
+   "shuttle": {
+    "km": 32
+   },
+   "line": [
+    [
+     45.66783,
+     -79.74098
+    ],
+    [
+     45.6677,
+     -79.74082
+    ],
+    [
+     45.66806,
+     -79.74063
+    ],
+    [
+     45.67172,
+     -79.74499
+    ],
+    [
+     45.6728,
+     -79.74313
+    ],
+    [
+     45.67476,
+     -79.74317
+    ],
+    [
+     45.6771,
+     -79.74701
+    ],
+    [
+     45.67977,
+     -79.75282
+    ],
+    [
+     45.68116,
+     -79.7524
+    ],
+    [
+     45.68092,
+     -79.75049
+    ],
+    [
+     45.682,
+     -79.74961
+    ],
+    [
+     45.68455,
+     -79.75145
+    ],
+    [
+     45.68617,
+     -79.75624
+    ],
+    [
+     45.68787,
+     -79.75752
+    ],
+    [
+     45.68724,
+     -79.76023
+    ],
+    [
+     45.68791,
+     -79.7639
+    ],
+    [
+     45.68837,
+     -79.76529
+    ],
+    [
+     45.68957,
+     -79.77237
+    ],
+    [
+     45.69037,
+     -79.77334
+    ],
+    [
+     45.69092,
+     -79.77604
+    ],
+    [
+     45.69175,
+     -79.77855
+    ],
+    [
+     45.69374,
+     -79.77763
+    ],
+    [
+     45.69467,
+     -79.7795
+    ],
+    [
+     45.69491,
+     -79.78304
+    ],
+    [
+     45.69442,
+     -79.78759
+    ],
+    [
+     45.69497,
+     -79.79377
+    ],
+    [
+     45.69482,
+     -79.79621
+    ],
+    [
+     45.69447,
+     -79.79655
+    ],
+    [
+     45.69436,
+     -79.79956
+    ],
+    [
+     45.69446,
+     -79.80428
+    ],
+    [
+     45.69516,
+     -79.80683
+    ],
+    [
+     45.69465,
+     -79.82471
+    ],
+    [
+     45.69479,
+     -79.83286
+    ],
+    [
+     45.69527,
+     -79.83754
+    ],
+    [
+     45.69515,
+     -79.84325
+    ],
+    [
+     45.69633,
+     -79.84818
+    ],
+    [
+     45.69656,
+     -79.85468
+    ],
+    [
+     45.69749,
+     -79.85803
+    ],
+    [
+     45.69803,
+     -79.86295
+    ],
+    [
+     45.6987,
+     -79.86679
+    ],
+    [
+     45.69971,
+     -79.86975
+    ],
+    [
+     45.70173,
+     -79.87033
+    ],
+    [
+     45.70272,
+     -79.87118
+    ],
+    [
+     45.70228,
+     -79.87155
+    ],
+    [
+     45.70113,
+     -79.87157
+    ],
+    [
+     45.70087,
+     -79.87243
+    ],
+    [
+     45.70113,
+     -79.87449
+    ],
+    [
+     45.70676,
+     -79.90069
+    ],
+    [
+     45.70778,
+     -79.9091
+    ],
+    [
+     45.71569,
+     -79.93206
+    ],
+    [
+     45.71854,
+     -79.93895
+    ],
+    [
+     45.71959,
+     -79.94468
+    ],
+    [
+     45.72175,
+     -79.94777
+    ],
+    [
+     45.72309,
+     -79.95077
+    ],
+    [
+     45.72408,
+     -79.9524
+    ],
+    [
+     45.72576,
+     -79.95676
+    ],
+    [
+     45.72784,
+     -79.95708
+    ],
+    [
+     45.73306,
+     -79.95644
+    ],
+    [
+     45.73258,
+     -79.96015
+    ],
+    [
+     45.73271,
+     -79.96347
+    ],
+    [
+     45.7321,
+     -79.96757
+    ],
+    [
+     45.73346,
+     -79.96839
+    ],
+    [
+     45.73356,
+     -79.97025
+    ],
+    [
+     45.73476,
+     -79.97654
+    ],
+    [
+     45.73488,
+     -79.97888
+    ],
+    [
+     45.73795,
+     -79.99946
+    ],
+    [
+     45.74198,
+     -80.00587
+    ],
+    [
+     45.74227,
+     -80.008
+    ],
+    [
+     45.74102,
+     -80.01002
+    ],
+    [
+     45.74092,
+     -80.01474
+    ],
+    [
+     45.73472,
+     -80.02315
+    ],
+    [
+     45.73075,
+     -80.02429
+    ],
+    [
+     45.72785,
+     -80.0218
+    ],
+    [
+     45.72436,
+     -80.02249
+    ],
+    [
+     45.72375,
+     -80.02849
+    ],
+    [
+     45.72233,
+     -80.03183
+    ],
+    [
+     45.72161,
+     -80.03564
+    ],
+    [
+     45.71847,
+     -80.03583
+    ]
+   ],
+   "lineKm": 29.8,
+   "lineSource": "Chained from Split Rock map segments"
+  },
+  {
+   "id": "wahwashkesh-byng",
+   "name": "Wahwashkesh Lake to Byng Inlet",
+   "putIn": "wahwashkesh-launch",
+   "takeOut": "mag-resort",
+   "paddleKm": 44,
+   "nights": {
+    "min": 2,
+    "max": 3
+   },
+   "shuttle": {
+    "km": 109,
+    "minutes": 90
+   },
+   "summary": "Not yet paddled by Split Rock. Committing: no roads out past Wahwashkesh."
+  }
+ ],
+ "features": [
+  {
+   "id": "parking-1",
+   "type": "parking",
+   "name": "Possible Parking Spot",
+   "pos": [
+    45.66911,
+    -79.74548
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-1",
+   "type": "segment",
+   "name": "Mag Route",
+   "km": 29.76,
+   "line": [
+    [
+     45.6677,
+     -79.74082
+    ],
+    [
+     45.66806,
+     -79.74063
+    ],
+    [
+     45.67172,
+     -79.74499
+    ],
+    [
+     45.6728,
+     -79.74313
+    ],
+    [
+     45.67476,
+     -79.74317
+    ],
+    [
+     45.6771,
+     -79.74701
+    ],
+    [
+     45.67977,
+     -79.75282
+    ],
+    [
+     45.68116,
+     -79.7524
+    ],
+    [
+     45.68088,
+     -79.75115
+    ],
+    [
+     45.68092,
+     -79.75049
+    ],
+    [
+     45.682,
+     -79.74961
+    ],
+    [
+     45.68455,
+     -79.75145
+    ],
+    [
+     45.68617,
+     -79.75624
+    ],
+    [
+     45.68787,
+     -79.75752
+    ],
+    [
+     45.68724,
+     -79.76023
+    ],
+    [
+     45.68791,
+     -79.7639
+    ],
+    [
+     45.68837,
+     -79.76529
+    ],
+    [
+     45.68957,
+     -79.77237
+    ],
+    [
+     45.69037,
+     -79.77334
+    ],
+    [
+     45.69092,
+     -79.77604
+    ],
+    [
+     45.69175,
+     -79.77855
+    ],
+    [
+     45.69374,
+     -79.77763
+    ],
+    [
+     45.69467,
+     -79.7795
+    ],
+    [
+     45.69491,
+     -79.78304
+    ],
+    [
+     45.69442,
+     -79.78759
+    ],
+    [
+     45.69497,
+     -79.79377
+    ],
+    [
+     45.69482,
+     -79.79621
+    ],
+    [
+     45.69447,
+     -79.79655
+    ],
+    [
+     45.69436,
+     -79.79956
+    ],
+    [
+     45.69446,
+     -79.80428
+    ],
+    [
+     45.69516,
+     -79.80683
+    ],
+    [
+     45.69465,
+     -79.82471
+    ],
+    [
+     45.69479,
+     -79.83286
+    ],
+    [
+     45.69527,
+     -79.83754
+    ],
+    [
+     45.69515,
+     -79.84325
+    ],
+    [
+     45.69543,
+     -79.84501
+    ],
+    [
+     45.69633,
+     -79.84818
+    ],
+    [
+     45.69656,
+     -79.85468
+    ],
+    [
+     45.69749,
+     -79.85803
+    ],
+    [
+     45.69803,
+     -79.86295
+    ],
+    [
+     45.6987,
+     -79.86679
+    ],
+    [
+     45.69971,
+     -79.86975
+    ],
+    [
+     45.70173,
+     -79.87033
+    ],
+    [
+     45.70272,
+     -79.87118
+    ],
+    [
+     45.70228,
+     -79.87155
+    ],
+    [
+     45.70113,
+     -79.87157
+    ],
+    [
+     45.70087,
+     -79.87243
+    ],
+    [
+     45.70113,
+     -79.87449
+    ],
+    [
+     45.70676,
+     -79.90069
+    ],
+    [
+     45.70778,
+     -79.9091
+    ],
+    [
+     45.71569,
+     -79.93206
+    ],
+    [
+     45.71854,
+     -79.93895
+    ],
+    [
+     45.71959,
+     -79.94468
+    ],
+    [
+     45.72127,
+     -79.94727
+    ],
+    [
+     45.72175,
+     -79.94777
+    ],
+    [
+     45.72309,
+     -79.95077
+    ],
+    [
+     45.72408,
+     -79.9524
+    ],
+    [
+     45.72576,
+     -79.95676
+    ],
+    [
+     45.72784,
+     -79.95708
+    ],
+    [
+     45.73306,
+     -79.95644
+    ],
+    [
+     45.73258,
+     -79.96015
+    ],
+    [
+     45.73271,
+     -79.96347
+    ],
+    [
+     45.7321,
+     -79.96757
+    ],
+    [
+     45.73346,
+     -79.96839
+    ],
+    [
+     45.73356,
+     -79.97025
+    ],
+    [
+     45.73476,
+     -79.97654
+    ],
+    [
+     45.73488,
+     -79.97888
+    ],
+    [
+     45.73795,
+     -79.99946
+    ],
+    [
+     45.74198,
+     -80.00587
+    ],
+    [
+     45.74227,
+     -80.008
+    ],
+    [
+     45.74102,
+     -80.01002
+    ],
+    [
+     45.74092,
+     -80.01474
+    ],
+    [
+     45.73472,
+     -80.02315
+    ],
+    [
+     45.73075,
+     -80.02429
+    ],
+    [
+     45.72785,
+     -80.0218
+    ],
+    [
+     45.72436,
+     -80.02249
+    ],
+    [
+     45.72375,
+     -80.02849
+    ],
+    [
+     45.72233,
+     -80.03183
+    ],
+    [
+     45.72161,
+     -80.03564
+    ],
+    [
+     45.71847,
+     -80.03564
+    ]
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "poi-1",
+   "type": "poi",
+   "name": "Swiss Country House Restaurant",
+   "pos": [
+    45.66681,
+    -79.74089
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-1",
+   "type": "access",
+   "name": "Possible take out?",
+   "pos": [
+    45.71816,
+    -79.94223
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-1",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    45.70349,
+    -79.88495
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-2",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    45.69164,
+    -79.77738
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-1",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.71584,
+    -79.9304
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-2",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.7101,
+    -79.91535
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-3",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.69463,
+    -79.79732
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-4",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.69085,
+    -79.7765
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-5",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.69044,
+    -79.77299
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-6",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.68529,
+    -79.75212
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-7",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.68033,
+    -79.75242
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-8",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.68742,
+    -79.75756
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-9",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.69525,
+    -79.84138
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-10",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.69655,
+    -79.85083
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-11",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.73507,
+    -79.97719
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "poi-2",
+   "type": "poi",
+   "name": "Variety store",
+   "pos": [
+    45.69827,
+    -79.87062
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "poi-3",
+   "type": "poi",
+   "name": "Shortcut tunnel",
+   "pos": [
+    45.70071,
+    -79.87328
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-12",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.72429,
+    -79.95249
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-2",
+   "type": "access",
+   "name": "Launch or take out",
+   "pos": [
+    45.71629,
+    -80.02891
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-2",
+   "type": "segment",
+   "name": "Wahwashkesh to Britt",
+   "km": 44.34,
+   "line": [
+    [
+     45.71847,
+     -80.03564
+    ],
+    [
+     45.72141,
+     -80.03531
+    ],
+    [
+     45.72214,
+     -80.03229
+    ],
+    [
+     45.72358,
+     -80.03035
+    ],
+    [
+     45.72396,
+     -80.02231
+    ],
+    [
+     45.72815,
+     -80.02254
+    ],
+    [
+     45.73054,
+     -80.02677
+    ],
+    [
+     45.7386,
+     -80.02841
+    ],
+    [
+     45.74106,
+     -80.03193
+    ],
+    [
+     45.74375,
+     -80.04635
+    ],
+    [
+     45.74555,
+     -80.05776
+    ],
+    [
+     45.74519,
+     -80.06695
+    ],
+    [
+     45.74201,
+     -80.08403
+    ],
+    [
+     45.74323,
+     -80.09415
+    ],
+    [
+     45.74251,
+     -80.10085
+    ],
+    [
+     45.74266,
+     -80.10472
+    ],
+    [
+     45.74224,
+     -80.10915
+    ],
+    [
+     45.74225,
+     -80.11207
+    ],
+    [
+     45.74211,
+     -80.11365
+    ],
+    [
+     45.74099,
+     -80.11501
+    ],
+    [
+     45.73976,
+     -80.11547
+    ],
+    [
+     45.73928,
+     -80.11844
+    ],
+    [
+     45.73925,
+     -80.12052
+    ],
+    [
+     45.74041,
+     -80.1244
+    ],
+    [
+     45.74188,
+     -80.13071
+    ],
+    [
+     45.74203,
+     -80.13462
+    ],
+    [
+     45.74266,
+     -80.13704
+    ],
+    [
+     45.74358,
+     -80.13878
+    ],
+    [
+     45.74961,
+     -80.15459
+    ],
+    [
+     45.75323,
+     -80.16341
+    ],
+    [
+     45.75133,
+     -80.1691
+    ],
+    [
+     45.75219,
+     -80.17131
+    ],
+    [
+     45.75256,
+     -80.17465
+    ],
+    [
+     45.75261,
+     -80.17667
+    ],
+    [
+     45.75386,
+     -80.1771
+    ],
+    [
+     45.7544,
+     -80.18673
+    ],
+    [
+     45.75376,
+     -80.18982
+    ],
+    [
+     45.7535,
+     -80.20681
+    ],
+    [
+     45.75685,
+     -80.22191
+    ],
+    [
+     45.75739,
+     -80.22309
+    ],
+    [
+     45.75762,
+     -80.22555
+    ],
+    [
+     45.75772,
+     -80.22922
+    ],
+    [
+     45.7581,
+     -80.23094
+    ],
+    [
+     45.75929,
+     -80.23397
+    ],
+    [
+     45.76092,
+     -80.24006
+    ],
+    [
+     45.76176,
+     -80.2462
+    ],
+    [
+     45.76188,
+     -80.25897
+    ],
+    [
+     45.76078,
+     -80.27154
+    ],
+    [
+     45.76026,
+     -80.27397
+    ],
+    [
+     45.75923,
+     -80.27733
+    ],
+    [
+     45.75492,
+     -80.28218
+    ],
+    [
+     45.75182,
+     -80.28767
+    ],
+    [
+     45.74943,
+     -80.288
+    ],
+    [
+     45.74861,
+     -80.29098
+    ],
+    [
+     45.74703,
+     -80.29834
+    ],
+    [
+     45.7464,
+     -80.29886
+    ],
+    [
+     45.74601,
+     -80.3
+    ],
+    [
+     45.74552,
+     -80.30364
+    ],
+    [
+     45.74367,
+     -80.30632
+    ],
+    [
+     45.74262,
+     -80.30902
+    ],
+    [
+     45.74158,
+     -80.31029
+    ],
+    [
+     45.74054,
+     -80.31481
+    ],
+    [
+     45.7408,
+     -80.31895
+    ],
+    [
+     45.74252,
+     -80.32381
+    ],
+    [
+     45.74309,
+     -80.32621
+    ],
+    [
+     45.74519,
+     -80.33156
+    ],
+    [
+     45.74503,
+     -80.33278
+    ],
+    [
+     45.74413,
+     -80.33493
+    ],
+    [
+     45.7438,
+     -80.33624
+    ],
+    [
+     45.74132,
+     -80.34206
+    ],
+    [
+     45.74161,
+     -80.34835
+    ],
+    [
+     45.74149,
+     -80.35287
+    ],
+    [
+     45.74283,
+     -80.36326
+    ],
+    [
+     45.74406,
+     -80.36259
+    ],
+    [
+     45.74574,
+     -80.36305
+    ],
+    [
+     45.7456,
+     -80.36553
+    ],
+    [
+     45.74468,
+     -80.36721
+    ],
+    [
+     45.74339,
+     -80.37068
+    ],
+    [
+     45.74286,
+     -80.37442
+    ],
+    [
+     45.74316,
+     -80.38337
+    ],
+    [
+     45.74382,
+     -80.38555
+    ],
+    [
+     45.74307,
+     -80.40281
+    ],
+    [
+     45.74519,
+     -80.41317
+    ],
+    [
+     45.74554,
+     -80.41313
+    ],
+    [
+     45.74764,
+     -80.42012
+    ],
+    [
+     45.74857,
+     -80.42712
+    ],
+    [
+     45.75061,
+     -80.43828
+    ],
+    [
+     45.75272,
+     -80.44261
+    ],
+    [
+     45.75343,
+     -80.44314
+    ],
+    [
+     45.7545,
+     -80.44484
+    ],
+    [
+     45.75561,
+     -80.44593
+    ],
+    [
+     45.75727,
+     -80.44944
+    ],
+    [
+     45.75794,
+     -80.44989
+    ],
+    [
+     45.75956,
+     -80.45169
+    ],
+    [
+     45.76168,
+     -80.45474
+    ],
+    [
+     45.76242,
+     -80.45737
+    ],
+    [
+     45.76495,
+     -80.46287
+    ],
+    [
+     45.7654,
+     -80.46436
+    ],
+    [
+     45.76638,
+     -80.46605
+    ],
+    [
+     45.76804,
+     -80.47105
+    ],
+    [
+     45.76937,
+     -80.47229
+    ],
+    [
+     45.77249,
+     -80.47916
+    ],
+    [
+     45.77279,
+     -80.4826
+    ],
+    [
+     45.77404,
+     -80.48431
+    ],
+    [
+     45.77421,
+     -80.48692
+    ],
+    [
+     45.77456,
+     -80.48821
+    ],
+    [
+     45.77496,
+     -80.49152
+    ],
+    [
+     45.77537,
+     -80.49226
+    ],
+    [
+     45.77538,
+     -80.49519
+    ],
+    [
+     45.77506,
+     -80.49623
+    ],
+    [
+     45.77476,
+     -80.49665
+    ],
+    [
+     45.77297,
+     -80.50441
+    ],
+    [
+     45.77336,
+     -80.50705
+    ]
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "dam-1",
+   "type": "dam",
+   "name": "Weir",
+   "pos": [
+    45.74332,
+    -80.09408
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-13",
+   "type": "rapid",
+   "name": "Canal Rapids",
+   "pos": [
+    45.74249,
+    -80.10315
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-14",
+   "type": "rapid",
+   "name": "Grave Rapids",
+   "pos": [
+    45.73955,
+    -80.11744
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-15",
+   "type": "rapid",
+   "name": "Mountain Chute",
+   "pos": [
+    45.75773,
+    -80.22822
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-16",
+   "type": "rapid",
+   "name": "Stovepipe Rapids",
+   "pos": [
+    45.76189,
+    -80.2488
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-17",
+   "type": "rapid",
+   "name": "Three Snye Rapids",
+   "pos": [
+    45.74218,
+    -80.31031
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-18",
+   "type": "rapid",
+   "name": "Thirty Dollar Rapids",
+   "pos": [
+    45.74159,
+    -80.34199
+   ],
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-19",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.75357,
+    -80.44327
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-20",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.7599,
+    -80.45189
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-21",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.76575,
+    -80.46448
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-22",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.77309,
+    -80.48276
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-23",
+   "type": "rapid",
+   "name": "Rapid",
+   "pos": [
+    45.77461,
+    -80.49761
+   ],
+   "unnamed": true,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-1",
+   "type": "portage",
+   "name": "Portage 218 m",
+   "km": 0.22,
+   "line": [
+    [
+     45.68492,
+     -79.7544
+    ],
+    [
+     45.6837,
+     -79.75222
+    ]
+   ],
+   "lengthM": 218,
+   "group": "Mag Routes",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "shuttle-1",
+   "type": "shuttle",
+   "name": "Directions from 82 Indian Narrows Rd, Dunchurch, ON P0A 1G0, Canada to Robinson Dr, Magnetawan, ON P0A 1P0, Canada",
+   "km": 31.69,
+   "line": [
+    [
+     45.71826,
+     -80.03568
+    ],
+    [
+     45.71738,
+     -80.03684
+    ],
+    [
+     45.71573,
+     -80.03594
+    ],
+    [
+     45.71662,
+     -80.03252
+    ],
+    [
+     45.71425,
+     -80.02775
+    ],
+    [
+     45.71313,
+     -80.02021
+    ],
+    [
+     45.71177,
+     -80.01708
+    ],
+    [
+     45.70936,
+     -80.01524
+    ],
+    [
+     45.71092,
+     -80.0111
+    ],
+    [
+     45.70951,
+     -80.00912
+    ],
+    [
+     45.70885,
+     -80.00579
+    ],
+    [
+     45.70654,
+     -80.00577
+    ],
+    [
+     45.70602,
+     -80.00467
+    ],
+    [
+     45.70623,
+     -80.00134
+    ],
+    [
+     45.70909,
+     -79.99724
+    ],
+    [
+     45.70783,
+     -79.99382
+    ],
+    [
+     45.70668,
+     -79.98057
+    ],
+    [
+     45.70195,
+     -79.98026
+    ],
+    [
+     45.7029,
+     -79.97554
+    ],
+    [
+     45.69821,
+     -79.97226
+    ],
+    [
+     45.69633,
+     -79.96868
+    ],
+    [
+     45.69484,
+     -79.96801
+    ],
+    [
+     45.69229,
+     -79.96928
+    ],
+    [
+     45.68626,
+     -79.96554
+    ],
+    [
+     45.69001,
+     -79.95181
+    ],
+    [
+     45.6939,
+     -79.93049
+    ],
+    [
+     45.70087,
+     -79.91248
+    ],
+    [
+     45.7005,
+     -79.91062
+    ],
+    [
+     45.70158,
+     -79.90591
+    ],
+    [
+     45.70033,
+     -79.90314
+    ],
+    [
+     45.70016,
+     -79.89842
+    ],
+    [
+     45.6975,
+     -79.88801
+    ],
+    [
+     45.69826,
+     -79.87104
+    ],
+    [
+     45.69566,
+     -79.86833
+    ],
+    [
+     45.69365,
+     -79.86317
+    ],
+    [
+     45.67841,
+     -79.84738
+    ],
+    [
+     45.67378,
+     -79.8378
+    ],
+    [
+     45.67006,
+     -79.84015
+    ],
+    [
+     45.66132,
+     -79.8412
+    ],
+    [
+     45.65347,
+     -79.84506
+    ],
+    [
+     45.65431,
+     -79.84168
+    ],
+    [
+     45.65345,
+     -79.83408
+    ],
+    [
+     45.65378,
+     -79.82201
+    ],
+    [
+     45.65674,
+     -79.81565
+    ],
+    [
+     45.66376,
+     -79.79059
+    ],
+    [
+     45.66396,
+     -79.78727
+    ],
+    [
+     45.66242,
+     -79.77995
+    ],
+    [
+     45.66455,
+     -79.76583
+    ],
+    [
+     45.67004,
+     -79.75374
+    ],
+    [
+     45.66878,
+     -79.74227
+    ],
+    [
+     45.66683,
+     -79.74077
+    ]
+   ],
+   "group": "Directions from 82 Indian Narrows Rd, Dunchurch, ON P0A 1G0, Canada to Robinson Dr, Magnetawan, ON P0A 1P0, Canada",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  },
+  {
+   "id": "shuttle-2",
+   "type": "shuttle",
+   "name": "Directions from 82 Indian Narrows Rd, Dunchurch, ON P0A 1G0, Canada to 146 Magnetawan River Rd, Britt, ON P0G 1A0, Canada",
+   "km": 109.1,
+   "line": [
+    [
+     45.71826,
+     -80.03568
+    ],
+    [
+     45.71738,
+     -80.03684
+    ],
+    [
+     45.71573,
+     -80.03594
+    ],
+    [
+     45.71662,
+     -80.03252
+    ],
+    [
+     45.71425,
+     -80.02775
+    ],
+    [
+     45.71313,
+     -80.02021
+    ],
+    [
+     45.71177,
+     -80.01708
+    ],
+    [
+     45.70936,
+     -80.01524
+    ],
+    [
+     45.71092,
+     -80.0111
+    ],
+    [
+     45.70951,
+     -80.00912
+    ],
+    [
+     45.70885,
+     -80.00579
+    ],
+    [
+     45.70654,
+     -80.00577
+    ],
+    [
+     45.70602,
+     -80.00467
+    ],
+    [
+     45.70623,
+     -80.00134
+    ],
+    [
+     45.70909,
+     -79.99724
+    ],
+    [
+     45.70783,
+     -79.99382
+    ],
+    [
+     45.70668,
+     -79.98057
+    ],
+    [
+     45.70195,
+     -79.98026
+    ],
+    [
+     45.7029,
+     -79.97554
+    ],
+    [
+     45.69821,
+     -79.97226
+    ],
+    [
+     45.69633,
+     -79.96868
+    ],
+    [
+     45.69484,
+     -79.96801
+    ],
+    [
+     45.69229,
+     -79.96928
+    ],
+    [
+     45.68626,
+     -79.96554
+    ],
+    [
+     45.68169,
+     -79.98109
+    ],
+    [
+     45.68137,
+     -79.98737
+    ],
+    [
+     45.67898,
+     -79.99095
+    ],
+    [
+     45.67288,
+     -80.01342
+    ],
+    [
+     45.67079,
+     -80.01439
+    ],
+    [
+     45.66682,
+     -80.02116
+    ],
+    [
+     45.65911,
+     -80.02908
+    ],
+    [
+     45.65398,
+     -80.03667
+    ],
+    [
+     45.65289,
+     -80.03483
+    ],
+    [
+     45.648,
+     -80.0371
+    ],
+    [
+     45.64601,
+     -80.03597
+    ],
+    [
+     45.64282,
+     -80.04076
+    ],
+    [
+     45.63747,
+     -80.0445
+    ],
+    [
+     45.62911,
+     -80.04554
+    ],
+    [
+     45.62432,
+     -80.04988
+    ],
+    [
+     45.61973,
+     -80.05139
+    ],
+    [
+     45.61626,
+     -80.05205
+    ],
+    [
+     45.61244,
+     -80.04988
+    ],
+    [
+     45.60277,
+     -80.04818
+    ],
+    [
+     45.59898,
+     -80.04309
+    ],
+    [
+     45.59404,
+     -80.04475
+    ],
+    [
+     45.59026,
+     -80.04054
+    ],
+    [
+     45.58366,
+     -80.04384
+    ],
+    [
+     45.57765,
+     -80.04413
+    ],
+    [
+     45.57544,
+     -80.04314
+    ],
+    [
+     45.57338,
+     -80.0404
+    ],
+    [
+     45.56892,
+     -80.04059
+    ],
+    [
+     45.56074,
+     -80.03701
+    ],
+    [
+     45.55788,
+     -80.0382
+    ],
+    [
+     45.54569,
+     -80.03739
+    ],
+    [
+     45.54077,
+     -80.03123
+    ],
+    [
+     45.53753,
+     -80.0304
+    ],
+    [
+     45.53531,
+     -80.0282
+    ],
+    [
+     45.52921,
+     -80.02868
+    ],
+    [
+     45.51944,
+     -80.02546
+    ],
+    [
+     45.51565,
+     -80.02586
+    ],
+    [
+     45.50711,
+     -80.02176
+    ],
+    [
+     45.50248,
+     -80.02193
+    ],
+    [
+     45.49589,
+     -80.01685
+    ],
+    [
+     45.49164,
+     -80.01173
+    ],
+    [
+     45.48967,
+     -80.00519
+    ],
+    [
+     45.48724,
+     -80.00408
+    ],
+    [
+     45.48405,
+     -80.00466
+    ],
+    [
+     45.48094,
+     -80.00048
+    ],
+    [
+     45.47579,
+     -80.00493
+    ],
+    [
+     45.4651,
+     -80.0062
+    ],
+    [
+     45.45961,
+     -80.00562
+    ],
+    [
+     45.45559,
+     -80.01507
+    ],
+    [
+     45.45093,
+     -80.0169
+    ],
+    [
+     45.44651,
+     -80.01635
+    ],
+    [
+     45.44056,
+     -80.02318
+    ],
+    [
+     45.43556,
+     -80.02554
+    ],
+    [
+     45.42708,
+     -80.02636
+    ],
+    [
+     45.41741,
+     -80.02086
+    ],
+    [
+     45.41144,
+     -80.01994
+    ],
+    [
+     45.3957,
+     -80.02809
+    ],
+    [
+     45.39203,
+     -80.03405
+    ],
+    [
+     45.38531,
+     -80.0384
+    ],
+    [
+     45.38332,
+     -80.04117
+    ],
+    [
+     45.3866,
+     -80.04649
+    ],
+    [
+     45.39572,
+     -80.05717
+    ],
+    [
+     45.40212,
+     -80.06182
+    ],
+    [
+     45.4096,
+     -80.06344
+    ],
+    [
+     45.41396,
+     -80.06576
+    ],
+    [
+     45.42992,
+     -80.0834
+    ],
+    [
+     45.43302,
+     -80.09242
+    ],
+    [
+     45.43402,
+     -80.11556
+    ],
+    [
+     45.44248,
+     -80.13556
+    ],
+    [
+     45.45625,
+     -80.15072
+    ],
+    [
+     45.48,
+     -80.18212
+    ],
+    [
+     45.49986,
+     -80.21303
+    ],
+    [
+     45.54514,
+     -80.27488
+    ],
+    [
+     45.55678,
+     -80.29947
+    ],
+    [
+     45.57053,
+     -80.33782
+    ],
+    [
+     45.57498,
+     -80.34597
+    ],
+    [
+     45.57687,
+     -80.3525
+    ],
+    [
+     45.58306,
+     -80.3609
+    ],
+    [
+     45.60292,
+     -80.37926
+    ],
+    [
+     45.6166,
+     -80.38345
+    ],
+    [
+     45.62866,
+     -80.39373
+    ],
+    [
+     45.64966,
+     -80.40142
+    ],
+    [
+     45.6835,
+     -80.44555
+    ],
+    [
+     45.76306,
+     -80.49463
+    ],
+    [
+     45.77594,
+     -80.49779
+    ],
+    [
+     45.77531,
+     -80.50555
+    ]
+   ],
+   "group": "Directions from 82 Indian Narrows Rd, Dunchurch, ON P0A 1G0, Canada to 146 Magnetawan River Rd, Britt, ON P0G 1A0, Canada",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1p2nSQyVZfITEx_3pbbh0jiiOXIy5kRY"
+   },
+   "verified": false
+  }
+ ],
+ "resources": {
+  "outfitters": [
+   {
+    "name": "Magnetawan River Resort",
+    "url": "https://www.magnetawanriverresort.com/about-2",
+    "detail": "Outfitter and shuttle"
+   }
+  ],
+  "maps": [
+   {
+    "name": "Old canoe route map (campsite locations)",
+    "url": "https://www.myccr.com/sites/default/files/storage/CCR%20pdf/Ontario/CanoeRoutesofOntario/Route84.pdf"
+   }
+  ],
+  "tripReports": [
+   {
+    "name": "Canoe Daddy: Thirty Dollar Rapids loop",
+    "url": "https://www.canoedaddy.com/home/trip-reports/central-ontario-trips/magnetawan-river-thirty-dollar-rapids-loop"
+   }
+  ]
+ },
+ "provenance": {
+  "status": "curated",
+  "curator": "Split Rock Outdoors",
+  "builtOn": "2026-11-23",
+  "sources": [
+   "https://www.splitrockoutdoors.ca/routes/magnetawan"
+  ],
+  "licence": "Split Rock route text and maps: CC BY-NC 4.0 (splitrockoutdoors.ca)"
+ }
+}

@@ -1,0 +1,1819 @@
+{
+ "schemaVersion": 1,
+ "id": "grand",
+ "name": "Grand River",
+ "kind": "river",
+ "paddling": [
+  "flatwater"
+ ],
+ "region": "Cambridge to Brantford, Ontario",
+ "province": "ON",
+ "summary": "A Canadian Heritage River in its own glacial valley. Glen Morris to Paris feels remarkably remote. Day paddles; no official campsites.",
+ "skill": "Beginner (some swifts)",
+ "season": "All season; scrapey in August",
+ "links": {
+  "splitRock": "https://www.splitrockoutdoors.ca/routes/grand",
+  "handbook": "https://www.splitrockoutdoors.ca/handbook",
+  "splitRockMaps": [
+   "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+  ]
+ },
+ "booking": {
+  "model": "day-use"
+ },
+ "gauges": [
+  {
+   "name": "GRCA river flows",
+   "url": "https://www.grandriver.ca/en/our-watershed/River-and-stream-flows.aspx",
+   "provider": "grca"
+  }
+ ],
+ "weatherPoint": [
+  43.188,
+  -80.312
+ ],
+ "accessPoints": [
+  {
+   "id": "galt",
+   "name": "Galt canoe launch (Cambridge)",
+   "kind": "put-in",
+   "parking": {
+    "paid": false,
+    "rule": "Free; busy in summer (rail trail lot). Overflow lot to the south."
+   },
+   "pos": [
+    43.345032,
+    -80.315465
+   ],
+   "mapUrl": "https://maps.app.goo.gl/Nu4kpy7pNHL7FqJW9",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/grand"
+   },
+   "verified": false
+  },
+  {
+   "id": "glen-morris",
+   "name": "Glen Morris canoe launch",
+   "kind": "put-in",
+   "parking": {
+    "paid": false,
+    "rule": "Free."
+   },
+   "pos": [
+    43.276195,
+    -80.346159
+   ],
+   "mapUrl": "https://maps.app.goo.gl/tFYebsTZa3eSuRxv7",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/grand"
+   },
+   "verified": false
+  },
+  {
+   "id": "paris-takeout",
+   "name": "Paris canoe take-out (portage)",
+   "kind": "take-out",
+   "parking": {
+    "paid": false,
+    "rule": "Free."
+   },
+   "pos": [
+    43.197981,
+    -80.381309
+   ],
+   "mapUrl": "https://maps.app.goo.gl/47We1YtYruxyjY6R9",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/grand"
+   },
+   "verified": false
+  },
+  {
+   "id": "paris-launch",
+   "name": "Paris canoe launch below the dam",
+   "kind": "put-in",
+   "parking": {
+    "paid": false,
+    "rule": "Free."
+   },
+   "pos": [
+    43.196251,
+    -80.382179
+   ],
+   "mapUrl": "https://maps.app.goo.gl/PJjr112qroK4eRgVA",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/grand"
+   },
+   "verified": false
+  },
+  {
+   "id": "brant-park",
+   "name": "Brant Park public canoe launch",
+   "kind": "take-out",
+   "note": "May 1 to Oct 15 only.",
+   "pos": [
+    43.142477,
+    -80.305343
+   ],
+   "mapUrl": "https://maps.app.goo.gl/YjZPZVZwBLN3nbHx9",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/grand"
+   },
+   "verified": false
+  },
+  {
+   "id": "daubigny",
+   "name": "D'Aubigny Creek boat launch",
+   "kind": "both",
+   "note": "Open all year.",
+   "parking": {
+    "paid": false,
+    "rule": "Free."
+   },
+   "pos": [
+    43.138573,
+    -80.281845
+   ],
+   "mapUrl": "https://maps.app.goo.gl/9hYYFKNoA8drvwN37",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/grand"
+   },
+   "verified": false
+  },
+  {
+   "id": "cockshutt",
+   "name": "Cockshutt Bridge access point",
+   "kind": "take-out",
+   "parking": {
+    "paid": false,
+    "rule": "Free."
+   },
+   "pos": [
+    43.110099,
+    -80.245205
+   ],
+   "mapUrl": "https://maps.app.goo.gl/aNWzVdmtjob4uSvEA",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/grand"
+   },
+   "verified": false
+  },
+  {
+   "id": "newport",
+   "name": "Newport Road take-out",
+   "kind": "take-out",
+   "pos": [
+    43.100751,
+    -80.241328
+   ],
+   "mapUrl": "https://maps.app.goo.gl/mrVXQx6QZds2q9u9A",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/grand"
+   },
+   "verified": false
+  }
+ ],
+ "routes": [
+  {
+   "id": "galt-paris",
+   "name": "Galt to Paris",
+   "putIn": "galt",
+   "takeOut": "paris-takeout",
+   "paddleKm": 20,
+   "dayTrip": true,
+   "portages": "None",
+   "summary": "Long day paddle; first 6 km have highway noise.",
+   "line": [
+    [
+     43.34503,
+     -80.31547
+    ],
+    [
+     43.34508,
+     -80.31571
+    ],
+    [
+     43.34235,
+     -80.31718
+    ],
+    [
+     43.33896,
+     -80.31836
+    ],
+    [
+     43.33208,
+     -80.31682
+    ],
+    [
+     43.33033,
+     -80.3172
+    ],
+    [
+     43.32584,
+     -80.31738
+    ],
+    [
+     43.32187,
+     -80.31409
+    ],
+    [
+     43.31722,
+     -80.31403
+    ],
+    [
+     43.31382,
+     -80.31178
+    ],
+    [
+     43.3103,
+     -80.31038
+    ],
+    [
+     43.30365,
+     -80.31139
+    ],
+    [
+     43.301,
+     -80.31291
+    ],
+    [
+     43.29922,
+     -80.31489
+    ],
+    [
+     43.29592,
+     -80.31635
+    ],
+    [
+     43.28653,
+     -80.32293
+    ],
+    [
+     43.28474,
+     -80.32506
+    ],
+    [
+     43.28213,
+     -80.3327
+    ],
+    [
+     43.27841,
+     -80.34542
+    ],
+    [
+     43.27715,
+     -80.34678
+    ],
+    [
+     43.27667,
+     -80.34684
+    ],
+    [
+     43.27598,
+     -80.35223
+    ],
+    [
+     43.27216,
+     -80.35698
+    ],
+    [
+     43.26997,
+     -80.35926
+    ],
+    [
+     43.26885,
+     -80.36372
+    ],
+    [
+     43.26767,
+     -80.36453
+    ],
+    [
+     43.26602,
+     -80.36471
+    ],
+    [
+     43.26361,
+     -80.3684
+    ],
+    [
+     43.26228,
+     -80.36805
+    ],
+    [
+     43.26078,
+     -80.36417
+    ],
+    [
+     43.25931,
+     -80.36168
+    ],
+    [
+     43.25836,
+     -80.36147
+    ],
+    [
+     43.25531,
+     -80.35563
+    ],
+    [
+     43.25381,
+     -80.35462
+    ],
+    [
+     43.24798,
+     -80.35614
+    ],
+    [
+     43.24583,
+     -80.3555
+    ],
+    [
+     43.24118,
+     -80.35235
+    ],
+    [
+     43.23934,
+     -80.35039
+    ],
+    [
+     43.23601,
+     -80.35018
+    ],
+    [
+     43.23287,
+     -80.34866
+    ],
+    [
+     43.23076,
+     -80.34878
+    ],
+    [
+     43.22596,
+     -80.35149
+    ],
+    [
+     43.21759,
+     -80.35486
+    ],
+    [
+     43.21587,
+     -80.35679
+    ],
+    [
+     43.21238,
+     -80.35747
+    ],
+    [
+     43.21026,
+     -80.36024
+    ],
+    [
+     43.20871,
+     -80.36651
+    ],
+    [
+     43.20743,
+     -80.36981
+    ],
+    [
+     43.20569,
+     -80.3714
+    ],
+    [
+     43.2045,
+     -80.37567
+    ],
+    [
+     43.20463,
+     -80.37597
+    ],
+    [
+     43.20394,
+     -80.37728
+    ],
+    [
+     43.20346,
+     -80.37784
+    ],
+    [
+     43.20194,
+     -80.37827
+    ],
+    [
+     43.20037,
+     -80.37919
+    ],
+    [
+     43.19924,
+     -80.38099
+    ],
+    [
+     43.19798,
+     -80.38131
+    ]
+   ],
+   "lineKm": 20.9,
+   "lineSource": "Chained from Split Rock map segments"
+  },
+  {
+   "id": "glen-morris-paris",
+   "name": "Glen Morris to Paris",
+   "putIn": "glen-morris",
+   "takeOut": "paris-takeout",
+   "paddleKm": 12,
+   "dayTrip": true,
+   "typical": true,
+   "portages": "None",
+   "summary": "The best the Grand has to offer."
+  },
+  {
+   "id": "paris-brantford",
+   "name": "Paris to Brantford",
+   "putIn": "paris-launch",
+   "takeOut": "brant-park",
+   "altTakeOuts": [
+    "daubigny"
+   ],
+   "paddleKm": 12,
+   "dayTrip": true,
+   "portages": "Dam in Brantford, 250 m"
+  },
+  {
+   "id": "brantford-urban",
+   "name": "Through Brantford",
+   "putIn": "daubigny",
+   "takeOut": "cockshutt",
+   "altTakeOuts": [
+    "newport"
+   ],
+   "paddleKm": 7.5,
+   "dayTrip": true,
+   "portages": "None",
+   "summary": "Urban paddle with a little moving water. Add the 14 km oxbow to finish at Newport Road."
+  }
+ ],
+ "features": [
+  {
+   "id": "campsite-1",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    43.25688,
+    -80.35701
+   ],
+   "description": "Somewhere along here there is the remains of an old campsite.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-2",
+   "type": "campsite",
+   "name": "Spring Island campsite",
+   "pos": [
+    43.25461,
+    -80.35435
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "poi-1",
+   "type": "poi",
+   "name": "Big Hollow Sycamore Tree",
+   "pos": [
+    43.25982,
+    -80.36332
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-1",
+   "type": "access",
+   "name": "Glen Morris Put in",
+   "pos": [
+    43.27674,
+    -80.34658
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "poi-2",
+   "type": "poi",
+   "name": "Three Sisters",
+   "pos": [
+    43.22125,
+    -80.35323
+   ],
+   "description": "Usually about 45 minutes left after passing this.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-3",
+   "type": "campsite",
+   "name": "Sarah's Island Campsite",
+   "pos": [
+    43.15066,
+    -80.33649
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-2",
+   "type": "access",
+   "name": "Brantford Wilks Dam Take-out",
+   "pos": [
+    43.14984,
+    -80.29427
+   ],
+   "description": "Park up on the street if you're going to be late. Limited parking time down by the dam.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-3",
+   "type": "access",
+   "name": "D'Aubigny Put in or Take out",
+   "pos": [
+    43.13868,
+    -80.28167
+   ],
+   "description": "Has parking.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-4",
+   "type": "access",
+   "name": "Cockshut Take out",
+   "pos": [
+    43.10997,
+    -80.245
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-5",
+   "type": "access",
+   "name": "Cambridge Put in",
+   "pos": [
+    43.34494,
+    -80.31564
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-6",
+   "type": "access",
+   "name": "Blair Put in",
+   "pos": [
+    43.38497,
+    -80.38452
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-7",
+   "type": "access",
+   "name": "Possible put in",
+   "pos": [
+    43.31769,
+    -80.31381
+   ],
+   "description": "A possible put in.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-8",
+   "type": "access",
+   "name": "\"Paris Portage\" Take out",
+   "pos": [
+    43.19706,
+    -80.38201
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-9",
+   "type": "access",
+   "name": "Paris Portage Put in",
+   "pos": [
+    43.19606,
+    -80.3824
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-10",
+   "type": "access",
+   "name": "Bean Park Put in",
+   "pos": [
+    43.18197,
+    -80.371
+   ],
+   "description": "There's parking back near Race St.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-11",
+   "type": "access",
+   "name": "Put in near the baseball diamonds",
+   "pos": [
+    43.18719,
+    -80.37133
+   ],
+   "description": "There's parking available.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-12",
+   "type": "access",
+   "name": "Brant Park 'Concession' Take out",
+   "pos": [
+    43.15749,
+    -80.30587
+   ],
+   "description": "You need access to the park to use this one. Taking out at Wilks Dam, is better.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-13",
+   "type": "access",
+   "name": "Public Take out, or Put in",
+   "pos": [
+    43.14247,
+    -80.30532
+   ],
+   "description": "Parking is available.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-14",
+   "type": "access",
+   "name": "North side put in",
+   "pos": [
+    43.14028,
+    -80.27578
+   ],
+   "description": "Parking is available.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-15",
+   "type": "access",
+   "name": "Take out",
+   "pos": [
+    43.10536,
+    -80.2404
+   ],
+   "description": "Cut through the woods to get back to car after Oxbow loop.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-16",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.36692,
+    -80.32076
+   ],
+   "description": "No parking.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "hazard-1",
+   "type": "hazard",
+   "name": "Deep channel",
+   "pos": [
+    43.20452,
+    -80.37573
+   ],
+   "description": "Remember to take this tiny channel as it's the only section of the river that is paddlable here.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-17",
+   "type": "access",
+   "name": "Canoe Launch Area",
+   "pos": [
+    43.42139,
+    -80.40966
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "poi-3",
+   "type": "poi",
+   "name": "German's Woollen Mill Ruins",
+   "pos": [
+    43.28549,
+    -80.3225
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-4",
+   "type": "campsite",
+   "name": "Possible Campsite",
+   "pos": [
+    43.15436,
+    -80.33977
+   ],
+   "description": "There's a spot for a campsite around here somewhere.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-5",
+   "type": "campsite",
+   "name": "Brant Conservation Area",
+   "pos": [
+    43.15273,
+    -80.30856
+   ],
+   "description": "You can pay for camping here if you want.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "dam-1",
+   "type": "dam",
+   "name": "Dam",
+   "pos": [
+    43.1504,
+    -80.29542
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-1",
+   "type": "portage",
+   "name": "Portage 250 m",
+   "km": 0.28,
+   "line": [
+    [
+     43.15146,
+     -80.29419
+    ],
+    [
+     43.15156,
+     -80.29426
+    ],
+    [
+     43.15108,
+     -80.29681
+    ],
+    [
+     43.15086,
+     -80.29683
+    ],
+    [
+     43.15089,
+     -80.29644
+    ]
+   ],
+   "lengthM": 250,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-1",
+   "type": "segment",
+   "name": "Galt to Glen Morris (9 km)",
+   "km": 9.21,
+   "line": [
+    [
+     43.34508,
+     -80.31571
+    ],
+    [
+     43.34235,
+     -80.31718
+    ],
+    [
+     43.33896,
+     -80.31836
+    ],
+    [
+     43.33208,
+     -80.31682
+    ],
+    [
+     43.33033,
+     -80.3172
+    ],
+    [
+     43.32584,
+     -80.31738
+    ],
+    [
+     43.32187,
+     -80.31409
+    ],
+    [
+     43.31722,
+     -80.31403
+    ],
+    [
+     43.31382,
+     -80.31178
+    ],
+    [
+     43.3103,
+     -80.31038
+    ],
+    [
+     43.30365,
+     -80.31139
+    ],
+    [
+     43.301,
+     -80.31291
+    ],
+    [
+     43.29922,
+     -80.31489
+    ],
+    [
+     43.29592,
+     -80.31635
+    ],
+    [
+     43.28653,
+     -80.32293
+    ],
+    [
+     43.28474,
+     -80.32506
+    ],
+    [
+     43.28213,
+     -80.3327
+    ],
+    [
+     43.27841,
+     -80.34542
+    ],
+    [
+     43.27715,
+     -80.34678
+    ],
+    [
+     43.27667,
+     -80.34684
+    ]
+   ],
+   "statedKm": 9.0,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-2",
+   "type": "segment",
+   "name": "Glen Morris to Paris (12 km)",
+   "km": 11.68,
+   "line": [
+    [
+     43.27667,
+     -80.34687
+    ],
+    [
+     43.27598,
+     -80.35223
+    ],
+    [
+     43.27216,
+     -80.35698
+    ],
+    [
+     43.26997,
+     -80.35926
+    ],
+    [
+     43.26885,
+     -80.36372
+    ],
+    [
+     43.26767,
+     -80.36453
+    ],
+    [
+     43.26602,
+     -80.36471
+    ],
+    [
+     43.26475,
+     -80.3664
+    ],
+    [
+     43.26361,
+     -80.3684
+    ],
+    [
+     43.26228,
+     -80.36805
+    ],
+    [
+     43.26078,
+     -80.36417
+    ],
+    [
+     43.25931,
+     -80.36168
+    ],
+    [
+     43.25836,
+     -80.36147
+    ],
+    [
+     43.25531,
+     -80.35563
+    ],
+    [
+     43.25381,
+     -80.35462
+    ],
+    [
+     43.25155,
+     -80.35535
+    ],
+    [
+     43.24798,
+     -80.35614
+    ],
+    [
+     43.24583,
+     -80.3555
+    ],
+    [
+     43.24118,
+     -80.35235
+    ],
+    [
+     43.23934,
+     -80.35039
+    ],
+    [
+     43.23601,
+     -80.35018
+    ],
+    [
+     43.23287,
+     -80.34866
+    ],
+    [
+     43.23076,
+     -80.34878
+    ],
+    [
+     43.22596,
+     -80.35149
+    ],
+    [
+     43.2205,
+     -80.35385
+    ],
+    [
+     43.21759,
+     -80.35486
+    ],
+    [
+     43.21587,
+     -80.35679
+    ],
+    [
+     43.21238,
+     -80.35747
+    ],
+    [
+     43.21026,
+     -80.36024
+    ],
+    [
+     43.20871,
+     -80.36651
+    ],
+    [
+     43.20743,
+     -80.36981
+    ],
+    [
+     43.20569,
+     -80.3714
+    ],
+    [
+     43.2045,
+     -80.37567
+    ],
+    [
+     43.20463,
+     -80.37597
+    ],
+    [
+     43.20394,
+     -80.37728
+    ],
+    [
+     43.20346,
+     -80.37784
+    ],
+    [
+     43.20285,
+     -80.37816
+    ],
+    [
+     43.20194,
+     -80.37827
+    ],
+    [
+     43.20037,
+     -80.37919
+    ],
+    [
+     43.19924,
+     -80.38099
+    ],
+    [
+     43.19793,
+     -80.38145
+    ]
+   ],
+   "statedKm": 12.0,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-2",
+   "type": "portage",
+   "name": "Paris portage 230 m",
+   "km": 0.23,
+   "line": [
+    [
+     43.19793,
+     -80.38145
+    ],
+    [
+     43.19625,
+     -80.38219
+    ],
+    [
+     43.19611,
+     -80.38244
+    ]
+   ],
+   "lengthM": 230,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-3",
+   "type": "segment",
+   "name": "Paris to Wilkes dam (14.5 km)",
+   "km": 14.44,
+   "line": [
+    [
+     43.1961,
+     -80.38247
+    ],
+    [
+     43.19402,
+     -80.38316
+    ],
+    [
+     43.19286,
+     -80.38238
+    ],
+    [
+     43.19223,
+     -80.3788
+    ],
+    [
+     43.18698,
+     -80.36964
+    ],
+    [
+     43.18478,
+     -80.36944
+    ],
+    [
+     43.18242,
+     -80.37037
+    ],
+    [
+     43.17607,
+     -80.37429
+    ],
+    [
+     43.17399,
+     -80.37376
+    ],
+    [
+     43.17245,
+     -80.37185
+    ],
+    [
+     43.17228,
+     -80.36876
+    ],
+    [
+     43.17335,
+     -80.36618
+    ],
+    [
+     43.17497,
+     -80.36386
+    ],
+    [
+     43.17682,
+     -80.36283
+    ],
+    [
+     43.17828,
+     -80.36144
+    ],
+    [
+     43.1787,
+     -80.35929
+    ],
+    [
+     43.17828,
+     -80.35691
+    ],
+    [
+     43.17668,
+     -80.35539
+    ],
+    [
+     43.17235,
+     -80.35299
+    ],
+    [
+     43.16796,
+     -80.35146
+    ],
+    [
+     43.16513,
+     -80.35108
+    ],
+    [
+     43.1609,
+     -80.35369
+    ],
+    [
+     43.15788,
+     -80.35417
+    ],
+    [
+     43.15635,
+     -80.35404
+    ],
+    [
+     43.15356,
+     -80.35149
+    ],
+    [
+     43.1534,
+     -80.34885
+    ],
+    [
+     43.15457,
+     -80.34205
+    ],
+    [
+     43.15257,
+     -80.33862
+    ],
+    [
+     43.14942,
+     -80.33613
+    ],
+    [
+     43.14673,
+     -80.33516
+    ],
+    [
+     43.14504,
+     -80.3327
+    ],
+    [
+     43.14499,
+     -80.32806
+    ],
+    [
+     43.14582,
+     -80.32553
+    ],
+    [
+     43.14935,
+     -80.32156
+    ],
+    [
+     43.1519,
+     -80.318
+    ],
+    [
+     43.15647,
+     -80.31027
+    ],
+    [
+     43.15796,
+     -80.30551
+    ],
+    [
+     43.15799,
+     -80.30034
+    ],
+    [
+     43.1572,
+     -80.29817
+    ],
+    [
+     43.15728,
+     -80.29609
+    ],
+    [
+     43.15637,
+     -80.29351
+    ],
+    [
+     43.15414,
+     -80.29199
+    ],
+    [
+     43.15213,
+     -80.29233
+    ],
+    [
+     43.15144,
+     -80.29419
+    ]
+   ],
+   "statedKm": 14.5,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-4",
+   "type": "segment",
+   "name": "Brant Park to D'Aubigny Creek (3 km)",
+   "km": 2.87,
+   "line": [
+    [
+     43.14245,
+     -80.30528
+    ],
+    [
+     43.139,
+     -80.30553
+    ],
+    [
+     43.1365,
+     -80.30391
+    ],
+    [
+     43.13549,
+     -80.30279
+    ],
+    [
+     43.13457,
+     -80.30096
+    ],
+    [
+     43.13342,
+     -80.29793
+    ],
+    [
+     43.13297,
+     -80.29519
+    ],
+    [
+     43.13315,
+     -80.29283
+    ],
+    [
+     43.13371,
+     -80.29125
+    ],
+    [
+     43.1348,
+     -80.28979
+    ],
+    [
+     43.13656,
+     -80.28809
+    ],
+    [
+     43.13804,
+     -80.28609
+    ],
+    [
+     43.13887,
+     -80.28429
+    ],
+    [
+     43.13896,
+     -80.28305
+    ],
+    [
+     43.13869,
+     -80.28192
+    ]
+   ],
+   "statedKm": 3.0,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-5",
+   "type": "segment",
+   "name": "Wilkes dam to Brant Park (1.2 km)",
+   "km": 1.26,
+   "line": [
+    [
+     43.15089,
+     -80.29639
+    ],
+    [
+     43.15067,
+     -80.29599
+    ],
+    [
+     43.15025,
+     -80.29598
+    ],
+    [
+     43.1487,
+     -80.29714
+    ],
+    [
+     43.14615,
+     -80.30065
+    ],
+    [
+     43.14565,
+     -80.30213
+    ],
+    [
+     43.14372,
+     -80.30364
+    ],
+    [
+     43.14246,
+     -80.30528
+    ]
+   ],
+   "statedKm": 1.2,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-6",
+   "type": "segment",
+   "name": "D'Aubigny to Cockshut bridge (7.5 km)",
+   "km": 7.2,
+   "line": [
+    [
+     43.1387,
+     -80.2819
+    ],
+    [
+     43.13915,
+     -80.28072
+    ],
+    [
+     43.1392,
+     -80.27988
+    ],
+    [
+     43.13892,
+     -80.27423
+    ],
+    [
+     43.13675,
+     -80.26893
+    ],
+    [
+     43.13333,
+     -80.26724
+    ],
+    [
+     43.13036,
+     -80.26458
+    ],
+    [
+     43.12842,
+     -80.2643
+    ],
+    [
+     43.12699,
+     -80.26479
+    ],
+    [
+     43.12444,
+     -80.26466
+    ],
+    [
+     43.1217,
+     -80.26368
+    ],
+    [
+     43.11911,
+     -80.26417
+    ],
+    [
+     43.11645,
+     -80.26548
+    ],
+    [
+     43.11462,
+     -80.27297
+    ],
+    [
+     43.11275,
+     -80.2732
+    ],
+    [
+     43.11081,
+     -80.27112
+    ],
+    [
+     43.10808,
+     -80.26754
+    ],
+    [
+     43.10705,
+     -80.26477
+    ],
+    [
+     43.10729,
+     -80.26232
+    ],
+    [
+     43.10868,
+     -80.26106
+    ],
+    [
+     43.10975,
+     -80.25971
+    ],
+    [
+     43.11043,
+     -80.25484
+    ],
+    [
+     43.11119,
+     -80.25329
+    ],
+    [
+     43.1112,
+     -80.25039
+    ],
+    [
+     43.10937,
+     -80.24653
+    ],
+    [
+     43.10976,
+     -80.24473
+    ],
+    [
+     43.11004,
+     -80.24482
+    ]
+   ],
+   "statedKm": 7.5,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-7",
+   "type": "segment",
+   "name": "Oxbow (14 km)",
+   "km": 13.96,
+   "line": [
+    [
+     43.11006,
+     -80.24477
+    ],
+    [
+     43.11084,
+     -80.24314
+    ],
+    [
+     43.1122,
+     -80.24253
+    ],
+    [
+     43.11589,
+     -80.2424
+    ],
+    [
+     43.11777,
+     -80.24184
+    ],
+    [
+     43.11818,
+     -80.23978
+    ],
+    [
+     43.11674,
+     -80.23738
+    ],
+    [
+     43.11674,
+     -80.23506
+    ],
+    [
+     43.11796,
+     -80.23356
+    ],
+    [
+     43.12119,
+     -80.23262
+    ],
+    [
+     43.11946,
+     -80.22511
+    ],
+    [
+     43.12019,
+     -80.22408
+    ],
+    [
+     43.11918,
+     -80.21743
+    ],
+    [
+     43.11965,
+     -80.21558
+    ],
+    [
+     43.12423,
+     -80.21326
+    ],
+    [
+     43.12661,
+     -80.21146
+    ],
+    [
+     43.1298,
+     -80.21348
+    ],
+    [
+     43.13134,
+     -80.21725
+    ],
+    [
+     43.13243,
+     -80.21944
+    ],
+    [
+     43.14042,
+     -80.217
+    ],
+    [
+     43.14273,
+     -80.21442
+    ],
+    [
+     43.14339,
+     -80.21056
+    ],
+    [
+     43.14371,
+     -80.20575
+    ],
+    [
+     43.14311,
+     -80.20129
+    ],
+    [
+     43.14073,
+     -80.19944
+    ],
+    [
+     43.13741,
+     -80.19914
+    ],
+    [
+     43.13403,
+     -80.19859
+    ],
+    [
+     43.12686,
+     -80.19923
+    ],
+    [
+     43.12194,
+     -80.2024
+    ],
+    [
+     43.11683,
+     -80.21082
+    ],
+    [
+     43.11332,
+     -80.21223
+    ],
+    [
+     43.11069,
+     -80.21609
+    ],
+    [
+     43.11041,
+     -80.21906
+    ],
+    [
+     43.10875,
+     -80.22232
+    ],
+    [
+     43.10809,
+     -80.22773
+    ],
+    [
+     43.10693,
+     -80.23266
+    ],
+    [
+     43.10618,
+     -80.23854
+    ],
+    [
+     43.10534,
+     -80.24033
+    ]
+   ],
+   "statedKm": 14.0,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1ESRMLiMjxMLjXYSB1xfdEGOZYts6Tr0"
+   },
+   "verified": false
+  }
+ ],
+ "resources": {
+  "outfitters": [
+   {
+    "name": "Canoeing the Grand",
+    "url": "https://canoeingthegrand.com/"
+   },
+   {
+    "name": "Grand River Rafting",
+    "url": "https://grandriverrafting.ca/"
+   },
+   {
+    "name": "Grand Experiences",
+    "url": "https://grand-experiences.com/"
+   }
+  ],
+  "shuttles": [
+   {
+    "name": "Rideshare",
+    "detail": "Uber or Lyft back to the car (not with the canoe)."
+   }
+  ]
+ },
+ "provenance": {
+  "status": "curated",
+  "curator": "Split Rock Outdoors",
+  "builtOn": "2026-11-23",
+  "sources": [
+   "https://www.splitrockoutdoors.ca/routes/grand"
+  ],
+  "licence": "Split Rock route text and maps: CC BY-NC 4.0 (splitrockoutdoors.ca)"
+ }
+}

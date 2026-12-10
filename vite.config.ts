@@ -1,0 +1,44 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
+import { viteSingleFile } from 'vite-plugin-singlefile';
+
+// `npm run build:single` makes one self-contained HTML file you can open by double-clicking
+// (no install/offline support). The normal build is the full installable app.
+export default defineConfig(({ mode }) => ({
+  base: './',
+  build: mode === 'single' ? { outDir: 'dist-single', assetsInlineLimit: 100000000 } : undefined,
+  plugins: [
+    react(),
+    mode === 'single' ? viteSingleFile() : VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['icon.svg', 'logo-192.png', 'logo-512.png'],
+      manifest: {
+        name: 'Split Rock Outdoors Trip Planner',
+        short_name: 'Trip Planner',
+        description: 'Plan and run whitewater trips with Split Rock Outdoors',
+        theme_color: '#0a0f5c',
+        background_color: '#0a0f5c',
+        display: 'standalone',
+        start_url: '.',
+        icons: [{ src: 'logo-192.png', sizes: '192x192', type: 'image/png' }, { src: 'logo-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }],
+      },
+      workbox: {
+        navigateFallback: 'index.html',
+        runtimeCaching: [
+          {
+            // Map tiles: cache-first so maps work on the river after pre-downloading.
+            urlPattern: ({ url }) => /tile\.openstreetmap\.org|arcgisonline\.com|tile\.opentopomap\.org/.test(url.host),
+            handler: 'CacheFirst',
+            options: { cacheName: 'map-tiles', cacheableResponse: { statuses: [0, 200] }, expiration: { maxEntries: 20000, maxAgeSeconds: 60 * 60 * 24 * 90 } },
+          },
+          {
+            urlPattern: ({ url }) => /api\.weather\.gc\.ca|api\.open-meteo\.com|cwfis\.cfs\.nrcan\.gc\.ca/.test(url.host),
+            handler: 'NetworkFirst',
+            options: { cacheName: 'conditions', networkTimeoutSeconds: 8 },
+          },
+        ],
+      },
+    }),
+  ],
+}));

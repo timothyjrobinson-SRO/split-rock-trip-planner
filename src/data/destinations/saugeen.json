@@ -1,0 +1,1000 @@
+{
+ "schemaVersion": 1,
+ "id": "saugeen",
+ "name": "Saugeen River",
+ "kind": "river",
+ "paddling": [
+  "flatwater"
+ ],
+ "region": "Walkerton area, southwestern Ontario",
+ "province": "ON",
+ "summary": "An easy, beautiful farmland river with plenty of access points and two river camping areas, so it can be a two-night trip. Always muddy water.",
+ "skill": "Beginner",
+ "season": "Spring to fall",
+ "links": {
+  "splitRock": "https://www.splitrockoutdoors.ca/routes/saugeen",
+  "handbook": "https://www.splitrockoutdoors.ca/handbook",
+  "splitRockMaps": [
+   "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+  ]
+ },
+ "booking": {
+  "system": "Saugeen Conservation",
+  "url": "https://www.campspot.com/book/saugeenbluffs",
+  "model": "site-specific",
+  "notes": "McBeath sites are free and river-access only. Saugeen Bluffs has four paid canoe-in sites (book ahead)."
+ },
+ "gauges": [
+  {
+   "name": "Saugeen at Walkerton / Collaborative Water Data Viewer",
+   "url": "https://data-cwdv.ca/applications/public.html?publicuser=Public#cwdv/stationoverview",
+   "provider": "cwdv",
+   "guidance": [
+    {
+     "label": "Scrapey",
+     "minCms": 5,
+     "maxCms": 7,
+     "note": "Bump and grind."
+    },
+    {
+     "label": "Ideal",
+     "minCms": 10,
+     "maxCms": 25,
+     "note": "Sweet spot for a summer run."
+    },
+    {
+     "label": "Dangerous",
+     "minCms": 70,
+     "note": "Above 70 cms is more dangerous."
+    }
+   ],
+   "note": "Also see the \"Low water status\" on saugeenconservation.ca."
+  }
+ ],
+ "weatherPoint": [
+  44.288,
+  -81.239
+ ],
+ "accessPoints": [
+  {
+   "id": "map-access-1",
+   "name": "Take out option 1",
+   "kind": "take-out",
+   "pos": [
+    44.45622,
+    -81.32649
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-2",
+   "name": "Take out option #2",
+   "kind": "take-out",
+   "pos": [
+    44.41688,
+    -81.3528
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-3",
+   "name": "Put-in Option #1",
+   "kind": "put-in",
+   "pos": [
+    44.2264,
+    -81.16667
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-4",
+   "name": "Put-in Option #2",
+   "kind": "put-in",
+   "pos": [
+    44.20537,
+    -81.1943
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-5",
+   "name": "Put-in Option #3",
+   "kind": "put-in",
+   "pos": [
+    44.13579,
+    -81.15587
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  }
+ ],
+ "routes": [
+  {
+   "id": "saugeen-trip",
+   "name": "Saugeen two-night trip",
+   "nights": {
+    "min": 0,
+    "max": 2
+   },
+   "portages": "None (some low-water dragging)",
+   "summary": "Choose a put-in and take-out from the map options."
+  }
+ ],
+ "features": [
+  {
+   "id": "access-1",
+   "type": "access",
+   "name": "Take out option 1",
+   "pos": [
+    44.45622,
+    -81.32649
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-2",
+   "type": "access",
+   "name": "Take out option #2",
+   "pos": [
+    44.41688,
+    -81.3528
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-1",
+   "type": "campsite",
+   "name": "Saugeen Bluffs Park",
+   "pos": [
+    44.3479,
+    -81.31551
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-2",
+   "type": "campsite",
+   "name": "McBeath Campground",
+   "pos": [
+    44.27067,
+    -81.23318
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-3",
+   "type": "access",
+   "name": "Put-in Option #1",
+   "pos": [
+    44.2264,
+    -81.16667
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-4",
+   "type": "access",
+   "name": "Put-in Option #2",
+   "pos": [
+    44.20537,
+    -81.1943
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-5",
+   "type": "access",
+   "name": "Put-in Option #3",
+   "pos": [
+    44.13579,
+    -81.15587
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-1",
+   "type": "segment",
+   "name": "Paddling segment",
+   "km": 10.09,
+   "line": [
+    [
+     44.27017,
+     -81.23319
+    ],
+    [
+     44.26802,
+     -81.22942
+    ],
+    [
+     44.27103,
+     -81.22435
+    ],
+    [
+     44.27091,
+     -81.21697
+    ],
+    [
+     44.26562,
+     -81.21465
+    ],
+    [
+     44.26464,
+     -81.21148
+    ],
+    [
+     44.26144,
+     -81.2095
+    ],
+    [
+     44.25683,
+     -81.20495
+    ],
+    [
+     44.25105,
+     -81.2065
+    ],
+    [
+     44.24663,
+     -81.19989
+    ],
+    [
+     44.24988,
+     -81.19294
+    ],
+    [
+     44.24718,
+     -81.18255
+    ],
+    [
+     44.23863,
+     -81.18461
+    ],
+    [
+     44.23765,
+     -81.18298
+    ],
+    [
+     44.23568,
+     -81.18324
+    ],
+    [
+     44.22861,
+     -81.17629
+    ],
+    [
+     44.22707,
+     -81.17843
+    ],
+    [
+     44.2267,
+     -81.172
+    ],
+    [
+     44.22873,
+     -81.16848
+    ],
+    [
+     44.22658,
+     -81.16556
+    ]
+   ],
+   "unnamed": true,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-2",
+   "type": "segment",
+   "name": "Paddling segment",
+   "km": 6.09,
+   "line": [
+    [
+     44.2264,
+     -81.16667
+    ],
+    [
+     44.22368,
+     -81.16644
+    ],
+    [
+     44.22122,
+     -81.16352
+    ],
+    [
+     44.22134,
+     -81.16764
+    ],
+    [
+     44.21998,
+     -81.17056
+    ],
+    [
+     44.21765,
+     -81.16918
+    ],
+    [
+     44.21679,
+     -81.17193
+    ],
+    [
+     44.22023,
+     -81.17845
+    ],
+    [
+     44.21814,
+     -81.18274
+    ],
+    [
+     44.21199,
+     -81.18292
+    ],
+    [
+     44.2094,
+     -81.18583
+    ],
+    [
+     44.21088,
+     -81.19013
+    ],
+    [
+     44.20921,
+     -81.19222
+    ],
+    [
+     44.21211,
+     -81.19441
+    ],
+    [
+     44.21121,
+     -81.19797
+    ],
+    [
+     44.20823,
+     -81.19849
+    ],
+    [
+     44.207,
+     -81.19926
+    ],
+    [
+     44.20512,
+     -81.1948
+    ]
+   ],
+   "unnamed": true,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-3",
+   "type": "segment",
+   "name": "Paddling segment",
+   "km": 16.84,
+   "line": [
+    [
+     44.27067,
+     -81.23318
+    ],
+    [
+     44.27596,
+     -81.23239
+    ],
+    [
+     44.28383,
+     -81.23626
+    ],
+    [
+     44.28733,
+     -81.24518
+    ],
+    [
+     44.2896,
+     -81.24639
+    ],
+    [
+     44.29003,
+     -81.25085
+    ],
+    [
+     44.29261,
+     -81.25222
+    ],
+    [
+     44.29519,
+     -81.24879
+    ],
+    [
+     44.29894,
+     -81.24905
+    ],
+    [
+     44.30189,
+     -81.25583
+    ],
+    [
+     44.29906,
+     -81.2608
+    ],
+    [
+     44.29624,
+     -81.25943
+    ],
+    [
+     44.2939,
+     -81.26218
+    ],
+    [
+     44.29489,
+     -81.26535
+    ],
+    [
+     44.29808,
+     -81.26553
+    ],
+    [
+     44.30066,
+     -81.26252
+    ],
+    [
+     44.303,
+     -81.26141
+    ],
+    [
+     44.30508,
+     -81.26286
+    ],
+    [
+     44.30754,
+     -81.2657
+    ],
+    [
+     44.3065,
+     -81.27256
+    ],
+    [
+     44.30938,
+     -81.2705
+    ],
+    [
+     44.31129,
+     -81.26621
+    ],
+    [
+     44.31368,
+     -81.26604
+    ],
+    [
+     44.31774,
+     -81.26827
+    ],
+    [
+     44.31761,
+     -81.27505
+    ],
+    [
+     44.31909,
+     -81.2784
+    ],
+    [
+     44.31774,
+     -81.28132
+    ],
+    [
+     44.32007,
+     -81.28552
+    ],
+    [
+     44.3197,
+     -81.29376
+    ],
+    [
+     44.32216,
+     -81.29539
+    ],
+    [
+     44.32302,
+     -81.30235
+    ],
+    [
+     44.32688,
+     -81.30303
+    ],
+    [
+     44.3275,
+     -81.30964
+    ],
+    [
+     44.32983,
+     -81.31033
+    ],
+    [
+     44.33511,
+     -81.30526
+    ],
+    [
+     44.33744,
+     -81.30595
+    ],
+    [
+     44.33867,
+     -81.31368
+    ],
+    [
+     44.34113,
+     -81.31479
+    ],
+    [
+     44.34401,
+     -81.31273
+    ],
+    [
+     44.34745,
+     -81.31531
+    ]
+   ],
+   "unnamed": true,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-4",
+   "type": "segment",
+   "name": "Paddling segment",
+   "km": 10.86,
+   "line": [
+    [
+     44.3479,
+     -81.31551
+    ],
+    [
+     44.35211,
+     -81.31749
+    ],
+    [
+     44.35469,
+     -81.31715
+    ],
+    [
+     44.35604,
+     -81.32282
+    ],
+    [
+     44.35972,
+     -81.32316
+    ],
+    [
+     44.36365,
+     -81.31423
+    ],
+    [
+     44.37211,
+     -81.31475
+    ],
+    [
+     44.378,
+     -81.31252
+    ],
+    [
+     44.37984,
+     -81.31732
+    ],
+    [
+     44.38303,
+     -81.31543
+    ],
+    [
+     44.38647,
+     -81.31509
+    ],
+    [
+     44.38671,
+     -81.32282
+    ],
+    [
+     44.38929,
+     -81.32917
+    ],
+    [
+     44.3926,
+     -81.33071
+    ],
+    [
+     44.39591,
+     -81.34856
+    ],
+    [
+     44.40842,
+     -81.35612
+    ],
+    [
+     44.41688,
+     -81.3528
+    ]
+   ],
+   "unnamed": true,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-5",
+   "type": "segment",
+   "name": "Paddling segment",
+   "km": 7.58,
+   "line": [
+    [
+     44.41688,
+     -81.3528
+    ],
+    [
+     44.42225,
+     -81.36258
+    ],
+    [
+     44.42507,
+     -81.36275
+    ],
+    [
+     44.42868,
+     -81.36129
+    ],
+    [
+     44.42997,
+     -81.35872
+    ],
+    [
+     44.43303,
+     -81.35898
+    ],
+    [
+     44.43377,
+     -81.36164
+    ],
+    [
+     44.43763,
+     -81.36413
+    ],
+    [
+     44.43953,
+     -81.3576
+    ],
+    [
+     44.44339,
+     -81.35537
+    ],
+    [
+     44.44364,
+     -81.35374
+    ],
+    [
+     44.4407,
+     -81.35211
+    ],
+    [
+     44.44063,
+     -81.34919
+    ],
+    [
+     44.44529,
+     -81.34893
+    ],
+    [
+     44.44578,
+     -81.34456
+    ],
+    [
+     44.45209,
+     -81.33494
+    ],
+    [
+     44.45326,
+     -81.32799
+    ],
+    [
+     44.45467,
+     -81.32653
+    ],
+    [
+     44.45622,
+     -81.32649
+    ]
+   ],
+   "unnamed": true,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-6",
+   "type": "segment",
+   "name": "Paddling segment",
+   "km": 14.19,
+   "line": [
+    [
+     44.20512,
+     -81.1948
+    ],
+    [
+     44.20208,
+     -81.19357
+    ],
+    [
+     44.20393,
+     -81.18953
+    ],
+    [
+     44.20294,
+     -81.18833
+    ],
+    [
+     44.20023,
+     -81.1885
+    ],
+    [
+     44.19962,
+     -81.1897
+    ],
+    [
+     44.19962,
+     -81.19236
+    ],
+    [
+     44.19685,
+     -81.19829
+    ],
+    [
+     44.19457,
+     -81.1976
+    ],
+    [
+     44.19334,
+     -81.19923
+    ],
+    [
+     44.19002,
+     -81.19974
+    ],
+    [
+     44.18953,
+     -81.19743
+    ],
+    [
+     44.18854,
+     -81.19777
+    ],
+    [
+     44.18743,
+     -81.20069
+    ],
+    [
+     44.18614,
+     -81.20009
+    ],
+    [
+     44.18633,
+     -81.19545
+    ],
+    [
+     44.18405,
+     -81.19674
+    ],
+    [
+     44.18374,
+     -81.19399
+    ],
+    [
+     44.18239,
+     -81.19271
+    ],
+    [
+     44.1798,
+     -81.19357
+    ],
+    [
+     44.17863,
+     -81.19219
+    ],
+    [
+     44.17519,
+     -81.18009
+    ],
+    [
+     44.17408,
+     -81.17983
+    ],
+    [
+     44.17211,
+     -81.18078
+    ],
+    [
+     44.16891,
+     -81.18575
+    ],
+    [
+     44.16466,
+     -81.18696
+    ],
+    [
+     44.16183,
+     -81.18421
+    ],
+    [
+     44.16121,
+     -81.18052
+    ],
+    [
+     44.16244,
+     -81.17743
+    ],
+    [
+     44.16256,
+     -81.17288
+    ],
+    [
+     44.16096,
+     -81.1703
+    ],
+    [
+     44.15979,
+     -81.17013
+    ],
+    [
+     44.15665,
+     -81.17022
+    ],
+    [
+     44.15481,
+     -81.16618
+    ],
+    [
+     44.1516,
+     -81.16284
+    ],
+    [
+     44.15056,
+     -81.16515
+    ],
+    [
+     44.15136,
+     -81.1703
+    ],
+    [
+     44.14735,
+     -81.17211
+    ],
+    [
+     44.14631,
+     -81.17108
+    ],
+    [
+     44.14735,
+     -81.16404
+    ],
+    [
+     44.14514,
+     -81.16001
+    ],
+    [
+     44.14237,
+     -81.15983
+    ],
+    [
+     44.14206,
+     -81.16335
+    ],
+    [
+     44.1391,
+     -81.16138
+    ],
+    [
+     44.13547,
+     -81.15657
+    ]
+   ],
+   "unnamed": true,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1el-JHxzckR8t9dx3AAiTdhIxvVNv52c9"
+   },
+   "verified": false
+  }
+ ],
+ "resources": {
+  "outfitters": [
+   {
+    "name": "Thorncrest Outfitters",
+    "url": "https://www.thorncrestoutfitters.com/"
+   }
+  ],
+  "guides": [
+   {
+    "name": "Saugeen Conservation: canoeing and kayaking (access maps, camping)",
+    "url": "https://www.saugeenconservation.ca/en/outdoors-and-recreation/canoeing-and-kayaking.aspx"
+   },
+   {
+    "name": "McBeath camping area",
+    "url": "https://www.saugeenconservation.ca/en/outdoors-and-recreation/mcbeath.aspx"
+   }
+  ],
+  "tripReports": [
+   {
+    "name": "Canoe Daddy: Saugeen River",
+    "url": "https://www.canoedaddy.com/home/trip-reports/southwestern-ontario-trips/saugeen-river"
+   }
+  ]
+ },
+ "provenance": {
+  "status": "curated",
+  "curator": "Split Rock Outdoors",
+  "builtOn": "2026-11-23",
+  "sources": [
+   "https://www.splitrockoutdoors.ca/routes/saugeen"
+  ],
+  "licence": "Split Rock route text and maps: CC BY-NC 4.0 (splitrockoutdoors.ca)"
+ }
+}

@@ -1,0 +1,1021 @@
+{
+ "schemaVersion": 1,
+ "id": "mississagua",
+ "name": "Mississagua River",
+ "kind": "river",
+ "paddling": [
+  "whitewater"
+ ],
+ "region": "Kawartha Highlands Provincial Park, Ontario",
+ "province": "ON",
+ "summary": "A tight little weekend river north of Peterborough with fun whitewater. If you skip the big rapids it is a lot of back-to-back portaging.",
+ "skill": "Intermediate",
+ "season": "Dam controlled; can run dry. Ask locally first.",
+ "links": {
+  "splitRock": "https://www.splitrockoutdoors.ca/routes/mississagua",
+  "handbook": "https://www.splitrockoutdoors.ca/handbook",
+  "splitRockMaps": [
+   "https://www.google.com/maps/d/viewer?mid=1AqnbOESyFUeDSM5JjBsuE1Pwz8vH3N-0"
+  ]
+ },
+ "booking": {
+  "system": "Ontario Parks (Kawartha Highlands)",
+  "url": "https://reservations.ontarioparks.ca/",
+  "model": "site-specific",
+  "notes": "Not stated on the Split Rock page. Confirm."
+ },
+ "gaugeNote": "No gauge. Ask on the Canadian Canoe Routes forum (myccr.com) about levels.",
+ "weatherPoint": [
+  44.61,
+  -78.343
+ ],
+ "accessPoints": [
+  {
+   "id": "dam",
+   "name": "Mississagua Lake dam boat launch parking",
+   "kind": "put-in",
+   "note": "Portage around the dam. Do not put in above the dam. Best public launch unclear.",
+   "pos": [
+    44.688037,
+    -78.329644
+   ],
+   "mapUrl": "https://maps.app.goo.gl/ieNPbduBuDzRHKhf7",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/mississagua"
+   },
+   "verified": false
+  },
+  {
+   "id": "park-takeout",
+   "name": "Kawartha Highlands take-out parking",
+   "kind": "take-out",
+   "pos": [
+    44.576721,
+    -78.359216
+   ],
+   "mapUrl": "https://maps.app.goo.gl/EsWo3REaiag547wo6",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/mississagua"
+   },
+   "verified": false
+  },
+  {
+   "id": "hwy36",
+   "name": "Highway 36 crossing (downstream)",
+   "kind": "take-out",
+   "note": "A few more km; parking is improvised.",
+   "pos": [
+    44.5642,
+    -78.340542
+   ],
+   "mapUrl": "https://maps.app.goo.gl/GCW4xLcHo2nfMmYD7",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/mississagua"
+   },
+   "verified": false
+  }
+ ],
+ "routes": [
+  {
+   "id": "lake-hwy36",
+   "name": "Mississagua Lake to Highway 36",
+   "putIn": "dam",
+   "takeOut": "park-takeout",
+   "altTakeOuts": [
+    "hwy36"
+   ],
+   "paddleKm": 16,
+   "nights": {
+    "min": 1,
+    "max": 2
+   },
+   "typical": true,
+   "shuttle": {
+    "km": 15,
+    "note": "Self-shuttle."
+   },
+   "line": [
+    [
+     44.68804,
+     -78.32964
+    ],
+    [
+     44.68627,
+     -78.32996
+    ],
+    [
+     44.68191,
+     -78.3329
+    ],
+    [
+     44.68324,
+     -78.33702
+    ],
+    [
+     44.68266,
+     -78.33801
+    ],
+    [
+     44.68096,
+     -78.33822
+    ],
+    [
+     44.67933,
+     -78.34093
+    ],
+    [
+     44.67695,
+     -78.34213
+    ],
+    [
+     44.6772,
+     -78.34384
+    ],
+    [
+     44.67543,
+     -78.34554
+    ],
+    [
+     44.67526,
+     -78.3488
+    ],
+    [
+     44.67433,
+     -78.34912
+    ],
+    [
+     44.67193,
+     -78.35095
+    ],
+    [
+     44.6712,
+     -78.3518
+    ],
+    [
+     44.67059,
+     -78.35198
+    ],
+    [
+     44.66992,
+     -78.35075
+    ],
+    [
+     44.6658,
+     -78.35144
+    ],
+    [
+     44.66438,
+     -78.35273
+    ],
+    [
+     44.66296,
+     -78.35153
+    ],
+    [
+     44.66154,
+     -78.35329
+    ],
+    [
+     44.66003,
+     -78.35352
+    ],
+    [
+     44.65481,
+     -78.35526
+    ],
+    [
+     44.65269,
+     -78.35509
+    ],
+    [
+     44.64933,
+     -78.35631
+    ],
+    [
+     44.64641,
+     -78.35341
+    ],
+    [
+     44.6463,
+     -78.35268
+    ],
+    [
+     44.64582,
+     -78.35253
+    ],
+    [
+     44.64224,
+     -78.35374
+    ],
+    [
+     44.63957,
+     -78.35344
+    ],
+    [
+     44.63801,
+     -78.3505
+    ],
+    [
+     44.63863,
+     -78.34861
+    ],
+    [
+     44.63826,
+     -78.34824
+    ],
+    [
+     44.63633,
+     -78.3485
+    ],
+    [
+     44.63527,
+     -78.34792
+    ],
+    [
+     44.63156,
+     -78.3502
+    ],
+    [
+     44.63146,
+     -78.35135
+    ],
+    [
+     44.63043,
+     -78.35436
+    ],
+    [
+     44.62914,
+     -78.35498
+    ],
+    [
+     44.62836,
+     -78.35706
+    ],
+    [
+     44.62784,
+     -78.35732
+    ],
+    [
+     44.62736,
+     -78.35601
+    ],
+    [
+     44.62664,
+     -78.3555
+    ],
+    [
+     44.62536,
+     -78.35702
+    ],
+    [
+     44.62438,
+     -78.3573
+    ],
+    [
+     44.62452,
+     -78.35545
+    ],
+    [
+     44.62427,
+     -78.35522
+    ],
+    [
+     44.62216,
+     -78.35663
+    ],
+    [
+     44.62183,
+     -78.35573
+    ],
+    [
+     44.6208,
+     -78.35502
+    ],
+    [
+     44.61975,
+     -78.35153
+    ],
+    [
+     44.61851,
+     -78.35232
+    ],
+    [
+     44.6179,
+     -78.35322
+    ],
+    [
+     44.61766,
+     -78.35489
+    ],
+    [
+     44.61578,
+     -78.35539
+    ],
+    [
+     44.61292,
+     -78.35702
+    ],
+    [
+     44.61172,
+     -78.35708
+    ],
+    [
+     44.60834,
+     -78.35957
+    ],
+    [
+     44.60776,
+     -78.3597
+    ],
+    [
+     44.60738,
+     -78.36116
+    ],
+    [
+     44.60669,
+     -78.3611
+    ],
+    [
+     44.6049,
+     -78.36183
+    ],
+    [
+     44.60443,
+     -78.35886
+    ],
+    [
+     44.60327,
+     -78.35884
+    ],
+    [
+     44.60234,
+     -78.35678
+    ],
+    [
+     44.60163,
+     -78.35622
+    ],
+    [
+     44.60111,
+     -78.35474
+    ],
+    [
+     44.59818,
+     -78.35567
+    ],
+    [
+     44.59551,
+     -78.35558
+    ],
+    [
+     44.59537,
+     -78.35665
+    ],
+    [
+     44.59487,
+     -78.35683
+    ],
+    [
+     44.59282,
+     -78.35899
+    ],
+    [
+     44.5912,
+     -78.35837
+    ],
+    [
+     44.59079,
+     -78.35955
+    ],
+    [
+     44.58999,
+     -78.3591
+    ],
+    [
+     44.58693,
+     -78.35882
+    ],
+    [
+     44.58212,
+     -78.3603
+    ],
+    [
+     44.57672,
+     -78.35922
+    ]
+   ],
+   "lineKm": 16.2,
+   "lineSource": "Chained from Split Rock map segments"
+  }
+ ],
+ "features": [
+  {
+   "id": "segment-1",
+   "type": "segment",
+   "name": "Route",
+   "km": 15.92,
+   "line": [
+    [
+     44.68627,
+     -78.32996
+    ],
+    [
+     44.68191,
+     -78.3329
+    ],
+    [
+     44.68324,
+     -78.33702
+    ],
+    [
+     44.68266,
+     -78.33801
+    ],
+    [
+     44.68096,
+     -78.33822
+    ],
+    [
+     44.67933,
+     -78.34093
+    ],
+    [
+     44.67695,
+     -78.34213
+    ],
+    [
+     44.6772,
+     -78.34384
+    ],
+    [
+     44.67543,
+     -78.34554
+    ],
+    [
+     44.67526,
+     -78.3488
+    ],
+    [
+     44.67433,
+     -78.34912
+    ],
+    [
+     44.67193,
+     -78.35095
+    ],
+    [
+     44.6712,
+     -78.3518
+    ],
+    [
+     44.67059,
+     -78.35198
+    ],
+    [
+     44.66992,
+     -78.35075
+    ],
+    [
+     44.6658,
+     -78.35144
+    ],
+    [
+     44.66438,
+     -78.35273
+    ],
+    [
+     44.66296,
+     -78.35153
+    ],
+    [
+     44.66236,
+     -78.35251
+    ],
+    [
+     44.66154,
+     -78.35329
+    ],
+    [
+     44.66003,
+     -78.35352
+    ],
+    [
+     44.65481,
+     -78.35526
+    ],
+    [
+     44.65269,
+     -78.35509
+    ],
+    [
+     44.64933,
+     -78.35631
+    ],
+    [
+     44.64641,
+     -78.35341
+    ],
+    [
+     44.6463,
+     -78.35268
+    ],
+    [
+     44.64582,
+     -78.35253
+    ],
+    [
+     44.64423,
+     -78.35322
+    ],
+    [
+     44.64224,
+     -78.35374
+    ],
+    [
+     44.64117,
+     -78.35348
+    ],
+    [
+     44.63957,
+     -78.35344
+    ],
+    [
+     44.63801,
+     -78.3505
+    ],
+    [
+     44.63863,
+     -78.34861
+    ],
+    [
+     44.63826,
+     -78.34824
+    ],
+    [
+     44.63633,
+     -78.3485
+    ],
+    [
+     44.63527,
+     -78.34792
+    ],
+    [
+     44.63156,
+     -78.3502
+    ],
+    [
+     44.63146,
+     -78.35135
+    ],
+    [
+     44.63043,
+     -78.35436
+    ],
+    [
+     44.62914,
+     -78.35498
+    ],
+    [
+     44.62836,
+     -78.35706
+    ],
+    [
+     44.62784,
+     -78.35732
+    ],
+    [
+     44.62736,
+     -78.35601
+    ],
+    [
+     44.62664,
+     -78.3555
+    ],
+    [
+     44.6258,
+     -78.35629
+    ],
+    [
+     44.62536,
+     -78.35702
+    ],
+    [
+     44.62438,
+     -78.3573
+    ],
+    [
+     44.62452,
+     -78.35545
+    ],
+    [
+     44.62427,
+     -78.35522
+    ],
+    [
+     44.62216,
+     -78.35663
+    ],
+    [
+     44.62183,
+     -78.35573
+    ],
+    [
+     44.6208,
+     -78.35502
+    ],
+    [
+     44.61975,
+     -78.35153
+    ],
+    [
+     44.61851,
+     -78.35232
+    ],
+    [
+     44.6179,
+     -78.35322
+    ],
+    [
+     44.61766,
+     -78.35489
+    ],
+    [
+     44.6172,
+     -78.35515
+    ],
+    [
+     44.61578,
+     -78.35539
+    ],
+    [
+     44.61292,
+     -78.35702
+    ],
+    [
+     44.61172,
+     -78.35708
+    ],
+    [
+     44.60834,
+     -78.35957
+    ],
+    [
+     44.60776,
+     -78.3597
+    ],
+    [
+     44.60738,
+     -78.36116
+    ],
+    [
+     44.60669,
+     -78.3611
+    ],
+    [
+     44.6049,
+     -78.36183
+    ],
+    [
+     44.60443,
+     -78.35886
+    ],
+    [
+     44.60327,
+     -78.35884
+    ],
+    [
+     44.60234,
+     -78.35678
+    ],
+    [
+     44.60163,
+     -78.35622
+    ],
+    [
+     44.60111,
+     -78.35474
+    ],
+    [
+     44.60055,
+     -78.35507
+    ],
+    [
+     44.59818,
+     -78.35567
+    ],
+    [
+     44.59597,
+     -78.35541
+    ],
+    [
+     44.59551,
+     -78.35558
+    ],
+    [
+     44.59537,
+     -78.35665
+    ],
+    [
+     44.59487,
+     -78.35683
+    ],
+    [
+     44.59282,
+     -78.35899
+    ],
+    [
+     44.5912,
+     -78.35837
+    ],
+    [
+     44.59079,
+     -78.35955
+    ],
+    [
+     44.58999,
+     -78.3591
+    ],
+    [
+     44.58693,
+     -78.35882
+    ],
+    [
+     44.58369,
+     -78.35968
+    ],
+    [
+     44.58212,
+     -78.3603
+    ],
+    [
+     44.57917,
+     -78.35987
+    ],
+    [
+     44.57711,
+     -78.35863
+    ]
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1AqnbOESyFUeDSM5JjBsuE1Pwz8vH3N-0"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-1",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    44.64716,
+    -78.35345
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1AqnbOESyFUeDSM5JjBsuE1Pwz8vH3N-0"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-2",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    44.63885,
+    -78.35112
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1AqnbOESyFUeDSM5JjBsuE1Pwz8vH3N-0"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-3",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    44.6405,
+    -78.35327
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1AqnbOESyFUeDSM5JjBsuE1Pwz8vH3N-0"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-4",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    44.63704,
+    -78.34889
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1AqnbOESyFUeDSM5JjBsuE1Pwz8vH3N-0"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-5",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    44.63046,
+    -78.35353
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1AqnbOESyFUeDSM5JjBsuE1Pwz8vH3N-0"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-6",
+   "type": "campsite",
+   "name": "Campsite",
+   "pos": [
+    44.59528,
+    -78.35604
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1AqnbOESyFUeDSM5JjBsuE1Pwz8vH3N-0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-1",
+   "type": "access",
+   "name": "Take out",
+   "pos": [
+    44.57669,
+    -78.35937
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1AqnbOESyFUeDSM5JjBsuE1Pwz8vH3N-0"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-2",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    44.68627,
+    -78.32996
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1AqnbOESyFUeDSM5JjBsuE1Pwz8vH3N-0"
+   },
+   "verified": false
+  },
+  {
+   "id": "shuttle-1",
+   "type": "shuttle",
+   "name": "Directions from 57 Dam Rd, Trent Lakes, ON K0L 1J0, Canada to 2499 Peterborough County Rd 36, Buckhorn, ON K0L 1J0, Canada",
+   "km": 15.14,
+   "line": [
+    [
+     44.68801,
+     -78.32984
+    ],
+    [
+     44.68725,
+     -78.3301
+    ],
+    [
+     44.68689,
+     -78.33368
+    ],
+    [
+     44.68495,
+     -78.33798
+    ],
+    [
+     44.67726,
+     -78.34485
+    ],
+    [
+     44.67603,
+     -78.34686
+    ],
+    [
+     44.67601,
+     -78.34894
+    ],
+    [
+     44.67296,
+     -78.35394
+    ],
+    [
+     44.6711,
+     -78.35448
+    ],
+    [
+     44.66896,
+     -78.35782
+    ],
+    [
+     44.66752,
+     -78.36293
+    ],
+    [
+     44.66374,
+     -78.36494
+    ],
+    [
+     44.65947,
+     -78.3644
+    ],
+    [
+     44.65189,
+     -78.36853
+    ],
+    [
+     44.64777,
+     -78.37341
+    ],
+    [
+     44.63897,
+     -78.37651
+    ],
+    [
+     44.63571,
+     -78.37952
+    ],
+    [
+     44.6316,
+     -78.37886
+    ],
+    [
+     44.62954,
+     -78.38159
+    ],
+    [
+     44.62629,
+     -78.3835
+    ],
+    [
+     44.61871,
+     -78.38402
+    ],
+    [
+     44.61284,
+     -78.38202
+    ],
+    [
+     44.60038,
+     -78.37511
+    ],
+    [
+     44.59022,
+     -78.37624
+    ],
+    [
+     44.58743,
+     -78.37382
+    ],
+    [
+     44.58223,
+     -78.36278
+    ],
+    [
+     44.57672,
+     -78.35979
+    ]
+   ],
+   "group": "Directions from 57 Dam Rd, Trent Lakes, ON K0L 1J0, Canada to 2499 Peterborough County Rd 36, Buckhorn, ON K0L 1J0, Canada",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1AqnbOESyFUeDSM5JjBsuE1Pwz8vH3N-0"
+   },
+   "verified": false
+  }
+ ],
+ "resources": {
+  "tripReports": [
+   {
+    "name": "Canoe Daddy: Mississagua River",
+    "url": "https://www.canoedaddy.com/home/trip-reports/kawartha-highlands-trips/mississagua-river"
+   }
+  ]
+ },
+ "provenance": {
+  "status": "curated",
+  "curator": "Split Rock Outdoors",
+  "builtOn": "2026-11-23",
+  "sources": [
+   "https://www.splitrockoutdoors.ca/routes/mississagua"
+  ],
+  "licence": "Split Rock route text and maps: CC BY-NC 4.0 (splitrockoutdoors.ca)"
+ },
+ "gauges": []
+}

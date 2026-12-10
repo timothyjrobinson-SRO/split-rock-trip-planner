@@ -1,0 +1,1878 @@
+{
+ "schemaVersion": 1,
+ "id": "barron-canyon",
+ "name": "Barron Canyon",
+ "kind": "lake-route",
+ "paddling": [
+  "flatwater"
+ ],
+ "region": "Algonquin Provincial Park (east side), Ontario",
+ "province": "ON",
+ "summary": "Algonquin's most impressive rock: a granite canyon reached through small lakes and charming river sections. Lots of short portages; a side trip to the High Falls natural waterslide.",
+ "skill": "Beginner tripping",
+ "season": "Spring to fall",
+ "links": {
+  "splitRock": "https://www.splitrockoutdoors.ca/routes/barron-canyon",
+  "handbook": "https://www.splitrockoutdoors.ca/handbook",
+  "splitRockMaps": [
+   "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+  ]
+ },
+ "booking": {
+  "system": "Ontario Parks",
+  "url": "https://reservations.ontarioparks.ca/",
+  "model": "site-specific",
+  "notes": "Book five months ahead to the day for the Cascades sites near the canyon. Otherwise you route through Ooze Lake. Achray has jump-off sites (backcountry rules, 9 people)."
+ },
+ "weatherPoint": [
+  45.87,
+  -77.626
+ ],
+ "accessPoints": [
+  {
+   "id": "achray",
+   "name": "Achray Campground (Grand Lake)",
+   "kind": "put-in",
+   "pos": [
+    45.867367,
+    -77.75712
+   ],
+   "mapUrl": "https://maps.app.goo.gl/u8jaQysFW9aeocen7",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/barron-canyon"
+   },
+   "verified": false
+  },
+  {
+   "id": "squirrel-launch",
+   "name": "Squirrel Rapids launch",
+   "kind": "both",
+   "note": "Launch here to paddle upriver to see the canyon.",
+   "pos": [
+    45.871908,
+    -77.560219
+   ],
+   "mapUrl": "https://maps.app.goo.gl/oT8ru16tEMM27JmU9",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/barron-canyon"
+   },
+   "verified": false
+  },
+  {
+   "id": "squirrel",
+   "name": "Squirrel Rapids take-out and parking",
+   "kind": "take-out",
+   "pos": [
+    45.871806,
+    -77.560764
+   ],
+   "mapUrl": "https://maps.app.goo.gl/47cvmoRDUVtDmFKc7",
+   "source": {
+    "kind": "splitrock-page",
+    "url": "https://www.splitrockoutdoors.ca/routes/barron-canyon"
+   },
+   "verified": false
+  }
+ ],
+ "routes": [
+  {
+   "id": "achray-squirrel",
+   "name": "Achray to Squirrel Rapids",
+   "putIn": "achray",
+   "takeOut": "squirrel",
+   "nights": {
+    "min": 3,
+    "max": 4
+   },
+   "typical": true,
+   "shuttle": {
+    "km": 22
+   },
+   "portages": "Either 10 portages (longest 590 m) or 6 (longest 640 m). Well maintained, no killer hills.",
+   "line": [
+    [
+     45.86737,
+     -77.75712
+    ],
+    [
+     45.86723,
+     -77.75777
+    ],
+    [
+     45.85352,
+     -77.76141
+    ],
+    [
+     45.85283,
+     -77.76042
+    ],
+    [
+     45.85307,
+     -77.75954
+    ],
+    [
+     45.8536,
+     -77.75897
+    ],
+    [
+     45.8547,
+     -77.75854
+    ],
+    [
+     45.85494,
+     -77.75644
+    ],
+    [
+     45.85458,
+     -77.7518
+    ],
+    [
+     45.85511,
+     -77.74959
+    ],
+    [
+     45.84669,
+     -77.71577
+    ],
+    [
+     45.84471,
+     -77.69757
+    ],
+    [
+     45.84445,
+     -77.69676
+    ],
+    [
+     45.84409,
+     -77.69645
+    ],
+    [
+     45.84431,
+     -77.69563
+    ],
+    [
+     45.84418,
+     -77.69474
+    ],
+    [
+     45.84331,
+     -77.69403
+    ],
+    [
+     45.84238,
+     -77.69423
+    ],
+    [
+     45.84285,
+     -77.69109
+    ],
+    [
+     45.84394,
+     -77.68871
+    ],
+    [
+     45.84807,
+     -77.6881
+    ],
+    [
+     45.85358,
+     -77.68866
+    ],
+    [
+     45.85582,
+     -77.68918
+    ],
+    [
+     45.86102,
+     -77.6879
+    ],
+    [
+     45.86436,
+     -77.68619
+    ],
+    [
+     45.8658,
+     -77.684
+    ],
+    [
+     45.87106,
+     -77.68001
+    ],
+    [
+     45.87408,
+     -77.68296
+    ],
+    [
+     45.87509,
+     -77.68436
+    ],
+    [
+     45.87512,
+     -77.68494
+    ],
+    [
+     45.8754,
+     -77.68508
+    ],
+    [
+     45.87811,
+     -77.68438
+    ],
+    [
+     45.87843,
+     -77.68375
+    ],
+    [
+     45.87955,
+     -77.68354
+    ],
+    [
+     45.88053,
+     -77.68365
+    ],
+    [
+     45.88087,
+     -77.68397
+    ],
+    [
+     45.88278,
+     -77.68192
+    ],
+    [
+     45.88406,
+     -77.68224
+    ],
+    [
+     45.88715,
+     -77.68227
+    ],
+    [
+     45.88786,
+     -77.6818
+    ],
+    [
+     45.88869,
+     -77.6802
+    ],
+    [
+     45.88865,
+     -77.67827
+    ],
+    [
+     45.88815,
+     -77.67476
+    ],
+    [
+     45.88656,
+     -77.66653
+    ],
+    [
+     45.88698,
+     -77.65797
+    ],
+    [
+     45.88668,
+     -77.65622
+    ],
+    [
+     45.8864,
+     -77.65534
+    ],
+    [
+     45.88583,
+     -77.65506
+    ],
+    [
+     45.88494,
+     -77.65148
+    ],
+    [
+     45.88458,
+     -77.64475
+    ],
+    [
+     45.88421,
+     -77.64308
+    ],
+    [
+     45.88412,
+     -77.63705
+    ],
+    [
+     45.88511,
+     -77.63261
+    ],
+    [
+     45.88585,
+     -77.63147
+    ],
+    [
+     45.88694,
+     -77.62573
+    ],
+    [
+     45.88692,
+     -77.62057
+    ],
+    [
+     45.88634,
+     -77.61565
+    ],
+    [
+     45.88473,
+     -77.60935
+    ],
+    [
+     45.88415,
+     -77.60269
+    ],
+    [
+     45.88241,
+     -77.59641
+    ],
+    [
+     45.88259,
+     -77.59478
+    ],
+    [
+     45.88324,
+     -77.59334
+    ],
+    [
+     45.88336,
+     -77.59217
+    ],
+    [
+     45.88228,
+     -77.59049
+    ],
+    [
+     45.88219,
+     -77.58908
+    ],
+    [
+     45.88262,
+     -77.5882
+    ],
+    [
+     45.88205,
+     -77.58598
+    ],
+    [
+     45.88095,
+     -77.58467
+    ],
+    [
+     45.87955,
+     -77.58178
+    ],
+    [
+     45.87853,
+     -77.58046
+    ],
+    [
+     45.87717,
+     -77.57927
+    ],
+    [
+     45.8771,
+     -77.57874
+    ],
+    [
+     45.87732,
+     -77.57832
+    ],
+    [
+     45.87444,
+     -77.5726
+    ],
+    [
+     45.87368,
+     -77.57032
+    ],
+    [
+     45.87181,
+     -77.56076
+    ]
+   ],
+   "lineKm": 23.4,
+   "lineSource": "Chained from Split Rock map segments"
+  },
+  {
+   "id": "squirrel-canyon",
+   "name": "Squirrel Rapids up to the canyon and back",
+   "putIn": "squirrel-launch",
+   "takeOut": "squirrel-launch",
+   "loop": true
+  }
+ ],
+ "features": [
+  {
+   "id": "segment-1",
+   "type": "segment",
+   "name": "9.1 km",
+   "km": 9.12,
+   "line": [
+    [
+     45.86723,
+     -77.75777
+    ],
+    [
+     45.85352,
+     -77.76141
+    ],
+    [
+     45.85283,
+     -77.76042
+    ],
+    [
+     45.85307,
+     -77.75954
+    ],
+    [
+     45.8536,
+     -77.75897
+    ],
+    [
+     45.8547,
+     -77.75854
+    ],
+    [
+     45.85494,
+     -77.75644
+    ],
+    [
+     45.85458,
+     -77.75352
+    ],
+    [
+     45.85472,
+     -77.75256
+    ],
+    [
+     45.85458,
+     -77.7518
+    ],
+    [
+     45.85511,
+     -77.74959
+    ],
+    [
+     45.84669,
+     -77.71577
+    ],
+    [
+     45.84471,
+     -77.69757
+    ],
+    [
+     45.84445,
+     -77.69676
+    ],
+    [
+     45.84409,
+     -77.69645
+    ],
+    [
+     45.84431,
+     -77.69563
+    ],
+    [
+     45.84418,
+     -77.69474
+    ],
+    [
+     45.84331,
+     -77.69403
+    ],
+    [
+     45.84238,
+     -77.69423
+    ],
+    [
+     45.84285,
+     -77.69109
+    ],
+    [
+     45.84394,
+     -77.68871
+    ],
+    [
+     45.84807,
+     -77.6881
+    ],
+    [
+     45.85358,
+     -77.68866
+    ],
+    [
+     45.85582,
+     -77.68918
+    ]
+   ],
+   "statedKm": 9.1,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-1",
+   "type": "portage",
+   "name": "Portage 590m",
+   "km": 0.55,
+   "line": [
+    [
+     45.85614,
+     -77.68915
+    ],
+    [
+     45.86102,
+     -77.6879
+    ]
+   ],
+   "lengthM": 590,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-2",
+   "type": "segment",
+   "name": "1.4 km",
+   "km": 1.37,
+   "line": [
+    [
+     45.86102,
+     -77.6879
+    ],
+    [
+     45.86436,
+     -77.68619
+    ],
+    [
+     45.86496,
+     -77.68503
+    ],
+    [
+     45.8658,
+     -77.684
+    ],
+    [
+     45.87106,
+     -77.68001
+    ],
+    [
+     45.87161,
+     -77.68057
+    ]
+   ],
+   "statedKm": 1.4,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-2",
+   "type": "portage",
+   "name": "Portage 480m",
+   "km": 0.53,
+   "line": [
+    [
+     45.87162,
+     -77.6806
+    ],
+    [
+     45.87225,
+     -77.68136
+    ],
+    [
+     45.87289,
+     -77.68169
+    ],
+    [
+     45.87408,
+     -77.68296
+    ],
+    [
+     45.87509,
+     -77.68436
+    ],
+    [
+     45.87512,
+     -77.6849
+    ]
+   ],
+   "lengthM": 480,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-3",
+   "type": "segment",
+   "name": "100 m",
+   "km": 0.11,
+   "line": [
+    [
+     45.87512,
+     -77.68494
+    ],
+    [
+     45.8754,
+     -77.68508
+    ],
+    [
+     45.87605,
+     -77.68496
+    ]
+   ],
+   "statedKm": 0.1,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-3",
+   "type": "portage",
+   "name": "Portage 290m",
+   "km": 0.25,
+   "line": [
+    [
+     45.87607,
+     -77.68497
+    ],
+    [
+     45.87727,
+     -77.68441
+    ],
+    [
+     45.87811,
+     -77.68438
+    ],
+    [
+     45.87815,
+     -77.68423
+    ]
+   ],
+   "lengthM": 290,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-4",
+   "type": "segment",
+   "name": "650 m",
+   "km": 0.65,
+   "line": [
+    [
+     45.87815,
+     -77.68423
+    ],
+    [
+     45.87843,
+     -77.68375
+    ],
+    [
+     45.87955,
+     -77.68354
+    ],
+    [
+     45.87972,
+     -77.68375
+    ],
+    [
+     45.88053,
+     -77.68365
+    ],
+    [
+     45.88087,
+     -77.68397
+    ],
+    [
+     45.8814,
+     -77.68318
+    ],
+    [
+     45.88278,
+     -77.68192
+    ],
+    [
+     45.88321,
+     -77.682
+    ]
+   ],
+   "statedKm": 0.65,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-4",
+   "type": "portage",
+   "name": "Portage 330m",
+   "km": 0.1,
+   "line": [
+    [
+     45.88321,
+     -77.682
+    ],
+    [
+     45.88406,
+     -77.68224
+    ]
+   ],
+   "lengthM": 330,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-5",
+   "type": "segment",
+   "name": "430 m",
+   "km": 0.43,
+   "line": [
+    [
+     45.8841,
+     -77.68222
+    ],
+    [
+     45.88715,
+     -77.68227
+    ],
+    [
+     45.88786,
+     -77.6818
+    ]
+   ],
+   "statedKm": 0.43,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-5",
+   "type": "portage",
+   "name": "Portage 130m",
+   "km": 0.15,
+   "line": [
+    [
+     45.88786,
+     -77.6818
+    ],
+    [
+     45.88869,
+     -77.6802
+    ]
+   ],
+   "lengthM": 130,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-6",
+   "type": "segment",
+   "name": "1.6 km",
+   "km": 1.65,
+   "line": [
+    [
+     45.88866,
+     -77.68016
+    ],
+    [
+     45.88865,
+     -77.67827
+    ],
+    [
+     45.88815,
+     -77.67476
+    ],
+    [
+     45.8875,
+     -77.67075
+    ],
+    [
+     45.88656,
+     -77.66653
+    ],
+    [
+     45.88657,
+     -77.66496
+    ],
+    [
+     45.88701,
+     -77.65929
+    ]
+   ],
+   "statedKm": 1.6,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-6",
+   "type": "portage",
+   "name": "Portage 130m",
+   "km": 0.1,
+   "line": [
+    [
+     45.88701,
+     -77.65926
+    ],
+    [
+     45.88698,
+     -77.65797
+    ]
+   ],
+   "lengthM": 130,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-7",
+   "type": "segment",
+   "name": "130 m",
+   "km": 0.13,
+   "line": [
+    [
+     45.88697,
+     -77.65791
+    ],
+    [
+     45.88668,
+     -77.65627
+    ]
+   ],
+   "statedKm": 0.13,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-7",
+   "type": "portage",
+   "name": "Portage 239m",
+   "km": 0.24,
+   "line": [
+    [
+     45.88668,
+     -77.65622
+    ],
+    [
+     45.8864,
+     -77.65534
+    ],
+    [
+     45.88583,
+     -77.65506
+    ],
+    [
+     45.8855,
+     -77.65392
+    ]
+   ],
+   "lengthM": 239,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-8",
+   "type": "segment",
+   "name": "6.4 km",
+   "km": 6.36,
+   "line": [
+    [
+     45.8855,
+     -77.65392
+    ],
+    [
+     45.88494,
+     -77.65148
+    ],
+    [
+     45.88458,
+     -77.64475
+    ],
+    [
+     45.88421,
+     -77.64308
+    ],
+    [
+     45.88412,
+     -77.63705
+    ],
+    [
+     45.88511,
+     -77.63261
+    ],
+    [
+     45.88585,
+     -77.63147
+    ],
+    [
+     45.88694,
+     -77.62573
+    ],
+    [
+     45.88692,
+     -77.62057
+    ],
+    [
+     45.88634,
+     -77.61565
+    ],
+    [
+     45.88473,
+     -77.60935
+    ],
+    [
+     45.88415,
+     -77.60269
+    ],
+    [
+     45.88241,
+     -77.59641
+    ],
+    [
+     45.88259,
+     -77.59478
+    ],
+    [
+     45.88324,
+     -77.59334
+    ],
+    [
+     45.88336,
+     -77.59217
+    ],
+    [
+     45.88228,
+     -77.59049
+    ],
+    [
+     45.88219,
+     -77.58908
+    ],
+    [
+     45.88262,
+     -77.5882
+    ],
+    [
+     45.88205,
+     -77.58598
+    ],
+    [
+     45.88095,
+     -77.58467
+    ],
+    [
+     45.87955,
+     -77.58178
+    ],
+    [
+     45.87853,
+     -77.58046
+    ],
+    [
+     45.87759,
+     -77.57984
+    ],
+    [
+     45.87717,
+     -77.57927
+    ],
+    [
+     45.8771,
+     -77.57874
+    ],
+    [
+     45.87732,
+     -77.57838
+    ]
+   ],
+   "statedKm": 6.4,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-8",
+   "type": "portage",
+   "name": "Portage 350m",
+   "km": 0.32,
+   "line": [
+    [
+     45.87732,
+     -77.57832
+    ],
+    [
+     45.87672,
+     -77.57735
+    ],
+    [
+     45.87575,
+     -77.57492
+    ]
+   ],
+   "lengthM": 350,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-9",
+   "type": "segment",
+   "name": "1.2 km",
+   "km": 1.2,
+   "line": [
+    [
+     45.87575,
+     -77.57492
+    ],
+    [
+     45.87444,
+     -77.5726
+    ],
+    [
+     45.87368,
+     -77.57032
+    ],
+    [
+     45.87202,
+     -77.56251
+    ],
+    [
+     45.87179,
+     -77.56078
+    ]
+   ],
+   "statedKm": 1.2,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-10",
+   "type": "segment",
+   "name": "Optional High Falls detour 1.7 km",
+   "km": 1.72,
+   "line": [
+    [
+     45.84507,
+     -77.69983
+    ],
+    [
+     45.84824,
+     -77.69882
+    ],
+    [
+     45.85201,
+     -77.69991
+    ],
+    [
+     45.85676,
+     -77.69888
+    ],
+    [
+     45.85846,
+     -77.69708
+    ],
+    [
+     45.85852,
+     -77.69494
+    ]
+   ],
+   "statedKm": 1.7,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-9",
+   "type": "portage",
+   "name": "Portage 310m (Don't bring your canoe)",
+   "km": 0.31,
+   "line": [
+    [
+     45.85852,
+     -77.69494
+    ],
+    [
+     45.85928,
+     -77.6928
+    ],
+    [
+     45.85936,
+     -77.69124
+    ]
+   ],
+   "lengthM": 310,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-1",
+   "type": "access",
+   "name": "Take-out",
+   "pos": [
+    45.8718,
+    -77.56076
+   ],
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-2",
+   "type": "access",
+   "name": "Launch",
+   "pos": [
+    45.86725,
+    -77.75777
+   ],
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "falls-1",
+   "type": "falls",
+   "name": "High Falls and swimming area",
+   "pos": [
+    45.85947,
+    -77.69126
+   ],
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-10",
+   "type": "portage",
+   "name": "Portage 300m",
+   "km": 0.3,
+   "line": [
+    [
+     45.87167,
+     -77.68052
+    ],
+    [
+     45.8737,
+     -77.67791
+    ]
+   ],
+   "lengthM": 300,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-11",
+   "type": "portage",
+   "name": "Portage 645m",
+   "km": 0.64,
+   "line": [
+    [
+     45.87629,
+     -77.67501
+    ],
+    [
+     45.87718,
+     -77.67277
+    ],
+    [
+     45.87752,
+     -77.67083
+    ],
+    [
+     45.87814,
+     -77.66851
+    ],
+    [
+     45.87826,
+     -77.66728
+    ]
+   ],
+   "lengthM": 645,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-12",
+   "type": "portage",
+   "name": "Portage 750m",
+   "km": 0.72,
+   "line": [
+    [
+     45.87987,
+     -77.66698
+    ],
+    [
+     45.88208,
+     -77.66693
+    ],
+    [
+     45.88369,
+     -77.66479
+    ],
+    [
+     45.88468,
+     -77.66474
+    ],
+    [
+     45.88575,
+     -77.6644
+    ]
+   ],
+   "lengthM": 750,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-11",
+   "type": "segment",
+   "name": "350 km",
+   "km": 0.35,
+   "line": [
+    [
+     45.87376,
+     -77.6778
+    ],
+    [
+     45.87623,
+     -77.67505
+    ]
+   ],
+   "statedKm": 350.0,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-12",
+   "type": "segment",
+   "name": "182 m",
+   "km": 0.18,
+   "line": [
+    [
+     45.8783,
+     -77.66726
+    ],
+    [
+     45.87897,
+     -77.66684
+    ],
+    [
+     45.87987,
+     -77.66698
+    ]
+   ],
+   "statedKm": 0.18,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "poi-1",
+   "type": "poi",
+   "name": "View of the Canyon",
+   "pos": [
+    45.88441,
+    -77.63903
+   ],
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "poi-2",
+   "type": "poi",
+   "name": "Park Gate",
+   "pos": [
+    45.85487,
+    -77.54565
+   ],
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "parking-1",
+   "type": "parking",
+   "name": "Parking",
+   "pos": [
+    45.8721,
+    -77.56025
+   ],
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "parking-2",
+   "type": "parking",
+   "name": "Parking",
+   "pos": [
+    45.88899,
+    -77.68703
+   ],
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-13",
+   "type": "segment",
+   "name": "Paddling segment",
+   "km": 0.49,
+   "line": [
+    [
+     45.86073,
+     -77.69751
+    ],
+    [
+     45.85945,
+     -77.69668
+    ],
+    [
+     45.85924,
+     -77.69553
+    ],
+    [
+     45.85879,
+     -77.69472
+    ],
+    [
+     45.85906,
+     -77.69379
+    ],
+    [
+     45.85855,
+     -77.69307
+    ]
+   ],
+   "unnamed": true,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "rapid-1",
+   "type": "rapid",
+   "name": "Natural slide",
+   "pos": [
+    45.85839,
+    -77.69292
+   ],
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-14",
+   "type": "segment",
+   "name": "Paddling segment",
+   "km": 0.13,
+   "line": [
+    [
+     45.88579,
+     -77.66439
+    ],
+    [
+     45.88668,
+     -77.66333
+    ]
+   ],
+   "unnamed": true,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-1",
+   "type": "campsite",
+   "name": "Jump off sites",
+   "pos": [
+    45.86865,
+    -77.75703
+   ],
+   "description": "Only some have car access.",
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-15",
+   "type": "segment",
+   "name": "Trail to Jump Off sites",
+   "km": 0.04,
+   "line": [
+    [
+     45.86867,
+     -77.75697
+    ],
+    [
+     45.86868,
+     -77.7565
+    ]
+   ],
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "campsite-2",
+   "type": "campsite",
+   "name": "Jump Off sites",
+   "pos": [
+    45.86831,
+    -77.75724
+   ],
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-16",
+   "type": "segment",
+   "name": "Paddling segment",
+   "km": 0.02,
+   "line": [
+    [
+     45.86813,
+     -77.75713
+    ],
+    [
+     45.86828,
+     -77.75723
+    ]
+   ],
+   "unnamed": true,
+   "group": "Achray to Squirrel Rapids bridge",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "shuttle-1",
+   "type": "shuttle",
+   "name": "Shuttle route 22km",
+   "km": 22.2,
+   "line": [
+    [
+     45.86731,
+     -77.75712
+    ],
+    [
+     45.86874,
+     -77.75647
+    ],
+    [
+     45.87112,
+     -77.75749
+    ],
+    [
+     45.88063,
+     -77.75061
+    ],
+    [
+     45.88517,
+     -77.73618
+    ],
+    [
+     45.89369,
+     -77.73173
+    ],
+    [
+     45.89817,
+     -77.73367
+    ],
+    [
+     45.90341,
+     -77.73328
+    ],
+    [
+     45.90162,
+     -77.72973
+    ],
+    [
+     45.90106,
+     -77.72335
+    ],
+    [
+     45.8985,
+     -77.72101
+    ],
+    [
+     45.89786,
+     -77.71879
+    ],
+    [
+     45.89561,
+     -77.7163
+    ],
+    [
+     45.8948,
+     -77.71223
+    ],
+    [
+     45.89212,
+     -77.70937
+    ],
+    [
+     45.89016,
+     -77.69717
+    ],
+    [
+     45.89109,
+     -77.69114
+    ],
+    [
+     45.88939,
+     -77.68438
+    ],
+    [
+     45.8897,
+     -77.6824
+    ],
+    [
+     45.89307,
+     -77.67782
+    ],
+    [
+     45.89479,
+     -77.67013
+    ],
+    [
+     45.89449,
+     -77.66137
+    ],
+    [
+     45.8957,
+     -77.65448
+    ],
+    [
+     45.89449,
+     -77.65234
+    ],
+    [
+     45.89207,
+     -77.6512
+    ],
+    [
+     45.89079,
+     -77.64853
+    ],
+    [
+     45.88988,
+     -77.6374
+    ],
+    [
+     45.8936,
+     -77.61776
+    ],
+    [
+     45.89902,
+     -77.60936
+    ],
+    [
+     45.89816,
+     -77.60447
+    ],
+    [
+     45.89511,
+     -77.59675
+    ],
+    [
+     45.89631,
+     -77.59112
+    ],
+    [
+     45.89609,
+     -77.58287
+    ],
+    [
+     45.8981,
+     -77.57785
+    ],
+    [
+     45.89191,
+     -77.57041
+    ],
+    [
+     45.87884,
+     -77.56792
+    ],
+    [
+     45.87256,
+     -77.55987
+    ]
+   ],
+   "group": "Shuttle route 22km",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  },
+  {
+   "id": "trail-1",
+   "type": "trail",
+   "name": "Hike to High Falls from road",
+   "km": 3.65,
+   "line": [
+    [
+     45.88945,
+     -77.68584
+    ],
+    [
+     45.88854,
+     -77.68709
+    ],
+    [
+     45.88758,
+     -77.68756
+    ],
+    [
+     45.88545,
+     -77.68712
+    ],
+    [
+     45.88346,
+     -77.68697
+    ],
+    [
+     45.88251,
+     -77.68666
+    ],
+    [
+     45.8784,
+     -77.68787
+    ],
+    [
+     45.87778,
+     -77.68786
+    ],
+    [
+     45.87664,
+     -77.68736
+    ],
+    [
+     45.87438,
+     -77.69007
+    ],
+    [
+     45.87347,
+     -77.69142
+    ],
+    [
+     45.87247,
+     -77.69187
+    ],
+    [
+     45.87185,
+     -77.69104
+    ],
+    [
+     45.87144,
+     -77.691
+    ],
+    [
+     45.8701,
+     -77.6919
+    ],
+    [
+     45.86942,
+     -77.69318
+    ],
+    [
+     45.86868,
+     -77.69516
+    ],
+    [
+     45.86773,
+     -77.69669
+    ],
+    [
+     45.86722,
+     -77.69711
+    ],
+    [
+     45.86538,
+     -77.69737
+    ],
+    [
+     45.86121,
+     -77.6971
+    ],
+    [
+     45.86074,
+     -77.69751
+    ]
+   ],
+   "group": "Hike to High Falls from road",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1TspWAkWUgP9IPwCjqp2r6x59vctDETo"
+   },
+   "verified": false
+  }
+ ],
+ "resources": {
+  "outfitters": [
+   {
+    "name": "Algonquin Portage",
+    "url": "https://algonquinportage.com/"
+   },
+   {
+    "name": "Algonquin Bound Outfitters",
+    "url": "https://algonquinbound.com/delivery-shuttles/shuttle/"
+   }
+  ],
+  "maps": [
+   {
+    "name": "Jeff's Algonquin Maps",
+    "url": "https://mapsbyjeff.com/pages/algonquin",
+    "detail": "Portage elevations. Buy the paper map for the water."
+   }
+  ],
+  "hiking": [
+   {
+    "name": "High Falls natural waterslide",
+    "detail": "Left at the end of Lake Stratton. No connecting portage from St. Andrew's Lake. Busy with hikers in summer."
+   }
+  ]
+ },
+ "provenance": {
+  "status": "curated",
+  "curator": "Split Rock Outdoors",
+  "builtOn": "2026-11-23",
+  "sources": [
+   "https://www.splitrockoutdoors.ca/routes/barron-canyon"
+  ],
+  "licence": "Split Rock route text and maps: CC BY-NC 4.0 (splitrockoutdoors.ca)"
+ },
+ "gauges": []
+}

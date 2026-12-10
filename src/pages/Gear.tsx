@@ -1,0 +1,490 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { GEAR_SECTIONS, PERSONAL_CATEGORIES, migrateGear, migrateGear17 } from '../data/template';
+import { ruleFor } from '../data/gearRules';
+import type { Tent } from './Tents';
+import { boatName, useBoats } from './Boats';
+import { go } from '../lib/useHash';
+import { Editable } from '../components/ui';
+import { useTripCtx } from '../lib/trip';
+import { useMenuGear } from './Menu';
+
+type GearItem = { name: string; group: 'communal' | 'personal'; category: string; notes?: string; qty?: number; order?: number; fromMenu?: boolean; /** recommended number set by hand */ need?: number; /** why the app added it (v0.17.1) */ why?: string; /** taken off the list (kept so the app doesn't add it back) */ removed?: boolean };
+type Status = 'have' | 'borrow' | 'lend';
+type GS = { gearId: string; personId: string; status: Status; spare?: number; lenderId?: string; handed?: boolean; packed?: boolean };
+
+const LABEL: Record<Status, string> = { have: '✓ Have it', borrow: 'Need to borrow', lend: 'Can lend' };
+
+export default function Gear() {
+  const { store, people, me, nameOf, meta } = useTripCtx();
+  const rescuePfds = people.filter((p: any) => p.rescuePfd).map((p) => p.name);
+  const [view, setView] = useState<'list' | 'mine' | 'grid' | 'borrow'>('list');
+  const kids = store.list<{ name: string; guardian?: string }>('child');
+  const dogs = store.list<{ name: string; owner?: string }>('dog');
+  const groupSize = people.length + kids.length;
+  const allGear = store.list<GearItem>('gear');
+  const gear = allGear.filter((g) => !g.removed).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const statuses = store.list<GS>('gearStatus');
+  const menuGear = useMenuGear();
+  // Menu gear (note 85): add what the recipes need to Kitchen Gear, keep the counts in step with the group size,
+  // and take an item away again when no recipe needs it and nobody has ticked it.
+  useEffect(() => {
+    const all = store.list<GearItem>('gear');
+    const sameName = (a: string, b: string) => a.toLowerCase().trim() === b.toLowerCase().trim();
+    for (const [name, m] of menuGear.gear) {
+      const hit = all.find((g) => sameName(g.name, name));
+      const notes = `For ${m.uses.join(', ')}`;
+      if (!hit) store.add('gear', { name, group: 'communal', category: 'Kitchen Gear', qty: m.qty, notes, fromMenu: true, order: 900 });
+      else if (hit.fromMenu && (hit.qty !== m.qty || hit.notes !== notes)) store.patch('gear', hit.id, { qty: m.qty, notes });
+    }
+    for (const g of all) {
+      if (!g.fromMenu || [...menuGear.gear.keys()].some((n) => sameName(n, g.name))) continue;
+      if (!statuses.some((s) => s.gearId === g.id)) store.remove('gear', g.id);
+    }
+  }, [menuGear]); // eslint-disable-line react-hooks/exhaustive-deps
+  const of = (gearId: string) => statuses.filter((s) => s.gearId === gearId);
+  const mine = (gearId: string) => statuses.find((s) => s.gearId === gearId && s.personId === me);
+  const setStatus = (gearId: string, personId: string, status: Status | null, extra: Partial<GS> = {}) => {
+    const id = `${gearId}:${personId}`;
+    const cur = store.get<GS>('gearStatus', id);
+    if (!status || (cur?.status === status && !Object.keys(extra).length)) store.remove('gearStatus', id);
+    else store.put('gearStatus', id, { ...(cur || {}), gearId, personId, status, fromProfile: false, ...extra });
+  };
+
+  const renderItems = (items: (GearItem & { id: string })[], group: 'communal' | 'personal') => (
+    <>
+                {view === 'mine' ? (
+        <ul className="gearlist">
+          {items.map((g) => {
+            const s = mine(g.id);
+            const others = of(g.id).filter((x) => x.personId !== me && x.status !== 'borrow');
+            return (
+              <li key={g.id} className={s ? 's-' + s.status : ''}>
+                <div className="gname">
+                  <strong>{g.name}{(g.qty ?? 1) > 1 ? ` ×${g.qty}` : ''}</strong>{whyOf(g) && <span className="tag auto">{whyOf(g)!.tag}</span>}
+                  <button className="rmgear" title={`Take ${g.name} off the list`} aria-label={`Remove ${g.name}`} onClick={() => removeItem(g)}>✕</button>
+                  {[whyOf(g)?.note, g.notes !== whyOf(g)?.note && g.notes].filter(Boolean).map((n) => <div key={n as string} className="muted small">{n}</div>)}
+                  {g.name === 'PFD' && rescuePfds.length > 0 && <div className="muted small">Rescue PFDs: {rescuePfds.join(', ')}</div>}
+                  {group === 'communal' && others.length > 0 && <div className="muted small">Also: {others.map((o) => nameOf(o.personId) + (o.status === 'lend' ? ' (spare)' : '')).join(', ')}</div>}
+                  {s?.status === 'borrow' && <div className="small">{s.lenderId ? `Borrowing from ${nameOf(s.lenderId)}` : 'Waiting for a lender'}</div>}
+                </div>
+                <div className="seg3">
+                  {(['have', 'borrow', 'lend'] as Status[]).map((st) => (
+                    <button key={st} className={s?.status === st ? 'on ' + st : ''} onClick={() => setStatus(g.id, me, st)}>{LABEL[st]}</button>
+                  ))}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <div className="gridwrap">
+          <table className="tbl grid">
+            <thead>
+              <tr>
+                <th>Item</th>
+                {people.map((p) => <th key={p.id} className="rot"><span>{p.name}</span></th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((g) => {
+                const ss = of(g.id);
+                const covered = ss.some((s) => s.status === 'have' || s.status === 'lend');
+                return (
+                  <tr key={g.id}>
+                    <td>
+                      <Editable value={g.name} onSave={(name) => store.patch('gear', g.id, { name })} />
+                      {(g.qty ?? 1) > 1 && <span className="muted"> ×{g.qty}</span>}{g.fromMenu && <span className="tag">from the menu</span>}
+                      {group === 'communal' && !covered && <span className="tag warn">nobody yet</span>}
+                      {g.name === 'PFD' && rescuePfds.length > 0 && <div className="muted small">Rescue: {rescuePfds.join(', ')}</div>}
+                    </td>
+                    {people.map((p) => {
+                      const s = ss.find((x) => x.personId === p.id);
+                      const next: Record<string, Status | null> = { none: 'have', have: 'borrow', borrow: 'lend', lend: null };
+                      return (
+                        <td key={p.id} className={'cell ' + (s?.status || '')}>
+                          <button title={`${p.name}: ${s ? LABEL[s.status] : 'not set'} (tap to change)`} onClick={() => setStatus(g.id, p.id, next[s?.status || 'none'])}>
+                            {s?.status === 'have' ? '✓' : s?.status === 'borrow' ? '?' : s?.status === 'lend' ? '+' : ''}
+                          </button>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p className="muted small">Tap a cell to cycle: {'✓'} have {'→'} ? needs to borrow {'→'} + can lend a spare {'→'} blank.</p>
+        </div>
+      )}
+    </>
+  );
+  const dogsComing = meta.dogs === 'yes' || dogs.length > 0;
+  const HIDDEN_CATS = ['Boats', 'Children', 'Dogs'];
+  const removedIn = (group: string, cats: string[]) => allGear.filter((g) => g.removed && g.group === group && cats.includes(g.category));
+  const sections = GEAR_SECTIONS.filter((c) => c !== 'Dog Gear' || dogsComing).concat([...new Set(gear.filter((g) => g.group === 'communal' && !HIDDEN_CATS.includes(g.category)).map((g) => g.category))].filter((c) => !GEAR_SECTIONS.includes(c)));
+  const personalCats = PERSONAL_CATEGORIES.concat([...new Set(gear.filter((g) => g.group === 'personal' && !HIDDEN_CATS.includes(g.category)).map((g) => g.category))].filter((c) => !PERSONAL_CATEGORIES.includes(c)));
+  useEffect(() => { migrateGear(store); migrateGear17(store as any); }, [store]);
+
+  // ---- v0.17 tables (notes 114, 115, 117, 118, 119), one layout for all of them (v0.17.1, notes 122 and 123) ----
+  const holders = (gearId: string) => of(gearId).filter((s) => s.status === 'have' || s.status === 'lend');
+  const recommended = (g: GearItem) => g.need ?? (g.fromMenu ? g.qty : undefined) ?? ruleFor(g.name)?.qty(groupSize) ?? g.qty ?? 1;
+  const ruled = (g: GearItem) => g.need == null && !g.fromMenu && !!ruleFor(g.name);
+  const toggle = (gearId: string, pid: string, on: boolean) => setStatus(gearId, pid, on ? 'have' : null);
+  type Col = { id: string; name: string; kid?: boolean; dog?: boolean };
+  const cols: Col[] = people.map((p) => ({ id: p.id, name: p.name.split(' ')[0] }));
+  const kidCols: Col[] = kids.map((k) => ({ id: k.id, name: k.name.split(' ')[0], kid: true }));
+  const dogCols: Col[] = dogs.length ? dogs.map((d) => ({ id: d.id, name: d.name, dog: true })) : [{ id: 'dog', name: 'Dog', dog: true }];
+  /** Why the app put an item on the list (note 124). Items people add themselves have none. */
+  const whyOf = (g: GearItem): { tag: string; note?: string } | undefined => {
+    if (g.fromMenu) return { tag: 'from the menu', note: g.notes };
+    if (g.why) return { tag: g.why.split(':')[0], note: g.why.split(':').slice(1).join(':').trim() || undefined };
+    if (/^Epi-Pen for /.test(g.name)) return { tag: 'from a profile', note: 'A paddler on this trip carries an epi-pen.' };
+    if (g.category === 'Dogs' || g.category === 'Dog Gear') return { tag: 'dog coming', note: dogs.length ? `Added because ${dogs.map((d) => d.name).join(' and ')} ${dogs.length > 1 ? 'are' : 'is'} coming` : 'Added because a dog is coming' };
+    if (g.category === 'Children') return { tag: 'children coming', note: `Added because ${kids.length ? kids.map((k) => k.name.split(' ')[0]).join(' and ') : 'children'} ${kids.length === 1 ? 'is' : 'are'} coming` };
+    if (ruled(g)) return { tag: 'group size', note: `Number worked out for ${groupSize} ${groupSize === 1 ? 'person' : 'people'}` };
+    return undefined;
+  };
+  const removeItem = (g: GearItem & { id: string }) => store.patch('gear', g.id, { removed: true });
+  /** Item cell, the same in every table: name, why it was added, notes, and a remove button. */
+  const itemCell = (g: GearItem & { id: string }) => {
+    const w = whyOf(g);
+    const notes = [w?.note, g.notes && g.notes !== w?.note ? g.notes : ''].filter(Boolean);
+    return (
+      <td className="itemcell">
+        <div className="itemtop">
+          <span className="gitem">{g.name}</span>
+          {w && <span className="tag auto" title="The app added this">{w.tag}</span>}
+          <button className="rmgear" title={`Take ${g.name} off the list`} aria-label={`Remove ${g.name}`} onClick={() => removeItem(g)}>✕</button>
+        </div>
+        {notes.map((n) => <div key={n} className="muted small">{n}</div>)}
+        {g.name === 'PFD' && rescuePfds.length > 0 && <div className="muted small">Rescue PFDs: {rescuePfds.join(', ')}</div>}
+      </td>
+    );
+  };
+  /** The table frame: Item, Recommended, then one equal column per person (or dog). */
+  const frame = (c: Col[], body: ReactNode) => (
+    <div className="tblwrap">
+      <table className="tbl geartable" style={{ minWidth: `calc(15rem + 7.5rem + ${c.length} * 3.25rem)` }}>
+        <colgroup><col /><col className="reccol" />{c.map((x) => <col key={x.id} className="pcol" />)}</colgroup>
+        <thead><tr><th>Item</th><th className="recnum">Recommended</th>{c.map((x) => <th key={x.id} className={'rot' + (x.id === me ? ' mecol' : '')}><span>{x.name}{x.kid ? ' (child)' : ''}</span></th>)}</tr></thead>
+        <tbody>{body}</tbody>
+      </table>
+    </div>
+  );
+  const tickCell = (gid: string, c: Col, label: string, opts: { show?: boolean; full?: boolean } = {}) => {
+    const on = holders(gid).some((x) => x.personId === c.id);
+    const borrow = of(gid).some((x) => x.personId === c.id && x.status === 'borrow');
+    return (
+      <td key={c.id} className={'cell' + (c.id === me ? ' mecol' : '') + (borrow ? ' borrow' : '')}>
+        {opts.show !== false && <input type="checkbox" aria-label={`${c.name}: ${label}`} checked={on} disabled={!on && !!opts.full} onChange={(e) => toggle(gid, c.id, e.target.checked)} />}
+        {borrow && <span title="Needs to borrow">?</span>}
+      </td>
+    );
+  };
+  /** A shared list: only the recommended number of ticks are allowed. */
+  const sharedTable = (cat: string, items: (GearItem & { id: string })[]) => {
+    const tents = cat === 'Camp Gear' ? store.list<Tent>('tent') : [];
+    return frame(cols, <>
+      {tents.map((t) => {
+        const gid = `tent:${t.id}`;
+        const h = holders(gid);
+        const crew = [t.ownerId, ...t.occupants];
+        const label = t.name || `${nameOf(t.ownerId)}'s tent`;
+        return (
+          <tr key={gid} className={h.length ? 'covered' : ''}>
+            <td className="itemcell">
+              <div className="itemtop"><span className="gitem">⛺ {label}</span><span className="tag auto">from Tent Arrangements</span></div>
+              <div className="muted small">Sleeps {t.capacity}. Change or remove it on Tent Arrangements; one of the people in it ticks who brings it.</div>
+            </td>
+            <td className="recnum"><span className="recfixed">1</span><div className="small muted">{h.length} of 1</div></td>
+            {cols.map((c) => tickCell(gid, c, label, { show: crew.includes(c.id), full: h.length >= 1 }))}
+          </tr>
+        );
+      })}
+      {items.map((g) => {
+        const h = holders(g.id);
+        const rec = recommended(g);
+        const full = h.length >= rec;
+        return (
+          <tr key={g.id} className={full ? 'covered' : ''}>
+            {itemCell(g)}
+            <td className="recnum">
+              <input className="tiny" type="number" min={0} aria-label={`Recommended number of ${g.name}`} value={rec} onChange={(e) => store.patch('gear', g.id, { need: e.target.value === '' ? undefined : Math.max(0, +e.target.value) })} />
+              <div className={'small ' + (h.length > rec ? 'warn' : 'muted')}>{h.length} of {rec}{h.length > rec ? ' (more than needed)' : ''}</div>
+            </td>
+            {cols.map((c) => tickCell(g.id, c, g.name, { full }))}
+          </tr>
+        );
+      })}
+    </>);
+  };
+  /** One each: every paddler (child, or dog) ticks that they have their own. */
+  const eachTable = (groups: { label?: string; items: (GearItem & { id: string })[] }[], c: Col[], each: string) => frame(c, groups.filter((x) => x.items.length).map((grp) => [
+    grp.label ? <tr key={'h' + grp.label} className="subhead"><th colSpan={c.length + 2}>{grp.label}</th></tr> : null,
+    ...grp.items.map((g) => (
+      <tr key={g.id}>
+        {itemCell(g)}
+        <td className="recnum"><span className="recfixed">{each}</span></td>
+        {c.map((x) => tickCell(g.id, x, g.name))}
+      </tr>
+    )),
+  ]));
+  const personalTable = (cats: string[]) => eachTable(cats.map((cat) => ({ label: cats.length > 1 ? cat : undefined, items: gear.filter((g) => g.group === 'personal' && g.category === cat) })), [...cols, ...kidCols], '1 each');
+  /** Dog Gear (note 119): named for the dog when there's one, a column per dog. */
+  const dogGear = () => {
+    const items = gear.filter((g) => g.group === 'communal' && (g.category === 'Dog Gear' || g.category === 'Dogs'));
+    return (
+      <section className="card">
+        <h3>{dogs.length === 1 ? `${dogs[0].name}'s Gear` : 'Dog Gear'}</h3>
+        {eachTable([{ items }], dogCols, dogs.length > 1 ? '1 per dog' : '1')}
+        <p className="muted small">{dogs.length ? `The owner ticks each dog's gear: ${dogs.map((d) => `${d.name} (${nameOf(d.owner) || 'owner not set'})`).join(', ')}.` : 'The dog owner ticks this off.'}</p>
+        <AddGear group="communal" category="Dog Gear" count={gear.length} />
+        <RemovedLine items={allGear.filter((g) => g.removed && (g.category === 'Dog Gear' || g.category === 'Dogs'))} />
+      </section>
+    );
+  };
+  /** Children's gear: added when children are coming (Plan a Trip), ticked by the adult responsible. */
+  const kidGear = () => {
+    const items = gear.filter((g) => g.category === 'Children');
+    if (!kids.length && !items.length) return null;
+    return (
+      <section className="card">
+        <h3>Children's Gear</h3>
+        {eachTable([{ items }], kidCols.length ? kidCols : [{ id: 'child', name: 'Child', kid: true }], '1 each')}
+        <AddGear group="communal" category="Children" count={gear.length} />
+        <RemovedLine items={allGear.filter((g) => g.removed && g.category === 'Children')} />
+      </section>
+    );
+  };
+  const borrowReqs = statuses.filter((s) => s.status === 'borrow');
+  const unmatched = borrowReqs.filter((b) => !b.lenderId).length;
+
+  return (
+    <div className="stack">
+      <div className="segmented">
+        <button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>Gear list</button>
+        <button className={view === 'mine' ? 'active' : ''} onClick={() => setView('mine')}>My gear (borrow and lend)</button>
+        <button className={view === 'borrow' ? 'active' : ''} onClick={() => setView('borrow')}>Borrow / lend {unmatched > 0 && <span className="badge">{unmatched}</span>}</button>
+      </div>
+
+      {view === 'mine' && !me && <section className="card"><p>Pick your name at the top (“I am…”) to tick off your gear.</p></section>}
+
+      {view === 'list' && (
+        <div className="stack">
+          <h2 className="grouphead">Group gear</h2>
+          <p className="muted small">Tick what you're bringing. Each item takes only as many ticks as its recommended number, so once it's covered nobody else needs to bring one. Kitchen, emergency and packing numbers follow the group size ({groupSize}); camp gear is set by hand.</p>
+          <BoatsSection />
+          {sections.filter((c) => c !== 'Dog Gear').map((cat) => (
+            <section className="card" key={cat}>
+              <h3>{cat}</h3>
+              {cat === 'Emergency Gear' && <p className="muted small">Bring more than one first aid kit on a group trip.</p>}
+              {cat === 'Packing Gear' && <p className="muted small">Barrels and big dry bags for packing the group's gear and food, worked out from the group size. Add anything else you pack with.</p>}
+              {sharedTable(cat, gear.filter((g) => g.group === 'communal' && g.category === cat))}
+              <AddGear group="communal" category={cat} count={gear.length} />
+              <RemovedLine items={removedIn('communal', [cat])} />
+            </section>
+          ))}
+          {dogsComing && dogGear()}
+          {kidGear()}
+          <h2 className="grouphead">Personal gear</h2>
+          <p className="muted small">Everyone needs their own. Tick your column when you have it, so nobody forgets anything.{kids.length ? ' Children have their own column, ticked by the adult responsible.' : ''}</p>
+          <section className="card">
+            <h3>Personal Gear</h3>
+            {personalTable(personalCats.filter((c) => c !== 'Clothing'))}
+            <AddGear group="personal" category="Personal items" count={gear.length} />
+            <RemovedLine items={removedIn('personal', personalCats.filter((c) => c !== 'Clothing'))} />
+          </section>
+          <section className="card">
+            <h3>Clothing</h3>
+            {personalTable(['Clothing'])}
+            <AddGear group="personal" category="Clothing" count={gear.length} />
+            <RemovedLine items={removedIn('personal', ['Clothing'])} />
+          </section>
+        </div>
+      )}
+
+      {view === 'mine' && me && (
+      <div>
+        <h2 className="grouphead">Group gear</h2>
+        <p className="muted small">One list in sections. Tick what you're bringing; each paddler's own checklist comes from it.</p>
+        <BoatsSection />
+        {sections.map((cat) => {
+          const items = gear.filter((g) => g.group === 'communal' && (g.category === cat || (cat === 'Dog Gear' && g.category === 'Dogs')));
+          return (
+            <section className="card" key={cat}>
+              <h3>{cat === 'Dog Gear' && dogs.length === 1 ? `${dogs[0].name}'s Gear` : cat}</h3>
+              {cat === 'Camp Gear' && <TentsLine />}
+              {cat === 'Emergency Gear' && <p className="muted small">Bring more than one first aid kit on a group trip.</p>}
+              {renderItems(items, 'communal')}
+              <AddGear group="communal" category={cat} count={gear.length} />
+            </section>
+          );
+        })}
+        <h2 className="grouphead">Personal gear</h2>
+        <p className="muted small">Everyone needs their own. Tick when you have it; ask to borrow if not.</p>
+        <section className="card personalgear">
+          {personalCats.map((cat) => {
+            const items = gear.filter((g) => g.group === 'personal' && g.category === cat);
+            if (!items.length) return null;
+            return <div key={cat}><h4>{cat}</h4>{renderItems(items, 'personal')}</div>;
+          })}
+          <AddGear group="personal" category="Personal items" count={gear.length} />
+        </section>
+      </div>
+      )}
+
+      {view === 'borrow' && (
+        <section className="card">
+          <h2>Borrow and lend</h2>
+          <p className="muted">Anyone who marks “Need to borrow” shows up here, matched with people who marked “Can lend” on the same item.</p>
+          {borrowReqs.length === 0 && <p>No borrow requests yet.</p>}
+          <ul className="gearlist">
+            {borrowReqs.map((b) => {
+              const g = gear.find((x) => x.id === b.gearId);
+              if (!g) return null;
+              const lenders = statuses.filter((s) => s.gearId === b.gearId && s.status === 'lend');
+              return (
+                <li key={b.id} className={b.lenderId ? 's-have' : 's-borrow'}>
+                  <div className="gname">
+                    <strong>{nameOf(b.personId)}</strong> needs <strong>{g.name}</strong>
+                    {b.lenderId ? (
+                      <div>
+                        Lent by <strong>{nameOf(b.lenderId)}</strong>{' '}
+                        <label className="check small"><input type="checkbox" checked={!!b.handed} onChange={(e) => setStatus(b.gearId, b.personId, 'borrow', { handed: e.target.checked })} /> handed over</label>
+                      </div>
+                    ) : lenders.length ? (
+                      <div className="muted small">Available from: {lenders.map((l) => nameOf(l.personId)).join(', ')}</div>
+                    ) : (
+                      <div className="warn small">Nobody has offered one yet.</div>
+                    )}
+                  </div>
+                  <div className="row wrap">
+                    {!b.lenderId && lenders.map((l) => (
+                      <button key={l.id} className="small" onClick={() => setStatus(b.gearId, b.personId, 'borrow', { lenderId: l.personId })}>Borrow from {nameOf(l.personId)}</button>
+                    ))}
+                    {!b.lenderId && me && me !== b.personId && !lenders.some((l) => l.personId === me) && (
+                      <button className="small primary" onClick={() => { setStatus(b.gearId, me, 'lend'); setStatus(b.gearId, b.personId, 'borrow', { lenderId: me }); }}>I can lend it</button>
+                    )}
+                    {b.lenderId && <button className="ghost small" onClick={() => setStatus(b.gearId, b.personId, 'borrow', { lenderId: undefined, handed: false })}>Undo match</button>}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <h3>Spares on offer</h3>
+          <ul>
+            {statuses.filter((s) => s.status === 'lend').map((s) => {
+              const g = gear.find((x) => x.id === s.gearId);
+              const lentTo = borrowReqs.filter((b) => b.gearId === s.gearId && b.lenderId === s.personId).map((b) => nameOf(b.personId));
+              return g ? <li key={s.id}>{nameOf(s.personId)}: {g.name}{lentTo.length ? <span className="muted"> (lent to {lentTo.join(', ')})</span> : ''}</li> : null;
+            })}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function AddGear({ group, category, count }: { group: 'communal' | 'personal'; category: string; count: number }) {
+  const { store } = useTripCtx();
+  const [name, setName] = useState('');
+  const add = () => {
+    if (!name.trim()) return;
+    const gone = store.list<GearItem>('gear').find((g) => g.removed && g.category === category && g.name.toLowerCase() === name.trim().toLowerCase());
+    if (gone) store.patch('gear', gone.id, { removed: false });
+    else store.add('gear', { name: name.trim(), group, category, order: count });
+    setName('');
+  };
+  return (
+    <div className="row addrow">
+      <input placeholder={`Add to ${category}`} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
+      <button className="small" onClick={add} disabled={!name.trim()}>Add</button>
+    </div>
+  );
+}
+
+/** "2 items taken off · Put back": removed items stay saved so the app doesn't add them again. */
+function RemovedLine({ items }: { items: (GearItem & { id: string })[] }) {
+  const { store } = useTripCtx();
+  const [open, setOpen] = useState(false);
+  if (!items.length) return null;
+  return (
+    <div className="removedline small muted">
+      {items.length} item{items.length === 1 ? '' : 's'} taken off this list. <button className="linkish small" onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Show'}</button>
+      {open && <ul>{items.map((g) => <li key={g.id}>{g.name} <button className="linkish small" onClick={() => store.patch('gear', g.id, { removed: false })}>Put back</button></li>)}</ul>}
+    </div>
+  );
+}
+
+/** The gear under each boat going on the trip (v0.16), from the boat plan. Who brings it: the boat's owner. */
+export const BOAT_KIT: { id: string; label: string; qty?: (paddlers: number) => number; note?: string }[] = [
+  { id: 'painters', label: 'Painters', qty: () => 2 },
+  { id: 'flotation', label: 'Flotation', qty: () => 2 },
+  { id: 'sparepaddle', label: 'Spare paddle', qty: () => 1 },
+  { id: 'bailer', label: 'Bailer & sponge' },
+  { id: 'skirt', label: 'Skirt', note: 'if required' },
+  { id: 'pinkit', label: 'Pin kit' },
+  { id: 'throwbag', label: 'Throw bag' },
+  { id: 'radio', label: 'Two-way radio', qty: (n) => Math.max(1, n), note: '1 per paddler in the boat' },
+];
+
+function BoatsSection() {
+  const { store, nameOf, me } = useTripCtx();
+  const { plan } = useBoats();
+  const person = (id: string) => store.get<{ pinKitOnPerson?: boolean }>('person', id) || {};
+  // v0.17.1 (note 124): the boat kit can lose items and gain new ones, for every boat on the trip.
+  const kitCfg = store.get<{ hidden?: string[]; extra?: { id: string; label: string }[] }>('itin', 'boatkit') || {};
+  const hidden = kitCfg.hidden || [];
+  const kit = [...BOAT_KIT.filter((k) => !hidden.includes(k.id)), ...(kitCfg.extra || []).filter((k) => !hidden.includes(k.id))];
+  const saveKit = (x: typeof kitCfg) => store.put('itin', 'boatkit', { ...kitCfg, ...x });
+  const [newItem, setNewItem] = useState('');
+  const addKit = () => { const label = newItem.trim(); if (!label) return; saveKit({ extra: [...(kitCfg.extra || []), { id: 'x' + Date.now().toString(36), label }] }); setNewItem(''); };
+  const goneKit = [...BOAT_KIT, ...(kitCfg.extra || [])].filter((k) => hidden.includes(k.id));
+  return (
+    <section className="card">
+      <h3>Boats</h3>
+      {!plan.boats.length && <p className="muted small">No boats yet. Paddlers say which boat they're bringing on Trip Details › Boats and seats.</p>}
+      {plan.boats.map((b) => {
+        const crew = Object.values(b.seats).filter(Boolean) as string[];
+        const pinOn = crew.filter((id) => person(id).pinKitOnPerson);
+        return (
+          <div key={b.ownerId} className="boatkit">
+            <h4>{boatName(nameOf, b)} <span className="muted small">{crew.length ? crew.map(nameOf).join(' and ') : 'no one seated yet'}</span></h4>
+            <ul className="checklist">
+              {kit.map((k: { id: string; label: string; qty?: (n: number) => number; note?: string }) => {
+                const id = `${b.ownerId}:${k.id}`;
+                const auto = k.id === 'pinkit' && pinOn.length > 0;
+                const done = auto || !!store.get<{ done: boolean }>('boatGear', id)?.done;
+                const q = k.qty?.(crew.length);
+                return (
+                  <li key={k.id} className={done ? 'done' : ''}>
+                    <label className="check"><input type="checkbox" disabled={auto || (!!me && me !== b.ownerId && !crew.includes(me))} checked={done} onChange={(e) => store.put('boatGear', id, { done: e.target.checked, by: me })} /> {k.label}{q ? ` x${q}` : ''}{k.note ? <span className="muted small"> ({k.note})</span> : null}</label>
+                    {auto && <span className="muted small"> carried on {pinOn.map(nameOf).join(', ')} (profile)</span>}
+                    <button className="rmgear" title={`Take ${k.label} off every boat's kit`} aria-label={`Remove ${k.label}`} onClick={() => saveKit({ hidden: [...hidden, k.id] })}>✕</button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })}
+      {plan.boats.length > 0 && (
+        <div className="row addrow">
+          <input placeholder="Add to every boat's kit" value={newItem} onChange={(e) => setNewItem(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addKit()} />
+          <button className="small" onClick={addKit} disabled={!newItem.trim()}>Add</button>
+        </div>
+      )}
+      {goneKit.length > 0 && <div className="removedline small muted">Taken off the boat kit: {goneKit.map((k) => <span key={k.id}>{k.label} <button className="linkish small" onClick={() => saveKit({ hidden: hidden.filter((h) => h !== k.id) })}>Put back</button> </span>)}</div>}
+      <p className="muted small">Whitewater list for now. A pin kit is ticked on its own when a paddler's profile says they carry one on their person at all times.</p>
+    </section>
+  );
+}
+
+/** Camp Gear: the tents identified on Tent Arrangements. */
+function TentsLine() {
+  const { store, nameOf, tripId } = useTripCtx();
+  const tents = store.list<{ ownerId: string; name?: string; capacity: number }>('tent');
+  return (
+    <p className="small">⛺ Tents: {tents.length ? tents.map((t) => `${t.name || `${nameOf(t.ownerId)}'s tent`} (sleeps ${t.capacity})`).join(', ') : <span className="muted">none identified yet</span>} <button className="linkish small" onClick={() => go(`trip/${tripId}/tents`)}>Tent Arrangements</button></p>
+  );
+}

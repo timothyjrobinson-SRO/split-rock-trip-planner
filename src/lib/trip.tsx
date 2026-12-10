@@ -1,0 +1,77 @@
+import { createContext, useContext, useEffect, useMemo } from 'react';
+import { riverById, type River, type Route } from '../data/rivers';
+import { getStore, useTrip, type TripStore } from './store';
+
+export type Meta = {
+  name: string; riverId: string; routeId: string; startDate: string; days: number; slots: string[];
+  // From Plan a Trip (v0.6)
+  plannerId?: string;
+  paddling?: 'Flat Water' | 'Whitewater';
+  tripType?: 'Day Trip' | 'Base Camping' | 'Expedition';
+  hasDate?: 'yes' | 'no' | '';
+  putInId?: string;
+  takeOutId?: string;
+  travelBefore?: number;
+  travelAfter?: number;
+  headcount?: number;
+  children?: 'yes' | 'no' | '';
+  dogs?: 'yes' | 'no' | '';
+  draft?: boolean;
+  tents?: "shared" | "individual";
+};
+export type Person = { id: string; name: string; phone?: string; role?: string };
+
+type Ctx = {
+  tripId: string;
+  store: TripStore;
+  riverStore: TripStore; // shared across all trips on this river (rapids, campsites, photos)
+  meta: Meta;
+  river: River;
+  route: Route;
+  people: Person[];
+  me: string;
+  setMe: (id: string) => void;
+  nameOf: (id?: string) => string;
+};
+
+const TripContext = createContext<Ctx | null>(null);
+export const useTripCtx = () => useContext(TripContext)!;
+
+export function TripProvider({ tripId, children }: { tripId: string; children: React.ReactNode }) {
+  const store = useTrip(getStore(tripId));
+  const meta = store.get<Meta>('meta', 'trip') || { name: 'Loading trip…', riverId: 'petawawa', routeId: 'travers-mcmanus', startDate: '', days: 4, slots: ['Breakfast', 'Lunch', 'Supper', 'Dessert'] };
+  const river = riverById(meta.riverId);
+  const riverStore = useTrip(getStore('river:' + river.id));
+  const route = river.routes.find((r) => r.id === meta.routeId) || river.routes[0];
+
+  useEffect(() => {
+    riverStore.seed([
+      ...river.rapids.map((r) => ({ kind: 'rapid', id: r.id, data: r })),
+      ...river.campsites.map((c) => ({ kind: 'campsite', id: c.id, data: c })),
+      ...river.pois.map((p) => ({ kind: 'poi', id: p.id, data: p })),
+    ]);
+  }, [river, riverStore]);
+
+  const people = store.list<Person>('person').sort((a, b) => a.name.localeCompare(b.name));
+  const me = store.me;
+  const value = useMemo<Ctx>(
+    () => ({
+      tripId, store, riverStore, meta, river, route, people, me,
+      setMe: (id: string) => {
+        store.me = id;
+        riverStore.me = id;
+        localStorage.setItem('srtp:me:' + tripId, id);
+        store.emit();
+      },
+      nameOf: (id?: string) => people.find((p) => p.id === id)?.name || (id ? 'Unknown' : ''),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [store.version, riverStore.version, me],
+  );
+  riverStore.me = me;
+  return <TripContext.Provider value={value}>{children}</TripContext.Provider>;
+}
+
+/** "River Details" on river trips, "Route Details" on flat water trips (v0.16, review note 6). */
+export const detailsLabel = (meta: { paddling?: string } | any, river?: { paddling?: string[] }) =>
+  meta?.paddling === 'Flat Water' || (river?.paddling && !river.paddling.includes('whitewater')) ? 'Route Details' : 'River Details';

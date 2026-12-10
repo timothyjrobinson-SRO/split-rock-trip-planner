@@ -1,0 +1,3230 @@
+{
+ "schemaVersion": 1,
+ "id": "credit",
+ "name": "Credit River",
+ "kind": "river",
+ "paddling": [
+  "flatwater"
+ ],
+ "region": "Caledon to Mississauga, Ontario",
+ "province": "ON",
+ "summary": "Rural and urban day paddling with many bridge put-ins. The upper river is technical in spring; the last third is an easy float to Lake Ontario.",
+ "skill": "Beginner (lower) to intermediate (upper, spring)",
+ "season": "Upper sections spring only",
+ "links": {
+  "splitRock": "https://www.splitrockoutdoors.ca/routes/credit",
+  "handbook": "https://www.splitrockoutdoors.ca/handbook",
+  "splitRockMaps": [
+   "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+  ]
+ },
+ "booking": {
+  "model": "day-use"
+ },
+ "gauges": [
+  {
+   "stationId": "02HB029",
+   "name": "Credit River at Streetsville",
+   "url": "https://wateroffice.ec.gc.ca/report/real_time_e.html?stn=02HB029",
+   "provider": "wateroffice",
+   "guidance": [
+    {
+     "label": "Too low",
+     "maxCms": 7,
+     "note": "Generally run above 7 cms."
+    }
+   ]
+  }
+ ],
+ "weatherPoint": [
+  43.653,
+  -79.817
+ ],
+ "accessPoints": [
+  {
+   "id": "map-access-1",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.79334,
+    -79.92895
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-2",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.77356,
+    -79.92669
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-3",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.75293,
+    -79.92261
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-4",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.73769,
+    -79.92566
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-5",
+   "name": "Official Put in",
+   "kind": "both",
+   "pos": [
+    43.72381,
+    -79.9308
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-6",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.68569,
+    -79.92682
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-7",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.67461,
+    -79.92752
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-8",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.66857,
+    -79.92727
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-9",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.66156,
+    -79.90869
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-10",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.64993,
+    -79.85812
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-11",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.64305,
+    -79.82088
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-12",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.64628,
+    -79.78251
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-13",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.6327,
+    -79.75903
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-14",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.6224,
+    -79.73312
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-15",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.60285,
+    -79.71835
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-16",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.57461,
+    -79.69387
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-17",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.57035,
+    -79.69309
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-18",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.54735,
+    -79.65558
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-19",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.55174,
+    -79.59016
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-20",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.62744,
+    -79.73494
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-21",
+   "name": "Put in",
+   "kind": "both",
+   "pos": [
+    43.64771,
+    -79.85618
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-22",
+   "name": "Take out",
+   "kind": "both",
+   "pos": [
+    43.64812,
+    -79.85902
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-23",
+   "name": "Take out",
+   "kind": "both",
+   "pos": [
+    43.5796,
+    -79.70644
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  }
+ ],
+ "routes": [
+  {
+   "id": "inglewood-glen",
+   "name": "Inglewood to Glen Williams",
+   "paddleKm": 18,
+   "dayTrip": true,
+   "season": "Spring only",
+   "skill": "Intermediate",
+   "portages": "One dam",
+   "summary": "Technical rapids; watch for sweepers, strainers and log jams."
+  },
+  {
+   "id": "glen-norval",
+   "name": "Glen Williams to Norval",
+   "paddleKm": 8,
+   "dayTrip": true,
+   "skill": "Beginner/intermediate",
+   "portages": "Old Paper Mill Dam in Georgetown",
+   "summary": "Long continuous swifts and class 1."
+  },
+  {
+   "id": "brampton-streetsville",
+   "name": "Brampton to Streetsville",
+   "paddleKm": 9.5,
+   "dayTrip": true,
+   "skill": "Beginner/intermediate",
+   "portages": "None"
+  },
+  {
+   "id": "streetsville-lake",
+   "name": "Streetsville to Lake Ontario",
+   "paddleKm": 16,
+   "dayTrip": true,
+   "skill": "Beginner",
+   "portages": "One dam if you launch at Streetsville Park"
+  }
+ ],
+ "features": [
+  {
+   "id": "access-1",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.79334,
+    -79.92895
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-1",
+   "type": "portage",
+   "name": "Portage 20m",
+   "km": 0.02,
+   "line": [
+    [
+     43.78128,
+     -79.92819
+    ],
+    [
+     43.78114,
+     -79.92809
+    ]
+   ],
+   "lengthM": 20,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-2",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.77356,
+    -79.92669
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-3",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.75293,
+    -79.92261
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-4",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.73769,
+    -79.92566
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-5",
+   "type": "access",
+   "name": "Official Put in",
+   "pos": [
+    43.72381,
+    -79.9308
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-6",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.68569,
+    -79.92682
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-7",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.67461,
+    -79.92752
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-8",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.66857,
+    -79.92727
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-9",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.66156,
+    -79.90869
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "dam-1",
+   "type": "dam",
+   "name": "Dam",
+   "pos": [
+    43.66185,
+    -79.90859
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-10",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.64993,
+    -79.85812
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-11",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.64305,
+    -79.82088
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-12",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.64628,
+    -79.78251
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-13",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.6327,
+    -79.75903
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-14",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.6224,
+    -79.73312
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-15",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.60285,
+    -79.71835
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "dam-2",
+   "type": "dam",
+   "name": "Dam",
+   "pos": [
+    43.5774,
+    -79.70262
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-16",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.57461,
+    -79.69387
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-17",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.57035,
+    -79.69309
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-18",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.54735,
+    -79.65558
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-19",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.55174,
+    -79.59016
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "parking-1",
+   "type": "parking",
+   "name": "Parking",
+   "pos": [
+    43.79343,
+    -79.92906
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "dam-3",
+   "type": "dam",
+   "name": "Dam",
+   "pos": [
+    43.78112,
+    -79.92847
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-2",
+   "type": "portage",
+   "name": "Portage",
+   "km": 0.02,
+   "line": [
+    [
+     43.66198,
+     -79.90857
+    ],
+    [
+     43.6619,
+     -79.90836
+    ]
+   ],
+   "lengthM": 20,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-1",
+   "type": "segment",
+   "name": "Paper Mill to Norval",
+   "km": 5.99,
+   "line": [
+    [
+     43.66189,
+     -79.90835
+    ],
+    [
+     43.65989,
+     -79.90565
+    ],
+    [
+     43.65994,
+     -79.9031
+    ],
+    [
+     43.66028,
+     -79.90253
+    ],
+    [
+     43.66024,
+     -79.90159
+    ],
+    [
+     43.66004,
+     -79.90076
+    ],
+    [
+     43.65945,
+     -79.89946
+    ],
+    [
+     43.65881,
+     -79.89912
+    ],
+    [
+     43.65822,
+     -79.89993
+    ],
+    [
+     43.65776,
+     -79.90121
+    ],
+    [
+     43.65719,
+     -79.9014
+    ],
+    [
+     43.65629,
+     -79.90007
+    ],
+    [
+     43.65738,
+     -79.89806
+    ],
+    [
+     43.65863,
+     -79.89706
+    ],
+    [
+     43.65867,
+     -79.89598
+    ],
+    [
+     43.6584,
+     -79.89524
+    ],
+    [
+     43.65655,
+     -79.89456
+    ],
+    [
+     43.65624,
+     -79.89385
+    ],
+    [
+     43.65635,
+     -79.89291
+    ],
+    [
+     43.65863,
+     -79.89162
+    ],
+    [
+     43.65866,
+     -79.89061
+    ],
+    [
+     43.65752,
+     -79.88818
+    ],
+    [
+     43.65777,
+     -79.88784
+    ],
+    [
+     43.65725,
+     -79.88681
+    ],
+    [
+     43.65752,
+     -79.88593
+    ],
+    [
+     43.65725,
+     -79.88525
+    ],
+    [
+     43.65799,
+     -79.88303
+    ],
+    [
+     43.65773,
+     -79.88192
+    ],
+    [
+     43.6573,
+     -79.87851
+    ],
+    [
+     43.65628,
+     -79.87757
+    ],
+    [
+     43.65444,
+     -79.87663
+    ],
+    [
+     43.65344,
+     -79.87488
+    ],
+    [
+     43.65348,
+     -79.87263
+    ],
+    [
+     43.65296,
+     -79.87129
+    ],
+    [
+     43.65367,
+     -79.87026
+    ],
+    [
+     43.65336,
+     -79.86836
+    ],
+    [
+     43.65346,
+     -79.86732
+    ],
+    [
+     43.65304,
+     -79.86645
+    ],
+    [
+     43.65107,
+     -79.86514
+    ],
+    [
+     43.64963,
+     -79.86509
+    ],
+    [
+     43.64918,
+     -79.86529
+    ],
+    [
+     43.6488,
+     -79.86475
+    ],
+    [
+     43.64826,
+     -79.86318
+    ],
+    [
+     43.64736,
+     -79.86165
+    ],
+    [
+     43.64731,
+     -79.86041
+    ],
+    [
+     43.64762,
+     -79.85949
+    ],
+    [
+     43.64804,
+     -79.859
+    ]
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-2",
+   "type": "segment",
+   "name": "Norval to Meadowvale",
+   "km": 14.93,
+   "line": [
+    [
+     43.6499,
+     -79.85801
+    ],
+    [
+     43.64918,
+     -79.85699
+    ],
+    [
+     43.64853,
+     -79.85652
+    ],
+    [
+     43.64791,
+     -79.85626
+    ],
+    [
+     43.64474,
+     -79.85631
+    ],
+    [
+     43.64413,
+     -79.85587
+    ],
+    [
+     43.64387,
+     -79.85511
+    ],
+    [
+     43.64376,
+     -79.8544
+    ],
+    [
+     43.64388,
+     -79.85396
+    ],
+    [
+     43.64456,
+     -79.85359
+    ],
+    [
+     43.64479,
+     -79.85298
+    ],
+    [
+     43.64505,
+     -79.85076
+    ],
+    [
+     43.6454,
+     -79.85022
+    ],
+    [
+     43.646,
+     -79.84991
+    ],
+    [
+     43.64691,
+     -79.85002
+    ],
+    [
+     43.64754,
+     -79.84926
+    ],
+    [
+     43.64747,
+     -79.8471
+    ],
+    [
+     43.64708,
+     -79.84651
+    ],
+    [
+     43.64647,
+     -79.84626
+    ],
+    [
+     43.64604,
+     -79.84493
+    ],
+    [
+     43.64557,
+     -79.84428
+    ],
+    [
+     43.64566,
+     -79.84371
+    ],
+    [
+     43.64622,
+     -79.8431
+    ],
+    [
+     43.64709,
+     -79.84254
+    ],
+    [
+     43.64824,
+     -79.84217
+    ],
+    [
+     43.64867,
+     -79.84048
+    ],
+    [
+     43.64854,
+     -79.83967
+    ],
+    [
+     43.64779,
+     -79.83871
+    ],
+    [
+     43.64633,
+     -79.83828
+    ],
+    [
+     43.64529,
+     -79.83835
+    ],
+    [
+     43.64403,
+     -79.83784
+    ],
+    [
+     43.64346,
+     -79.83699
+    ],
+    [
+     43.64313,
+     -79.83625
+    ],
+    [
+     43.64372,
+     -79.83432
+    ],
+    [
+     43.64356,
+     -79.83349
+    ],
+    [
+     43.64294,
+     -79.83265
+    ],
+    [
+     43.64292,
+     -79.83177
+    ],
+    [
+     43.64299,
+     -79.83108
+    ],
+    [
+     43.64346,
+     -79.82987
+    ],
+    [
+     43.64269,
+     -79.82692
+    ],
+    [
+     43.64277,
+     -79.82613
+    ],
+    [
+     43.64306,
+     -79.8254
+    ],
+    [
+     43.64383,
+     -79.82443
+    ],
+    [
+     43.64369,
+     -79.82291
+    ],
+    [
+     43.64321,
+     -79.82224
+    ],
+    [
+     43.64312,
+     -79.82103
+    ],
+    [
+     43.64326,
+     -79.8192
+    ],
+    [
+     43.64361,
+     -79.81872
+    ],
+    [
+     43.64427,
+     -79.81869
+    ],
+    [
+     43.64574,
+     -79.81931
+    ],
+    [
+     43.6465,
+     -79.81888
+    ],
+    [
+     43.64666,
+     -79.8179
+    ],
+    [
+     43.64615,
+     -79.81646
+    ],
+    [
+     43.64537,
+     -79.81503
+    ],
+    [
+     43.6455,
+     -79.8124
+    ],
+    [
+     43.64491,
+     -79.81099
+    ],
+    [
+     43.64488,
+     -79.81045
+    ],
+    [
+     43.64514,
+     -79.80842
+    ],
+    [
+     43.64481,
+     -79.80707
+    ],
+    [
+     43.64398,
+     -79.8062
+    ],
+    [
+     43.64391,
+     -79.80537
+    ],
+    [
+     43.64421,
+     -79.80442
+    ],
+    [
+     43.64446,
+     -79.80414
+    ],
+    [
+     43.64494,
+     -79.80412
+    ],
+    [
+     43.64534,
+     -79.80317
+    ],
+    [
+     43.64558,
+     -79.80193
+    ],
+    [
+     43.64524,
+     -79.80109
+    ],
+    [
+     43.64521,
+     -79.79966
+    ],
+    [
+     43.6445,
+     -79.79836
+    ],
+    [
+     43.64376,
+     -79.7928
+    ],
+    [
+     43.64388,
+     -79.79177
+    ],
+    [
+     43.64551,
+     -79.78955
+    ],
+    [
+     43.64635,
+     -79.78768
+    ],
+    [
+     43.64717,
+     -79.78665
+    ],
+    [
+     43.64712,
+     -79.78539
+    ],
+    [
+     43.64627,
+     -79.78342
+    ],
+    [
+     43.64637,
+     -79.78231
+    ],
+    [
+     43.64504,
+     -79.78116
+    ],
+    [
+     43.64438,
+     -79.77968
+    ],
+    [
+     43.6444,
+     -79.77875
+    ],
+    [
+     43.64418,
+     -79.7785
+    ],
+    [
+     43.64388,
+     -79.77866
+    ],
+    [
+     43.64361,
+     -79.77941
+    ],
+    [
+     43.64298,
+     -79.77918
+    ],
+    [
+     43.64303,
+     -79.77851
+    ],
+    [
+     43.64332,
+     -79.77767
+    ],
+    [
+     43.6438,
+     -79.77695
+    ],
+    [
+     43.64448,
+     -79.77631
+    ],
+    [
+     43.64453,
+     -79.77585
+    ],
+    [
+     43.64434,
+     -79.77477
+    ],
+    [
+     43.64356,
+     -79.77394
+    ],
+    [
+     43.64349,
+     -79.7733
+    ],
+    [
+     43.64364,
+     -79.77248
+    ],
+    [
+     43.64349,
+     -79.77173
+    ],
+    [
+     43.64271,
+     -79.7701
+    ],
+    [
+     43.64134,
+     -79.76937
+    ],
+    [
+     43.64066,
+     -79.76673
+    ],
+    [
+     43.64012,
+     -79.76628
+    ],
+    [
+     43.63965,
+     -79.76627
+    ],
+    [
+     43.63675,
+     -79.76293
+    ],
+    [
+     43.63606,
+     -79.76253
+    ],
+    [
+     43.63463,
+     -79.7625
+    ],
+    [
+     43.63406,
+     -79.76132
+    ],
+    [
+     43.63347,
+     -79.76061
+    ],
+    [
+     43.63281,
+     -79.75941
+    ],
+    [
+     43.63241,
+     -79.75664
+    ],
+    [
+     43.63173,
+     -79.75584
+    ],
+    [
+     43.63171,
+     -79.75543
+    ],
+    [
+     43.63302,
+     -79.75322
+    ],
+    [
+     43.63414,
+     -79.75197
+    ],
+    [
+     43.6341,
+     -79.75121
+    ],
+    [
+     43.63327,
+     -79.75018
+    ],
+    [
+     43.63232,
+     -79.74801
+    ],
+    [
+     43.6318,
+     -79.74734
+    ],
+    [
+     43.62889,
+     -79.74633
+    ],
+    [
+     43.6285,
+     -79.74567
+    ],
+    [
+     43.62847,
+     -79.74423
+    ],
+    [
+     43.62892,
+     -79.74317
+    ],
+    [
+     43.63112,
+     -79.74164
+    ],
+    [
+     43.63291,
+     -79.73944
+    ],
+    [
+     43.63316,
+     -79.73845
+    ],
+    [
+     43.63288,
+     -79.73702
+    ],
+    [
+     43.63133,
+     -79.73577
+    ],
+    [
+     43.63056,
+     -79.73582
+    ],
+    [
+     43.62971,
+     -79.73608
+    ],
+    [
+     43.62934,
+     -79.73654
+    ],
+    [
+     43.62914,
+     -79.73729
+    ],
+    [
+     43.62864,
+     -79.73746
+    ],
+    [
+     43.62811,
+     -79.73718
+    ],
+    [
+     43.62765,
+     -79.73635
+    ],
+    [
+     43.62741,
+     -79.73494
+    ]
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-20",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.62744,
+    -79.73494
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-3",
+   "type": "segment",
+   "name": "Meadowvale to Streetsville",
+   "km": 9.52,
+   "line": [
+    [
+     43.6274,
+     -79.73495
+    ],
+    [
+     43.62685,
+     -79.7346
+    ],
+    [
+     43.62529,
+     -79.73482
+    ],
+    [
+     43.62481,
+     -79.73452
+    ],
+    [
+     43.62459,
+     -79.73406
+    ],
+    [
+     43.6246,
+     -79.73355
+    ],
+    [
+     43.62525,
+     -79.73263
+    ],
+    [
+     43.62512,
+     -79.73218
+    ],
+    [
+     43.62472,
+     -79.73207
+    ],
+    [
+     43.62277,
+     -79.73329
+    ],
+    [
+     43.62182,
+     -79.73322
+    ],
+    [
+     43.62119,
+     -79.73278
+    ],
+    [
+     43.62079,
+     -79.73191
+    ],
+    [
+     43.62072,
+     -79.73118
+    ],
+    [
+     43.62035,
+     -79.73098
+    ],
+    [
+     43.6198,
+     -79.73143
+    ],
+    [
+     43.6186,
+     -79.73321
+    ],
+    [
+     43.61782,
+     -79.73348
+    ],
+    [
+     43.61665,
+     -79.73306
+    ],
+    [
+     43.61637,
+     -79.73097
+    ],
+    [
+     43.61551,
+     -79.72911
+    ],
+    [
+     43.61492,
+     -79.72919
+    ],
+    [
+     43.61475,
+     -79.73068
+    ],
+    [
+     43.6144,
+     -79.73076
+    ],
+    [
+     43.61333,
+     -79.73029
+    ],
+    [
+     43.61221,
+     -79.72902
+    ],
+    [
+     43.61149,
+     -79.72872
+    ],
+    [
+     43.61067,
+     -79.72765
+    ],
+    [
+     43.60846,
+     -79.72342
+    ],
+    [
+     43.60708,
+     -79.72122
+    ],
+    [
+     43.6072,
+     -79.72072
+    ],
+    [
+     43.60955,
+     -79.71793
+    ],
+    [
+     43.60954,
+     -79.717
+    ],
+    [
+     43.60988,
+     -79.71577
+    ],
+    [
+     43.60968,
+     -79.7147
+    ],
+    [
+     43.60834,
+     -79.71329
+    ],
+    [
+     43.60783,
+     -79.71234
+    ],
+    [
+     43.60718,
+     -79.71244
+    ],
+    [
+     43.60654,
+     -79.71327
+    ],
+    [
+     43.606,
+     -79.71442
+    ],
+    [
+     43.6056,
+     -79.71488
+    ],
+    [
+     43.60476,
+     -79.71515
+    ],
+    [
+     43.60415,
+     -79.71607
+    ],
+    [
+     43.60396,
+     -79.71732
+    ],
+    [
+     43.60361,
+     -79.71823
+    ],
+    [
+     43.60313,
+     -79.71824
+    ],
+    [
+     43.6023,
+     -79.71792
+    ],
+    [
+     43.60064,
+     -79.71868
+    ],
+    [
+     43.60052,
+     -79.71916
+    ],
+    [
+     43.60071,
+     -79.71956
+    ],
+    [
+     43.60043,
+     -79.72007
+    ],
+    [
+     43.60057,
+     -79.72131
+    ],
+    [
+     43.60101,
+     -79.7227
+    ],
+    [
+     43.60097,
+     -79.72386
+    ],
+    [
+     43.60058,
+     -79.7247
+    ],
+    [
+     43.60003,
+     -79.72496
+    ],
+    [
+     43.59931,
+     -79.72482
+    ],
+    [
+     43.59669,
+     -79.72325
+    ],
+    [
+     43.59613,
+     -79.72266
+    ],
+    [
+     43.59564,
+     -79.72177
+    ],
+    [
+     43.59508,
+     -79.71877
+    ],
+    [
+     43.59382,
+     -79.71732
+    ],
+    [
+     43.59205,
+     -79.71747
+    ],
+    [
+     43.59105,
+     -79.71726
+    ],
+    [
+     43.58971,
+     -79.71504
+    ],
+    [
+     43.58743,
+     -79.71714
+    ],
+    [
+     43.58703,
+     -79.71705
+    ],
+    [
+     43.58668,
+     -79.71629
+    ],
+    [
+     43.58566,
+     -79.71491
+    ],
+    [
+     43.58532,
+     -79.71407
+    ],
+    [
+     43.58418,
+     -79.71256
+    ],
+    [
+     43.58403,
+     -79.71183
+    ],
+    [
+     43.58414,
+     -79.71085
+    ],
+    [
+     43.58403,
+     -79.7098
+    ],
+    [
+     43.58382,
+     -79.70904
+    ],
+    [
+     43.58334,
+     -79.70839
+    ],
+    [
+     43.58256,
+     -79.70821
+    ],
+    [
+     43.58178,
+     -79.70853
+    ],
+    [
+     43.58102,
+     -79.70846
+    ],
+    [
+     43.5805,
+     -79.70806
+    ],
+    [
+     43.57915,
+     -79.70496
+    ],
+    [
+     43.57798,
+     -79.70402
+    ]
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-3",
+   "type": "portage",
+   "name": "Portage 119 m",
+   "km": 0.12,
+   "line": [
+    [
+     43.57798,
+     -79.70402
+    ],
+    [
+     43.57776,
+     -79.70257
+    ]
+   ],
+   "lengthM": 119,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-4",
+   "type": "segment",
+   "name": "Streetsville to Lake Ontario",
+   "km": 15.62,
+   "line": [
+    [
+     43.57776,
+     -79.70257
+    ],
+    [
+     43.57812,
+     -79.69998
+    ],
+    [
+     43.57771,
+     -79.69945
+    ],
+    [
+     43.57643,
+     -79.69885
+    ],
+    [
+     43.57589,
+     -79.69836
+    ],
+    [
+     43.57458,
+     -79.69403
+    ],
+    [
+     43.57277,
+     -79.6929
+    ],
+    [
+     43.57131,
+     -79.69355
+    ],
+    [
+     43.57083,
+     -79.69356
+    ],
+    [
+     43.57017,
+     -79.69318
+    ],
+    [
+     43.56887,
+     -79.69109
+    ],
+    [
+     43.56848,
+     -79.69072
+    ],
+    [
+     43.5675,
+     -79.69098
+    ],
+    [
+     43.56693,
+     -79.69074
+    ],
+    [
+     43.56642,
+     -79.69009
+    ],
+    [
+     43.56684,
+     -79.68753
+    ],
+    [
+     43.56565,
+     -79.68349
+    ],
+    [
+     43.56508,
+     -79.68282
+    ],
+    [
+     43.5647,
+     -79.68292
+    ],
+    [
+     43.56382,
+     -79.68489
+    ],
+    [
+     43.56347,
+     -79.68517
+    ],
+    [
+     43.5628,
+     -79.68495
+    ],
+    [
+     43.56252,
+     -79.68414
+    ],
+    [
+     43.56161,
+     -79.68394
+    ],
+    [
+     43.56143,
+     -79.68363
+    ],
+    [
+     43.56163,
+     -79.68256
+    ],
+    [
+     43.56269,
+     -79.6806
+    ],
+    [
+     43.56286,
+     -79.68
+    ],
+    [
+     43.56282,
+     -79.67917
+    ],
+    [
+     43.56251,
+     -79.67804
+    ],
+    [
+     43.56182,
+     -79.6781
+    ],
+    [
+     43.56163,
+     -79.67754
+    ],
+    [
+     43.5616,
+     -79.67674
+    ],
+    [
+     43.56208,
+     -79.67487
+    ],
+    [
+     43.56188,
+     -79.67352
+    ],
+    [
+     43.56143,
+     -79.6733
+    ],
+    [
+     43.56072,
+     -79.67215
+    ],
+    [
+     43.5595,
+     -79.67124
+    ],
+    [
+     43.55719,
+     -79.66862
+    ],
+    [
+     43.55566,
+     -79.66754
+    ],
+    [
+     43.55599,
+     -79.66393
+    ],
+    [
+     43.55352,
+     -79.66177
+    ],
+    [
+     43.55245,
+     -79.65968
+    ],
+    [
+     43.55197,
+     -79.65773
+    ],
+    [
+     43.55047,
+     -79.65656
+    ],
+    [
+     43.5494,
+     -79.6552
+    ],
+    [
+     43.54902,
+     -79.65502
+    ],
+    [
+     43.54732,
+     -79.65572
+    ],
+    [
+     43.54634,
+     -79.65682
+    ],
+    [
+     43.54429,
+     -79.65838
+    ],
+    [
+     43.54343,
+     -79.65822
+    ],
+    [
+     43.54279,
+     -79.6575
+    ],
+    [
+     43.5422,
+     -79.6529
+    ],
+    [
+     43.5405,
+     -79.65215
+    ],
+    [
+     43.53996,
+     -79.65159
+    ],
+    [
+     43.5395,
+     -79.65057
+    ],
+    [
+     43.53948,
+     -79.65017
+    ],
+    [
+     43.53993,
+     -79.64967
+    ],
+    [
+     43.541,
+     -79.64892
+    ],
+    [
+     43.5432,
+     -79.64798
+    ],
+    [
+     43.54479,
+     -79.64855
+    ],
+    [
+     43.54674,
+     -79.64698
+    ],
+    [
+     43.54671,
+     -79.64561
+    ],
+    [
+     43.54592,
+     -79.64128
+    ],
+    [
+     43.54631,
+     -79.6407
+    ],
+    [
+     43.54711,
+     -79.64054
+    ],
+    [
+     43.54768,
+     -79.64089
+    ],
+    [
+     43.548,
+     -79.64147
+    ],
+    [
+     43.54898,
+     -79.64252
+    ],
+    [
+     43.54977,
+     -79.64226
+    ],
+    [
+     43.55069,
+     -79.64117
+    ],
+    [
+     43.55075,
+     -79.64015
+    ],
+    [
+     43.5505,
+     -79.63852
+    ],
+    [
+     43.54929,
+     -79.63571
+    ],
+    [
+     43.5494,
+     -79.634
+    ],
+    [
+     43.54929,
+     -79.63329
+    ],
+    [
+     43.54882,
+     -79.63189
+    ],
+    [
+     43.54816,
+     -79.63082
+    ],
+    [
+     43.54817,
+     -79.63027
+    ],
+    [
+     43.54873,
+     -79.62929
+    ],
+    [
+     43.55035,
+     -79.62895
+    ],
+    [
+     43.55135,
+     -79.62836
+    ],
+    [
+     43.55178,
+     -79.62785
+    ],
+    [
+     43.55238,
+     -79.62655
+    ],
+    [
+     43.55284,
+     -79.62532
+    ],
+    [
+     43.55296,
+     -79.62422
+    ],
+    [
+     43.55455,
+     -79.62116
+    ],
+    [
+     43.5549,
+     -79.61863
+    ],
+    [
+     43.5553,
+     -79.61746
+    ],
+    [
+     43.55509,
+     -79.61652
+    ],
+    [
+     43.55546,
+     -79.6151
+    ],
+    [
+     43.55543,
+     -79.61358
+    ],
+    [
+     43.55666,
+     -79.61051
+    ],
+    [
+     43.55654,
+     -79.60932
+    ],
+    [
+     43.55585,
+     -79.60841
+    ],
+    [
+     43.55463,
+     -79.60552
+    ],
+    [
+     43.55491,
+     -79.60195
+    ],
+    [
+     43.55458,
+     -79.60042
+    ],
+    [
+     43.55317,
+     -79.59822
+    ],
+    [
+     43.55254,
+     -79.59667
+    ],
+    [
+     43.55205,
+     -79.59448
+    ],
+    [
+     43.55145,
+     -79.59051
+    ],
+    [
+     43.55145,
+     -79.58937
+    ],
+    [
+     43.55082,
+     -79.5869
+    ],
+    [
+     43.54917,
+     -79.58253
+    ],
+    [
+     43.54758,
+     -79.58065
+    ]
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-21",
+   "type": "access",
+   "name": "Put in",
+   "pos": [
+    43.64771,
+    -79.85618
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "dam-4",
+   "type": "dam",
+   "name": "Dam",
+   "pos": [
+    43.64857,
+    -79.8593
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "hazard-1",
+   "type": "hazard",
+   "name": "No portage",
+   "pos": [
+    43.64856,
+    -79.85913
+   ],
+   "description": "The owners of the land surrounding this are very anti-paddler and have an American-style understanding of property rights. The Ontario supreme court ruled that while paddlers have a right of passage though the water, they do not have a right to portage around this dam. That is considered \"trespassing\" on private land.",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-22",
+   "type": "access",
+   "name": "Take out",
+   "pos": [
+    43.64812,
+    -79.85902
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "portage-4",
+   "type": "portage",
+   "name": "Portage 249 m",
+   "km": 0.25,
+   "line": [
+    [
+     43.64804,
+     -79.85898
+    ],
+    [
+     43.64799,
+     -79.85862
+    ],
+    [
+     43.64711,
+     -79.85743
+    ],
+    [
+     43.64734,
+     -79.85645
+    ]
+   ],
+   "lengthM": 249,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-5",
+   "type": "segment",
+   "name": "Inglewood to Glen Williams",
+   "km": 16.44,
+   "line": [
+    [
+     43.78114,
+     -79.92809
+    ],
+    [
+     43.78065,
+     -79.92794
+    ],
+    [
+     43.77969,
+     -79.92664
+    ],
+    [
+     43.779,
+     -79.92718
+    ],
+    [
+     43.77889,
+     -79.92803
+    ],
+    [
+     43.77874,
+     -79.92811
+    ],
+    [
+     43.77801,
+     -79.92739
+    ],
+    [
+     43.77702,
+     -79.92737
+    ],
+    [
+     43.77621,
+     -79.92663
+    ],
+    [
+     43.77601,
+     -79.92668
+    ],
+    [
+     43.77584,
+     -79.92703
+    ],
+    [
+     43.77563,
+     -79.92702
+    ],
+    [
+     43.77531,
+     -79.92675
+    ],
+    [
+     43.77247,
+     -79.92657
+    ],
+    [
+     43.77186,
+     -79.92624
+    ],
+    [
+     43.77109,
+     -79.92627
+    ],
+    [
+     43.7703,
+     -79.92484
+    ],
+    [
+     43.76994,
+     -79.92473
+    ],
+    [
+     43.76932,
+     -79.92399
+    ],
+    [
+     43.76891,
+     -79.92377
+    ],
+    [
+     43.76822,
+     -79.9243
+    ],
+    [
+     43.76768,
+     -79.9238
+    ],
+    [
+     43.76743,
+     -79.92385
+    ],
+    [
+     43.7668,
+     -79.92456
+    ],
+    [
+     43.76643,
+     -79.92453
+    ],
+    [
+     43.76339,
+     -79.92158
+    ],
+    [
+     43.76193,
+     -79.92103
+    ],
+    [
+     43.76061,
+     -79.92081
+    ],
+    [
+     43.75983,
+     -79.91992
+    ],
+    [
+     43.75943,
+     -79.91993
+    ],
+    [
+     43.75885,
+     -79.92036
+    ],
+    [
+     43.75894,
+     -79.92088
+    ],
+    [
+     43.75929,
+     -79.92147
+    ],
+    [
+     43.75926,
+     -79.9218
+    ],
+    [
+     43.75904,
+     -79.92221
+    ],
+    [
+     43.75856,
+     -79.92463
+    ],
+    [
+     43.75827,
+     -79.92481
+    ],
+    [
+     43.7562,
+     -79.92453
+    ],
+    [
+     43.75554,
+     -79.92378
+    ],
+    [
+     43.75563,
+     -79.92322
+    ],
+    [
+     43.75546,
+     -79.92279
+    ],
+    [
+     43.755,
+     -79.92244
+    ],
+    [
+     43.75413,
+     -79.92243
+    ],
+    [
+     43.7522,
+     -79.92285
+    ],
+    [
+     43.75045,
+     -79.92132
+    ],
+    [
+     43.74945,
+     -79.92076
+    ],
+    [
+     43.74802,
+     -79.92163
+    ],
+    [
+     43.74749,
+     -79.9224
+    ],
+    [
+     43.74607,
+     -79.9234
+    ],
+    [
+     43.74478,
+     -79.92322
+    ],
+    [
+     43.74431,
+     -79.92462
+    ],
+    [
+     43.74468,
+     -79.92577
+    ],
+    [
+     43.74467,
+     -79.92633
+    ],
+    [
+     43.74411,
+     -79.927
+    ],
+    [
+     43.74364,
+     -79.92706
+    ],
+    [
+     43.74287,
+     -79.92674
+    ],
+    [
+     43.74179,
+     -79.92452
+    ],
+    [
+     43.74132,
+     -79.92406
+    ],
+    [
+     43.74118,
+     -79.92366
+    ],
+    [
+     43.74073,
+     -79.92341
+    ],
+    [
+     43.74028,
+     -79.92361
+    ],
+    [
+     43.73989,
+     -79.92423
+    ],
+    [
+     43.73786,
+     -79.9257
+    ],
+    [
+     43.73702,
+     -79.92702
+    ],
+    [
+     43.7369,
+     -79.92745
+    ],
+    [
+     43.73613,
+     -79.92823
+    ],
+    [
+     43.73487,
+     -79.92868
+    ],
+    [
+     43.73353,
+     -79.9279
+    ],
+    [
+     43.7333,
+     -79.92697
+    ],
+    [
+     43.73199,
+     -79.9271
+    ],
+    [
+     43.73067,
+     -79.9267
+    ],
+    [
+     43.72845,
+     -79.92677
+    ],
+    [
+     43.728,
+     -79.92732
+    ],
+    [
+     43.72808,
+     -79.92832
+    ],
+    [
+     43.72735,
+     -79.92864
+    ],
+    [
+     43.72564,
+     -79.93036
+    ],
+    [
+     43.72402,
+     -79.93103
+    ],
+    [
+     43.72247,
+     -79.93126
+    ],
+    [
+     43.72178,
+     -79.93183
+    ],
+    [
+     43.72144,
+     -79.93185
+    ],
+    [
+     43.72121,
+     -79.93118
+    ],
+    [
+     43.72069,
+     -79.93092
+    ],
+    [
+     43.72041,
+     -79.93108
+    ],
+    [
+     43.72006,
+     -79.93214
+    ],
+    [
+     43.71914,
+     -79.93246
+    ],
+    [
+     43.71869,
+     -79.93287
+    ],
+    [
+     43.71807,
+     -79.93429
+    ],
+    [
+     43.71627,
+     -79.93436
+    ],
+    [
+     43.71277,
+     -79.93718
+    ],
+    [
+     43.71164,
+     -79.93651
+    ],
+    [
+     43.70931,
+     -79.93685
+    ],
+    [
+     43.70898,
+     -79.93665
+    ],
+    [
+     43.7077,
+     -79.93491
+    ],
+    [
+     43.70728,
+     -79.93372
+    ],
+    [
+     43.70632,
+     -79.93274
+    ],
+    [
+     43.70583,
+     -79.93239
+    ],
+    [
+     43.70491,
+     -79.93259
+    ],
+    [
+     43.70466,
+     -79.93233
+    ],
+    [
+     43.70425,
+     -79.93236
+    ],
+    [
+     43.70393,
+     -79.93303
+    ],
+    [
+     43.70256,
+     -79.93492
+    ],
+    [
+     43.7021,
+     -79.93488
+    ],
+    [
+     43.70077,
+     -79.93359
+    ],
+    [
+     43.69884,
+     -79.93359
+    ],
+    [
+     43.69829,
+     -79.93469
+    ],
+    [
+     43.69731,
+     -79.93592
+    ],
+    [
+     43.69701,
+     -79.93665
+    ],
+    [
+     43.69652,
+     -79.93697
+    ],
+    [
+     43.69574,
+     -79.93656
+    ],
+    [
+     43.69396,
+     -79.93403
+    ],
+    [
+     43.69362,
+     -79.93228
+    ],
+    [
+     43.69382,
+     -79.93085
+    ],
+    [
+     43.69335,
+     -79.92992
+    ],
+    [
+     43.69313,
+     -79.9286
+    ],
+    [
+     43.69269,
+     -79.92836
+    ],
+    [
+     43.69161,
+     -79.92839
+    ],
+    [
+     43.69093,
+     -79.92783
+    ],
+    [
+     43.6906,
+     -79.92669
+    ],
+    [
+     43.6902,
+     -79.92601
+    ],
+    [
+     43.68981,
+     -79.92579
+    ],
+    [
+     43.68832,
+     -79.92573
+    ],
+    [
+     43.6858,
+     -79.92678
+    ],
+    [
+     43.68491,
+     -79.92862
+    ],
+    [
+     43.68416,
+     -79.93087
+    ],
+    [
+     43.68327,
+     -79.93127
+    ],
+    [
+     43.68248,
+     -79.93098
+    ],
+    [
+     43.6819,
+     -79.93052
+    ],
+    [
+     43.68124,
+     -79.9305
+    ],
+    [
+     43.67995,
+     -79.9321
+    ],
+    [
+     43.67885,
+     -79.93187
+    ],
+    [
+     43.6784,
+     -79.93266
+    ],
+    [
+     43.67807,
+     -79.93285
+    ],
+    [
+     43.67678,
+     -79.93157
+    ],
+    [
+     43.67659,
+     -79.9307
+    ],
+    [
+     43.67605,
+     -79.92975
+    ],
+    [
+     43.67563,
+     -79.92932
+    ],
+    [
+     43.67504,
+     -79.92907
+    ],
+    [
+     43.67385,
+     -79.92534
+    ],
+    [
+     43.67346,
+     -79.92491
+    ],
+    [
+     43.67308,
+     -79.92485
+    ],
+    [
+     43.67226,
+     -79.92526
+    ],
+    [
+     43.67157,
+     -79.92737
+    ],
+    [
+     43.6708,
+     -79.92861
+    ],
+    [
+     43.67011,
+     -79.9286
+    ],
+    [
+     43.66951,
+     -79.92787
+    ],
+    [
+     43.66918,
+     -79.92784
+    ],
+    [
+     43.66858,
+     -79.92731
+    ]
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-6",
+   "type": "segment",
+   "name": "Glen Williams to Paper Mill",
+   "km": 1.88,
+   "line": [
+    [
+     43.66195,
+     -79.90862
+    ],
+    [
+     43.66194,
+     -79.90904
+    ],
+    [
+     43.66261,
+     -79.91023
+    ],
+    [
+     43.6626,
+     -79.91068
+    ],
+    [
+     43.6633,
+     -79.91256
+    ],
+    [
+     43.66342,
+     -79.91332
+    ],
+    [
+     43.66227,
+     -79.91563
+    ],
+    [
+     43.66216,
+     -79.91666
+    ],
+    [
+     43.66238,
+     -79.91785
+    ],
+    [
+     43.66289,
+     -79.91863
+    ],
+    [
+     43.66445,
+     -79.92026
+    ],
+    [
+     43.66502,
+     -79.92143
+    ],
+    [
+     43.66647,
+     -79.92263
+    ],
+    [
+     43.6686,
+     -79.92722
+    ]
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-23",
+   "type": "access",
+   "name": "Take out",
+   "pos": [
+    43.5796,
+    -79.70644
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-7",
+   "type": "segment",
+   "name": "Inglewood to golf course dam",
+   "km": 1.62,
+   "line": [
+    [
+     43.78128,
+     -79.92819
+    ],
+    [
+     43.78198,
+     -79.92902
+    ],
+    [
+     43.7829,
+     -79.9294
+    ],
+    [
+     43.78318,
+     -79.93055
+    ],
+    [
+     43.78434,
+     -79.93124
+    ],
+    [
+     43.78538,
+     -79.93127
+    ],
+    [
+     43.78684,
+     -79.93009
+    ],
+    [
+     43.78755,
+     -79.93044
+    ],
+    [
+     43.78798,
+     -79.93021
+    ],
+    [
+     43.78864,
+     -79.92948
+    ],
+    [
+     43.78949,
+     -79.92922
+    ],
+    [
+     43.78973,
+     -79.93014
+    ],
+    [
+     43.79038,
+     -79.9302
+    ],
+    [
+     43.79127,
+     -79.92974
+    ],
+    [
+     43.79112,
+     -79.92917
+    ],
+    [
+     43.79128,
+     -79.929
+    ],
+    [
+     43.79173,
+     -79.9288
+    ],
+    [
+     43.7932,
+     -79.9288
+    ]
+   ],
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1m6MJsgrtZqC4x21hDCcn4Ohh6pOBDns"
+   },
+   "verified": false
+  }
+ ],
+ "resources": {
+  "shuttles": [
+   {
+    "name": "Rideshare",
+    "detail": "No outfitters except at the mouth. Take an Uber or Lyft back to the car."
+   }
+  ],
+  "guides": [
+   {
+    "name": "WCA: Norval portage court ruling",
+    "url": "https://wildernesscanoe.ca/content/ontario-supreme-court-ruling-right-portage"
+   }
+  ]
+ },
+ "hazards": [
+  "Norval dam: the landowners do not allow portaging beside the dam (court ruling). Portage through town, well away from the dam."
+ ],
+ "provenance": {
+  "status": "curated",
+  "curator": "Split Rock Outdoors",
+  "builtOn": "2026-11-23",
+  "sources": [
+   "https://www.splitrockoutdoors.ca/routes/credit"
+  ],
+  "licence": "Split Rock route text and maps: CC BY-NC 4.0 (splitrockoutdoors.ca)"
+ },
+ "accessNote": "Many put-ins are on the Split Rock map; not all have been confirmed as usable."
+}

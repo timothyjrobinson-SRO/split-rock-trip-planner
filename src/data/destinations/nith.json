@@ -1,0 +1,3948 @@
+{
+ "schemaVersion": 1,
+ "id": "nith",
+ "name": "Nith River",
+ "kind": "river",
+ "paddling": [
+  "flatwater"
+ ],
+ "region": "New Hamburg to Paris, Ontario",
+ "province": "ON",
+ "summary": "Split Rock's favourite weekend paddle: a winding river with one good whitewater set right at the end in Paris. Every road crossing is an access point, and the Split Rock map has the distance between each.",
+ "skill": "Beginner; whitewater skills for the rapids at Paris",
+ "season": "Mostly spring; sometimes fall; after summer rain",
+ "links": {
+  "splitRock": "https://www.splitrockoutdoors.ca/routes/nith",
+  "handbook": "https://www.splitrockoutdoors.ca/handbook",
+  "splitRockMaps": [
+   "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+  ]
+ },
+ "booking": {
+  "model": "none",
+  "notes": "No official sites."
+ },
+ "gauges": [
+  {
+   "name": "GRCA Nith River flows",
+   "url": "https://www.grandriver.ca/our-watershed/river-data/river-and-stream-flows/nith-river-flows/",
+   "provider": "grca",
+   "guidance": [
+    {
+     "label": "Too low",
+     "maxCms": 5,
+     "note": "Paddleable from 5 cms."
+    },
+    {
+     "label": "Fun at Paris rapids",
+     "minCms": 10,
+     "maxCms": 20,
+     "note": "10 to 20 cms for the Paris rapids."
+    },
+    {
+     "label": "Caution",
+     "minCms": 40,
+     "note": "Be very cautious above 40; can exceed 400 in spring."
+    }
+   ]
+  }
+ ],
+ "weatherPoint": [
+  43.296,
+  -80.565
+ ],
+ "accessPoints": [
+  {
+   "id": "map-access-1",
+   "name": "Erb's Rd Philipsburg",
+   "kind": "both",
+   "pos": [
+    43.42133,
+    -80.71614
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-2",
+   "name": "Nafziger Rd North",
+   "kind": "both",
+   "pos": [
+    43.41655,
+    -80.71558
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-3",
+   "name": "Nafziger Rd South",
+   "kind": "both",
+   "pos": [
+    43.40585,
+    -80.70359
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-4",
+   "name": "Christner Rd",
+   "kind": "both",
+   "pos": [
+    43.39502,
+    -80.72569
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-5",
+   "name": "Huron St New Hamburg",
+   "kind": "both",
+   "pos": [
+    43.37081,
+    -80.72483
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-6",
+   "name": "Hwy 8 New Hamburg",
+   "kind": "both",
+   "pos": [
+    43.3732,
+    -80.7027
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-7",
+   "name": "Township Rd 13",
+   "kind": "both",
+   "pos": [
+    43.37554,
+    -80.67892
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-8",
+   "name": "Huron Rd",
+   "kind": "both",
+   "pos": [
+    43.35526,
+    -80.66501
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-9",
+   "name": "Bridge St",
+   "kind": "both",
+   "pos": [
+    43.33281,
+    -80.64372
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-10",
+   "name": "Oxford Waterloo Rd",
+   "kind": "both",
+   "pos": [
+    43.32663,
+    -80.63371
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-11",
+   "name": "Township Rd 14",
+   "kind": "both",
+   "pos": [
+    43.3132,
+    -80.63868
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-12",
+   "name": "Township Rd 13 Plattsville",
+   "kind": "both",
+   "pos": [
+    43.3023,
+    -80.627
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-13",
+   "name": "Township Rd 12 West",
+   "kind": "both",
+   "pos": [
+    43.29129,
+    -80.61568
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-14",
+   "name": "Oxford Rd 3",
+   "kind": "both",
+   "pos": [
+    43.28668,
+    -80.57174
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-15",
+   "name": "Township Rd 12 Middle",
+   "kind": "both",
+   "pos": [
+    43.30189,
+    -80.54728
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-16",
+   "name": "Blenheim Rd North",
+   "kind": "both",
+   "pos": [
+    43.31178,
+    -80.53526
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-17",
+   "name": "Township Rd 12 East",
+   "kind": "both",
+   "pos": [
+    43.31032,
+    -80.49463
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-18",
+   "name": "Township Rd 11",
+   "kind": "both",
+   "pos": [
+    43.29759,
+    -80.49398
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-19",
+   "name": "Trussler Rd",
+   "kind": "both",
+   "pos": [
+    43.29664,
+    -80.48336
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-20",
+   "name": "Downtown Ayr take out",
+   "kind": "both",
+   "pos": [
+    43.28477,
+    -80.4514
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-21",
+   "name": "Trussler/Townline",
+   "kind": "both",
+   "pos": [
+    43.27483,
+    -80.47476
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-22",
+   "name": "Blenheim Rd South",
+   "kind": "both",
+   "pos": [
+    43.27049,
+    -80.51972
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-23",
+   "name": "Market Street",
+   "kind": "both",
+   "pos": [
+    43.25468,
+    -80.52231
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-24",
+   "name": "Oxford Rd 29",
+   "kind": "both",
+   "pos": [
+    43.24268,
+    -80.52199
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-25",
+   "name": "Silver Bridge Blenheim Rd",
+   "kind": "both",
+   "pos": [
+    43.24189,
+    -80.50781
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-26",
+   "name": "Township Rd 5",
+   "kind": "both",
+   "pos": [
+    43.22397,
+    -80.47655
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-27",
+   "name": "Trestle take out",
+   "kind": "both",
+   "pos": [
+    43.21744,
+    -80.47326
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-28",
+   "name": "Canning Rd North",
+   "kind": "both",
+   "pos": [
+    43.20277,
+    -80.4688
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-29",
+   "name": "Canning Rd South",
+   "kind": "both",
+   "pos": [
+    43.19676,
+    -80.46742
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-30",
+   "name": "Township Rd 2",
+   "kind": "both",
+   "pos": [
+    43.1898,
+    -80.455
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-31",
+   "name": "Brant-Oxford Rd",
+   "kind": "both",
+   "pos": [
+    43.18936,
+    -80.44064
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "map-access-32",
+   "name": "Lion's Park Paris",
+   "kind": "both",
+   "pos": [
+    43.19273,
+    -80.38825
+   ],
+   "note": null,
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  }
+ ],
+ "features": [
+  {
+   "id": "access-1",
+   "type": "access",
+   "name": "Erb's Rd Philipsburg",
+   "pos": [
+    43.42133,
+    -80.71614
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-1",
+   "type": "segment",
+   "name": "3.46 km",
+   "km": 3.45,
+   "line": [
+    [
+     43.41672,
+     -80.71528
+    ],
+    [
+     43.41697,
+     -80.71391
+    ],
+    [
+     43.4141,
+     -80.71086
+    ],
+    [
+     43.41273,
+     -80.71129
+    ],
+    [
+     43.41192,
+     -80.71125
+    ],
+    [
+     43.41151,
+     -80.7091
+    ],
+    [
+     43.41214,
+     -80.70803
+    ],
+    [
+     43.41569,
+     -80.70597
+    ],
+    [
+     43.41631,
+     -80.70648
+    ],
+    [
+     43.41663,
+     -80.70786
+    ],
+    [
+     43.41747,
+     -80.70743
+    ],
+    [
+     43.41819,
+     -80.7064
+    ],
+    [
+     43.42121,
+     -80.70786
+    ],
+    [
+     43.42127,
+     -80.71056
+    ],
+    [
+     43.42112,
+     -80.71112
+    ],
+    [
+     43.41887,
+     -80.71005
+    ],
+    [
+     43.41822,
+     -80.71073
+    ],
+    [
+     43.41847,
+     -80.71202
+    ],
+    [
+     43.41896,
+     -80.71348
+    ],
+    [
+     43.42133,
+     -80.71614
+    ]
+   ],
+   "statedKm": 3.46,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-2",
+   "type": "access",
+   "name": "Nafziger Rd North",
+   "pos": [
+    43.41655,
+    -80.71558
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-2",
+   "type": "segment",
+   "name": "2.23 km",
+   "km": 2.22,
+   "line": [
+    [
+     43.40585,
+     -80.70359
+    ],
+    [
+     43.40657,
+     -80.70609
+    ],
+    [
+     43.40616,
+     -80.70799
+    ],
+    [
+     43.40546,
+     -80.70952
+    ],
+    [
+     43.40576,
+     -80.71229
+    ],
+    [
+     43.40658,
+     -80.71423
+    ],
+    [
+     43.40726,
+     -80.71534
+    ],
+    [
+     43.41142,
+     -80.71778
+    ],
+    [
+     43.41198,
+     -80.71841
+    ],
+    [
+     43.41255,
+     -80.71874
+    ],
+    [
+     43.41315,
+     -80.71872
+    ],
+    [
+     43.4136,
+     -80.71845
+    ],
+    [
+     43.41655,
+     -80.71558
+    ]
+   ],
+   "statedKm": 2.23,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-3",
+   "type": "access",
+   "name": "Nafziger Rd South",
+   "pos": [
+    43.40585,
+    -80.70359
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-3",
+   "type": "segment",
+   "name": "4.63 km",
+   "km": 4.62,
+   "line": [
+    [
+     43.39502,
+     -80.72569
+    ],
+    [
+     43.39658,
+     -80.72736
+    ],
+    [
+     43.39629,
+     -80.72895
+    ],
+    [
+     43.39567,
+     -80.72968
+    ],
+    [
+     43.39645,
+     -80.7302
+    ],
+    [
+     43.39926,
+     -80.72977
+    ],
+    [
+     43.40072,
+     -80.72818
+    ],
+    [
+     43.40356,
+     -80.72578
+    ],
+    [
+     43.40425,
+     -80.7241
+    ],
+    [
+     43.40378,
+     -80.72247
+    ],
+    [
+     43.40253,
+     -80.72051
+    ],
+    [
+     43.40191,
+     -80.71536
+    ],
+    [
+     43.40065,
+     -80.71383
+    ],
+    [
+     43.39943,
+     -80.71347
+    ],
+    [
+     43.39832,
+     -80.71229
+    ],
+    [
+     43.3982,
+     -80.70943
+    ],
+    [
+     43.39885,
+     -80.70739
+    ],
+    [
+     43.39772,
+     -80.70379
+    ],
+    [
+     43.39817,
+     -80.70302
+    ],
+    [
+     43.39935,
+     -80.70254
+    ],
+    [
+     43.39982,
+     -80.70259
+    ],
+    [
+     43.40034,
+     -80.70333
+    ],
+    [
+     43.40179,
+     -80.70321
+    ],
+    [
+     43.40326,
+     -80.70168
+    ],
+    [
+     43.40451,
+     -80.70222
+    ],
+    [
+     43.40585,
+     -80.70359
+    ]
+   ],
+   "statedKm": 4.63,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-4",
+   "type": "access",
+   "name": "Christner Rd",
+   "pos": [
+    43.39502,
+    -80.72569
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-4",
+   "type": "segment",
+   "name": "4.92 km",
+   "km": 4.91,
+   "line": [
+    [
+     43.37081,
+     -80.72483
+    ],
+    [
+     43.37287,
+     -80.72706
+    ],
+    [
+     43.37371,
+     -80.72423
+    ],
+    [
+     43.37371,
+     -80.72303
+    ],
+    [
+     43.37312,
+     -80.72003
+    ],
+    [
+     43.37571,
+     -80.71603
+    ],
+    [
+     43.37671,
+     -80.71608
+    ],
+    [
+     43.37824,
+     -80.71728
+    ],
+    [
+     43.3793,
+     -80.72264
+    ],
+    [
+     43.37986,
+     -80.72307
+    ],
+    [
+     43.38279,
+     -80.72857
+    ],
+    [
+     43.38441,
+     -80.72912
+    ],
+    [
+     43.38582,
+     -80.72822
+    ],
+    [
+     43.38672,
+     -80.72676
+    ],
+    [
+     43.38794,
+     -80.72706
+    ],
+    [
+     43.38859,
+     -80.72646
+    ],
+    [
+     43.38753,
+     -80.72247
+    ],
+    [
+     43.38753,
+     -80.72088
+    ],
+    [
+     43.38822,
+     -80.7202
+    ],
+    [
+     43.3904,
+     -80.72045
+    ],
+    [
+     43.39502,
+     -80.72569
+    ]
+   ],
+   "statedKm": 4.92,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-5",
+   "type": "access",
+   "name": "Huron St New Hamburg",
+   "pos": [
+    43.37081,
+    -80.72483
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-5",
+   "type": "segment",
+   "name": "4.25 km",
+   "km": 4.25,
+   "line": [
+    [
+     43.3732,
+     -80.7027
+    ],
+    [
+     43.37481,
+     -80.70273
+    ],
+    [
+     43.37674,
+     -80.70187
+    ],
+    [
+     43.37911,
+     -80.70307
+    ],
+    [
+     43.38048,
+     -80.70543
+    ],
+    [
+     43.38189,
+     -80.70925
+    ],
+    [
+     43.38148,
+     -80.71226
+    ],
+    [
+     43.38045,
+     -80.71453
+    ],
+    [
+     43.37949,
+     -80.71419
+    ],
+    [
+     43.3778,
+     -80.71303
+    ],
+    [
+     43.37652,
+     -80.71054
+    ],
+    [
+     43.37521,
+     -80.7105
+    ],
+    [
+     43.37347,
+     -80.70882
+    ],
+    [
+     43.37228,
+     -80.70985
+    ],
+    [
+     43.37038,
+     -80.71423
+    ],
+    [
+     43.36994,
+     -80.71736
+    ],
+    [
+     43.36913,
+     -80.71891
+    ],
+    [
+     43.36869,
+     -80.72191
+    ],
+    [
+     43.37081,
+     -80.72483
+    ]
+   ],
+   "statedKm": 4.25,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-6",
+   "type": "access",
+   "name": "Hwy 8 New Hamburg",
+   "pos": [
+    43.3732,
+    -80.7027
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-6",
+   "type": "segment",
+   "name": "2.91 km",
+   "km": 2.91,
+   "line": [
+    [
+     43.37554,
+     -80.67892
+    ],
+    [
+     43.3754,
+     -80.68085
+    ],
+    [
+     43.37431,
+     -80.68093
+    ],
+    [
+     43.37122,
+     -80.67982
+    ],
+    [
+     43.37083,
+     -80.68031
+    ],
+    [
+     43.37077,
+     -80.68181
+    ],
+    [
+     43.37241,
+     -80.68342
+    ],
+    [
+     43.37312,
+     -80.686
+    ],
+    [
+     43.3727,
+     -80.68911
+    ],
+    [
+     43.37096,
+     -80.69007
+    ],
+    [
+     43.37013,
+     -80.69205
+    ],
+    [
+     43.36996,
+     -80.69709
+    ],
+    [
+     43.37158,
+     -80.70085
+    ],
+    [
+     43.3732,
+     -80.70269
+    ]
+   ],
+   "statedKm": 2.91,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-7",
+   "type": "access",
+   "name": "Township Rd 13",
+   "pos": [
+    43.37554,
+    -80.67892
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-7",
+   "type": "segment",
+   "name": "6.89 km",
+   "km": 6.88,
+   "line": [
+    [
+     43.35526,
+     -80.66501
+    ],
+    [
+     43.35587,
+     -80.66591
+    ],
+    [
+     43.3569,
+     -80.6663
+    ],
+    [
+     43.35695,
+     -80.669
+    ],
+    [
+     43.35732,
+     -80.66988
+    ],
+    [
+     43.35865,
+     -80.66984
+    ],
+    [
+     43.35976,
+     -80.66787
+    ],
+    [
+     43.36001,
+     -80.66619
+    ],
+    [
+     43.35994,
+     -80.66302
+    ],
+    [
+     43.35894,
+     -80.66042
+    ],
+    [
+     43.35943,
+     -80.65868
+    ],
+    [
+     43.36132,
+     -80.65448
+    ],
+    [
+     43.361,
+     -80.65392
+    ],
+    [
+     43.35891,
+     -80.6539
+    ],
+    [
+     43.35835,
+     -80.65074
+    ],
+    [
+     43.35946,
+     -80.64901
+    ],
+    [
+     43.36094,
+     -80.64836
+    ],
+    [
+     43.36213,
+     -80.64995
+    ],
+    [
+     43.36369,
+     -80.65122
+    ],
+    [
+     43.3662,
+     -80.65467
+    ],
+    [
+     43.3669,
+     -80.65965
+    ],
+    [
+     43.36639,
+     -80.66119
+    ],
+    [
+     43.36632,
+     -80.66418
+    ],
+    [
+     43.36445,
+     -80.66566
+    ],
+    [
+     43.36593,
+     -80.66847
+    ],
+    [
+     43.36682,
+     -80.66922
+    ],
+    [
+     43.36796,
+     -80.66849
+    ],
+    [
+     43.37008,
+     -80.66851
+    ],
+    [
+     43.37149,
+     -80.66935
+    ],
+    [
+     43.37292,
+     -80.66993
+    ],
+    [
+     43.37584,
+     -80.67267
+    ],
+    [
+     43.37599,
+     -80.67398
+    ],
+    [
+     43.37691,
+     -80.67523
+    ],
+    [
+     43.37702,
+     -80.67638
+    ],
+    [
+     43.37554,
+     -80.67892
+    ]
+   ],
+   "statedKm": 6.89,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-8",
+   "type": "access",
+   "name": "Huron Rd",
+   "pos": [
+    43.35526,
+    -80.66501
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-8",
+   "type": "segment",
+   "name": "4.43 km",
+   "km": 4.43,
+   "line": [
+    [
+     43.33302,
+     -80.64336
+    ],
+    [
+     43.33555,
+     -80.63954
+    ],
+    [
+     43.33689,
+     -80.63798
+    ],
+    [
+     43.33867,
+     -80.63789
+    ],
+    [
+     43.33942,
+     -80.63993
+    ],
+    [
+     43.34138,
+     -80.64259
+    ],
+    [
+     43.34224,
+     -80.64497
+    ],
+    [
+     43.34284,
+     -80.64753
+    ],
+    [
+     43.3439,
+     -80.64804
+    ],
+    [
+     43.34394,
+     -80.6498
+    ],
+    [
+     43.3429,
+     -80.65162
+    ],
+    [
+     43.34259,
+     -80.65315
+    ],
+    [
+     43.34263,
+     -80.65381
+    ],
+    [
+     43.34182,
+     -80.65463
+    ],
+    [
+     43.34304,
+     -80.65682
+    ],
+    [
+     43.34387,
+     -80.65727
+    ],
+    [
+     43.34436,
+     -80.65841
+    ],
+    [
+     43.34653,
+     -80.65939
+    ],
+    [
+     43.34781,
+     -80.65926
+    ],
+    [
+     43.34866,
+     -80.65873
+    ],
+    [
+     43.35034,
+     -80.65911
+    ],
+    [
+     43.35243,
+     -80.65931
+    ],
+    [
+     43.35352,
+     -80.66025
+    ],
+    [
+     43.35401,
+     -80.66143
+    ],
+    [
+     43.35424,
+     -80.66358
+    ],
+    [
+     43.35526,
+     -80.66501
+    ]
+   ],
+   "statedKm": 4.43,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-9",
+   "type": "access",
+   "name": "Bridge St",
+   "pos": [
+    43.33281,
+    -80.64372
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-9",
+   "type": "segment",
+   "name": "1.19 km",
+   "km": 1.19,
+   "line": [
+    [
+     43.32663,
+     -80.63371
+    ],
+    [
+     43.32955,
+     -80.63859
+    ],
+    [
+     43.33051,
+     -80.64327
+    ],
+    [
+     43.3317,
+     -80.64422
+    ],
+    [
+     43.33282,
+     -80.64357
+    ]
+   ],
+   "statedKm": 1.19,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-10",
+   "type": "access",
+   "name": "Oxford Waterloo Rd",
+   "pos": [
+    43.32663,
+    -80.63371
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-10",
+   "type": "segment",
+   "name": "3.27 km",
+   "km": 3.27,
+   "line": [
+    [
+     43.3132,
+     -80.63868
+    ],
+    [
+     43.31464,
+     -80.64049
+    ],
+    [
+     43.31895,
+     -80.64813
+    ],
+    [
+     43.32066,
+     -80.64736
+    ],
+    [
+     43.32229,
+     -80.64504
+    ],
+    [
+     43.32301,
+     -80.64178
+    ],
+    [
+     43.32272,
+     -80.63719
+    ],
+    [
+     43.32166,
+     -80.63474
+    ],
+    [
+     43.32135,
+     -80.63333
+    ],
+    [
+     43.32173,
+     -80.63217
+    ],
+    [
+     43.32238,
+     -80.63165
+    ],
+    [
+     43.32266,
+     -80.63234
+    ],
+    [
+     43.32282,
+     -80.63371
+    ],
+    [
+     43.32397,
+     -80.63388
+    ],
+    [
+     43.32447,
+     -80.63324
+    ],
+    [
+     43.32663,
+     -80.63371
+    ]
+   ],
+   "statedKm": 3.27,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-11",
+   "type": "access",
+   "name": "Township Rd 14",
+   "pos": [
+    43.3132,
+    -80.63868
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-11",
+   "type": "segment",
+   "name": "2.91 km",
+   "km": 2.9,
+   "line": [
+    [
+     43.3023,
+     -80.627
+    ],
+    [
+     43.30874,
+     -80.62819
+    ],
+    [
+     43.30918,
+     -80.62774
+    ],
+    [
+     43.30968,
+     -80.62416
+    ],
+    [
+     43.30963,
+     -80.62334
+    ],
+    [
+     43.31002,
+     -80.62291
+    ],
+    [
+     43.3111,
+     -80.62289
+    ],
+    [
+     43.3123,
+     -80.62428
+    ],
+    [
+     43.31349,
+     -80.62628
+    ],
+    [
+     43.31307,
+     -80.62821
+    ],
+    [
+     43.31234,
+     -80.6304
+    ],
+    [
+     43.31204,
+     -80.63194
+    ],
+    [
+     43.31118,
+     -80.63299
+    ],
+    [
+     43.31078,
+     -80.63464
+    ],
+    [
+     43.31114,
+     -80.63647
+    ],
+    [
+     43.3132,
+     -80.63868
+    ]
+   ],
+   "statedKm": 2.91,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-12",
+   "type": "access",
+   "name": "Township Rd 13 Plattsville",
+   "pos": [
+    43.3023,
+    -80.627
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-12",
+   "type": "segment",
+   "name": "2.85 km",
+   "km": 2.84,
+   "line": [
+    [
+     43.29129,
+     -80.61568
+    ],
+    [
+     43.29141,
+     -80.61738
+    ],
+    [
+     43.29172,
+     -80.61772
+    ],
+    [
+     43.29307,
+     -80.61742
+    ],
+    [
+     43.29369,
+     -80.6148
+    ],
+    [
+     43.29466,
+     -80.61377
+    ],
+    [
+     43.296,
+     -80.61386
+    ],
+    [
+     43.29613,
+     -80.61214
+    ],
+    [
+     43.29653,
+     -80.61174
+    ],
+    [
+     43.29754,
+     -80.6118
+    ],
+    [
+     43.29825,
+     -80.61471
+    ],
+    [
+     43.29771,
+     -80.61603
+    ],
+    [
+     43.29795,
+     -80.61826
+    ],
+    [
+     43.29884,
+     -80.61951
+    ],
+    [
+     43.29988,
+     -80.61986
+    ],
+    [
+     43.30023,
+     -80.62114
+    ],
+    [
+     43.29981,
+     -80.62282
+    ],
+    [
+     43.29908,
+     -80.62359
+    ],
+    [
+     43.29891,
+     -80.62466
+    ],
+    [
+     43.29966,
+     -80.6249
+    ],
+    [
+     43.30022,
+     -80.62578
+    ],
+    [
+     43.30085,
+     -80.6264
+    ],
+    [
+     43.3023,
+     -80.627
+    ]
+   ],
+   "statedKm": 2.85,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-13",
+   "type": "access",
+   "name": "Township Rd 12 West",
+   "pos": [
+    43.29129,
+    -80.61568
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-13",
+   "type": "segment",
+   "name": "5.34 km",
+   "km": 5.34,
+   "line": [
+    [
+     43.29129,
+     -80.61568
+    ],
+    [
+     43.29079,
+     -80.61435
+    ],
+    [
+     43.29042,
+     -80.61431
+    ],
+    [
+     43.2892,
+     -80.61139
+    ],
+    [
+     43.28567,
+     -80.60916
+    ],
+    [
+     43.2843,
+     -80.60598
+    ],
+    [
+     43.28405,
+     -80.60332
+    ],
+    [
+     43.28617,
+     -80.60169
+    ],
+    [
+     43.28686,
+     -80.6004
+    ],
+    [
+     43.2877,
+     -80.60053
+    ],
+    [
+     43.28864,
+     -80.60229
+    ],
+    [
+     43.28951,
+     -80.60165
+    ],
+    [
+     43.29136,
+     -80.59534
+    ],
+    [
+     43.29083,
+     -80.59388
+    ],
+    [
+     43.28992,
+     -80.59414
+    ],
+    [
+     43.28958,
+     -80.59294
+    ],
+    [
+     43.28748,
+     -80.59148
+    ],
+    [
+     43.28623,
+     -80.58895
+    ],
+    [
+     43.2848,
+     -80.58813
+    ],
+    [
+     43.28436,
+     -80.58556
+    ],
+    [
+     43.28327,
+     -80.58461
+    ],
+    [
+     43.28292,
+     -80.58182
+    ],
+    [
+     43.28302,
+     -80.57998
+    ],
+    [
+     43.28398,
+     -80.57972
+    ],
+    [
+     43.28523,
+     -80.57745
+    ],
+    [
+     43.28561,
+     -80.5756
+    ],
+    [
+     43.2853,
+     -80.57457
+    ],
+    [
+     43.28633,
+     -80.57277
+    ],
+    [
+     43.28668,
+     -80.57174
+    ]
+   ],
+   "statedKm": 5.34,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-14",
+   "type": "access",
+   "name": "Oxford Rd 3",
+   "pos": [
+    43.28668,
+    -80.57174
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-14",
+   "type": "segment",
+   "name": "3.67 km",
+   "km": 3.64,
+   "line": [
+    [
+     43.28662,
+     -80.57157
+    ],
+    [
+     43.28754,
+     -80.56915
+    ],
+    [
+     43.28904,
+     -80.56713
+    ],
+    [
+     43.28954,
+     -80.56503
+    ],
+    [
+     43.29059,
+     -80.56458
+    ],
+    [
+     43.29073,
+     -80.56398
+    ],
+    [
+     43.28995,
+     -80.56273
+    ],
+    [
+     43.28993,
+     -80.56142
+    ],
+    [
+     43.29051,
+     -80.56089
+    ],
+    [
+     43.29163,
+     -80.56089
+    ],
+    [
+     43.29209,
+     -80.56169
+    ],
+    [
+     43.29255,
+     -80.56121
+    ],
+    [
+     43.29299,
+     -80.56026
+    ],
+    [
+     43.29235,
+     -80.55786
+    ],
+    [
+     43.2924,
+     -80.55653
+    ],
+    [
+     43.29299,
+     -80.55606
+    ],
+    [
+     43.29248,
+     -80.55494
+    ],
+    [
+     43.2916,
+     -80.55415
+    ],
+    [
+     43.2919,
+     -80.55245
+    ],
+    [
+     43.29302,
+     -80.55241
+    ],
+    [
+     43.29519,
+     -80.55072
+    ],
+    [
+     43.29643,
+     -80.55091
+    ],
+    [
+     43.29749,
+     -80.54891
+    ],
+    [
+     43.2991,
+     -80.54735
+    ],
+    [
+     43.29927,
+     -80.54593
+    ],
+    [
+     43.30016,
+     -80.54617
+    ],
+    [
+     43.30028,
+     -80.54668
+    ],
+    [
+     43.30186,
+     -80.54715
+    ]
+   ],
+   "statedKm": 3.67,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-15",
+   "type": "access",
+   "name": "Township Rd 12 Middle",
+   "pos": [
+    43.30189,
+    -80.54728
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-15",
+   "type": "segment",
+   "name": "1.70 km",
+   "km": 1.7,
+   "line": [
+    [
+     43.31187,
+     -80.53547
+    ],
+    [
+     43.31105,
+     -80.54135
+    ],
+    [
+     43.31066,
+     -80.54175
+    ],
+    [
+     43.30675,
+     -80.5416
+    ],
+    [
+     43.30612,
+     -80.54191
+    ],
+    [
+     43.30515,
+     -80.54292
+    ],
+    [
+     43.30432,
+     -80.54503
+    ],
+    [
+     43.30337,
+     -80.54645
+    ],
+    [
+     43.30272,
+     -80.54706
+    ],
+    [
+     43.30201,
+     -80.54709
+    ]
+   ],
+   "statedKm": 1.7,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-16",
+   "type": "access",
+   "name": "Blenheim Rd North",
+   "pos": [
+    43.31178,
+    -80.53526
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-16",
+   "type": "segment",
+   "name": "6.35 km",
+   "km": 4.62,
+   "line": [
+    [
+     43.31194,
+     -80.53536
+    ],
+    [
+     43.31246,
+     -80.53304
+    ],
+    [
+     43.31246,
+     -80.53051
+    ],
+    [
+     43.31228,
+     -80.5298
+    ],
+    [
+     43.31174,
+     -80.52972
+    ],
+    [
+     43.31091,
+     -80.53006
+    ],
+    [
+     43.31041,
+     -80.52882
+    ],
+    [
+     43.31044,
+     -80.52802
+    ],
+    [
+     43.31133,
+     -80.52676
+    ],
+    [
+     43.31055,
+     -80.52538
+    ],
+    [
+     43.30886,
+     -80.52609
+    ],
+    [
+     43.30858,
+     -80.52491
+    ],
+    [
+     43.30863,
+     -80.52317
+    ],
+    [
+     43.30741,
+     -80.52064
+    ],
+    [
+     43.30751,
+     -80.51766
+    ],
+    [
+     43.30768,
+     -80.51702
+    ],
+    [
+     43.30808,
+     -80.51693
+    ],
+    [
+     43.30802,
+     -80.51496
+    ],
+    [
+     43.30843,
+     -80.5145
+    ],
+    [
+     43.30999,
+     -80.51438
+    ],
+    [
+     43.31027,
+     -80.51401
+    ],
+    [
+     43.31055,
+     -80.51191
+    ],
+    [
+     43.30974,
+     -80.51137
+    ],
+    [
+     43.30988,
+     -80.51021
+    ],
+    [
+     43.31025,
+     -80.50935
+    ],
+    [
+     43.31113,
+     -80.50897
+    ],
+    [
+     43.31164,
+     -80.50431
+    ],
+    [
+     43.31333,
+     -80.50169
+    ],
+    [
+     43.31317,
+     -80.50036
+    ],
+    [
+     43.31224,
+     -80.49951
+    ],
+    [
+     43.3128,
+     -80.49753
+    ],
+    [
+     43.31267,
+     -80.49566
+    ],
+    [
+     43.31196,
+     -80.49487
+    ],
+    [
+     43.31097,
+     -80.49446
+    ],
+    [
+     43.31019,
+     -80.49478
+    ]
+   ],
+   "statedKm": 6.35,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-17",
+   "type": "access",
+   "name": "Township Rd 12 East",
+   "pos": [
+    43.31032,
+    -80.49463
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-17",
+   "type": "segment",
+   "name": "1.49 km",
+   "km": 1.49,
+   "line": [
+    [
+     43.31019,
+     -80.49478
+    ],
+    [
+     43.30844,
+     -80.49396
+    ],
+    [
+     43.30733,
+     -80.49445
+    ],
+    [
+     43.30669,
+     -80.49557
+    ],
+    [
+     43.30144,
+     -80.49434
+    ],
+    [
+     43.29746,
+     -80.49404
+    ]
+   ],
+   "statedKm": 1.49,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-18",
+   "type": "access",
+   "name": "Township Rd 11",
+   "pos": [
+    43.29759,
+    -80.49398
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-18",
+   "type": "segment",
+   "name": "1.74 km",
+   "km": 1.74,
+   "line": [
+    [
+     43.29759,
+     -80.49398
+    ],
+    [
+     43.29631,
+     -80.49395
+    ],
+    [
+     43.29525,
+     -80.49464
+    ],
+    [
+     43.29394,
+     -80.49383
+    ],
+    [
+     43.29247,
+     -80.49417
+    ],
+    [
+     43.29172,
+     -80.49284
+    ],
+    [
+     43.2915,
+     -80.49091
+    ],
+    [
+     43.29356,
+     -80.48739
+    ],
+    [
+     43.29509,
+     -80.48619
+    ],
+    [
+     43.29664,
+     -80.48336
+    ]
+   ],
+   "statedKm": 1.74,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-19",
+   "type": "access",
+   "name": "Trussler Rd",
+   "pos": [
+    43.29664,
+    -80.48336
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-19",
+   "type": "segment",
+   "name": "4.16 km",
+   "km": 4.16,
+   "line": [
+    [
+     43.29664,
+     -80.48336
+    ],
+    [
+     43.29887,
+     -80.47972
+    ],
+    [
+     43.29846,
+     -80.47401
+    ],
+    [
+     43.29687,
+     -80.47255
+    ],
+    [
+     43.29618,
+     -80.46882
+    ],
+    [
+     43.29531,
+     -80.46839
+    ],
+    [
+     43.29253,
+     -80.46994
+    ],
+    [
+     43.29203,
+     -80.46989
+    ],
+    [
+     43.29012,
+     -80.47144
+    ],
+    [
+     43.28915,
+     -80.47131
+    ],
+    [
+     43.28915,
+     -80.47028
+    ],
+    [
+     43.28653,
+     -80.46925
+    ],
+    [
+     43.28653,
+     -80.46822
+    ],
+    [
+     43.28715,
+     -80.46753
+    ],
+    [
+     43.28678,
+     -80.46547
+    ],
+    [
+     43.28703,
+     -80.46303
+    ],
+    [
+     43.28591,
+     -80.46062
+    ],
+    [
+     43.28562,
+     -80.45341
+    ],
+    [
+     43.28478,
+     -80.45135
+    ]
+   ],
+   "statedKm": 4.16,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-20",
+   "type": "access",
+   "name": "Downtown Ayr take out",
+   "pos": [
+    43.28477,
+    -80.4514
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-20",
+   "type": "segment",
+   "name": "3.72 km",
+   "km": 3.74,
+   "line": [
+    [
+     43.28478,
+     -80.45135
+    ],
+    [
+     43.28244,
+     -80.45183
+    ],
+    [
+     43.27994,
+     -80.45093
+    ],
+    [
+     43.27944,
+     -80.45187
+    ],
+    [
+     43.28003,
+     -80.45406
+    ],
+    [
+     43.27806,
+     -80.45509
+    ],
+    [
+     43.27797,
+     -80.45715
+    ],
+    [
+     43.28003,
+     -80.45848
+    ],
+    [
+     43.28353,
+     -80.46011
+    ],
+    [
+     43.28444,
+     -80.4638
+    ],
+    [
+     43.28375,
+     -80.46513
+    ],
+    [
+     43.28194,
+     -80.46483
+    ],
+    [
+     43.28138,
+     -80.46861
+    ],
+    [
+     43.27585,
+     -80.47324
+    ],
+    [
+     43.27494,
+     -80.4747
+    ]
+   ],
+   "statedKm": 3.72,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-21",
+   "type": "access",
+   "name": "Trussler/Townline",
+   "pos": [
+    43.27483,
+    -80.47476
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-21",
+   "type": "segment",
+   "name": "4.85 km",
+   "km": 4.85,
+   "line": [
+    [
+     43.27494,
+     -80.4747
+    ],
+    [
+     43.27441,
+     -80.47672
+    ],
+    [
+     43.27444,
+     -80.47929
+    ],
+    [
+     43.27416,
+     -80.48496
+    ],
+    [
+     43.27291,
+     -80.48646
+    ],
+    [
+     43.27228,
+     -80.48852
+    ],
+    [
+     43.27172,
+     -80.49397
+    ],
+    [
+     43.27231,
+     -80.49517
+    ],
+    [
+     43.27441,
+     -80.4959
+    ],
+    [
+     43.27681,
+     -80.49951
+    ],
+    [
+     43.27672,
+     -80.50238
+    ],
+    [
+     43.27403,
+     -80.50401
+    ],
+    [
+     43.26753,
+     -80.51011
+    ],
+    [
+     43.26769,
+     -80.51208
+    ],
+    [
+     43.27056,
+     -80.51504
+    ],
+    [
+     43.27053,
+     -80.51667
+    ],
+    [
+     43.27156,
+     -80.51792
+    ],
+    [
+     43.27075,
+     -80.51959
+    ]
+   ],
+   "statedKm": 4.85,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-22",
+   "type": "access",
+   "name": "Blenheim Rd South",
+   "pos": [
+    43.27049,
+    -80.51972
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-22",
+   "type": "segment",
+   "name": "2.13 km",
+   "km": 2.13,
+   "line": [
+    [
+     43.27065,
+     -80.52002
+    ],
+    [
+     43.27009,
+     -80.52156
+    ],
+    [
+     43.269,
+     -80.52216
+    ],
+    [
+     43.26812,
+     -80.52169
+    ],
+    [
+     43.2674,
+     -80.52208
+    ],
+    [
+     43.26665,
+     -80.52353
+    ],
+    [
+     43.2635,
+     -80.52396
+    ],
+    [
+     43.26178,
+     -80.52585
+    ],
+    [
+     43.26075,
+     -80.52559
+    ],
+    [
+     43.2585,
+     -80.52216
+    ],
+    [
+     43.25712,
+     -80.52169
+    ],
+    [
+     43.25465,
+     -80.52199
+    ]
+   ],
+   "statedKm": 2.13,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-23",
+   "type": "access",
+   "name": "Market Street",
+   "pos": [
+    43.25468,
+    -80.52231
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-23",
+   "type": "segment",
+   "name": "2.59 km",
+   "km": 2.58,
+   "line": [
+    [
+     43.25465,
+     -80.52199
+    ],
+    [
+     43.25284,
+     -80.52392
+    ],
+    [
+     43.25165,
+     -80.52598
+    ],
+    [
+     43.25078,
+     -80.5292
+    ],
+    [
+     43.2499,
+     -80.52941
+    ],
+    [
+     43.24931,
+     -80.52881
+    ],
+    [
+     43.24893,
+     -80.5277
+    ],
+    [
+     43.24953,
+     -80.52594
+    ],
+    [
+     43.24959,
+     -80.52143
+    ],
+    [
+     43.24831,
+     -80.5186
+    ],
+    [
+     43.24715,
+     -80.51804
+    ],
+    [
+     43.24621,
+     -80.51821
+    ],
+    [
+     43.24556,
+     -80.52014
+    ],
+    [
+     43.24268,
+     -80.52195
+    ]
+   ],
+   "statedKm": 2.59,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-24",
+   "type": "access",
+   "name": "Oxford Rd 29",
+   "pos": [
+    43.24268,
+    -80.52199
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-24",
+   "type": "segment",
+   "name": "1.57 km",
+   "km": 1.57,
+   "line": [
+    [
+     43.24268,
+     -80.52195
+    ],
+    [
+     43.24055,
+     -80.52246
+    ],
+    [
+     43.23987,
+     -80.5216
+    ],
+    [
+     43.23905,
+     -80.5198
+    ],
+    [
+     43.23924,
+     -80.51757
+    ],
+    [
+     43.24008,
+     -80.5171
+    ],
+    [
+     43.24165,
+     -80.5104
+    ],
+    [
+     43.24165,
+     -80.50791
+    ]
+   ],
+   "statedKm": 1.57,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-25",
+   "type": "access",
+   "name": "Silver Bridge Blenheim Rd",
+   "pos": [
+    43.24189,
+    -80.50781
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-25",
+   "type": "segment",
+   "name": "7.84 km",
+   "km": 7.83,
+   "line": [
+    [
+     43.24165,
+     -80.50791
+    ],
+    [
+     43.24287,
+     -80.50457
+    ],
+    [
+     43.2434,
+     -80.50251
+    ],
+    [
+     43.24299,
+     -80.50126
+    ],
+    [
+     43.24174,
+     -80.5001
+    ],
+    [
+     43.24046,
+     -80.50027
+    ],
+    [
+     43.23877,
+     -80.50255
+    ],
+    [
+     43.23733,
+     -80.50289
+    ],
+    [
+     43.23611,
+     -80.50263
+    ],
+    [
+     43.2353,
+     -80.50212
+    ],
+    [
+     43.23405,
+     -80.50251
+    ],
+    [
+     43.23221,
+     -80.501
+    ],
+    [
+     43.23133,
+     -80.50118
+    ],
+    [
+     43.23036,
+     -80.50178
+    ],
+    [
+     43.22964,
+     -80.50165
+    ],
+    [
+     43.22802,
+     -80.50315
+    ],
+    [
+     43.22689,
+     -80.50263
+    ],
+    [
+     43.22605,
+     -80.50062
+    ],
+    [
+     43.22598,
+     -80.49843
+    ],
+    [
+     43.22714,
+     -80.4947
+    ],
+    [
+     43.23096,
+     -80.49023
+    ],
+    [
+     43.23252,
+     -80.49036
+    ],
+    [
+     43.23624,
+     -80.49259
+    ],
+    [
+     43.2379,
+     -80.49195
+    ],
+    [
+     43.23871,
+     -80.49088
+    ],
+    [
+     43.2384,
+     -80.48821
+    ],
+    [
+     43.23937,
+     -80.48337
+    ],
+    [
+     43.23824,
+     -80.48195
+    ],
+    [
+     43.23849,
+     -80.47912
+    ],
+    [
+     43.23721,
+     -80.47882
+    ],
+    [
+     43.23586,
+     -80.47963
+    ],
+    [
+     43.2348,
+     -80.47568
+    ],
+    [
+     43.23361,
+     -80.47594
+    ],
+    [
+     43.23283,
+     -80.47689
+    ],
+    [
+     43.23149,
+     -80.47628
+    ],
+    [
+     43.23061,
+     -80.47534
+    ],
+    [
+     43.22955,
+     -80.47538
+    ],
+    [
+     43.22836,
+     -80.47607
+    ],
+    [
+     43.22814,
+     -80.47706
+    ],
+    [
+     43.22705,
+     -80.47787
+    ],
+    [
+     43.22398,
+     -80.47689
+    ]
+   ],
+   "statedKm": 7.84,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-26",
+   "type": "access",
+   "name": "Township Rd 5",
+   "pos": [
+    43.22397,
+    -80.47655
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-26",
+   "type": "segment",
+   "name": ".85 km",
+   "km": 0.88,
+   "line": [
+    [
+     43.22398,
+     -80.47689
+    ],
+    [
+     43.22283,
+     -80.4766
+    ],
+    [
+     43.22133,
+     -80.47467
+    ],
+    [
+     43.22064,
+     -80.47291
+    ],
+    [
+     43.21891,
+     -80.47282
+    ],
+    [
+     43.21749,
+     -80.47345
+    ]
+   ],
+   "statedKm": 85.0,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-27",
+   "type": "access",
+   "name": "Trestle take out",
+   "pos": [
+    43.21744,
+    -80.47326
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-27",
+   "type": "segment",
+   "name": "2.16 km",
+   "km": 2.15,
+   "line": [
+    [
+     43.21733,
+     -80.47361
+    ],
+    [
+     43.21598,
+     -80.47378
+    ],
+    [
+     43.21389,
+     -80.47549
+    ],
+    [
+     43.21267,
+     -80.47532
+    ],
+    [
+     43.21117,
+     -80.47446
+    ],
+    [
+     43.20995,
+     -80.47086
+    ],
+    [
+     43.20873,
+     -80.46996
+    ],
+    [
+     43.20597,
+     -80.46635
+    ],
+    [
+     43.20422,
+     -80.46554
+    ],
+    [
+     43.20277,
+     -80.4688
+    ]
+   ],
+   "statedKm": 2.16,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-28",
+   "type": "access",
+   "name": "Canning Rd North",
+   "pos": [
+    43.20277,
+    -80.4688
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-28",
+   "type": "segment",
+   "name": "3.61 km",
+   "km": 3.61,
+   "line": [
+    [
+     43.20277,
+     -80.4688
+    ],
+    [
+     43.20092,
+     -80.47126
+    ],
+    [
+     43.2009,
+     -80.47735
+    ],
+    [
+     43.20272,
+     -80.48019
+    ],
+    [
+     43.20328,
+     -80.48025
+    ],
+    [
+     43.20372,
+     -80.48216
+    ],
+    [
+     43.2037,
+     -80.48362
+    ],
+    [
+     43.20339,
+     -80.48448
+    ],
+    [
+     43.20234,
+     -80.48523
+    ],
+    [
+     43.20153,
+     -80.48534
+    ],
+    [
+     43.19931,
+     -80.48497
+    ],
+    [
+     43.19853,
+     -80.48429
+    ],
+    [
+     43.19668,
+     -80.48137
+    ],
+    [
+     43.19677,
+     -80.47991
+    ],
+    [
+     43.19767,
+     -80.47804
+    ],
+    [
+     43.19767,
+     -80.47695
+    ],
+    [
+     43.19668,
+     -80.47469
+    ],
+    [
+     43.19693,
+     -80.47369
+    ],
+    [
+     43.19641,
+     -80.47216
+    ],
+    [
+     43.19634,
+     -80.46924
+    ],
+    [
+     43.19666,
+     -80.46744
+    ]
+   ],
+   "statedKm": 3.61,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-29",
+   "type": "access",
+   "name": "Canning Rd South",
+   "pos": [
+    43.19676,
+    -80.46742
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-29",
+   "type": "segment",
+   "name": "3.37 km",
+   "km": 3.37,
+   "line": [
+    [
+     43.19676,
+     -80.46742
+    ],
+    [
+     43.19678,
+     -80.46571
+    ],
+    [
+     43.1945,
+     -80.46404
+    ],
+    [
+     43.19322,
+     -80.46425
+    ],
+    [
+     43.19256,
+     -80.46386
+    ],
+    [
+     43.19198,
+     -80.46251
+    ],
+    [
+     43.19214,
+     -80.46204
+    ],
+    [
+     43.1927,
+     -80.46161
+    ],
+    [
+     43.19375,
+     -80.46135
+    ],
+    [
+     43.19467,
+     -80.46217
+    ],
+    [
+     43.1955,
+     -80.462
+    ],
+    [
+     43.196,
+     -80.4614
+    ],
+    [
+     43.1962,
+     -80.4597
+    ],
+    [
+     43.19617,
+     -80.45796
+    ],
+    [
+     43.19692,
+     -80.45318
+    ],
+    [
+     43.19631,
+     -80.45015
+    ],
+    [
+     43.1952,
+     -80.44878
+    ],
+    [
+     43.19392,
+     -80.44844
+    ],
+    [
+     43.19304,
+     -80.44844
+    ],
+    [
+     43.19212,
+     -80.4491
+    ],
+    [
+     43.19157,
+     -80.44968
+    ],
+    [
+     43.19135,
+     -80.45054
+    ],
+    [
+     43.19148,
+     -80.45232
+    ],
+    [
+     43.19131,
+     -80.45341
+    ],
+    [
+     43.19015,
+     -80.45522
+    ],
+    [
+     43.18987,
+     -80.45529
+    ]
+   ],
+   "statedKm": 3.37,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-30",
+   "type": "access",
+   "name": "Township Rd 2",
+   "pos": [
+    43.1898,
+    -80.455
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-30",
+   "type": "segment",
+   "name": "2.2 km",
+   "km": 2.2,
+   "line": [
+    [
+     43.18987,
+     -80.45529
+    ],
+    [
+     43.18918,
+     -80.4557
+    ],
+    [
+     43.18836,
+     -80.45541
+    ],
+    [
+     43.18817,
+     -80.45575
+    ],
+    [
+     43.18761,
+     -80.45613
+    ],
+    [
+     43.18699,
+     -80.45618
+    ],
+    [
+     43.18553,
+     -80.45472
+    ],
+    [
+     43.18419,
+     -80.45266
+    ],
+    [
+     43.1835,
+     -80.45193
+    ],
+    [
+     43.18366,
+     -80.45098
+    ],
+    [
+     43.1847,
+     -80.44924
+    ],
+    [
+     43.18722,
+     -80.44809
+    ],
+    [
+     43.1891,
+     -80.4457
+    ],
+    [
+     43.18974,
+     -80.44538
+    ],
+    [
+     43.1901,
+     -80.44424
+    ],
+    [
+     43.18916,
+     -80.44066
+    ]
+   ],
+   "statedKm": 2.2,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-31",
+   "type": "access",
+   "name": "Brant-Oxford Rd",
+   "pos": [
+    43.18936,
+    -80.44064
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "segment-31",
+   "type": "segment",
+   "name": "9.71 km",
+   "km": 9.7,
+   "line": [
+    [
+     43.1891,
+     -80.44052
+    ],
+    [
+     43.1886,
+     -80.43904
+    ],
+    [
+     43.18744,
+     -80.43801
+    ],
+    [
+     43.18639,
+     -80.43777
+    ],
+    [
+     43.18472,
+     -80.4358
+    ],
+    [
+     43.18306,
+     -80.43528
+    ],
+    [
+     43.1824,
+     -80.43528
+    ],
+    [
+     43.18162,
+     -80.43391
+    ],
+    [
+     43.18182,
+     -80.43292
+    ],
+    [
+     43.18464,
+     -80.4305
+    ],
+    [
+     43.18531,
+     -80.4285
+    ],
+    [
+     43.18371,
+     -80.42356
+    ],
+    [
+     43.18387,
+     -80.42271
+    ],
+    [
+     43.1847,
+     -80.42127
+    ],
+    [
+     43.18465,
+     -80.42041
+    ],
+    [
+     43.18356,
+     -80.41829
+    ],
+    [
+     43.18375,
+     -80.41747
+    ],
+    [
+     43.18713,
+     -80.41311
+    ],
+    [
+     43.1914,
+     -80.40979
+    ],
+    [
+     43.19313,
+     -80.40747
+    ],
+    [
+     43.19314,
+     -80.4068
+    ],
+    [
+     43.19195,
+     -80.40629
+    ],
+    [
+     43.19003,
+     -80.40646
+    ],
+    [
+     43.18943,
+     -80.40741
+    ],
+    [
+     43.18569,
+     -80.40681
+    ],
+    [
+     43.18482,
+     -80.40543
+    ],
+    [
+     43.1827,
+     -80.40558
+    ],
+    [
+     43.182,
+     -80.40498
+    ],
+    [
+     43.18205,
+     -80.4032
+    ],
+    [
+     43.18083,
+     -80.40337
+    ],
+    [
+     43.18025,
+     -80.4029
+    ],
+    [
+     43.18015,
+     -80.40187
+    ],
+    [
+     43.18033,
+     -80.40142
+    ],
+    [
+     43.18115,
+     -80.4014
+    ],
+    [
+     43.18252,
+     -80.40035
+    ],
+    [
+     43.18403,
+     -80.40058
+    ],
+    [
+     43.18575,
+     -80.39897
+    ],
+    [
+     43.18945,
+     -80.40052
+    ],
+    [
+     43.19331,
+     -80.39998
+    ],
+    [
+     43.19458,
+     -80.39827
+    ],
+    [
+     43.19511,
+     -80.39719
+    ],
+    [
+     43.19599,
+     -80.397
+    ],
+    [
+     43.19696,
+     -80.39835
+    ],
+    [
+     43.19935,
+     -80.39867
+    ],
+    [
+     43.20046,
+     -80.39702
+    ],
+    [
+     43.20071,
+     -80.39591
+    ],
+    [
+     43.2006,
+     -80.39481
+    ],
+    [
+     43.19935,
+     -80.39194
+    ],
+    [
+     43.1978,
+     -80.39142
+    ],
+    [
+     43.19472,
+     -80.38913
+    ],
+    [
+     43.19273,
+     -80.38825
+    ]
+   ],
+   "statedKm": 9.71,
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  },
+  {
+   "id": "access-32",
+   "type": "access",
+   "name": "Lion's Park Paris",
+   "pos": [
+    43.19273,
+    -80.38825
+   ],
+   "group": "Nith River",
+   "source": {
+    "kind": "splitrock-map",
+    "url": "https://www.google.com/maps/d/viewer?mid=1M4JOdVgT-FfYSDMDrjIjII5yxBPeNQaK"
+   },
+   "verified": false
+  }
+ ],
+ "resources": {
+  "outfitters": [
+   {
+    "name": "Grand River Rafting (guided Nith runs)",
+    "url": "https://grandriverrafting.ca/trips/nith-river-white-water/"
+   },
+   {
+    "name": "Grand Experiences",
+    "url": "https://grand-experiences.com/"
+   }
+  ],
+  "guides": [
+   {
+    "name": "Nith River point-to-point distance chart (Split Rock)",
+    "url": "https://docs.google.com/spreadsheets/d/1AoigZPt4a4vGQJXO2EdB98Eu8s9IzrdjeA5JujPIMpY/view"
+   }
+  ]
+ },
+ "provenance": {
+  "status": "curated",
+  "curator": "Split Rock Outdoors",
+  "builtOn": "2026-11-23",
+  "sources": [
+   "https://www.splitrockoutdoors.ca/routes/nith"
+  ],
+  "licence": "Split Rock route text and maps: CC BY-NC 4.0 (splitrockoutdoors.ca)"
+ },
+ "routesNote": "Pick any two access points. Distances between neighbours come from the Split Rock map; see the point-to-point chart.",
+ "routes": []
+}

@@ -1,0 +1,3453 @@
+{
+ "schemaVersion": 1,
+ "id": "massasauga",
+ "name": "The Massasauga Provincial Park",
+ "kind": "park",
+ "paddling": [
+  "flatwater"
+ ],
+ "region": "Eastern Georgian Bay, Parry Sound District, Ontario",
+ "province": "ON",
+ "summary": "Windswept islands and pines on eastern Georgian Bay, with quiet inland lakes behind them. 134 water-access backcountry sites, each with a table, fire pit and box privy (about 60 bayside sites have food lockers). Start inland from Three Legged Lake, or bayside from Pete's Place.",
+ "skill": "Beginner (inland lakes) to experienced (exposed Georgian Bay)",
+ "season": "Late April to the third weekend of October (2026: April 24 to October 18)",
+ "links": {
+  "handbook": "https://www.splitrockoutdoors.ca/handbook"
+ },
+ "booking": {
+  "system": "Ontario Parks",
+  "url": "https://reservations.ontarioparks.ca/",
+  "phone": "1-888-668-7275",
+  "model": "site-specific",
+  "notes": "Campsite-specific reservations up to five months ahead; effectively essential in summer. Interior permits from Pete's Place or Oastler Lake Provincial Park."
+ },
+ "gaugeNote": "No river gauge applies. Wind is the main condition to watch on Georgian Bay.",
+ "weatherPoint": [
+  45.225,
+  -80.05
+ ],
+ "accessPoints": [
+  {
+   "id": "three-legged",
+   "name": "Three Legged Lake Access Point (interior)",
+   "kind": "both",
+   "pos": [
+    45.263515,
+    -80.0077199
+   ],
+   "note": "123 Three Legged Lake Road, Seguin. Highway 400 exit 217, past Oastler Lake Provincial Park. Parking is restricted and about 500 m from the put-in. One 370 m portage reaches Spider Lake.",
+   "parking": {
+    "paid": true,
+    "rule": "Restricted parking. Vehicle permit comes with the camping permit (confirm)."
+   },
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps"
+   },
+   "verified": false
+  },
+  {
+   "id": "petes-place",
+   "name": "Pete's Place Access Point (Blackstone Harbour, bayside)",
+   "kind": "both",
+   "pos": [
+    45.16050292,
+    -79.9717354
+   ],
+   "note": "640 Healey Lake Road, The Archipelago. Highway 400 exit 189, then about 28 km. The park's only boat launch. Permits and canoe rental here.",
+   "parking": {
+    "paid": true,
+    "rule": "Day-use parking first come, first served. Overnight vehicles need a permit (confirm)."
+   },
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps"
+   },
+   "verified": false
+  },
+  {
+   "id": "oastler",
+   "name": "Oastler Lake Provincial Park (park office, permits)",
+   "kind": "permit",
+   "address": "380 Oastler Park Drive, Seguin, ON P2A 2W8",
+   "geocode": "Oastler Lake Provincial Park, Seguin, Ontario",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga"
+   },
+   "verified": false
+  }
+ ],
+ "routes": [
+  {
+   "id": "spider-bay-loop",
+   "name": "Spider Bay Loop",
+   "putIn": "three-legged",
+   "takeOut": "three-legged",
+   "loop": true,
+   "typical": true,
+   "paddleKm": 30,
+   "nights": {
+    "min": 2,
+    "max": 2
+   },
+   "portages": "Six portages, including Three Legged Lake to Spider Lake 370 m (steep spot, muddy end), Spider Lake to Clear Bay 780 m (steep, rooty), Three Finger Bay to Gooseneck Bay 235 m, and Spider Bay to Spider Lake 100 m (poison ivy at the landing).",
+   "summary": "Three days through Spider Lake, Spider Bay, Three Finger Bay and Clear Bay. The inland lakes are motor-free.",
+   "source": "https://northernontario.travel/paddling/massasauga-provincial-park",
+   "portageSource": "https://paddling.com/paddle/trips/massasauga-provincial-park-in-ontario"
+  },
+  {
+   "id": "moon-bay-loop",
+   "name": "Moon Bay Loop",
+   "putIn": "petes-place",
+   "takeOut": "petes-place",
+   "loop": true,
+   "paddleKm": 25,
+   "nights": {
+    "min": 1,
+    "max": 2
+   },
+   "portages": "None",
+   "summary": "Portage-free loop via Woods Bay and Moon Bay around Moon Island. Good for an overnight sea kayak or canoe trip; motorboat traffic and wind on the bay.",
+   "source": "https://northernontario.travel/paddling/massasauga-provincial-park"
+  },
+  {
+   "id": "georgian-bay-loop",
+   "name": "Georgian Bay Loop",
+   "putIn": "petes-place",
+   "takeOut": "petes-place",
+   "altPutIns": [
+    "three-legged"
+   ],
+   "loop": true,
+   "paddleKm": 75,
+   "paddleKmNote": "70 to 80 km",
+   "nights": {
+    "min": 4,
+    "max": 7
+   },
+   "skill": "Experienced",
+   "summary": "The South Channel and the exposed outer coast. For experienced paddlers only: big open-water crossings.",
+   "source": "https://northernontario.travel/paddling/massasauga-provincial-park"
+  },
+  {
+   "id": "spider-lake-day",
+   "name": "Spider Lake day paddle",
+   "putIn": "three-legged",
+   "takeOut": "three-legged",
+   "loop": true,
+   "dayTrip": true,
+   "portages": "One or two (370 m)",
+   "source": "https://northernontario.travel/paddling/massasauga-provincial-park"
+  }
+ ],
+ "resources": {
+  "rentals": [
+   {
+    "name": "Ontario Parks canoe rental (The Massasauga)",
+    "phone": "705-378-2401",
+    "detail": "May long weekend to Thanksgiving. Reserve well ahead.",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/camping"
+   }
+  ],
+  "outfitters": [
+   {
+    "name": "White Squall Paddling Centre",
+    "detail": "Just north of Parry Sound (Nobel). Rentals and trip help.",
+    "url": "https://www.whitesquall.com/"
+   },
+   {
+    "name": "Swift Canoe and Kayak, Georgian Bay",
+    "detail": "Highway 400 at Waubaushene.",
+    "url": "https://www.swiftcanoe.com/"
+   }
+  ],
+  "maps": [
+   {
+    "name": "Ontario Parks: The Massasauga park map (buy online or at the park)",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "detail": "Park office 705-378-2401 ext. 226."
+   },
+   {
+    "name": "Maps by Jeff: The Massasauga",
+    "url": "https://mapsbyjeff.com/",
+    "detail": "Detailed planning map."
+   },
+   {
+    "name": "Chrismar: The Massasauga (1:30,000)",
+    "url": "https://chrismar.com/"
+   }
+  ],
+  "fees": [
+   {
+    "name": "Backcountry camping permit",
+    "url": "https://www.ontarioparks.ca/fees/backcountry/2026",
+    "detail": "Per person per night. A 2021 trip report paid about $40 per night for the site."
+   },
+   {
+    "name": "Boat mooring",
+    "detail": "Day boating 7 am to 7 pm. Boats moored after 7 pm or at designated campsites need a permit.",
+    "url": "https://ontarioparks.ca/park/themassasauga/facilities"
+   }
+  ],
+  "hiking": [
+   {
+    "name": "Baker Trail to Calhoun Lodge",
+    "detail": "5.5 km, Blackstone Harbour. 1930s cottage life."
+   },
+   {
+    "name": "Moon Island Trail",
+    "detail": "4 km from the Woods Bay day-use area."
+   },
+   {
+    "name": "Wreck Island Trail",
+    "detail": "1.5 km geology trail."
+   }
+  ],
+  "fishing": [
+   {
+    "name": "Species",
+    "detail": "Northern pike, bass and walleye inland; muskellunge at river mouths; Georgian Bay warm-water species and perch; lake trout in the Spider Lake system."
+   },
+   {
+    "name": "Fish ON-Line (lake maps and regulations)",
+    "url": "https://geohub.lio.gov.on.ca/datasets/fish-on-line",
+    "detail": "An Ontario fishing licence (Outdoors Card) is required. Check zone 15 regulations."
+   }
+  ],
+  "towns": [
+   {
+    "name": "MacTier",
+    "detail": "Closest to Pete's Place."
+   },
+   {
+    "name": "Parry Sound",
+    "detail": "Closest to Three Legged Lake; groceries, gas, gear."
+   }
+  ],
+  "tripReports": [
+   {
+    "name": "Northern Ontario Travel: complete guide to The Massasauga",
+    "url": "https://northernontario.travel/paddling/massasauga-provincial-park"
+   },
+   {
+    "name": "Paddling.com: Three Legged Lake, Spider Lake and Gooseneck Bay (2015)",
+    "url": "https://paddling.com/paddle/trips/massasauga-provincial-park-in-ontario"
+   },
+   {
+    "name": "Paddling.com: Georgian Bay's The Massasauga (2021)",
+    "url": "https://paddling.com/paddle/trips/georgian-bays-the-massasauga-provincial-park"
+   },
+   {
+    "name": "The Outbound: canoe to Georgian Bay",
+    "url": "https://www.theoutbound.com/canada/canoeing/canoe-to-georgian-bay-in-the-massasauga"
+   }
+  ],
+  "guides": [
+   {
+    "name": "Ontario Parks: The Massasauga",
+    "url": "https://www.ontarioparks.ca/park/themassasauga"
+   },
+   {
+    "name": "Park management plan (1993)",
+    "url": "https://ontario.ca/page/massasauga-provincial-park-management-plan"
+   }
+  ]
+ },
+ "hazards": [
+  "Wind and cold water on Georgian Bay: funnelling winds and long-reach waves. Plan crossings for calm mornings and carry a weather radio.",
+  "Heavy motorboat traffic on the bay. Motorboats are not allowed on the inland lakes.",
+  "Massasauga rattlesnakes (50 to 70 cm, low risk) are common on open rock. Watch your step and keep dogs close.",
+  "Black bears: use the food lockers where provided, otherwise hang or barrel food.",
+  "Poison ivy at portage landings (Spider Bay). Leeches and mosquitoes on portages.",
+  "Cell service is patchy or absent. Carry a satellite messenger, map and compass."
+ ],
+ "emergencyServices": [
+  {
+   "name": "Emergency (police, fire, ambulance)",
+   "phone": "911",
+   "detail": "Cell coverage is patchy. Use a satellite messenger SOS with no signal."
+  },
+  {
+   "name": "Ontario Provincial Police (non-emergency)",
+   "phone": "1-888-310-1122"
+  },
+  {
+   "name": "JRCC Trenton (air and marine search and rescue)",
+   "phone": "1-800-267-7270",
+   "detail": "Coordinates Georgian Bay marine SAR with the Coast Guard."
+  },
+  {
+   "name": "The Massasauga park office",
+   "phone": "705-378-2401"
+  },
+  {
+   "name": "West Parry Sound Health Centre, Emergency",
+   "phone": "705-746-9321",
+   "detail": "6 Albert St, Parry Sound. Not checked against an official source.",
+   "unverified": true
+  },
+  {
+   "name": "Report a forest fire",
+   "phone": "310-FIRE (310-3473)"
+  },
+  {
+   "name": "Health811 (nurse advice)",
+   "phone": "811"
+  }
+ ],
+ "sarRegion": "Eastern Georgian Bay, Parry Sound District. Ground search: Ontario Provincial Police. Marine and air: JRCC Trenton with the Canadian Coast Guard. Nearest towns: MacTier and Parry Sound.",
+ "provenance": {
+  "status": "curated",
+  "curator": "Split Rock Outdoors",
+  "builtOn": "2026-11-23",
+  "sources": [
+   "https://www.ontarioparks.ca/park/themassasauga",
+   "https://www.ontarioparks.ca/park/themassasauga/maps",
+   "https://www.ontarioparks.ca/park/themassasauga/camping",
+   "https://northernontario.travel/paddling/massasauga-provincial-park",
+   "https://paddling.com/paddle/trips/massasauga-provincial-park-in-ontario",
+   "https://paddling.com/paddle/trips/georgian-bays-the-massasauga-provincial-park",
+   "https://ontario.ca/page/massasauga-provincial-park-management-plan"
+  ],
+  "licence": "Ontario Parks public map data (illustrative, not for navigation) plus cited trip reports"
+ },
+ "features": [
+  {
+   "id": "site-001",
+   "type": "campsite",
+   "name": "Campsite 1",
+   "siteNumber": "001",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.262,
+    -80.04037
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-002",
+   "type": "campsite",
+   "name": "Campsite 2",
+   "siteNumber": "002",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.2657,
+    -80.04231
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-003",
+   "type": "campsite",
+   "name": "Campsite 3",
+   "siteNumber": "003",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.2692,
+    -80.03721
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-004",
+   "type": "campsite",
+   "name": "Campsite 4",
+   "siteNumber": "004",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.27143,
+    -80.03977
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-005",
+   "type": "campsite",
+   "name": "Campsite 5",
+   "siteNumber": "005",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.27318,
+    -80.04182
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-006",
+   "type": "campsite",
+   "name": "Campsite 6",
+   "siteNumber": "006",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.27065,
+    -80.04872
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-007",
+   "type": "campsite",
+   "name": "Campsite 7",
+   "siteNumber": "007",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.26775,
+    -80.05784
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-009",
+   "type": "campsite",
+   "name": "Campsite 9",
+   "siteNumber": "009",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.26472,
+    -80.05877
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-011",
+   "type": "campsite",
+   "name": "Campsite 11",
+   "siteNumber": "011",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.25626,
+    -80.06664
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-012",
+   "type": "campsite",
+   "name": "Campsite 12",
+   "siteNumber": "012",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.25498,
+    -80.06708
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false,
+   "description": "Spider Lake (trip report landmark)."
+  },
+  {
+   "id": "site-013",
+   "type": "campsite",
+   "name": "Campsite 13",
+   "siteNumber": "013",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.2548,
+    -80.06334
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-014",
+   "type": "campsite",
+   "name": "Campsite 14",
+   "siteNumber": "014",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.26173,
+    -80.05167
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-015",
+   "type": "campsite",
+   "name": "Campsite 15",
+   "siteNumber": "015",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.26196,
+    -80.05734
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-016",
+   "type": "campsite",
+   "name": "Campsite 16",
+   "siteNumber": "016",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.25088,
+    -80.07327
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false,
+   "description": "Spider or Clear Lake (trip report)."
+  },
+  {
+   "id": "site-017",
+   "type": "campsite",
+   "name": "Campsite 17",
+   "siteNumber": "017",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.24538,
+    -80.07635
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-018",
+   "type": "campsite",
+   "name": "Campsite 18",
+   "siteNumber": "018",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.23966,
+    -80.08892
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-019",
+   "type": "campsite",
+   "name": "Campsite 19",
+   "siteNumber": "019",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.24733,
+    -80.06351
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false,
+   "description": "Spider Lake (trip report landmark)."
+  },
+  {
+   "id": "site-020",
+   "type": "campsite",
+   "name": "Campsite 20",
+   "siteNumber": "020",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.24539,
+    -80.06385
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-021",
+   "type": "campsite",
+   "name": "Campsite 21",
+   "siteNumber": "021",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.24733,
+    -80.05864
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false,
+   "description": "Spider and Clear Lake; limited tent room (2015 trip report)."
+  },
+  {
+   "id": "site-022",
+   "type": "campsite",
+   "name": "Campsite 22",
+   "siteNumber": "022",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.23845,
+    -80.05677
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-023",
+   "type": "campsite",
+   "name": "Campsite 23",
+   "siteNumber": "023",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.23535,
+    -80.05854
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-024",
+   "type": "campsite",
+   "name": "Campsite 24",
+   "siteNumber": "024",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.23781,
+    -80.05132
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-025",
+   "type": "campsite",
+   "name": "Campsite 25",
+   "siteNumber": "025",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.23311,
+    -80.05547
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-026",
+   "type": "campsite",
+   "name": "Campsite 26",
+   "siteNumber": "026",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.23253,
+    -80.04951
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-028",
+   "type": "campsite",
+   "name": "Campsite 28",
+   "siteNumber": "028",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.22583,
+    -80.06081
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-029",
+   "type": "campsite",
+   "name": "Campsite 29",
+   "siteNumber": "029",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.22438,
+    -80.06372
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-030",
+   "type": "campsite",
+   "name": "Campsite 30",
+   "siteNumber": "030",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.2156,
+    -80.04881
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-031",
+   "type": "campsite",
+   "name": "Campsite 31",
+   "siteNumber": "031",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.21233,
+    -80.04492
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-033",
+   "type": "campsite",
+   "name": "Campsite 33",
+   "siteNumber": "033",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.21526,
+    -80.05356
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-034",
+   "type": "campsite",
+   "name": "Campsite 34",
+   "siteNumber": "034",
+   "area": "Three Legged, Spider and Clear Lakes (interior)",
+   "pos": [
+    45.20646,
+    -80.04191
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-101",
+   "type": "campsite",
+   "name": "Campsite 101",
+   "siteNumber": "101",
+   "area": "Spider Bay",
+   "pos": [
+    45.27906,
+    -80.04276
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-102",
+   "type": "campsite",
+   "name": "Campsite 102",
+   "siteNumber": "102",
+   "area": "Spider Bay",
+   "pos": [
+    45.28086,
+    -80.05339
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-103",
+   "type": "campsite",
+   "name": "Campsite 103",
+   "siteNumber": "103",
+   "area": "Spider Bay",
+   "pos": [
+    45.2796,
+    -80.05132
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-104",
+   "type": "campsite",
+   "name": "Campsite 104",
+   "siteNumber": "104",
+   "area": "Spider Bay",
+   "pos": [
+    45.26158,
+    -80.079
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-106",
+   "type": "campsite",
+   "name": "Campsite 106",
+   "siteNumber": "106",
+   "area": "Spider Bay",
+   "pos": [
+    45.26153,
+    -80.08213
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-107",
+   "type": "campsite",
+   "name": "Campsite 107",
+   "siteNumber": "107",
+   "area": "Spider Bay",
+   "pos": [
+    45.25485,
+    -80.09523
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-108",
+   "type": "campsite",
+   "name": "Campsite 108",
+   "siteNumber": "108",
+   "area": "Spider Bay",
+   "pos": [
+    45.2542,
+    -80.11058
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-109",
+   "type": "campsite",
+   "name": "Campsite 109",
+   "siteNumber": "109",
+   "area": "Spider Bay",
+   "pos": [
+    45.23926,
+    -80.1075
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-110",
+   "type": "campsite",
+   "name": "Campsite 110",
+   "siteNumber": "110",
+   "area": "Spider Bay",
+   "pos": [
+    45.23575,
+    -80.12047
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-111",
+   "type": "campsite",
+   "name": "Campsite 111",
+   "siteNumber": "111",
+   "area": "Spider Bay",
+   "pos": [
+    45.22396,
+    -80.11545
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false,
+   "description": "Spider Bay (2021 trip report)."
+  },
+  {
+   "id": "site-200",
+   "type": "campsite",
+   "name": "Campsite 200",
+   "siteNumber": "200",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.23048,
+    -80.09007
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-201",
+   "type": "campsite",
+   "name": "Campsite 201",
+   "siteNumber": "201",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.2142,
+    -80.08665
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-202",
+   "type": "campsite",
+   "name": "Campsite 202",
+   "siteNumber": "202",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.20388,
+    -80.09154
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-203",
+   "type": "campsite",
+   "name": "Campsite 203",
+   "siteNumber": "203",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.20676,
+    -80.06411
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-204",
+   "type": "campsite",
+   "name": "Campsite 204",
+   "siteNumber": "204",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.2107,
+    -80.06179
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-205",
+   "type": "campsite",
+   "name": "Campsite 205",
+   "siteNumber": "205",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.20211,
+    -80.07249
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-206",
+   "type": "campsite",
+   "name": "Campsite 206",
+   "siteNumber": "206",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.1998,
+    -80.07324
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-207",
+   "type": "campsite",
+   "name": "Campsite 207",
+   "siteNumber": "207",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.19986,
+    -80.06569
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-208",
+   "type": "campsite",
+   "name": "Campsite 208",
+   "siteNumber": "208",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.19698,
+    -80.07306
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-209",
+   "type": "campsite",
+   "name": "Campsite 209",
+   "siteNumber": "209",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.19331,
+    -80.06129
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-210",
+   "type": "campsite",
+   "name": "Campsite 210",
+   "siteNumber": "210",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.19136,
+    -80.06371
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-211",
+   "type": "campsite",
+   "name": "Campsite 211",
+   "siteNumber": "211",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.18666,
+    -80.05396
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-212",
+   "type": "campsite",
+   "name": "Campsite 212",
+   "siteNumber": "212",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.1933,
+    -80.02926
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-213",
+   "type": "campsite",
+   "name": "Campsite 213",
+   "siteNumber": "213",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.1891,
+    -80.02051
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-215",
+   "type": "campsite",
+   "name": "Campsite 215",
+   "siteNumber": "215",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.17896,
+    -80.02179
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-217",
+   "type": "campsite",
+   "name": "Campsite 217",
+   "siteNumber": "217",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.17323,
+    -80.03031
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-218",
+   "type": "campsite",
+   "name": "Campsite 218",
+   "siteNumber": "218",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.17018,
+    -80.04362
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-219",
+   "type": "campsite",
+   "name": "Campsite 219",
+   "siteNumber": "219",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.16908,
+    -80.03392
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-220",
+   "type": "campsite",
+   "name": "Campsite 220",
+   "siteNumber": "220",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.16486,
+    -80.03456
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-221",
+   "type": "campsite",
+   "name": "Campsite 221",
+   "siteNumber": "221",
+   "area": "Site series 200 (area to confirm)",
+   "pos": [
+    45.16905,
+    -80.02867
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-302",
+   "type": "campsite",
+   "name": "Campsite 302",
+   "siteNumber": "302",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.12815,
+    -80.01137
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-304",
+   "type": "campsite",
+   "name": "Campsite 304",
+   "siteNumber": "304",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.12865,
+    -80.00994
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-305",
+   "type": "campsite",
+   "name": "Campsite 305",
+   "siteNumber": "305",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.12875,
+    -80.00961
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-306",
+   "type": "campsite",
+   "name": "Campsite 306",
+   "siteNumber": "306",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.12925,
+    -80.00774
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-307",
+   "type": "campsite",
+   "name": "Campsite 307",
+   "siteNumber": "307",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.13185,
+    -80.02941
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-308",
+   "type": "campsite",
+   "name": "Campsite 308",
+   "siteNumber": "308",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.13598,
+    -80.02746
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-309",
+   "type": "campsite",
+   "name": "Campsite 309",
+   "siteNumber": "309",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.13458,
+    -80.02811
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-310",
+   "type": "campsite",
+   "name": "Campsite 310",
+   "siteNumber": "310",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.1373,
+    -80.02944
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-311",
+   "type": "campsite",
+   "name": "Campsite 311",
+   "siteNumber": "311",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.1364,
+    -80.03372
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-312",
+   "type": "campsite",
+   "name": "Campsite 312",
+   "siteNumber": "312",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.13431,
+    -80.03566
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-313",
+   "type": "campsite",
+   "name": "Campsite 313",
+   "siteNumber": "313",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.13515,
+    -80.03782
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-314",
+   "type": "campsite",
+   "name": "Campsite 314",
+   "siteNumber": "314",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.13883,
+    -80.03306
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-315",
+   "type": "campsite",
+   "name": "Campsite 315",
+   "siteNumber": "315",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.13935,
+    -80.04169
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-317",
+   "type": "campsite",
+   "name": "Campsite 317",
+   "siteNumber": "317",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.14756,
+    -80.04756
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-318",
+   "type": "campsite",
+   "name": "Campsite 318",
+   "siteNumber": "318",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.14513,
+    -80.04521
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-319",
+   "type": "campsite",
+   "name": "Campsite 319",
+   "siteNumber": "319",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.1699,
+    -80.07769
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-320",
+   "type": "campsite",
+   "name": "Campsite 320",
+   "siteNumber": "320",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.171,
+    -80.07474
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-321",
+   "type": "campsite",
+   "name": "Campsite 321",
+   "siteNumber": "321",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.17258,
+    -80.08067
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-322",
+   "type": "campsite",
+   "name": "Campsite 322",
+   "siteNumber": "322",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.1121,
+    -80.07676
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-323",
+   "type": "campsite",
+   "name": "Campsite 323",
+   "siteNumber": "323",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.11798,
+    -80.07399
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-324",
+   "type": "campsite",
+   "name": "Campsite 324",
+   "siteNumber": "324",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.11826,
+    -80.07692
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-325",
+   "type": "campsite",
+   "name": "Campsite 325",
+   "siteNumber": "325",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.14001,
+    -80.09337
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-326",
+   "type": "campsite",
+   "name": "Campsite 326",
+   "siteNumber": "326",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.13016,
+    -80.04821
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-327",
+   "type": "campsite",
+   "name": "Campsite 327",
+   "siteNumber": "327",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.13191,
+    -80.05734
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-328",
+   "type": "campsite",
+   "name": "Campsite 328",
+   "siteNumber": "328",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.13215,
+    -80.05392
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-329",
+   "type": "campsite",
+   "name": "Campsite 329",
+   "siteNumber": "329",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.13221,
+    -80.05341
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-330",
+   "type": "campsite",
+   "name": "Campsite 330",
+   "siteNumber": "330",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.13208,
+    -80.05296
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-331",
+   "type": "campsite",
+   "name": "Campsite 331",
+   "siteNumber": "331",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.13121,
+    -80.05489
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-332",
+   "type": "campsite",
+   "name": "Campsite 332",
+   "siteNumber": "332",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.12991,
+    -80.04927
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-333",
+   "type": "campsite",
+   "name": "Campsite 333",
+   "siteNumber": "333",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.12566,
+    -80.05236
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false,
+   "description": "Near Pete's Place (2021 trip report)."
+  },
+  {
+   "id": "site-334",
+   "type": "campsite",
+   "name": "Campsite 334",
+   "siteNumber": "334",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.1238,
+    -80.05746
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-335",
+   "type": "campsite",
+   "name": "Campsite 335",
+   "siteNumber": "335",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.1243,
+    -80.05897
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-336",
+   "type": "campsite",
+   "name": "Campsite 336",
+   "siteNumber": "336",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.1337,
+    -80.06907
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-340",
+   "type": "campsite",
+   "name": "Campsite 340",
+   "siteNumber": "340",
+   "area": "Georgian Bay near Pete's Place / Moon Bay",
+   "pos": [
+    45.13736,
+    -80.03606
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-401",
+   "type": "campsite",
+   "name": "Campsite 401",
+   "siteNumber": "401",
+   "area": "Site series 400 (area to confirm)",
+   "pos": [
+    45.11873,
+    -80.01441
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-402",
+   "type": "campsite",
+   "name": "Campsite 402",
+   "siteNumber": "402",
+   "area": "Site series 400 (area to confirm)",
+   "pos": [
+    45.11675,
+    -80.01767
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-403",
+   "type": "campsite",
+   "name": "Campsite 403",
+   "siteNumber": "403",
+   "area": "Site series 400 (area to confirm)",
+   "pos": [
+    45.12755,
+    -80.01044
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-404",
+   "type": "campsite",
+   "name": "Campsite 404",
+   "siteNumber": "404",
+   "area": "Site series 400 (area to confirm)",
+   "pos": [
+    45.1282,
+    -80.00892
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-405",
+   "type": "campsite",
+   "name": "Campsite 405",
+   "siteNumber": "405",
+   "area": "Site series 400 (area to confirm)",
+   "pos": [
+    45.12823,
+    -80.00777
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-406",
+   "type": "campsite",
+   "name": "Campsite 406",
+   "siteNumber": "406",
+   "area": "Site series 400 (area to confirm)",
+   "pos": [
+    45.12851,
+    -80.00457
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-407",
+   "type": "campsite",
+   "name": "Campsite 407",
+   "siteNumber": "407",
+   "area": "Site series 400 (area to confirm)",
+   "pos": [
+    45.12953,
+    -80.00161
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-408",
+   "type": "campsite",
+   "name": "Campsite 408",
+   "siteNumber": "408",
+   "area": "Site series 400 (area to confirm)",
+   "pos": [
+    45.13051,
+    -79.99746
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-409",
+   "type": "campsite",
+   "name": "Campsite 409",
+   "siteNumber": "409",
+   "area": "Site series 400 (area to confirm)",
+   "pos": [
+    45.13013,
+    -79.99359
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-410",
+   "type": "campsite",
+   "name": "Campsite 410",
+   "siteNumber": "410",
+   "area": "Site series 400 (area to confirm)",
+   "pos": [
+    45.13076,
+    -79.99112
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-501",
+   "type": "campsite",
+   "name": "Campsite 501",
+   "siteNumber": "501",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.17493,
+    -80.00037
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-502",
+   "type": "campsite",
+   "name": "Campsite 502",
+   "siteNumber": "502",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.17411,
+    -79.99781
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-503",
+   "type": "campsite",
+   "name": "Campsite 503",
+   "siteNumber": "503",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.1732,
+    -79.99631
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-504",
+   "type": "campsite",
+   "name": "Campsite 504",
+   "siteNumber": "504",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.16073,
+    -79.99212
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false,
+   "description": "Blackstone Harbour (2021 trip report)."
+  },
+  {
+   "id": "site-505",
+   "type": "campsite",
+   "name": "Campsite 505",
+   "siteNumber": "505",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.15775,
+    -79.99157
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-506",
+   "type": "campsite",
+   "name": "Campsite 506",
+   "siteNumber": "506",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.1557,
+    -79.98984
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-507",
+   "type": "campsite",
+   "name": "Campsite 507",
+   "siteNumber": "507",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.15363,
+    -79.99034
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-508",
+   "type": "campsite",
+   "name": "Campsite 508",
+   "siteNumber": "508",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.15295,
+    -79.98852
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-509",
+   "type": "campsite",
+   "name": "Campsite 509",
+   "siteNumber": "509",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.15256,
+    -79.98472
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-510",
+   "type": "campsite",
+   "name": "Campsite 510",
+   "siteNumber": "510",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.16373,
+    -79.97334
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-511",
+   "type": "campsite",
+   "name": "Campsite 511",
+   "siteNumber": "511",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.16426,
+    -79.97787
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-512",
+   "type": "campsite",
+   "name": "Campsite 512",
+   "siteNumber": "512",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.16146,
+    -79.98096
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-514",
+   "type": "campsite",
+   "name": "Campsite 514",
+   "siteNumber": "514",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.17791,
+    -79.93809
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-515",
+   "type": "campsite",
+   "name": "Campsite 515",
+   "siteNumber": "515",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.18478,
+    -79.93639
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-517",
+   "type": "campsite",
+   "name": "Campsite 517",
+   "siteNumber": "517",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.17211,
+    -79.95077
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-519",
+   "type": "campsite",
+   "name": "Campsite 519",
+   "siteNumber": "519",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.17548,
+    -79.94544
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-520",
+   "type": "campsite",
+   "name": "Campsite 520",
+   "siteNumber": "520",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.1809,
+    -79.97629
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-521",
+   "type": "campsite",
+   "name": "Campsite 521",
+   "siteNumber": "521",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.17975,
+    -79.97929
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-522",
+   "type": "campsite",
+   "name": "Campsite 522",
+   "siteNumber": "522",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.17983,
+    -79.98087
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-523",
+   "type": "campsite",
+   "name": "Campsite 523",
+   "siteNumber": "523",
+   "area": "Blackstone Harbour and Woods Bay",
+   "pos": [
+    45.18401,
+    -79.98674
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-601",
+   "type": "campsite",
+   "name": "Campsite 601",
+   "siteNumber": "601",
+   "area": "Gooseneck Bay and Wolf Lake area",
+   "pos": [
+    45.1877,
+    -80.10147
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-602",
+   "type": "campsite",
+   "name": "Campsite 602",
+   "siteNumber": "602",
+   "area": "Gooseneck Bay and Wolf Lake area",
+   "pos": [
+    45.1899,
+    -80.10092
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-603",
+   "type": "campsite",
+   "name": "Campsite 603",
+   "siteNumber": "603",
+   "area": "Gooseneck Bay and Wolf Lake area",
+   "pos": [
+    45.19136,
+    -80.10027
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-604",
+   "type": "campsite",
+   "name": "Campsite 604",
+   "siteNumber": "604",
+   "area": "Gooseneck Bay and Wolf Lake area",
+   "pos": [
+    45.20558,
+    -80.11549
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-605",
+   "type": "campsite",
+   "name": "Campsite 605",
+   "siteNumber": "605",
+   "area": "Gooseneck Bay and Wolf Lake area",
+   "pos": [
+    45.20806,
+    -80.11447
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-606",
+   "type": "campsite",
+   "name": "Campsite 606",
+   "siteNumber": "606",
+   "area": "Gooseneck Bay and Wolf Lake area",
+   "pos": [
+    45.20875,
+    -80.11304
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-607",
+   "type": "campsite",
+   "name": "Campsite 607",
+   "siteNumber": "607",
+   "area": "Gooseneck Bay and Wolf Lake area",
+   "pos": [
+    45.21461,
+    -80.101
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-609",
+   "type": "campsite",
+   "name": "Campsite 609",
+   "siteNumber": "609",
+   "area": "Gooseneck Bay and Wolf Lake area",
+   "pos": [
+    45.2069,
+    -80.1112
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  },
+  {
+   "id": "site-610",
+   "type": "campsite",
+   "name": "Campsite 610",
+   "siteNumber": "610",
+   "area": "Gooseneck Bay and Wolf Lake area",
+   "pos": [
+    45.20721,
+    -80.10757
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false,
+   "description": "Gooseneck Bay (2015 trip report)."
+  },
+  {
+   "id": "site-611",
+   "type": "campsite",
+   "name": "Campsite 611",
+   "siteNumber": "611",
+   "area": "Gooseneck Bay and Wolf Lake area",
+   "pos": [
+    45.20867,
+    -80.10675
+   ],
+   "facilities": [
+    "picnic table",
+    "fire pit",
+    "box privy"
+   ],
+   "access": "water",
+   "source": {
+    "kind": "ontario-parks",
+    "url": "https://www.ontarioparks.ca/park/themassasauga/maps",
+    "retrieved": "2026-11-23"
+   },
+   "verified": false
+  }
+ ],
+ "gauges": [],
+ "campsiteAreas": [
+  {
+   "series": "000",
+   "name": "Three Legged, Spider and Clear Lakes (interior)",
+   "note": "Inland lakes, no motorboats. Trip reports place sites 12, 16, 19 and 21 on Spider and Clear Lakes.",
+   "confirmed": false
+  },
+  {
+   "series": "100",
+   "name": "Spider Bay",
+   "note": "Site 111 is on Spider Bay (trip report).",
+   "confirmed": false
+  },
+  {
+   "series": "200",
+   "name": "Site series 200 (area to confirm)",
+   "note": "No trip-report landmark found.",
+   "confirmed": false
+  },
+  {
+   "series": "300",
+   "name": "Georgian Bay near Pete's Place / Moon Bay",
+   "note": "Site 333 is near Pete's Place (trip report).",
+   "confirmed": false
+  },
+  {
+   "series": "400",
+   "name": "Site series 400 (area to confirm)",
+   "note": "No trip-report landmark found.",
+   "confirmed": false
+  },
+  {
+   "series": "500",
+   "name": "Blackstone Harbour and Woods Bay",
+   "note": "Site 504 is on Blackstone Harbour (trip report).",
+   "confirmed": false
+  },
+  {
+   "series": "600",
+   "name": "Gooseneck Bay and Wolf Lake area",
+   "note": "Site 610 is on Gooseneck Bay (trip report).",
+   "confirmed": false
+  }
+ ],
+ "campsiteNote": "134 campsites from the Ontario Parks map page (the park says 135). Site numbers and positions are Ontario Parks'; area names are inferred and need checking. Food lockers, tent pads and capacity per site are not published in open data."
+}
