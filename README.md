@@ -54,9 +54,9 @@ Access is "anyone with the trip link can edit". Add a sign-in before a public la
 - Fees are described, not priced; confirm with Ontario Parks.
 - Offline map download caches a modest corridor along the river (respecting tile provider limits).
 
-## Design system (v0.19)
+## Design system
 
-`src/design.css` loads after `src/styles.css` and holds the current look: spacing scale, type scale,
+The rules are in `DESIGN-POLICY.md` (based on the SRO Content Hopper). `src/design.css` loads after `src/styles.css` and holds the current look: spacing scale, type scale,
 buttons, forms, cards, tabs, and the collapsible sections. Shared layout pieces are in
 `src/components/ui.tsx`: `Section` (with `collapsible` and a `summary`), `More` ("More options"
 for advanced fields), `Field`, the Split Rock wave `Loader`, and the "How was this made?" `Credit`.

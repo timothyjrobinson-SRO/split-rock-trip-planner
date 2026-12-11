@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.20.0',
+    date: '2026-12-11',
+    notes: [
+      'New look matching the SRO Content Hopper: white pages, light bordered cards, a frosted white top bar, pink as the one action colour, segmented tabs, small labels above fields, and monospaced numbers.',
+      'The design rules are written down in DESIGN-POLICY.md so every Split Rock tool can follow them.',
+    ],
+  },
+  {
     version: '0.19.0',
     date: '2026-12-10',
     notes: [
