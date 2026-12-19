@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { DialogButton } from './m3';
 import type { InfoItem } from '../data/rivers';
 import { safeUrl } from '../lib/safe';
 
@@ -125,13 +126,26 @@ export function Section({ title, icon, lead, actions, children, collapsible, def
   );
 }
 
-/** Tucks optional fields and power-user features out of the way until someone asks for them. */
+/**
+ * Advanced options and explanations: a quiet text button that opens them in a dialog, so the page
+ * itself only shows what most people need. `defaultOpen` keeps them inline instead (used when the
+ * options are the next thing to fill in, e.g. trip dates that aren't set yet).
+ */
 export function More({ label = 'More options', children, defaultOpen, hint }: { label?: ReactNode; children: ReactNode; defaultOpen?: boolean; hint?: ReactNode }) {
+  if (defaultOpen) {
+    return (
+      <details className="more" open>
+        <summary><span className="more-label">{label}</span>{hint && <span className="more-hint">{hint}</span>}</summary>
+        <div className="more-body">{children}</div>
+      </details>
+    );
+  }
   return (
-    <details className="more" open={defaultOpen}>
-      <summary><span className="more-label">{label}</span>{hint && <span className="more-hint">{hint}</span>}</summary>
-      <div className="more-body">{children}</div>
-    </details>
+    <div className="more">
+      <DialogButton className="text-btn more-btn" label={<>{label}{hint && <span className="more-hint">{hint}</span>}</>} title={label} wide>
+        {children}
+      </DialogButton>
+    </div>
   );
 }
 

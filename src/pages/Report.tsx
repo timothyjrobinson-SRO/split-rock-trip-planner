@@ -7,6 +7,7 @@ import { dayLabel, money } from '../components/ui';
 import { locate } from '../lib/geo';
 import { uploadPhoto } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
+import { Menu } from '../components/m3';
 
 type ReportDoc = { body: string; photos?: { url: string; caption: string }[]; updated?: string };
 
@@ -93,14 +94,16 @@ export default function Report() {
         <p className="muted">Start from a draft built from the trip (crew, menu, water levels, rapid comments, photos, notes, costs), then write it up together. Everyone sees the same report.</p>
         <div className="row wrap">
           <button className="primary" onClick={() => { if (!body || confirm('Replace the current report with a fresh draft?')) { const d = draft(); setBody(d); save(d); } }}>{body ? 'Rebuild draft' : 'Build draft from trip'}</button>
-          <button onClick={() => save()} disabled={!dirty}>{dirty ? 'Save' : 'Saved'}</button>
-          <button onClick={() => { navigator.clipboard?.writeText(body); }}>Copy text</button>
-          <button onClick={download}>Download .md</button>
-          <button onClick={() => window.print()}>Print / PDF</button>
-          <label className="button">
+          {dirty && <button className="tonal" onClick={() => save()}>Save</button>}
+          <label className="button outlined">
             Add photo
             <input type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; const url = await uploadPhoto(tripId, f, 'report'); const b = body + `\n\n![photo](${url})\n`; setBody(b); save(b); }} />
           </label>
+          <Menu label="Export the report" items={[
+            { icon: '📋', label: 'Copy text', onSelect: () => { navigator.clipboard?.writeText(body); } },
+            { icon: '⬇', label: 'Download as Markdown (.md)', onSelect: download },
+            { icon: '🖨', label: 'Print or save as PDF', onSelect: () => window.print() },
+          ]} />
         </div>
         {doc?.updated && <p className="muted small">Last saved {new Date(doc.updated).toLocaleString()}</p>}
       </section>

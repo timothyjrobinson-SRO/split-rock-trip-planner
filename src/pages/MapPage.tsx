@@ -7,6 +7,7 @@ import { uploadPhoto, uid } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { saveTilesForOffline } from '../lib/offlineTiles';
 import { escapeHtml, safeUrl } from '../lib/safe';
+import { Menu } from '../components/m3';
 
 type Rapid = RapidSeed & { id: string };
 type Camp = CampsiteSeed & { id: string };
@@ -197,7 +198,7 @@ export default function MapPage() {
   return (
     <div className="mapwrap">
       <div className="maptools">
-        <button className={tracking ? 'primary' : ''} onClick={() => { setTracking(!tracking); setFollow(true); }}>
+        <button className={tracking ? 'filled' : 'tonal'} onClick={() => { setTracking(!tracking); setFollow(true); }}>
           {tracking ? '◉ Tracking GPS' : '◎ Track my GPS'}
         </button>
         {tracking && (
@@ -205,20 +206,20 @@ export default function MapPage() {
             <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /> Follow
           </label>
         )}
-        <button className={adding === 'me' ? 'primary' : ''} onClick={() => setAdding(adding === 'me' ? null : 'me')} title="Tap the map to set a position manually (for planning)">
-          {'📍'} Set position
-        </button>
-        <button className={editMode ? 'primary' : ''} onClick={() => setEditMode(!editMode)}>
-          {editMode ? '✎ Editing map' : '✎ Edit map'}
-        </button>
         {editMode && (
           <>
-            <button className={adding === 'rapid' ? 'primary' : ''} onClick={() => setAdding(adding === 'rapid' ? null : 'rapid')}>+ Rapid</button>
-            <button className={adding === 'campsite' ? 'primary' : ''} onClick={() => setAdding(adding === 'campsite' ? null : 'campsite')}>+ Campsite</button>
-            <button className={adding === 'poi' ? 'primary' : ''} onClick={() => setAdding(adding === 'poi' ? null : 'poi')}>+ Point</button>
+            <button className={adding === 'rapid' ? 'filled small' : 'outlined small'} onClick={() => setAdding(adding === 'rapid' ? null : 'rapid')}>+ Rapid</button>
+            <button className={adding === 'campsite' ? 'filled small' : 'outlined small'} onClick={() => setAdding(adding === 'campsite' ? null : 'campsite')}>+ Campsite</button>
+            <button className={adding === 'poi' ? 'filled small' : 'outlined small'} onClick={() => setAdding(adding === 'poi' ? null : 'poi')}>+ Point</button>
+            <button className="text-btn small" onClick={() => { setEditMode(false); setAdding(null); }}>Done editing</button>
           </>
         )}
-        <button onClick={saveOffline} title="Download map tiles along the route for use without signal">{'⬇'} Save map offline</button>
+        <span className="spacer" />
+        <Menu label="Map tools" items={[
+          { icon: '📍', label: adding === 'me' ? 'Stop setting my position' : 'Set my position by tapping the map', onSelect: () => setAdding(adding === 'me' ? null : 'me') },
+          { icon: '✎', label: editMode ? 'Stop editing the map' : 'Edit the map (rapids, campsites, points)', onSelect: () => setEditMode(!editMode) },
+          { icon: '⬇', label: 'Save the map for offline use', onSelect: saveOffline },
+        ]} />
       </div>
       {adding && <div className="hint">{adding === 'me' ? 'Tap the map where you are (or want to plan from).' : `Tap the map to place the new ${adding}.`}</div>}
       {editMode && !adding && <div className="hint">Drag markers to move them. Grey-ringed markers are approximate and still need checking against satellite view or a guidebook.</div>}

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { COOKING_MANUAL_URL, RECIPES, type Ingredient, type Recipe } from '../data/recipes';
 import { Editable, PersonSelect, dayLabel } from '../components/ui';
+import { Dialog } from '../components/m3';
 import { getStore, useTrip } from '../lib/store';
 import { useTripCtx, type Meta } from '../lib/trip';
 import { DEFAULT_PANTRY } from '../data/template';
@@ -183,15 +184,10 @@ export default function Menu() {
                                   <optgroup label="Other recipes">{recipes.filter((x) => !x.meal.includes(slot as any)).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
                                 </select>
                                 {survey.resp === 'one' ? <div className="muted small">{survey.person ? `${nameOf(survey.person)} plans and cooks` : 'person not picked'}</div> : (
-                                  <div className="menuroles">
-                                    <label className="menurole" title="Who's responsible for planning (plan, prep and buy)?"><span>Planner</span><PersonSelect value={m?.planner} people={people} placeholder="Choose" onChange={(v) => setMeal(day, slot, { planner: v || undefined })} /></label>
-                                    <label className="menurole"><span>Cook</span><PersonSelect value={m?.cooks?.[0]} people={people} placeholder="Choose" onChange={(v) => setMeal(day, slot, { cooks: v ? [v] : [] })} /></label>
-                                  </div>
+                                  <MealRoles title={`${label} ${slotLabel(slot).toLowerCase()}`} planner={m?.planner} cook={m?.cooks?.[0]} people={people} nameOf={nameOf}
+                                    onPlanner={(v) => setMeal(day, slot, { planner: v || undefined })} onCook={(v) => setMeal(day, slot, { cooks: v ? [v] : [] })}
+                                    onRecipe={r ? () => { setOpen(r.id); setView('recipes'); } : undefined} onSkip={() => setMeal(day, slot, { skip: 'none' })} />
                                 )}
-                                <div className="row wrap">
-                                  {r && <button className="linkish small" onClick={() => { setOpen(r.id); setView('recipes'); }}>Recipe</button>}
-                                  <button className="ghost small" title="Not needed" onClick={() => setMeal(day, slot, { skip: 'none' })}>✕</button>
-                                </div>
                               </td>
                             );
                           })}
@@ -528,4 +524,31 @@ export function useAtCamp() {
   ];
   const key = crew.map((p) => `${p.arriveDay ?? ''}-${p.leaveDay ?? ''}`).join(',');
   return { away, notes, key };
+}
+
+/**
+ * Who plans and who cooks a meal: one quiet line under the recipe ("Cook: Cale · Planner: not set")
+ * that opens a dialog with the choices, the recipe, and "not needed".
+ */
+function MealRoles({ title, planner, cook, people, nameOf, onPlanner, onCook, onRecipe, onSkip }: {
+  title: string; planner?: string; cook?: string; people: { id: string; name: string }[]; nameOf: (id: string) => string;
+  onPlanner: (v: string) => void; onCook: (v: string) => void; onRecipe?: () => void; onSkip: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="mealroles" onClick={() => setOpen(true)}>
+        <span>Cook: <strong>{cook ? nameOf(cook) : 'not set'}</strong></span>
+        <span>Planner: <strong>{planner ? nameOf(planner) : 'not set'}</strong></span>
+      </button>
+      <Dialog open={open} onClose={() => setOpen(false)} title={title} supporting="The planner plans, preps and buys the food. The cook makes it on the trip.">
+        <label className="field"><span className="field-label">Cook</span><PersonSelect value={cook} people={people} placeholder="Choose" onChange={onCook} /></label>
+        <label className="field"><span className="field-label">Planner</span><PersonSelect value={planner} people={people} placeholder="Choose" onChange={onPlanner} /></label>
+        <div className="row">
+          {onRecipe && <button type="button" className="outlined" onClick={() => { setOpen(false); onRecipe(); }}>Open the recipe</button>}
+          <button type="button" className="text-btn danger" onClick={() => { setOpen(false); onSkip(); }}>This meal isn't needed</button>
+        </div>
+      </Dialog>
+    </>
+  );
 }

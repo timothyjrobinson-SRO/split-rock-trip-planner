@@ -5,6 +5,18 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.21.0',
+    date: '2026-12-19',
+    notes: [
+      'New paddler profile builder: four short steps (contact, paddling, training, health) with progress, Back and Next, a check of what is still missing before moving on, and a review at the end. Contact fields fill in from your browser, and phone numbers format themselves.',
+      'Your profile is now a short overview: the paddler card, one call to action, and every part as a row with a summary that opens in its own window.',
+      'Material Design 3 layout across the app: an 8-point spacing grid, clear type sizes, 40-point buttons, outlined text fields with floating labels, proper tabs, and white cards on a light grey page.',
+      'Far less on screen: "More options", adding tasks, receipts and notes, meal cooks and planners, map tools and report exports all open in a window or a ⋮ menu instead of sitting on the page.',
+      'Cleaner top bar: the trip name, a critical-info button, your avatar to choose who you are, and a ⋮ menu with Share.',
+      'The crew list reads as a list on phones.',
+    ],
+  },
+  {
     version: '0.20.0',
     date: '2026-12-11',
     notes: [

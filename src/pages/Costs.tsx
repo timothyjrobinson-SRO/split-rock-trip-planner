@@ -4,6 +4,7 @@ import { uploadPhoto } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
 import { safeUrl } from '../lib/safe';
+import { Dialog } from '../components/m3';
 
 export type Receipt = { desc: string; amount: number; paidBy: string; enteredBy: string; date: string; category: string; split: string[]; photo?: string; created?: string };
 type Payment = { from: string; to: string; amount: number; date: string };
@@ -133,13 +134,10 @@ export default function Costs() {
         )}
       </section>
 
-      {!adding && !editId ? (
-        <div className="row"><button className="primary" onClick={() => setAdding(true)}>+ Add a receipt</button></div>
-      ) : (
-      <section className="card formcard">
-        <h2>{editId ? 'Edit receipt' : 'Add a receipt'}</h2>
+      <div className="row"><button className="filled" onClick={() => setAdding(true)}>+ Add a receipt</button></div>
+      <Dialog open={adding || !!editId} onClose={() => { setEditId(null); setAdding(false); setR(blank()); setAmt(''); }} title={editId ? 'Edit receipt' : 'Add a receipt'} actionLabel={editId ? 'Save' : 'Add'} action={save}>
         <div className="form">
-          <label>What for<input value={r.desc} placeholder="Groceries at No Frills" onChange={(e) => setR({ ...r, desc: e.target.value })} /></label>
+          <label>What for<input value={r.desc} placeholder="e.g. groceries at No Frills" onChange={(e) => setR({ ...r, desc: e.target.value })} /></label>
           <div className="row">
             <label>Amount<input inputMode="decimal" placeholder="0.00" value={amt} onChange={(e) => setAmt(e.target.value)} /></label>
             <label>Category<select value={r.category} onChange={(e) => setR({ ...r, category: e.target.value })}>{CATS.map((c) => <option key={c}>{c}</option>)}</select></label>
@@ -159,14 +157,11 @@ export default function Costs() {
             </div>
           </div>
           <div className="row wrap">
-            <label className="button">{busy ? 'Uploading…' : r.photo ? '✓ Receipt photo added' : '📷 Photo of receipt'}<input type="file" accept="image/*" hidden onChange={(e) => photo(e.target.files)} /></label>
-            <button className="primary" onClick={save} disabled={busy}>{editId ? 'Save changes' : 'Add receipt'}</button>
-            <button className="ghost" onClick={() => { setEditId(null); setAdding(false); setR(blank()); setAmt(''); }}>Cancel</button>
+            <label className="button outlined">{busy ? 'Uploading…' : r.photo ? '✓ Receipt photo added' : '📷 Photo of receipt'}<input type="file" accept="image/*" hidden onChange={(e) => photo(e.target.files)} /></label>
           </div>
           {!me && <p className="muted small">Pick your name at the top so the app records who entered each receipt.</p>}
         </div>
-      </section>
-      )}
+      </Dialog>
 
       <section className="card">
         <h2>Receipts ({receipts.length})</h2>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { STAGES, assignees, complete, isDone, setDone, tripTasks, waitingOn, type GroupTask, type Stage } from '../lib/tasks';
 import { go } from '../lib/useHash';
+import { Dialog } from './m3';
 
 export function useTasks() {
   const ctx = useTripCtx();
@@ -50,6 +51,7 @@ export function StageChecklist({ stage, title, compact }: { stage: Stage; title?
   const { tasks, store, people } = useTasks();
   const list = tasks.filter((t) => t.stage === stage);
   const [text, setText] = useState('');
+  const [adding, setAdding] = useState(false);
   const [who, setWho] = useState('all');
   const S = STAGES.find((s) => s.id === stage)!;
   const add = () => {
@@ -63,15 +65,19 @@ export function StageChecklist({ stage, title, compact }: { stage: Stage; title?
       <h3>{title || `${S.icon} ${S.label}`} <span className="muted small">({list.length - left} of {list.length} done)</span></h3>
       <ul className="tasks">{list.map((t) => <TaskRow key={t.id} t={t} />)}</ul>
       {!compact && (
-        <div className="row wrap">
-          <input placeholder="Add a task" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
-          <select value={who} aria-label="Who does it" onChange={(e) => setWho(e.target.value)}>
-            <option value="all">Everyone</option>
-            <option value="group">The group (one tick)</option>
-            {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
-          <button disabled={!text.trim()} onClick={add}>Add</button>
-        </div>
+        <>
+          <button type="button" className="text-btn add-task" onClick={() => setAdding(true)}>+ Add a task</button>
+          <Dialog open={adding} onClose={() => setAdding(false)} title="Add a task" actionLabel="Add" action={() => { add(); setAdding(false); }}>
+            <div className="tf"><input id={'task-' + stage} placeholder=" " value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { add(); setAdding(false); } }} /><label htmlFor={'task-' + stage}>Task</label></div>
+            <label className="field"><span className="field-label">Who does it</span>
+              <select value={who} onChange={(e) => setWho(e.target.value)}>
+                <option value="all">Everyone (each person ticks it)</option>
+                <option value="group">The group (one tick)</option>
+                {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </label>
+          </Dialog>
+        </>
       )}
     </section>
   );

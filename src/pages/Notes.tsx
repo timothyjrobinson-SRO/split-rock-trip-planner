@@ -3,6 +3,7 @@ import { Editable, Linkify } from '../components/ui';
 import { uploadPhoto } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { safeUrl } from '../lib/safe';
+import { Dialog } from '../components/m3';
 
 export type Note = { title: string; body: string; author: string; created: string; tag?: string; photos?: string[]; edited?: string };
 const TAGS = ['Planning', 'On the river', 'Rapids', 'Campsites', 'Food', 'Gear', 'Trip report'];
@@ -27,22 +28,12 @@ export default function Notes() {
   };
   return (
     <div className="stack">
-      {!writing ? (
-        <div className="row"><button className="primary" onClick={() => setWriting(true)}>+ New note</button></div>
-      ) : (
-      <section className="card formcard">
-        <h2>New note</h2>
-        <div className="form">
-          <input placeholder="Title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
-          <textarea rows={4} placeholder="Write anything: plans, ideas, what happened today…" value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} />
-          <div className="row">
-            <select value={draft.tag} onChange={(e) => setDraft({ ...draft, tag: e.target.value })}>{TAGS.map((t) => <option key={t}>{t}</option>)}</select>
-            <button className="primary" onClick={add}>Save note</button>
-            <button className="ghost" onClick={() => setWriting(false)}>Cancel</button>
-          </div>
-        </div>
-      </section>
-      )}
+      <div className="row"><button className="filled" onClick={() => setWriting(true)}>+ New note</button></div>
+      <Dialog open={writing} onClose={() => setWriting(false)} title="New note" actionLabel="Save" action={add}>
+        <div className="tf"><input id="notetitle" placeholder=" " value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} /><label htmlFor="notetitle">Title</label></div>
+        <div className="tf multi"><textarea id="notebody" rows={6} placeholder=" " value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} /><label htmlFor="notebody">Note</label></div>
+        <label className="field"><span className="field-label">Tag</span><select value={draft.tag} onChange={(e) => setDraft({ ...draft, tag: e.target.value })}>{TAGS.map((t) => <option key={t}>{t}</option>)}</select></label>
+      </Dialog>
       {allCount > 3 && <section className="card">
         <div className="row wrap">
           <input placeholder="Search notes" value={q} onChange={(e) => setQ(e.target.value)} />

@@ -13,6 +13,7 @@ import { DatePollCard, RentalDecision, TentDecision, type DatePoll, type RentalR
 import { useOwnTents } from './Tents';
 import { CONDITIONAL_SECTIONS } from '../data/template';
 import { More, Section } from '../components/ui';
+import { ListItem } from '../components/m3';
 
 /**
  * My Deckplate: the trip dashboard. Your paddler card, then Trip Decisions: My Decisions (what's
@@ -45,19 +46,15 @@ export default function Deckplate() {
       <TripDecisions />
       <MyToDo />
       <MyItinerary prof={prof} />
-      {prof && !missingCore(prof).length ? (
-        <section className="card meline">
-          <div className="row spread">
-            <span className="row nowrap"><Avatar name={prof.name} photo={prof.photo} size={40} /><span><strong>{prof.name}</strong><br /><span className="muted small">Paddler card up to date</span></span></span>
-            <button className="small" onClick={() => go('profile')}>My profile</button>
-          </div>
-        </section>
-      ) : (
-        <Section title="My paddler card" icon="🪪" lead={prof ? `${missingCore(prof).length} required item${missingCore(prof).length === 1 ? '' : 's'} left before you can join trips.` : 'Your profile holds your details, paddling, safety training, medical needs, boats and gear. It comes with you to every trip.'}>
-          {prof && <ProfileCard id={pid} p={prof} compact />}
-          <div className="row wrap"><button className="primary" onClick={() => go('profile')}>{prof ? 'Finish my profile' : 'Create my profile'}</button></div>
-        </Section>
-      )}
+      <section className="card list-card">
+        <ListItem
+          icon={prof ? <Avatar name={prof.name} photo={prof.photo} size={40} /> : '🪪'}
+          headline={prof ? (missingCore(prof).length ? 'Finish my paddler profile' : prof.name) : 'Create my paddler profile'}
+          supporting={prof ? (missingCore(prof).length ? `${missingCore(prof).length} answers left before you can join trips` : 'Paddler profile up to date') : 'Needed to join a trip. About five minutes.'}
+          trailing={prof && !missingCore(prof).length ? <span className="tag ok">✓</span> : <span className="tag warn">To do</span>}
+          onClick={() => go('profile')}
+        />
+      </section>
       <Section title="Trip basics" icon="📅">
         <dl className="facts">
           <dt>Dates</dt><dd>{meta.startDate ? new Date(meta.startDate + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : 'Not set yet'} · {meta.days} day{meta.days === 1 ? '' : 's'} on the water</dd>
@@ -65,7 +62,7 @@ export default function Deckplate() {
           {(meta.travelBefore || meta.travelAfter) ? <><dt>Travel</dt><dd>{meta.travelBefore || 0} day{meta.travelBefore === 1 ? '' : 's'} before, {meta.travelAfter || 0} after</dd></> : null}
           {meta.tripType && <><dt>Type</dt><dd>{meta.paddling || 'Whitewater'} · {meta.tripType}{meta.draft ? ' · draft plan' : ''}</dd></>}
         </dl>
-        <More label="Change dates or route" defaultOpen={!meta.startDate}>
+        <More label={meta.startDate ? 'Change dates or route' : 'Set the dates'}>
           <div className="form">
             <div className="row">
               <label>First river day<input type="date" value={meta.startDate} onChange={(e) => set({ startDate: e.target.value })} /></label>

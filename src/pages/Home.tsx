@@ -12,29 +12,22 @@ import { missingCore, skillSummary } from '../lib/profile';
 import { FleetReminder } from '../components/Reminders';
 import { CHANGELOG, VERSION_LABEL } from '../version';
 import { CREDIT_TEXT, Credit, More } from '../components/ui';
+import { ListItem } from '../components/m3';
+import { Avatar } from '../components/Avatar';
 
 function MyProfileCard() {
   const id = myProfileId();
   const p = id ? profileStore().get<Profile>('profile', id) : undefined;
-  if (p) return (
-    <section className="card">
-      <ProfileCard id={id} p={p} compact />
-      {missingCore(p).length > 0 && <p className="warn small">Required profile: {missingCore(p).length} item(s) left. You need these to join a trip.</p>}
-      {!missingCore(p).length && surveyProgress(p.survey) < SURVEY_QS.length && (
-        <p className="small">🧭 <strong>Recommended:</strong> take the paddler survey ({surveyProgress(p.survey)} of {SURVEY_QS.length} answered). It tailors trip suggestions and recommendations to how you like to paddle. <button className="linkish" onClick={() => { go('profile'); setTimeout(() => document.getElementById('paddlersurvey')?.scrollIntoView({ block: 'start' }), 300); }}>Take the survey</button></p>
-      )}
-      <div className="row"><button className={missingCore(p).length ? 'primary' : ''} onClick={() => go('profile')}>{missingCore(p).length ? 'Finish profile' : 'View / edit profile'}</button></div>
-    </section>
-  );
+  const left = p ? missingCore(p).length : 0;
   return (
-    <section className="card">
-      <div className="row spread">
-        <div>
-          <h2>Your paddler profile</h2>
-          <p className="muted">In order to use the Split Rock Outdoors Trip Planner, you need to first create a custom paddling profile: your "Deckplate".</p>
-        </div>
-        <button className="primary" onClick={() => go('profile')}>Create profile</button>
-      </div>
+    <section className="card list-card">
+      <ListItem
+        icon={p ? <Avatar name={p.name} photo={p.photo} size={40} /> : '🪪'}
+        headline={p ? (left ? 'Finish my paddler profile' : p.name) : 'Create my paddler profile'}
+        supporting={p ? (left ? `${left} answers left before you can join trips` : surveyProgress(p.survey) < SURVEY_QS.length ? 'Profile done. The paddler survey is next (about 5 minutes).' : 'Profile up to date') : 'You need a profile to join a trip. About five minutes.'}
+        trailing={p && !left ? <span className="tag ok">✓</span> : <span className="tag warn">To do</span>}
+        onClick={() => go('profile')}
+      />
     </section>
   );
 }
