@@ -14,6 +14,7 @@ import { CHANGELOG, VERSION_LABEL } from '../version';
 import { CREDIT_TEXT, Credit, More } from '../components/ui';
 import { ListItem, Menu } from '../components/m3';
 import { safeUrl } from '../lib/safe';
+import exampleCover from '../assets/example-cover.jpg';
 import { Avatar } from '../components/Avatar';
 
 function MyProfileCard() {
@@ -62,7 +63,10 @@ export default function Home() {
 
   const openExample = () => {
     const id = uid().replace(/-/g, '').slice(0, 20);
-    getStore(id).bulk(newTripRecords({ name: 'Petawawa 2026 (example)', riverId: RIVERS[0].id, routeId: RIVERS[0].routes[0].id, start: '', days: 4, sample: true }));
+    const st = getStore(id);
+    st.bulk(newTripRecords({ name: 'Petawawa 2026 (example)', riverId: RIVERS[0].id, routeId: RIVERS[0].routes[0].id, start: '', days: 4, sample: true }));
+    // The example trip's photo ships with the app; stored as a full web address so it shows anywhere.
+    st.patch('meta', 'trip', { cover: new URL(exampleCover, location.href).href });
     go(`trip/${id}/home`);
   };
 
