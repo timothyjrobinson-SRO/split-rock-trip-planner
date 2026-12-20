@@ -240,7 +240,7 @@ export default function Gear() {
   const dogGear = () => {
     const items = gear.filter((g) => g.group === 'communal' && (g.category === 'Dog Gear' || g.category === 'Dogs'));
     return (
-      <Section collapsible icon="🐕" title={dogs.length === 1 ? `${dogs[0].name}'s gear` : 'Dog gear'} summary={countLabel(items.length)}>
+      <Section collapsible thread={['gear:dogs', 'Gear · Dog gear']} icon="🐕" title={dogs.length === 1 ? `${dogs[0].name}'s gear` : 'Dog gear'} summary={countLabel(items.length)}>
         {eachTable([{ items }], dogCols, dogs.length > 1 ? '1 per dog' : '1')}
         <p className="muted small">{dogs.length ? `The owner ticks each dog's gear: ${dogs.map((d) => `${d.name} (${nameOf(d.owner) || 'owner not set'})`).join(', ')}.` : 'The dog owner ticks this off.'}</p>
         <AddGear group="communal" category="Dog Gear" count={gear.length} />
@@ -253,7 +253,7 @@ export default function Gear() {
     const items = gear.filter((g) => g.category === 'Children');
     if (!kids.length && !items.length) return null;
     return (
-      <Section collapsible icon="🧒" title="Children's gear" summary={countLabel(items.length)}>
+      <Section collapsible thread={['gear:children', "Gear · Children's gear"]} icon="🧒" title="Children's gear" summary={countLabel(items.length)}>
         {eachTable([{ items }], kidCols.length ? kidCols : [{ id: 'child', name: 'Child', kid: true }], '1 each')}
         <AddGear group="communal" category="Children" count={gear.length} />
         <RemovedLine items={allGear.filter((g) => g.removed && g.category === 'Children')} />
@@ -283,7 +283,7 @@ export default function Gear() {
           <More label="How the numbers work"><p className="muted small">Each item takes only as many ticks as its recommended number, so once it's covered nobody else needs to bring one. Kitchen, emergency and packing numbers follow the group size ({groupSize}); camp gear is set by hand.</p></More>
           <BoatsSection />
           {sections.filter((c) => c !== 'Dog Gear').map((cat) => (
-            <Section collapsible key={cat} icon={GEAR_ICONS[cat] || '📦'} title={cat} summary={countLabel(gear.filter((g) => g.group === 'communal' && g.category === cat).length)}>
+            <Section collapsible key={cat} thread={[`gear:${cat}`, `Gear · ${cat}`]} icon={GEAR_ICONS[cat] || '📦'} title={cat} summary={countLabel(gear.filter((g) => g.group === 'communal' && g.category === cat).length)}>
               {cat === 'Emergency Gear' && <p className="muted small">Bring more than one first aid kit on a group trip.</p>}
               {cat === 'Packing Gear' && <p className="muted small">Barrels and big dry bags for packing the group's gear and food, worked out from the group size. Add anything else you pack with.</p>}
               {sharedTable(cat, gear.filter((g) => g.group === 'communal' && g.category === cat))}
@@ -295,12 +295,12 @@ export default function Gear() {
           {kidGear()}
           <h2 className="grouphead">Personal gear</h2>
           <p className="lead">Everyone needs their own. Tick your column when you have it.{kids.length ? ' Children have their own column, ticked by the adult responsible.' : ''}</p>
-          <Section collapsible icon="🎒" title="Personal gear" summary={countLabel(gear.filter((g) => g.group === 'personal' && g.category !== 'Clothing').length)}>
+          <Section collapsible thread={['gear:personal', 'Gear · Personal gear']} icon="🎒" title="Personal gear" summary={countLabel(gear.filter((g) => g.group === 'personal' && g.category !== 'Clothing').length)}>
             {personalTable(personalCats.filter((c) => c !== 'Clothing'))}
             <AddGear group="personal" category="Personal items" count={gear.length} />
             <RemovedLine items={removedIn('personal', personalCats.filter((c) => c !== 'Clothing'))} />
           </Section>
-          <Section collapsible icon="🧥" title="Clothing" summary={countLabel(gear.filter((g) => g.group === 'personal' && g.category === 'Clothing').length)}>
+          <Section collapsible thread={['gear:clothing', 'Gear · Clothing']} icon="🧥" title="Clothing" summary={countLabel(gear.filter((g) => g.group === 'personal' && g.category === 'Clothing').length)}>
             {personalTable(['Clothing'])}
             <AddGear group="personal" category="Clothing" count={gear.length} />
             <RemovedLine items={removedIn('personal', ['Clothing'])} />
@@ -446,7 +446,7 @@ function BoatsSection() {
   const addKit = () => { const label = newItem.trim(); if (!label) return; saveKit({ extra: [...(kitCfg.extra || []), { id: 'x' + Date.now().toString(36), label }] }); setNewItem(''); };
   const goneKit = [...BOAT_KIT, ...(kitCfg.extra || [])].filter((k) => hidden.includes(k.id));
   return (
-    <Section collapsible icon="🛶" title="Boats" summary={<span className="muted">{plan.boats.length} boat{plan.boats.length === 1 ? '' : 's'}, kit for each</span>}>
+    <Section collapsible thread={['gear:boats', 'Gear · Boats']} icon="🛶" title="Boats" summary={<span className="muted">{plan.boats.length} boat{plan.boats.length === 1 ? '' : 's'}, kit for each</span>}>
       {!plan.boats.length && <p className="muted small">No boats yet. Paddlers say which boat they're bringing on Trip Details › Boats and seats.</p>}
       {plan.boats.map((b) => {
         const crew = Object.values(b.seats).filter(Boolean) as string[];

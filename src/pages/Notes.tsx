@@ -4,6 +4,7 @@ import { uploadPhoto } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { safeUrl } from '../lib/safe';
 import { Dialog } from '../components/m3';
+import { Comments } from '../components/Comments';
 
 export type Note = { title: string; body: string; author: string; created: string; tag?: string; photos?: string[]; edited?: string };
 const TAGS = ['Planning', 'On the river', 'Rapids', 'Campsites', 'Food', 'Gear', 'Trip report'];
@@ -62,6 +63,7 @@ export default function Notes() {
             </label>
             <button className="ghost small" onClick={() => confirm('Delete this note?') && store.remove('note', n.id)}>Delete</button>
           </div>
+          <Comments thread={`note:${n.id}`} label={`Note · ${n.title || 'untitled'}`} />
         </section>
       ))}
     </div>

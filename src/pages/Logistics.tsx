@@ -7,6 +7,7 @@ import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
 import { bookedCosts, computeBalances, type Receipt } from './Costs';
 import { useRiverDays } from './Route';
+import { Comments } from '../components/Comments';
 
 /** Logistics › Safety on the River (moved from the Itinerary in v0.16). */
 export function SafetyPage() {
@@ -30,6 +31,7 @@ export function SafetyPage() {
         <Q pq label="Call for help if we haven't checked in by" by={by('overdue')}><Field type="datetime-local" value={setup.overdue} onSave={(overdue) => setSetup({ overdue })} /></Q>
         <button className="small" onClick={() => navigator.clipboard?.writeText(floatPlan)}>Copy float plan for the home contact</button>
         <p className="muted small">Emergency numbers and the trip's emergency plan are in Trip Details › River Details › Safety & Emergency.</p>
+        <Comments thread="safety" label="Safety on the river" />
       </section>
       <StageChecklist stage="river" />
     </div>
@@ -80,6 +82,7 @@ export function DebriefPage() {
             <ul className="info">{POST_TRIP_ADVICE.map((a) => <li key={a.title}><strong>{a.title}</strong><div className="small">{a.body}</div></li>)}</ul>
           </div>
         )}
+        <Comments thread="debrief" label="Post-trip debrief" />
       </section>
 
       <StageChecklist stage="post" title="✅ Post-Trip Checklist" />

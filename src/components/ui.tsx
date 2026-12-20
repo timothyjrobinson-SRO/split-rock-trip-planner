@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { DialogButton } from './m3';
+import { Comments, ThreadBadge } from './Comments';
 import type { InfoItem } from '../data/rivers';
 import { safeUrl } from '../lib/safe';
 
@@ -95,14 +96,18 @@ export function dayLabel(start: string, day: number) {
  * A page section: a clear heading, an optional one-line lead, and the content.
  * `collapsible` sections start closed unless `defaultOpen`, and show `summary` while closed.
  */
-export function Section({ title, icon, lead, actions, children, collapsible, defaultOpen, summary, className, id }: {
+export function Section({ title, icon, lead, actions, children, collapsible, defaultOpen, summary, className, id, thread }: {
   title: ReactNode; icon?: string; lead?: ReactNode; actions?: ReactNode; children?: ReactNode;
   collapsible?: boolean; defaultOpen?: boolean; summary?: ReactNode; className?: string; id?: string;
+  /** Adds a collapsed comments drop-down at the bottom: [thread key, label shown in notifications]. */
+  thread?: [string, string];
 }) {
+  const talk = thread ? <Comments thread={thread[0]} label={thread[1]} /> : null;
   const head = (
     <>
       <span className="sec-title">{icon && <span className="sec-icon" aria-hidden="true">{icon}</span>}{title}</span>
       {collapsible && summary !== undefined && <span className="sec-summary">{summary}</span>}
+      {collapsible && thread && <ThreadBadge thread={thread[0]} />}
     </>
   );
   if (collapsible) {
@@ -113,6 +118,7 @@ export function Section({ title, icon, lead, actions, children, collapsible, def
           {lead && <p className="lead">{lead}</p>}
           {children}
           {actions && <div className="sec-actions">{actions}</div>}
+          {talk}
         </div>
       </details>
     );
@@ -122,6 +128,7 @@ export function Section({ title, icon, lead, actions, children, collapsible, def
       <div className="sec-head"><h2>{head}</h2>{actions && <div className="sec-actions top">{actions}</div>}</div>
       {lead && <p className="lead">{lead}</p>}
       {children}
+      {talk}
     </section>
   );
 }

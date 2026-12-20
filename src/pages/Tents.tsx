@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTripCtx } from '../lib/trip';
+import { Comments } from '../components/Comments';
 
 export type Tent = { id: string; ownerId: string; capacity: number; occupants: string[]; name?: string };
 
@@ -91,6 +92,7 @@ export default function Tents() {
         </div>
         {unplaced.length > 0 && <p className="small">Still need a spot: {unplaced.map((p) => p.name).join(', ')}</p>}
         {tents.length > 0 && !unplaced.length && <p className="small ok">Everyone has a spot. 🎉</p>}
+        <Comments thread="tents" label="Tent arrangements" />
       </section>
       <div className="tentgrid">
         {tents.map((t) => {

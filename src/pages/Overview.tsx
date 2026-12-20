@@ -16,6 +16,7 @@ import { destinationById } from '../data/destinations';
 import { LOCAL_EMERGENCY, LOCAL_GUIDES, LOCAL_OUTFITTERS, mapsFor, withRegion, type MapItem } from '../data/localResources';
 import { uid } from '../lib/store';
 import { safeUrl } from '../lib/safe';
+import { Comments } from '../components/Comments';
 
 const TABS = ['River Details', 'Water Level', 'Fees & Permits', 'Outfitters & Shuttles', 'Maps & Guides', 'Safety & Emergency'] as const;
 type Tab = (typeof TABS)[number];
@@ -82,6 +83,7 @@ export default function Overview() {
             <TripEmergencyPlan />
           </>
         )}
+        <Comments thread="river" label="River details" />
       </section>
     </div>
   );

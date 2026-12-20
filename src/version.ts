@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.22.0',
+    date: '2026-12-19',
+    notes: [
+      'Comments: cards where the crew might talk things over (trip basics, decisions, route, menu, shopping, each gear list, boats, tents, crew, costs, safety, checklists, notes and more) have a 💬 Comments drop-down at the bottom, with replies, editing and deleting your own.',
+      'New comments show as a pink "N new" badge on the card, even when it is closed, and on a 🔔 bell at the top of every trip page that lists them and jumps straight to each one.',
+      'Email summaries of new comments, hourly or daily, either replies to you and cards you have commented on, or every comment. Each person sets their own in their profile under Notifications, confirms their email with a code first, and can unsubscribe from any email.',
+    ],
+  },
+  {
     version: '0.21.0',
     date: '2026-12-19',
     notes: [

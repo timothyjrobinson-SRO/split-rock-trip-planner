@@ -3,7 +3,7 @@
  * row of the profile overview, where it opens in a dialog. Required topics are the ones a
  * paddler needs before joining a trip (missingCore); the rest are optional extras.
  */
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   CANOE_COURSES, CRAFTS, DIETS, DIET_ALLERGY, DIET_RELIGIOUS, EXPERT, FIRST_AID_CERTS, RESCUE_CERTS, SIDE_OPTIONS, SKILL_OPTIONS,
   SWIM_CERTS, TANDEM_EXP, TRIP_OPTIONS, hasBackcountry, type Craft,
@@ -11,7 +11,8 @@ import {
 import { OWNED_GEAR, ROLES, SAT_KINDS, TRIP_PREFS } from '../data/profile';
 import { MY_GEAR } from '../data/myGear';
 import { SURVEY_QS, surveyProgress } from '../data/paddlerSurvey';
-import { missingCore, skillSummary, trainingList, type Profile } from '../lib/profile';
+import { missingCore, profileKey, skillSummary, trainingList, type NotifySettings, type Profile } from '../lib/profile';
+import { callSheet, isShared } from '../lib/store';
 import { Choice, YesNo, emailError, phoneError } from '../components/itin';
 import { CertPicker, MyGear, Radios } from '../components/ProfileCore';
 import { PhotoPicker } from '../components/Avatar';
@@ -255,6 +256,73 @@ function FamilyForm({ p, set }: FormProps) {
   );
 }
 
+function NotifyForm({ id, p, set }: FormProps) {
+  const cur: NotifySettings = { email: 'off', events: 'involved', ...(p.notify || {}) };
+  const save = (part: Partial<NotifySettings>) => set({ notify: { ...cur, ...part } });
+  const [status, setStatus] = useState<{ verified: boolean; email?: string } | null>(null);
+  const [step, setStep] = useState<'idle' | 'sending' | 'code' | 'checking'>('idle');
+  const [code, setCode] = useState('');
+  const [msg, setMsg] = useState('');
+  const key = profileKey(id);
+  const refresh = () => {
+    if (!isShared || !key) return;
+    callSheet({ action: 'emailStatus', profileId: id, key }).then((r) => setStatus({ verified: !!r.verified, email: r.email })).catch(() => setStatus(null));
+  };
+  useEffect(refresh, [id, key, p.email]);
+  const send = async () => {
+    setMsg(''); setStep('sending');
+    (document.activeElement as HTMLElement | null)?.blur();
+    try { const r = await callSheet({ action: 'emailCode', profileId: id, key }); setStep('code'); setMsg(`We sent a 6-digit code to ${r.to}. It works for 15 minutes.`); }
+    catch (e) { setStep('idle'); setMsg(String((e as Error).message || e)); }
+  };
+  const confirm = async () => {
+    setStep('checking'); setMsg('');
+    try { await callSheet({ action: 'emailConfirm', profileId: id, key, code: code.trim() }); setStep('idle'); setCode(''); refresh(); setMsg('Email confirmed.'); }
+    catch (e) { setStep('code'); setMsg(String((e as Error).message || e)); }
+  };
+  const verified = !!status?.verified;
+  return (
+    <div className="form-stack">
+      <p className="privacy-note">🔔 New comments always show on the bell at the top of each trip, and as a pink "new" badge on the card they belong to. Email is extra, and only you can change it.</p>
+      {!isShared && <div className="banner">Email notifications start working once the shared database is connected.</div>}
+      {isShared && !key && <div className="banner">This device can't change your email settings. Open your profile on the device you made it on, or use your private "Use on another device" link here.</div>}
+      <Ask label="Email me about new comments">
+        <Radios options={['Off', 'Hourly summary (only when there is something new)', 'Daily summary']} value={cur.email === 'hourly' ? 'Hourly summary (only when there is something new)' : cur.email === 'daily' ? 'Daily summary' : 'Off'}
+          onChange={(v) => save({ email: v.startsWith('Hourly') ? 'hourly' : v.startsWith('Daily') ? 'daily' : 'off' })} />
+      </Ask>
+      {cur.email !== 'off' && (
+        <Ask label="Include">
+          <Radios options={["Replies to me, and cards I've commented on", 'Every comment on my trips']} value={cur.events === 'all' ? 'Every comment on my trips' : "Replies to me, and cards I've commented on"}
+            onChange={(v) => save({ events: v.startsWith('Every') ? 'all' : 'involved' })} />
+        </Ask>
+      )}
+      {cur.email !== 'off' && isShared && key && (
+        <div className="subcard">
+          <h3 className="form-sub">{verified ? '✓ Email confirmed' : 'Confirm your email'}</h3>
+          {!p.email ? <p className="ask-help">Add your email under Contact and emergency first.</p> : verified ? (
+            <p className="ask-help">Summaries go to <strong>{p.email}</strong>. Every email has a link to turn them off.</p>
+          ) : (
+            <>
+              <p className="ask-help">So nobody can sign someone else up, we send a code to <strong>{p.email}</strong> before any summaries go out.{status?.email && status.email !== p.email ? ' Your email changed since you last confirmed it.' : ''}</p>
+              {step === 'code' || step === 'checking' ? (
+                <div className="row">
+                  <div className="tf code-tf"><input id="notifycode" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder=" " value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} /><label htmlFor="notifycode">6-digit code</label></div>
+                  <button type="button" className="filled" disabled={code.length !== 6 || step === 'checking'} onClick={confirm}>{step === 'checking' ? 'Checking…' : 'Confirm'}</button>
+                  <button type="button" className="text-btn" onClick={send}>Send a new code</button>
+                </div>
+              ) : (
+                <div><button type="button" className="tonal" disabled={step === 'sending'} onClick={send}>{step === 'sending' ? 'Sending…' : 'Send me a code'}</button></div>
+              )}
+            </>
+          )}
+          {msg && <p className="ask-help" role="status">{msg}</p>}
+        </div>
+      )}
+      <p className="ask-help">Emails come from the Split Rock Trip Planner's Google account. You can also turn them off from the link at the bottom of any email.</p>
+    </div>
+  );
+}
+
 const n = (k: number, one: string, many = one + 's') => `${k} ${k === 1 ? one : many}`;
 
 export const TOPICS: Topic[] = [
@@ -339,6 +407,12 @@ export const TOPICS: Topic[] = [
     intro: 'About 5 minutes. Tailors trip suggestions to how you like to paddle.',
     summary: (p) => `${surveyProgress(p.survey)} of ${SURVEY_QS.length} answered`,
     Form: ({ p, set }) => <PaddlerSurvey p={p} set={set} ro={false} />,
+  },
+  {
+    id: 'notify', title: 'Notifications', icon: '🔔', group: 'people',
+    intro: 'Email summaries of new comments on your trips. Only you can change these.',
+    summary: (p) => (!p.notify || p.notify.email === 'off' ? 'Email off · bell and badges in the app' : `${p.notify.email === 'hourly' ? 'Hourly' : 'Daily'} email · ${p.notify.events === 'all' ? 'every comment' : 'replies and my threads'}`),
+    Form: NotifyForm,
   },
   {
     id: 'connections', title: 'Connections', icon: '👥', group: 'people',

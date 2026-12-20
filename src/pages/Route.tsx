@@ -9,6 +9,7 @@ import { useItin } from '../lib/useItin';
 import { useAtCamp } from './Menu';
 import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
+import { Comments } from '../components/Comments';
 
 export type RiverPlace = { id: string; name: string; km: number };
 /** "Lake Travers (Access Point 23), reached through…" becomes "Lake Travers (Access Point 23)". */
@@ -123,6 +124,7 @@ export default function RoutePage() {
         {Array.from({ length: tb }, (_, k) => <TravelDay key={'b' + k} id={'before-' + k} n={k + 1} pickup={k === tb - 1} />)}
         <RouteDays />
         {Array.from({ length: ta }, (_, k) => <TravelDay key={'a' + k} id={'after-' + k} n={tb + k + 1} home dropoff={k === 0} />)}
+        <Comments thread="route" label="Route plan" />
       </section>
     </div>
   );

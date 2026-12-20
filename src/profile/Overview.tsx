@@ -13,7 +13,13 @@ import { ConnectButton, TripHistory } from './extras';
 import { GROUP_LABELS, REQUIRED, TOPICS, type SetProfile, type Topic } from './sections';
 
 export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string; p: Profile; set: SetProfile; editable: boolean; onSetup: (step: number) => void }) {
-  const [open, setOpen] = useState<Topic | null>(null);
+  // The bell's "Email notification settings" link lands here with the Notifications topic open.
+  const [open, setOpen] = useState<Topic | null>(() => {
+    const t = sessionStorage.getItem('srtp:openTopic');
+    if (!t) return null;
+    sessionStorage.removeItem('srtp:openTopic');
+    return TOPICS.find((x) => x.id === t) || null;
+  });
   const [toast, setToast] = useState('');
   const left = missingCore(p).length;
   const flash = (t: string) => { setToast(t); setTimeout(() => setToast(''), 2600); };

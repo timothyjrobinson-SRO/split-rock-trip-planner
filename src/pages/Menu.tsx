@@ -6,6 +6,7 @@ import { getStore, useTrip } from '../lib/store';
 import { useTripCtx, type Meta } from '../lib/trip';
 import { DEFAULT_PANTRY } from '../data/template';
 import { tripCalendar } from '../lib/calendar';
+import { Comments } from '../components/Comments';
 
 /** Menu categories (v0.16 survey). Meals are stored under these slot names; Supper shows as Dinner. */
 export const MEAL_SLOTS = ['Breakfast', 'Lunch', 'Supper', 'Dessert'];
@@ -197,6 +198,7 @@ export default function Menu() {
                     </tbody>
                   </table>
                 </div>
+                <Comments thread="menu" label="Menu plan" />
               </section>
               {dogs.map((d) => <PantryList key={d.id} list={`dog-${d.id}`} title={`🐕 ${d.name || 'Dog'} Food`} hint={`Assigned to ${nameOf(d.owner) || 'the owner'}. Food, treats and bowls for each day of the trip.`} owner={d.owner} />)}
               <PantryList list="pantry" title="🧂 General Pantry" hint="Kitchen basics shared across every meal: one list for the whole trip." />
@@ -279,6 +281,7 @@ function Shopping({ shop, servings }: { shop: ReturnType<typeof buildShopping>; 
             <select value={x.type} onChange={(e) => setX({ ...x, type: e.target.value as any })}><option value="grocery">Grocery</option><option value="staple">Staple</option></select>
             <button disabled={!x.name.trim()} onClick={() => { store.add('shopExtra', { ...x, name: x.name.trim() }); setX({ name: '', qty: '', type: 'grocery' }); }}>Add</button>
           </div>
+          <Comments thread="shopping" label="Shopping list" />
         </section>
         <section className="card">
           <h2>Kitchen gear the menu needs</h2>

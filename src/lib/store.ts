@@ -35,6 +35,9 @@ async function sheetApi(params: Record<string, string> | null, body?: unknown): 
   return j;
 }
 
+/** For features that talk to the Sheet's script directly (email notification set-up). */
+export const callSheet = (body: Record<string, unknown>) => sheetApi(null, body);
+
 const POLL_MS = 20000;
 const PULL_OVERLAP_MS = 120000; // re-ask for the last 2 minutes each time, so no change slips through
 const PUSH_BATCH_CHARS = 3_000_000;

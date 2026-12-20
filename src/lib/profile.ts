@@ -43,8 +43,12 @@ export type Vehicle = { id: string; makeModel?: string; colour?: string; plate?:
 /** A trailer in a profile (v0.16). Gear space gets a proper estimate later (115 L bag "spaces"). */
 export type Trailer = { id: string; name?: string; boats?: number; gearSpace?: string; location?: string; lend?: boolean };
 
+/** Email notification choices. Emails go only to an address confirmed with a code (see apps-script/Code.gs). */
+export type NotifySettings = { email: 'off' | 'hourly' | 'daily'; events: 'involved' | 'all' };
+
 export type Profile = {
   name: string;
+  notify?: NotifySettings;
   /** Small square JPEG (data URL), shown for this person around the app. */
   photo?: string;
   email?: string;

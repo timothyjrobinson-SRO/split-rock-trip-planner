@@ -14,6 +14,7 @@ import { uid, useTrip } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
 import { More } from '../components/ui';
+import { Comments } from '../components/Comments';
 
 export type Repair = { id: string; text: string; by?: string; done?: boolean };
 export type BoatAnswers = {
@@ -150,6 +151,7 @@ export default function Boats() {
         {plan.elsewhere.length > 0 && <p className="small">Paddling with someone not listed: {plan.elsewhere.map((e) => `${nameOf(e.id)} (${e.text})`).join(', ')}</p>}
         <Lendable />
         {plan.unanswered.length > 0 && <p className="muted small">Haven't answered the boat questions yet: {plan.unanswered.map((id) => nameOf(id)).join(', ')}</p>}
+        <Comments thread="boats" label="Boat plan" />
       </section>
 
       {repairs.length > 0 && (

@@ -17,6 +17,7 @@ import { VehiclePicker, vehicleLabel } from '../components/Vehicles';
 import { Welcome, WelcomePrompt, useTrailerOptions } from '../components/Welcome';
 import type { RentalRec } from './Decisions';
 import { Section } from '../components/ui';
+import { Comments } from '../components/Comments';
 
 /** The steps from "Finish your trip plan" that belong on this page, still to do (v0.16: embedded, not a separate card). */
 function StillToDo({ match }: { match: RegExp }) {
@@ -73,7 +74,7 @@ function PreTrip() {
       <PlanSummary plan={plan} />
       <TravelSchedule />
 
-      <Section collapsible icon="🧭" title="Trip set-up" defaultOpen={isPlanner} summary={<span className="muted">Put-in, shuttle, take-out, stays and meeting place · Planner: {plannerId ? nameOf(plannerId) : 'not chosen'}</span>}>
+      <Section collapsible thread={['pretrip-setup', 'Pre-Trip · Trip set-up']} icon="🧭" title="Trip set-up" defaultOpen={isPlanner} summary={<span className="muted">Put-in, shuttle, take-out, stays and meeting place · Planner: {plannerId ? nameOf(plannerId) : 'not chosen'}</span>}>
         <label className="row small plannerpick">
           Planner
           <PersonSelect value={plannerId} people={people} placeholder="Choose the Planner" onChange={(v) => store.patch('meta', 'trip', { plannerId: v })} />
@@ -175,6 +176,7 @@ function PreTrip() {
           </>
         ) : <p className="small">✓ Everyone's travel details are in.</p>}
         <p className="muted small">The Planner can add people on the <button className="linkish" onClick={() => go(`trip/${it.tripId}/roster`)}>Crew tab</button>.</p>
+        <Comments thread="travel" label="Paddlers' travel" />
       </section>
       {welcome && <Welcome onClose={() => setWelcome(false)} />}
 
@@ -317,6 +319,7 @@ function PlanSummary({ plan }: { plan: Plan }) {
       ) : (
         <p className="small">Paid shuttle{o.name ? ` with ${o.name}` : ''}{o.meet?.text ? ` at ${o.meet.text}` : ''}{o.dateTime ? `, ${fmtTime(new Date(o.dateTime))}` : ''}.{setup.shuttleOwnVehicle === 'yes' && setup.shuttleOwnDriver ? ` Using ${nameOf(setup.shuttleOwnDriver)}'s vehicle.` : ''}</p>
       )}
+      <Comments thread="pretrip-plan" label="Pre-trip plan" />
     </section>
   );
 }
@@ -518,6 +521,7 @@ function StopsCard() {
           <p className="muted small">Store data from OpenStreetMap. Check hours before you go.</p>
         </>
       )}
+      <Comments thread="stops" label="Stops on the way" />
     </section>
   );
 }

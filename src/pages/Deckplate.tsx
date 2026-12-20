@@ -14,6 +14,7 @@ import { useOwnTents } from './Tents';
 import { CONDITIONAL_SECTIONS } from '../data/template';
 import { More, Section } from '../components/ui';
 import { ListItem } from '../components/m3';
+import { Comments } from '../components/Comments';
 
 /**
  * My Deckplate: the trip dashboard. Your paddler card, then Trip Decisions: My Decisions (what's
@@ -55,7 +56,7 @@ export default function Deckplate() {
           onClick={() => go('profile')}
         />
       </section>
-      <Section title="Trip basics" icon="📅">
+      <Section title="Trip basics" icon="📅" thread={['basics', 'Trip basics']}>
         <dl className="facts">
           <dt>Dates</dt><dd>{meta.startDate ? new Date(meta.startDate + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : 'Not set yet'} · {meta.days} day{meta.days === 1 ? '' : 's'} on the water</dd>
           <dt>Route</dt><dd>{river.routes.find((r) => r.id === meta.routeId)?.name || 'Not chosen'}</dd>
@@ -156,6 +157,7 @@ function TripDecisions() {
         <button role="tab" className={tab === 'group' ? 'active' : ''} onClick={() => setTab('group')}>Group Decisions</button>
       </div>
       {tab === 'mine' ? <MyDecisions decisions={decisions} /> : <GroupDecisions decisions={decisions} crew={crew} />}
+      <Comments thread="decisions" label="Trip decisions" />
     </section>
   );
 }

@@ -24,6 +24,14 @@ the app to https://timothyjrobinson-sro.github.io/split-rock-trip-planner/ (Sett
 Paste the new `Code.gs`, then **Deploy > Manage deployments > edit (pencil) > Version: New version > Deploy**.
 This keeps the same URL, so the app needs no change.
 
+### Email notifications (after updating to v0.22 or later)
+
+Comment summaries are emailed by the script, from the Google account that owns the Sheet.
+After pasting a new `Code.gs`, choose **setup** and **Run** once more: Google asks for two new
+permissions (send email as you, and run on a schedule), and setup creates the hourly trigger that
+sends the summaries. Then publish a new version (Deploy > Manage deployments > edit > New version).
+A free Gmail account can send about 100 emails a day; summaries stop for the day if that runs out.
+
 ## What lives where
 
 | What | Where |
@@ -31,3 +39,5 @@ This keeps the same URL, so the app needs no change.
 | Trip data (one row per item) | Sheet tab `items` |
 | Items too big for one cell (e.g. a profile with a photo) | Drive folder "Split Rock Trip Planner large items" |
 | Uploaded photos and files (receipts, campsite photos, permits) | Drive folder "Split Rock Trip Planner files", shared as view-only links |
+| Comments | Sheet tab `items`, kind `comment` |
+| Confirmed emails, last summary sent, unsubscribe tokens | Sheet tab `notify_state` |

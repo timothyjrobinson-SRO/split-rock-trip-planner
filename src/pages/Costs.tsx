@@ -5,6 +5,7 @@ import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
 import { safeUrl } from '../lib/safe';
 import { Dialog } from '../components/m3';
+import { Comments } from '../components/Comments';
 
 export type Receipt = { desc: string; amount: number; paidBy: string; enteredBy: string; date: string; category: string; split: string[]; photo?: string; created?: string };
 type Payment = { from: string; to: string; amount: number; date: string };
@@ -132,6 +133,7 @@ export default function Costs() {
             <ul>{payments.map((p) => <li key={p.id}>{nameOf(p.from)} paid {nameOf(p.to)} {money(p.amount)} <button className="ghost small" onClick={() => store.remove('payment', p.id)}>undo</button></li>)}</ul>
           </details>
         )}
+        <Comments thread="costs" label="Trip costs" />
       </section>
 
       <div className="row"><button className="filled" onClick={() => setAdding(true)}>+ Add a receipt</button></div>

@@ -138,9 +138,16 @@ export default function App() {
 function Routes() {
   const parts = useHash();
   if (parts[0] === 'trip' && parts[1]) {
+    // Links from comment emails end in ?thread=<card>: open that card's comments on arrival.
+    const qi = location.hash.indexOf('?');
+    if (qi > -1) {
+      const th = new URLSearchParams(location.hash.slice(qi + 1)).get('thread');
+      if (th) sessionStorage.setItem('srtp:openThread', th);
+    }
+    const tripId = parts[1].split('?')[0];
     return (
-      <TripProvider tripId={parts[1]}>
-        <TripShell tab={parts[2] || 'deckplate'} />
+      <TripProvider tripId={tripId}>
+        <TripShell tab={(parts[2] || 'deckplate').split('?')[0]} />
       </TripProvider>
     );
   }

@@ -3,6 +3,7 @@ import { Editable, Linkify, PersonSelect } from '../components/ui';
 import { CONDITIONAL_SECTIONS, PLAN_SECTIONS, SKILLS_REVIEW } from '../data/template';
 import { useTripCtx } from '../lib/trip';
 import { StageChecklist } from '../components/Tasks';
+import { Comments } from '../components/Comments';
 
 type Task = { text: string; assignee?: string; done: boolean; order: number };
 
@@ -61,6 +62,7 @@ export default function Plan() {
             ) : (
               <p className="muted">{s.hint}</p>
             )}
+            <Comments thread={`checklist:${s.key}`} label={`Checklists · ${s.title}`} />
           </section>
         );
       })}

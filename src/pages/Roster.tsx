@@ -11,6 +11,7 @@ import { addPaddler, removePaddler, startProfileFor, syncHeadcount } from '../li
 import { inviteMailto, type Invite } from '../lib/newTrip';
 import { calendarRange, tripCalendar } from '../lib/calendar';
 import { StageChecklist } from '../components/Tasks';
+import { Comments } from '../components/Comments';
 
 /**
  * Group Details (v0.16): emergency contacts and the medical information shared with the crew, in
@@ -255,6 +256,7 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
           </tbody>
         </table>
       </div>
+      <Comments thread="crew" label="Crew" />
     </section>
   );
 }
