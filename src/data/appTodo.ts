@@ -44,8 +44,6 @@ export const APP_TODO: TodoItem[] = [
   { area: 'Trips', item: 'Send trip invitations automatically (email and in-app) once shared hosting is set up. Today the app opens a ready-to-send email.', priority: 2 },
   { area: 'Profile', item: 'Contact details are meant to be shared only with trip members and connections. Enforce this once shared hosting is set up (today every profile lives on the device that made it).', priority: 2 },
   { area: 'Trips', item: 'Tailor the Flat Water trip planner: it uses the whitewater planner for now (rapids, water levels and whitewater gear still show where they apply).', priority: 2 },
-  { area: 'Trips', item: 'Build the Day Trip planner: its own itinerary and plan (little or no menu, less gear and logistics). "Plan a day trip" shows an under-development page for now.', priority: 2 },
-  { area: 'Trips', item: 'Day trips with no date: build a date poll, or let the group set it by hand.', priority: 2 },
   { area: 'Route', item: 'Route Planner: add lunch spots, scouting notes and timing. v0.15 has Starting and End Points, rest days, per-day rapids and portages, shuttle times and travel days.', priority: 2 },
   { area: 'Deckplate', item: 'Create the Deckplate checklists (yours to define). v0.16 adds My To Do (every trip checklist item assigned to you); add any Deckplate-only checklists you want.', priority: 1 },
   { area: 'Decisions', item: 'Write the decision trees that fill My Decisions and Group Decisions. Only the decisions you have defined are in the app: Confirmed Paddler, trip dates, dogs, canoe rental and the tent discussion.', priority: 1 },

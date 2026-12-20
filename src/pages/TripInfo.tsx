@@ -1,0 +1,204 @@
+import { Fragment, useState } from 'react';
+import { useItin } from '../lib/useItin';
+import { Field } from '../components/itin';
+import { hasCoords, placeUrl } from '../lib/places';
+import { EditIcon, PersonSelect } from '../components/ui';
+import { useTripCtx } from '../lib/trip';
+import { tripCalendar, calendarRange } from '../lib/calendar';
+import { Comments } from '../components/Comments';
+import { RichText } from '../components/RichText';
+import { Dialog, TextField } from '../components/m3';
+
+/**
+ * Trip Info (v0.23): everything about the river and route, typed in by the crew.
+ * It replaced River Details, which pulled its text from splitrockoutdoors.ca.
+ * Saved text reads as a laid-out page; each card has a pencil that opens its fields.
+ */
+
+export type TripInfo = Record<string, string>;
+
+type InfoField = { key: string; label: string; multiline?: boolean; hint?: string; type?: string; short?: boolean };
+type InfoSection = { id: string; title: string; icon: string; blurb: string; fields: InfoField[]; wide?: boolean };
+
+export const INFO_SECTIONS: InfoSection[] = [
+  {
+    id: 'about', title: 'About the trip', icon: '🏞️', wide: true,
+    blurb: 'What the trip is, in a few lines.',
+    fields: [
+      { key: 'river', label: 'River or area', short: true },
+      { key: 'region', label: 'Region or park', short: true },
+      { key: 'difficulty', label: 'Difficulty', hint: 'For example: Class II–III with optional Class IV', short: true },
+      { key: 'distance', label: 'Distance (km)', short: true, type: 'text' },
+      { key: 'summary', label: 'Description', multiline: true, hint: 'What makes this trip special. Start a line with "-" for a bulleted list.' },
+    ],
+  },
+  {
+    id: 'access', title: 'Getting there', icon: '🚗',
+    blurb: 'Put-in, take-out, shuttle and parking.',
+    fields: [
+      { key: 'putIn', label: 'Put-in' },
+      { key: 'takeOut', label: 'Take-out' },
+      { key: 'shuttle', label: 'Shuttle plan', multiline: true },
+      { key: 'parking', label: 'Parking', multiline: true },
+      { key: 'directions', label: 'Directions and drive time', multiline: true },
+    ],
+  },
+  {
+    id: 'water', title: 'Water levels', icon: '🌊',
+    blurb: 'Where to check the level and what is a good level.',
+    fields: [
+      { key: 'gaugeName', label: 'Gauge name', hint: 'For example: Petawawa River near Petawawa' },
+      { key: 'gaugeId', label: 'Water Office station number', hint: 'For example: 02KB001. Shows the live level on the trip home page.', short: true },
+      { key: 'gaugeUrl', label: 'Link to the gauge', type: 'url' },
+      { key: 'goodLevel', label: 'Good levels', multiline: true, hint: 'For example:\n- Under 20 m³/s: bony\n- 20–60 m³/s: good\n- Over 80 m³/s: high, experts only' },
+    ],
+  },
+  {
+    id: 'hazards', title: 'Rapids, hazards and portages', icon: '⚠️', wide: true,
+    blurb: 'What to scout, what to portage and what to watch for.',
+    fields: [
+      { key: 'hazards', label: 'Hazards', multiline: true, hint: 'One per line, starting with "-"' },
+      { key: 'rapids', label: 'Rapids worth knowing', multiline: true },
+      { key: 'portages', label: 'Portages', multiline: true },
+    ],
+  },
+  {
+    id: 'fees', title: 'Permits and fees', icon: '🎟️',
+    blurb: 'Camping permits, parking fees and how to book.',
+    fields: [
+      { key: 'permits', label: 'Permits', multiline: true },
+      { key: 'fees', label: 'Fees', multiline: true },
+      { key: 'booking', label: 'How to book', multiline: true, hint: 'Paste the booking website and any reservation numbers.' },
+    ],
+  },
+  {
+    id: 'services', title: 'Outfitters and services', icon: '🛶',
+    blurb: 'Rentals, shuttles, stores and places to eat.',
+    fields: [
+      { key: 'outfitters', label: 'Outfitters and rentals', multiline: true },
+      { key: 'shuttles', label: 'Shuttle services', multiline: true },
+      { key: 'nearby', label: 'Food, gas and groceries nearby', multiline: true },
+    ],
+  },
+  {
+    id: 'maps', title: 'Maps and guides', icon: '🗺️',
+    blurb: 'Paper maps, apps and guidebooks.',
+    fields: [
+      { key: 'maps', label: 'Maps', multiline: true },
+      { key: 'guides', label: 'Guidebooks and trip reports', multiline: true },
+      { key: 'links', label: 'Other useful links', multiline: true },
+    ],
+  },
+  {
+    id: 'emergency', title: 'Emergency services', icon: '🛟', wide: true,
+    blurb: 'Who to call and where to go if something goes wrong.',
+    fields: [
+      { key: 'hospital', label: 'Nearest hospital', multiline: true },
+      { key: 'police', label: 'Police and search and rescue', multiline: true },
+      { key: 'park', label: 'Park office or ranger', multiline: true },
+      { key: 'cell', label: 'Cell coverage', multiline: true, hint: 'Where there is signal and where there is not.' },
+      { key: 'evac', label: 'Evacuation points', multiline: true },
+    ],
+  },
+];
+
+export function useTripInfo() {
+  const { store } = useTripCtx();
+  const info = store.get<TripInfo>('info', 'main') || {};
+  const set = (p: TripInfo) => store.put('info', 'main', { ...(store.get<TripInfo>('info', 'main') || {}), ...p });
+  return { info, set };
+}
+
+export const sectionFilled = (info: TripInfo, s: InfoSection) => s.fields.some((f) => info[f.key]?.trim());
+
+export default function TripInfoPage() {
+  const { meta } = useTripCtx();
+  const { info, set } = useTripInfo();
+  const [open, setOpen] = useState<string | null>(null);
+  const cal = tripCalendar(meta);
+  const dates = calendarRange(cal);
+  const riverDays = cal.filter((d) => d.kind === 'river').length;
+  const filled = INFO_SECTIONS.filter((s) => sectionFilled(info, s)).length;
+  const editing = INFO_SECTIONS.find((s) => s.id === open);
+  return (
+    <div className="stack infopage">
+      <header className="info-hero card">
+        <div>
+          <p className="overline">Trip info</p>
+          <h2>{info.river || meta.name}</h2>
+          <p className="info-sub">
+            {[info.region, dates, riverDays ? `${riverDays} day${riverDays === 1 ? '' : 's'} on the water` : '', info.distance ? `${info.distance.replace(/\s*km$/i, '')} km` : '', info.difficulty].filter(Boolean).join(' · ') || 'Add the river, the route and the details the crew needs.'}
+          </p>
+        </div>
+        <span className="info-count" title="Sections filled in">{filled}/{INFO_SECTIONS.length}</span>
+      </header>
+
+      <div className="info-grid">
+        {INFO_SECTIONS.map((s) => {
+          const has = sectionFilled(info, s);
+          return (
+            <section key={s.id} className={'card info-card' + (s.wide ? ' wide' : '') + (has ? '' : ' empty')} id={'info-' + s.id}>
+              <div className="info-head">
+                <h3><span className="info-ic" aria-hidden="true">{s.icon}</span>{s.title}</h3>
+                {has && <button className="icon-btn edit-ic" aria-label={`Edit ${s.title}`} title="Edit" onClick={() => setOpen(s.id)}><EditIcon /></button>}
+              </div>
+              {has ? (
+                <dl className="info-dl">
+                  {s.fields.filter((f) => info[f.key]?.trim()).map((f) => (
+                    <Fragment key={f.key}>
+                      <dt>{f.label}</dt>
+                      <dd>{f.type === 'url' ? <RichText text={info[f.key]} /> : f.multiline ? <RichText text={info[f.key]} /> : <RichText text={info[f.key]} className="inline" />}</dd>
+                    </Fragment>
+                  ))}
+                </dl>
+              ) : (
+                <div className="info-empty">
+                  <p className="muted">{s.blurb}</p>
+                  <button className="tonal" onClick={() => setOpen(s.id)}>Add {s.title.toLowerCase()}</button>
+                </div>
+              )}
+              {s.id === 'emergency' && <TripEmergencyPlan />}
+              {has && <Comments thread={'info:' + s.id} label={s.title} />}
+            </section>
+          );
+        })}
+      </div>
+
+      <Dialog open={!!editing} onClose={() => setOpen(null)} title={editing?.title || ''} supporting={editing?.blurb} wide>
+        {editing && (
+          <div className="info-form">
+            {editing.fields.map((f) => (
+              <TextField key={f.key} label={f.label} value={info[f.key]} multiline={f.multiline}
+                supporting={f.hint ? <span className="prewrap">{f.hint}</span> : undefined} inputMode={f.type === 'url' ? 'url' : undefined}
+                onSave={(v) => set({ [f.key]: v })} />
+            ))}
+          </div>
+        )}
+      </Dialog>
+    </div>
+  );
+}
+
+/** The trip's own emergency plan: GPS points, satellite messenger, home contact, overdue time and crew medical alerts. */
+function TripEmergencyPlan() {
+  const { river, people } = useTripCtx();
+  const { setup, setSetup } = useItin();
+  const pi = setup.putIn && hasCoords(setup.putIn) ? setup.putIn : river.accessPoints.putIn;
+  const to = setup.takeOut && hasCoords(setup.takeOut) ? setup.takeOut : river.accessPoints.takeOut;
+  const crew = people as { id: string; name: string; epi?: string; medical?: string; medsReminder?: boolean }[];
+  return (
+    <div className="tripemergency">
+      <h4>This trip's emergency plan</h4>
+      <dl className="info-dl">
+        {hasCoords(pi) && <><dt>Put-in GPS</dt><dd><a href={placeUrl(pi)} target="_blank" rel="noreferrer">{pi.lat?.toFixed(5)}, {pi.lng?.toFixed(5)}</a></dd></>}
+        {hasCoords(to) && <><dt>Take-out GPS</dt><dd><a href={placeUrl(to)} target="_blank" rel="noreferrer">{to.lat?.toFixed(5)}, {to.lng?.toFixed(5)}</a></dd></>}
+        <dt>Satellite messenger</dt><dd className="editdd"><PersonSelect value={setup.satDevice} people={people} placeholder="Choose who carries it" onChange={(satDevice) => setSetup({ satDevice })} /></dd>
+        <dt>Home contact</dt><dd className="editdd"><Field value={setup.homeContact} placeholder="Name and phone of someone at home" onSave={(homeContact) => setSetup({ homeContact })} /></dd>
+        <dt>Call for help if no word by</dt><dd className="editdd"><Field type="datetime-local" value={setup.overdue} onSave={(overdue) => setSetup({ overdue })} /></dd>
+        {crew.filter((p) => p.epi).map((p) => <Fragment key={'e' + p.id}><dt>Epi-pen: {p.name}</dt><dd>Allergy: {p.epi}. The Epi-Pen is in the first aid gear.</dd></Fragment>)}
+        {crew.filter((p) => p.medical).map((p) => <Fragment key={'m' + p.id}><dt>Medical: {p.name}</dt><dd>{p.medical}</dd></Fragment>)}
+        {crew.some((p) => p.medsReminder) && <><dt>Daily medication</dt><dd>{crew.filter((p) => p.medsReminder).map((p) => p.name).join(', ')}</dd></>}
+      </dl>
+    </div>
+  );
+}

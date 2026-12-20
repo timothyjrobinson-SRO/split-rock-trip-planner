@@ -12,7 +12,8 @@ import { missingCore, skillSummary } from '../lib/profile';
 import { FleetReminder } from '../components/Reminders';
 import { CHANGELOG, VERSION_LABEL } from '../version';
 import { CREDIT_TEXT, Credit, More } from '../components/ui';
-import { ListItem } from '../components/m3';
+import { ListItem, Menu } from '../components/m3';
+import { safeUrl } from '../lib/safe';
 import { Avatar } from '../components/Avatar';
 
 function MyProfileCard() {
@@ -46,7 +47,7 @@ export function Invitations() {
           <li key={i.id}>
             <span><strong>{i.tripName}</strong> <small>{i.river}{i.from ? ` · from ${i.from}` : ''}</small></span>
             <span className="row">
-              <button className="primary small" onClick={() => { ps.patch('invite', i.id, { status: 'opened' }); go(`trip/${i.tripId}/deckplate`); }}>Open and join</button>
+              <button className="primary small" onClick={() => { ps.patch('invite', i.id, { status: 'opened' }); go(`trip/${i.tripId}/home`); }}>Open and join</button>
               <button className="ghost small" onClick={() => ps.patch('invite', i.id, { status: 'declined' })}>Decline</button>
             </span>
           </li>
@@ -62,7 +63,7 @@ export default function Home() {
   const openExample = () => {
     const id = uid().replace(/-/g, '').slice(0, 20);
     getStore(id).bulk(newTripRecords({ name: 'Petawawa 2026 (example)', riverId: RIVERS[0].id, routeId: RIVERS[0].routes[0].id, start: '', days: 4, sample: true }));
-    go(`trip/${id}/deckplate`);
+    go(`trip/${id}/home`);
   };
 
   return (
@@ -78,14 +79,13 @@ export default function Home() {
 
       <section className="card plancta">
         <h2>Plan a trip</h2>
-        {draftName() && <p><button className="primary" onClick={() => go('plan-trip')}>▶ Continue planning: {draftName()}</button> <span className="muted small">Not saved as a trip yet</span></p>}
+        {draftName() && <p><button className="primary" onClick={() => go('plan-trip')}>Continue planning: {draftName()}</button> <span className="muted small">Not saved as a trip yet</span></p>}
         <div className="ctagrid">
-          <button className={draftName() ? 'big' : 'primary big'} onClick={() => go('plan-trip')}>🏕️ Plan an overnight trip</button>
-          <button className="big" onClick={() => go('join')}>🤝 Join a trip{inviteCount() ? <span className="badge">{inviteCount()}</span> : null}</button>
+          <button className={draftName() ? 'big' : 'primary big'} onClick={() => go('plan-trip')}>Plan a trip</button>
+          <button className="big" onClick={() => go('join')}>Join a trip{inviteCount() ? <span className="badge">{inviteCount()}</span> : null}</button>
         </div>
         <More label="Other options">
           <div className="row">
-            <button onClick={() => go('day-trip')}>☀️ Plan a day trip</button>
             <button onClick={openExample}>Open the example trip (Petawawa)</button>
           </div>
         </More>
@@ -145,37 +145,45 @@ function classify(t: TripSummary): TripRow {
 
 function TripsTable({ trips, onForget }: { trips: TripSummary[]; onForget: (id: string) => void }) {
   const rows = trips.map(classify);
-  const col = (g: TripRow['group'], title: string) => {
-    const l = rows.filter((r) => r.group === g);
-    return (
-      <div className="tripcol">
-        <h3>{title} <span className="muted small">({l.length})</span></h3>
-        {!l.length && <p className="muted small">None yet</p>}
-        <ul className="triplist">
-          {l.map((t) => (
-            <li key={t.id}>
-              <button className="linkish" onClick={() => go(`trip/${t.id}/deckplate`)}>
-                <strong>{t.name}</strong>
-                <small>{t.river}{t.dates ? ` · ${t.dates}` : ''}</small>
-              </button>
-              <button className="ghost small" title="Remove from this list" onClick={() => onForget(t.id)}>✕</button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  };
+  const [past, setPast] = useState(false);
+  const current = rows.filter((r) => r.group !== 'taken');
+  const done = rows.filter((r) => r.group === 'taken');
+  const list = past ? done : current;
   return (
-    <section className="card">
-      <h2>Your trips</h2>
-      <div className="tripcols">
-        {col('planning', 'Trips You are Planning')}
-        {col('joined', 'Trips You have Joined')}
-        {col('taken', 'Trips You have Taken')}
+    <section className="card mytrips">
+      <div className="dc-head">
+        <h2>{past ? 'Past trips' : 'My trips'}</h2>
+        <span className="spacer" />
+        {(done.length > 0 || past) && <button className="text-btn small" onClick={() => setPast(!past)}>{past ? 'My trips' : `Past trips (${done.length})`}</button>}
       </div>
+      {!list.length && <p className="muted small">{past ? 'No past trips yet.' : 'No upcoming trips. Plan one or join one above.'}</p>}
+      <ul className="tripcards">
+        {list.map((t) => {
+          const src = t.cover ? safeUrl(t.cover) : '';
+          return (
+            <li key={t.id} className="tripcard">
+              <button className="tc-open" onClick={() => go(`trip/${t.id}/home`)}>
+                <span className={'tc-cover' + (src ? '' : ' none')}>{src ? <img src={src} alt="" loading="lazy" /> : <span aria-hidden="true">🛶</span>}</span>
+                <span className="tc-text">
+                  <strong>{t.name}</strong>
+                  <span className="small muted">{[t.river, prettyDate(t.dates)].filter(Boolean).join(' · ')}</span>
+                  {t.group === 'planning' && <span className="tag primary">You're leading</span>}
+                </span>
+              </button>
+              <Menu label={`Options for ${t.name}`} items={[{ label: 'Remove from this list', onSelect: () => onForget(t.id) }]} />
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
+
+const prettyDate = (iso?: string) => {
+  if (!iso) return '';
+  const d = new Date(iso + 'T12:00:00');
+  return isNaN(+d) ? iso : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+};
 
 function inviteCount(): number {
   const id = myProfileId();
@@ -188,7 +196,7 @@ export function JoinTrip() {
   const [join, setJoin] = useState('');
   const open = () => {
     const m = join.match(/trip\/([A-Za-z0-9-]+)/) || join.match(/^([A-Za-z0-9-]{8,})$/);
-    if (m) go(`trip/${m[1]}/deckplate`);
+    if (m) go(`trip/${m[1]}/home`);
   };
   return (
     <div className="home">

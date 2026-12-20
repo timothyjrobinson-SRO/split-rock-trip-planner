@@ -123,6 +123,13 @@ class TripStore {
       .map((r) => ({ ...(r.data as T), id: r.id, _rec: r }));
   }
 
+  /** Every live record in the trip, newest change first (for the Recent updates card). */
+  recent(limit = 200): Rec[] {
+    const out: Rec[] = [];
+    for (const bucket of Object.values(this.cache)) for (const r of Object.values(bucket)) out.push(r);
+    return out.sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, limit);
+  }
+
   get<T>(kind: string, id: string): T | undefined {
     const r = this.cache[kind]?.[id];
     return r && !r.deleted ? (r.data as T) : undefined;
@@ -346,7 +353,7 @@ export function useTrip(store: TripStore) {
 export type { TripStore };
 
 // ---------- Known trips on this device ----------
-export type TripSummary = { id: string; name: string; river: string; dates?: string };
+export type TripSummary = { id: string; name: string; river: string; dates?: string; cover?: string };
 export function knownTrips(): TripSummary[] {
   return JSON.parse(localStorage.getItem('srtp:trips') || '[]');
 }

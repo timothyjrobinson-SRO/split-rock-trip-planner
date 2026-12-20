@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { geocode, hasCoords, placeUrl, type Place } from '../lib/places';
 import type { YN } from '../lib/itinerary';
+import { ViewOrEdit } from './ui';
 
 /** One question card. Planner questions get a badge and show who answered. */
 export function Q({ label, pq, by, hint, children }: { label: string; pq?: boolean; by?: string; hint?: string; children: React.ReactNode }) {
@@ -107,21 +108,39 @@ export const formatPhone = (v: string) => {
   return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : v.trim();
 };
 
+/** How a saved value reads when it isn't being edited. */
+function showValue(v: string, type: string) {
+  if (!v) return v;
+  if (type === 'date') { const d = new Date(v + 'T12:00:00'); return isNaN(+d) ? v : d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); }
+  if (type === 'datetime-local') { const d = new Date(v); return isNaN(+d) ? v : d.toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  if (type === 'time') { const [h, m] = v.split(':').map(Number); if (isNaN(h)) return v; const d = new Date(); d.setHours(h, m || 0); return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+  return v;
+}
+
+/**
+ * A saved answer reads as text with a pencil; tap to edit. Empty answers show the input.
+ * Saves when the field is left.
+ */
 export function Field({ value, onSave, placeholder, type = 'text', className, validate }: { value?: string | number; onSave: (v: string) => void; placeholder?: string; type?: string; className?: string; validate?: (v: string) => string | null }) {
   const [v, setV] = useState(value == null ? '' : String(value));
   const [err, setErr] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   useEffect(() => setV(value == null ? '' : String(value)), [value]);
+  const saved = value == null ? '' : String(value);
   const input = (
-    <input className={className + (err ? ' invalid' : '')} type={type} value={v} placeholder={placeholder} aria-invalid={!!err}
+    <input className={className + (err ? ' invalid' : '')} type={type} value={v} placeholder={placeholder} aria-invalid={!!err} autoFocus={editing}
       onChange={(e) => { setV(e.target.value); if (err && validate && !validate(e.target.value)) setErr(null); }}
+      onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
       onBlur={() => {
         const e = validate?.(v) || null;
         setErr(e);
-        if (!e && v !== String(value ?? '')) onSave(type === 'tel' ? formatPhone(v) : v);
+        if (e) return;
+        setEditing(false);
+        if (v !== saved) onSave(type === 'tel' ? formatPhone(v) : v);
       }} />
   );
-  if (!validate) return input;
-  return <span className="fieldwrap">{input}{err && <span className="warn small fielderr">{err}</span>}</span>;
+  const field = !validate ? input : <span className="fieldwrap">{input}{err && <span className="warn small fielderr">{err}</span>}</span>;
+  return <ViewOrEdit empty={!saved || !!err} editing={editing} setEditing={setEditing} label={placeholder} display={showValue(saved, type)}>{field}</ViewOrEdit>;
 }
 
 /** Share a place or route to the phone's navigation app (or copy the link on a computer). */

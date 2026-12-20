@@ -17,6 +17,8 @@ export type Meta = {
   children?: 'yes' | 'no' | '';
   dogs?: 'yes' | 'no' | '';
   draft?: boolean;
+  /** The trip photo (v0.23), shown on the trip home page and the landing page. */
+  cover?: string;
   tents?: "shared" | "individual";
 };
 export type Person = { id: string; name: string; phone?: string; role?: string };

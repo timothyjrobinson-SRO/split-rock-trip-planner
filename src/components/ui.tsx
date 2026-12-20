@@ -5,8 +5,30 @@ import type { InfoItem } from '../data/rivers';
 import { safeUrl } from '../lib/safe';
 
 /** Text input that saves on blur, so typing doesn't spam the shared database. */
+/** The small pencil shown next to saved content. */
+export function EditIcon() {
+  return <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" /></svg>;
+}
+
+/**
+ * Saved content reads as text with a small edit pencil; the input appears only after someone
+ * chooses to edit. Empty values show the input straight away, ready to fill in.
+ */
+export function ViewOrEdit({ display, empty, editing, setEditing, children, label }: {
+  display: ReactNode; empty: boolean; editing: boolean; setEditing: (v: boolean) => void; children: ReactNode; label?: string;
+}) {
+  if (editing || empty) return <>{children}</>;
+  return (
+    <span className="viewval">
+      <span className="vv-text" onClick={() => setEditing(true)}>{display}</span>
+      <button type="button" className="edit-ic" aria-label={label ? `Edit ${label}` : 'Edit'} title="Edit" onClick={() => setEditing(true)}><EditIcon /></button>
+    </span>
+  );
+}
+
 export function Editable({ value, onSave, multiline, placeholder, className }: { value: string; onSave: (v: string) => void; multiline?: boolean; placeholder?: string; className?: string }) {
   const [v, setV] = useState(value);
+  const [editing, setEditing] = useState(false);
   const focused = useRef(false);
   useEffect(() => {
     if (!focused.current) setV(value);
@@ -15,14 +37,21 @@ export function Editable({ value, onSave, multiline, placeholder, className }: {
     value: v,
     placeholder,
     className,
+    autoFocus: editing,
     onFocus: () => (focused.current = true),
     onChange: (e: any) => setV(e.target.value),
     onBlur: () => {
       focused.current = false;
+      setEditing(false);
       if (v !== value) onSave(v);
     },
   };
-  return multiline ? <textarea rows={Math.max(3, v.split('\n').length + 1)} {...props} /> : <input {...props} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />;
+  return (
+    <ViewOrEdit empty={!value} editing={editing} setEditing={setEditing} label={placeholder}
+      display={multiline ? <span className="prewrap">{value}</span> : value}>
+      {multiline ? <textarea rows={Math.max(3, v.split('\n').length + 1)} {...props} /> : <input {...props} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />}
+    </ViewOrEdit>
+  );
 }
 
 export function InfoList({ items }: { items: InfoItem[] }) {

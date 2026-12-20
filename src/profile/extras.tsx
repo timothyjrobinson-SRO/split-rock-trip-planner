@@ -34,7 +34,7 @@ export function TripHistory({ p, editable, set }: { id: string; p: Profile; edit
       <ul className="info">
         {trips.map((x, i) => (
           <li key={(x.tripId || x.name) + i}>
-            {x.tripId ? <button className="linkish" onClick={() => go(`trip/${x.tripId}/deckplate`)}><strong>{x.name}</strong></button> : <strong>{x.name}</strong>}
+            {x.tripId ? <button className="linkish" onClick={() => go(`trip/${x.tripId}/home`)}><strong>{x.name}</strong></button> : <strong>{x.name}</strong>}
             <span className="muted"> {[x.river, x.dates].filter(Boolean).join(' · ')}</span>
             {editable && !x.tripId && <button className="ghost small" onClick={() => set({ trips: (p.trips || []).filter((y) => y !== x) })}>{'✕'}</button>}
           </li>

@@ -5,6 +5,18 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.23.0',
+    date: '2026-12-20',
+    notes: [
+      'Each trip opens on a new Home page: the trip photo, a countdown, planning progress (meals, group gear, pre-trip tasks, tents and trip info), announcements, a running to-do list, recent updates, weather, fire danger, water level and an at-a-glance list. Every card links to its page.',
+      'Announcements: trip leaders post news for the crew, with pictures. Pick pictures, drop them in, or paste them straight into the box. Leaders can pin, edit and delete posts, and everyone can comment.',
+      'Trip photo: leaders add a photo to the trip. It shows on the trip Home page and on My trips.',
+      'River Details is now Trip Info: the crew fills it in by hand (about the trip, getting there, water levels, hazards, permits, services, maps and emergency services). It reads as a laid-out page with a pencil on each card to edit it.',
+      'Saved answers now read as text with a small pencil to edit them, instead of sitting in open boxes.',
+      'My trips is one list of trip cards, with a smaller link to Past trips. Day trips are gone, the start buttons and the main tabs have no icons, and the loading screen shows the logo, "SRO Planner" and the waves.',
+    ],
+  },
+  {
     version: '0.22.0',
     date: '2026-12-19',
     notes: [

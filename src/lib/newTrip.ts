@@ -102,7 +102,7 @@ export type PlanAnswers = {
 
 export type Invite = { personId: string; name: string; email?: string; profileId?: string; status: 'pending' | 'joined'; created: string; joinedAt?: string };
 
-export const tripLink = (tripId: string) => `${location.origin}${location.pathname}#/trip/${tripId}/deckplate`;
+export const tripLink = (tripId: string) => `${location.origin}${location.pathname}#/trip/${tripId}/home`;
 
 export function defaultTripName(a: PlanAnswers) {
   const river = riverById(a.riverId || 'petawawa').name.replace(/ River$/, '');
