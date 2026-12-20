@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { COOKING_MANUAL_URL, RECIPES, type Ingredient, type Recipe } from '../data/recipes';
 import { Editable, PersonSelect, dayLabel } from '../components/ui';
-import { Dialog } from '../components/m3';
+import { Dialog, TextField } from '../components/m3';
 import { getStore, useTrip } from '../lib/store';
 import { useTripCtx, type Meta } from '../lib/trip';
 import { DEFAULT_PANTRY } from '../data/template';
@@ -65,7 +65,7 @@ function MenuSurvey({ crewCount }: { crewCount: number }) {
 }
 
 /** skip: 'road' = eating on the road that day (start and end days); 'none' = meal not needed. */
-type Meal = { day: number; slot: string; recipeId?: string | null; title?: string; cooks: string[]; notes?: string; skip?: 'road' | 'none'; /** who plans, preps and buys it (v0.17, note 113) */ planner?: string };
+type Meal = { day: number; slot: string; recipeId?: string | null; title?: string; cooks: string[]; notes?: string; skip?: 'road' | 'none'; /** who plans, preps and buys it (v0.17, note 113) */ planner?: string; /** groceries typed in by hand, one per line (v0.24) */ groceries?: string };
 /** Snacks for one day, and the trip-wide General Pantry and Libations lists. */
 type Snack = { day: number; name: string; by?: string };
 type PantryItem = { list: string; name: string; qty?: string; by?: string; order?: number };
@@ -82,23 +82,53 @@ export function useRecipes(): Recipe[] {
 const fmtQty = (n: number) => (Number.isInteger(n) ? String(n) : n < 10 ? n.toFixed(1).replace(/\.0$/, '') : String(Math.round(n)));
 const keyOf = (i: Ingredient) => `${i.name.toLowerCase().trim()}|${i.unit.toLowerCase().trim()}`;
 
-export function buildShopping(meals: Meal[], recipes: Recipe[], servings: number, perDay?: (day: number) => number) {
-  const map = new Map<string, { key: string; name: string; unit: string; qty: number; type: Ingredient['type']; uses: string[]; notes: Set<string> }>();
+export type MealUse = { day: number; slot: string; label: string; qty: number };
+export type ShopItem = { key: string; name: string; unit: string; qty: number; type: Ingredient['type']; uses: string[]; notes: Set<string>; meals: MealUse[]; manual?: boolean };
+
+const UNITS = 'kg|g|lb|lbs|oz|l|ml|cup|cups|tbsp|tsp|can|cans|pkg|pkgs|pack|packs|bag|bags|box|boxes|dozen|bunch|bunches|loaf|loaves|jar|jars|bottle|bottles|block|blocks';
+/** "2 kg potatoes", "1/2 cup oil", "Bread" → quantity, unit and item. */
+export function parseGrocery(line: string): { qty: number; unit: string; name: string } | null {
+  const t = line.replace(/^\s*[-*•]\s*/, '').trim();
+  if (!t) return null;
+  const m = t.match(new RegExp(`^(\\d+(?:[.,]\\d+)?|\\d+\\/\\d+)?\\s*(?:(${UNITS})\\b\\.?)?\\s*(?:of\\s+)?(.+)$`, 'i'));
+  if (!m) return { qty: 0, unit: '', name: t };
+  let qty = 0;
+  if (m[1]) qty = m[1].includes('/') ? Number(m[1].split('/')[0]) / Number(m[1].split('/')[1]) : Number(m[1].replace(',', '.'));
+  return { qty: qty || 0, unit: (m[2] || '').toLowerCase(), name: m[3].trim() };
+}
+
+/** The meal's name: what people typed, or the recipe's name. */
+export const mealName = (m: Partial<Meal> | undefined, recipes: Recipe[]) => m?.title?.trim() || recipes.find((x) => x.id === m?.recipeId)?.name || '';
+
+export function buildShopping(meals: Meal[], recipes: Recipe[], servings: number, perDay?: (day: number) => number, labelOf?: (m: Meal) => string) {
+  const map = new Map<string, ShopItem>();
   const gear = new Map<string, string[]>();
+  const add = (k: string, base: Omit<ShopItem, 'qty' | 'uses' | 'notes' | 'meals'>, qty: number, m: Meal, use: string, note?: string) => {
+    const cur = map.get(k) || { ...base, qty: 0, uses: [], notes: new Set<string>(), meals: [] };
+    cur.qty += qty;
+    cur.uses.push(use);
+    if (note) cur.notes.add(note);
+    const label = labelOf ? labelOf(m) : use;
+    const prev = cur.meals.find((x) => x.day === m.day && x.slot === m.slot);
+    if (prev) prev.qty += qty; else cur.meals.push({ day: m.day, slot: m.slot, label, qty });
+    map.set(k, cur);
+  };
   for (const m of meals) {
     if (m.skip) continue;
     const r = recipes.find((x) => x.id === m.recipeId);
-    if (!r) continue;
-    const scale = (perDay ? perDay(m.day) : servings) / r.serves;
-    for (const i of r.ingredients) {
-      const k = keyOf(i);
-      const cur = map.get(k) || { key: k, name: i.name, unit: i.unit, qty: 0, type: i.type, uses: [], notes: new Set<string>() };
-      cur.qty += i.qty * scale;
-      cur.uses.push(r.name);
-      if (i.note) cur.notes.add(i.note);
-      map.set(k, cur);
+    const name = mealName(m, recipes);
+    if (r) {
+      const scale = (perDay ? perDay(m.day) : servings) / r.serves;
+      for (const i of r.ingredients) add(keyOf(i), { key: keyOf(i), name: i.name, unit: i.unit, type: i.type }, i.qty * scale, m, r.name, i.note);
+      for (const g of r.gear) gear.set(g, [...(gear.get(g) || []), r.name]);
     }
-    for (const g of r.gear) gear.set(g, [...(gear.get(g) || []), r.name]);
+    // Groceries typed in by hand for this meal (quantities are for the whole group).
+    for (const line of (m.groceries || '').split('\n')) {
+      const g = parseGrocery(line);
+      if (!g) continue;
+      const k = `${g.name.toLowerCase()}|${g.unit}`;
+      add(k, { key: k, name: g.name, unit: g.unit, type: 'grocery', manual: true }, g.qty, m, name || slotLabel(m.slot));
+    }
   }
   return { items: [...map.values()].sort((a, b) => a.name.localeCompare(b.name)), gear };
 }
@@ -129,7 +159,9 @@ export default function Menu() {
   ];
   const dogs = store.list<{ name: string; owner?: string }>('dog');
   const [open, setOpen] = useState<string | null>(null);
-  const shop = useMemo(() => buildShopping(meals, recipes, servings, perDay), [meals, recipes, servings, atCamp.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dayName = (day: number) => rows.find((r) => r.day === day)?.label || dayLabel(meta.startDate, day);
+  const labelOf = (m: Meal) => `${dayName(m.day)} ${slotLabel(m.slot).toLowerCase()}${mealName(m, recipes) ? `: ${mealName(m, recipes)}` : ''}`;
+  const shop = useMemo(() => buildShopping(meals, recipes, servings, perDay, labelOf), [meals, recipes, servings, atCamp.key, meta.startDate]); // eslint-disable-line react-hooks/exhaustive-deps
   const setMeal = (day: number, slot: string, p: Partial<Meal>) => {
     const id = `${day}-${slot}`;
     const cur = store.get<Meal>('meal', id) || { day, slot, cooks: [] };
@@ -178,17 +210,9 @@ export default function Menu() {
                             if (road) return <td key={slot} data-label={slotLabel(slot)} className="road small">🚗 On the road <button className="linkish small" onClick={() => setMeal(day, slot, { skip: undefined, recipeId: null })}>change</button></td>;
                             return (
                               <td key={slot} data-label={slotLabel(slot)}>
-                                <select value={m?.recipeId || ''} aria-label={`${label} ${slotLabel(slot)}`} onChange={(e) => (e.target.value === '__road' ? setMeal(day, slot, { skip: 'road', recipeId: null }) : setMeal(day, slot, { recipeId: e.target.value || null }))}>
-                                  <option value="">{m?.title ? m.title : '— recipe —'}</option>
-                                  {(travelDay || day === 0 || day === meta.days - 1) && <option value="__road">🚗 On the road (no meal to plan)</option>}
-                                  <optgroup label={`${slotLabel(slot)} recipes`}>{recipes.filter((x) => x.meal.includes(slot as any)).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
-                                  <optgroup label="Other recipes">{recipes.filter((x) => !x.meal.includes(slot as any)).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
-                                </select>
-                                {survey.resp === 'one' ? <div className="muted small">{survey.person ? `${nameOf(survey.person)} plans and cooks` : 'person not picked'}</div> : (
-                                  <MealRoles title={`${label} ${slotLabel(slot).toLowerCase()}`} planner={m?.planner} cook={m?.cooks?.[0]} people={people} nameOf={nameOf}
-                                    onPlanner={(v) => setMeal(day, slot, { planner: v || undefined })} onCook={(v) => setMeal(day, slot, { cooks: v ? [v] : [] })}
-                                    onRecipe={r ? () => { setOpen(r.id); setView('recipes'); } : undefined} onSkip={() => setMeal(day, slot, { skip: 'none' })} />
-                                )}
+                                <MealCell meal={m} title={`${label} ${slotLabel(slot).toLowerCase()}`} slot={slot} recipes={recipes} oneCook={survey.resp === 'one' ? survey.person || '' : undefined}
+                                  canRoad={travelDay || day === 0 || day === meta.days - 1}
+                                  set={(p) => setMeal(day, slot, p)} openRecipe={(id) => { setOpen(id); setView('recipes'); }} />
                               </td>
                             );
                           })}
@@ -203,12 +227,13 @@ export default function Menu() {
               {dogs.map((d) => <PantryList key={d.id} list={`dog-${d.id}`} title={`🐕 ${d.name || 'Dog'} Food`} hint={`Assigned to ${nameOf(d.owner) || 'the owner'}. Food, treats and bowls for each day of the trip.`} owner={d.owner} />)}
               <PantryList list="pantry" title="🧂 General Pantry" hint="Kitchen basics shared across every meal: one list for the whole trip." />
               {cats.includes('Libations') && <PantryList list="libations" title="🍻 Libations" hint="" />}
+              <MealsByPerson dayName={dayName} recipes={recipes} />
             </>
           )}
         </>
       )}
 
-      {view === 'shop' && <Shopping shop={shop} servings={servings} />}
+      {view === 'shop' && <Shopping shop={shop} servings={servings} dayName={dayName} />}
 
       {view === 'recipes' && <RecipeDb open={open} setOpen={setOpen} servings={servings} />}
       <span hidden>{people.length}</span>
@@ -217,7 +242,7 @@ export default function Menu() {
 
 }
 
-function Shopping({ shop, servings }: { shop: ReturnType<typeof buildShopping>; servings: number }) {
+function Shopping({ shop, servings, dayName }: { shop: ReturnType<typeof buildShopping>; servings: number; dayName: (day: number) => string }) {
     const { store, meta, people, nameOf } = useTripCtx();
     const extras = store.list<Extra>('shopExtra');
     const [x, setX] = useState({ name: '', qty: '', type: 'grocery' as Extra['type'] });
@@ -233,7 +258,38 @@ function Shopping({ shop, servings }: { shop: ReturnType<typeof buildShopping>; 
       navigator.clipboard?.writeText(`${meta.name}: shopping list\n` + lines.join('\n'));
       alert('Unbought items copied to the clipboard.');
     };
-    const groups: [string, Ingredient['type']][] = [['Groceries to buy', 'grocery'], ['Staples (check the kitchen kit)', 'staple']];
+    const [sort, setSort] = useState<SortMode>(() => (localStorage.getItem('srtp:shopSort') as SortMode) || 'az');
+    const setSortMode = (m: SortMode) => { setSort(m); try { localStorage.setItem('srtp:shopSort', m); } catch { /* private mode */ } };
+    type Row = { key: string; name: string; qty: string; meals: MealUse[]; note?: string; staple?: boolean; extra?: Extra & { id: string } };
+    const qtyText = (q: number, unit: string) => (q ? `${fmtQty(q)}${unit ? ' ' + unit : ''}` : unit);
+    const itemRow = (i: ShopItem, m?: MealUse): Row => ({ key: i.key, name: i.name, qty: qtyText(m ? m.qty : i.qty, i.unit), meals: i.meals, note: i.notes.size ? [...i.notes].join('; ') : undefined, staple: i.type === 'staple' });
+    const extraRow = (e: Extra & { id: string }): Row => ({ key: 'x:' + e.id, name: e.name, qty: e.qty, meals: [], extra: e, staple: e.type === 'staple' });
+    const order = (m: MealUse) => m.day * 10 + MEAL_ORDER.indexOf(m.slot);
+    const groups: { title: string; rows: Row[] }[] = [];
+    if (sort === 'az') {
+      groups.push({ title: 'Groceries to buy', rows: [...shop.items.filter((i) => i.type === 'grocery').map((i) => itemRow(i)), ...extras.filter((e) => e.type === 'grocery').map(extraRow)].sort((a, b) => a.name.localeCompare(b.name)) });
+      groups.push({ title: 'Staples (check the kitchen kit)', rows: [...shop.items.filter((i) => i.type === 'staple').map((i) => itemRow(i)), ...extras.filter((e) => e.type === 'staple').map(extraRow)].sort((a, b) => a.name.localeCompare(b.name)) });
+    } else if (sort === 'meal') {
+      const byMeal = new Map<string, { o: number; title: string; rows: Row[] }>();
+      for (const i of shop.items) for (const m of i.meals) {
+        const k = `${m.day}-${m.slot}`;
+        const g = byMeal.get(k) || { o: order(m), title: m.label, rows: [] };
+        g.rows.push(itemRow(i, m));
+        byMeal.set(k, g);
+      }
+      groups.push(...[...byMeal.values()].sort((a, b) => a.o - b.o).map((g) => ({ title: g.title, rows: g.rows.sort((a, b) => a.name.localeCompare(b.name)) })));
+      if (extras.length) groups.push({ title: 'Added by hand', rows: extras.map(extraRow) });
+    } else if (sort === 'day') {
+      const byDay = new Map<number, Row[]>();
+      for (const i of shop.items) { const first = [...i.meals].sort((a, b) => order(a) - order(b))[0]; const d = first ? first.day : 999; byDay.set(d, [...(byDay.get(d) || []), itemRow(i)]); }
+      groups.push(...[...byDay.entries()].sort((a, b) => a[0] - b[0]).map(([d, rows]) => ({ title: d === 999 ? 'Other' : `First needed: ${dayName(d)}`, rows: rows.sort((a, b) => a.name.localeCompare(b.name)) })));
+      if (extras.length) groups.push({ title: 'Added by hand', rows: extras.map(extraRow) });
+    } else {
+      const all = [...shop.items.map((i) => itemRow(i)), ...extras.map(extraRow)];
+      const who = (r: Row) => (r.extra ? r.extra.assignee : st(r.key).assignee) || '';
+      const ids = [...new Set(all.map(who))].sort((a, b) => (a ? nameOf(a) : '~').localeCompare(b ? nameOf(b) : '~'));
+      groups.push(...ids.map((id) => ({ title: id ? nameOf(id) : 'No buyer yet', rows: all.filter((r) => who(r) === id).sort((a, b) => a.name.localeCompare(b.name)) })));
+    }
     return (
       <>
         <section className="card">
@@ -242,33 +298,38 @@ function Shopping({ shop, servings }: { shop: ReturnType<typeof buildShopping>; 
             <button className="small" onClick={copyList}>Copy unbought</button>
           </div>
           <p className="muted">Built from the menu for {servings} people. {bought}/{total} bought {'·'} {packed}/{total} packed.</p>
-          {groups.map(([label, type]) => (
-            <div key={type}>
-              <h3>{label}</h3>
+          <div className="shop-sort" role="group" aria-label="Sort the shopping list">
+            <span className="small muted">Sort by</span>
+            <div className="chips">
+              {SORTS.map(([m, l]) => <button key={m} className={'chip' + (sort === m ? ' on' : '')} aria-pressed={sort === m} onClick={() => setSortMode(m)}>{l}</button>)}
+            </div>
+          </div>
+          {groups.filter((g) => g.rows.length).map((g) => (
+            <div key={g.title} className="shop-group">
+              <h3>{g.title}</h3>
               <table className="tbl shop">
                 <thead><tr><th>Item</th><th>Qty</th><th>Buyer</th><th title="Purchased">Bought</th><th title="Packed">Packed</th></tr></thead>
                 <tbody>
-                  {shop.items.filter((i) => i.type === type).map((i) => {
-                    const s = st(i.key);
+                  {g.rows.map((r) => {
+                    const e = r.extra;
+                    const state = e ? { assignee: e.assignee, purchased: e.purchased, packed: e.packed } : st(r.key);
+                    const patch = (p: ShopState) => (e ? store.patch('shopExtra', e.id, p) : setSt(r.key, p));
+                    const forMeals = sort === 'meal' ? r.meals.filter((m) => m.label !== g.title).map((m) => m.label).join('; ') : r.meals.map((m) => m.label).join('; ');
                     return (
-                      <tr key={i.key} className={s.packed ? 'done' : ''}>
-                        <td>{i.name}<div className="muted small">{[...new Set(i.uses)].join(', ')}{i.notes.size ? ` · ${[...i.notes].join('; ')}` : ''}</div></td>
-                        <td>{fmtQty(i.qty)} {i.unit}</td>
-                        <td><PersonSelect value={s.assignee} people={people} placeholder="—" onChange={(v) => setSt(i.key, { assignee: v })} /></td>
-                        <td><input type="checkbox" checked={!!s.purchased} onChange={(e) => setSt(i.key, { purchased: e.target.checked })} /></td>
-                        <td><input type="checkbox" checked={!!s.packed} onChange={(e) => setSt(i.key, { packed: e.target.checked })} /></td>
+                      <tr key={g.title + r.key} className={state.packed ? 'done' : ''}>
+                        <td>
+                          <span className="shop-name">{r.name}{r.staple && sort !== 'az' && <span className="tag">staple</span>}{e && <button className="ghost small" aria-label={`Remove ${r.name}`} onClick={() => store.remove('shopExtra', e.id)}>{'✕'}</button>}</span>
+                          {forMeals && <div className="muted small shop-for">{sort === 'meal' ? 'Also for' : 'For'}: {forMeals}</div>}
+                          {e && <div className="muted small">Added by hand</div>}
+                          {r.note && <div className="muted small">{r.note}</div>}
+                        </td>
+                        <td>{r.qty}</td>
+                        <td><PersonSelect value={state.assignee} people={people} placeholder="—" onChange={(v) => patch({ assignee: v })} /></td>
+                        <td><input type="checkbox" aria-label={`Bought ${r.name}`} checked={!!state.purchased} onChange={(ev) => patch({ purchased: ev.target.checked })} /></td>
+                        <td><input type="checkbox" aria-label={`Packed ${r.name}`} checked={!!state.packed} onChange={(ev) => patch({ packed: ev.target.checked })} /></td>
                       </tr>
                     );
                   })}
-                  {extras.filter((e) => e.type === type).map((e) => (
-                    <tr key={e.id} className={e.packed ? 'done' : ''}>
-                      <td>{e.name} <button className="ghost small" onClick={() => store.remove('shopExtra', e.id)}>{'✕'}</button><div className="muted small">added by hand</div></td>
-                      <td>{e.qty}</td>
-                      <td><PersonSelect value={e.assignee} people={people} placeholder="—" onChange={(v) => store.patch('shopExtra', e.id, { assignee: v })} /></td>
-                      <td><input type="checkbox" checked={!!e.purchased} onChange={(ev) => store.patch('shopExtra', e.id, { purchased: ev.target.checked })} /></td>
-                      <td><input type="checkbox" checked={!!e.packed} onChange={(ev) => store.patch('shopExtra', e.id, { packed: ev.target.checked })} /></td>
-                    </tr>
-                  ))}
                 </tbody>
               </table>
             </div>
@@ -533,6 +594,113 @@ export function useAtCamp() {
  * Who plans and who cooks a meal: one quiet line under the recipe ("Cook: Cale · Planner: not set")
  * that opens a dialog with the choices, the recipe, and "not needed".
  */
+/** One meal on the menu: what people typed (or a recipe), and who plans and cooks it. Tap to edit. */
+function MealCell({ meal, title, slot, recipes, oneCook, canRoad, set, openRecipe }: {
+  meal?: Meal; title: string; slot: string; recipes: Recipe[]; oneCook?: string; canRoad: boolean;
+  set: (p: Partial<Meal>) => void; openRecipe: (id: string) => void;
+}) {
+  const { people, nameOf } = useTripCtx();
+  const [open, setOpen] = useState(false);
+  const [pick, setPick] = useState(false);
+  const r = recipes.find((x) => x.id === meal?.recipeId);
+  const name = mealName(meal, recipes);
+  const cook = oneCook ?? meal?.cooks?.[0];
+  const planner = oneCook ?? meal?.planner;
+  const groceries = (meal?.groceries || '').split('\n').filter((l) => l.trim()).length;
+  return (
+    <>
+      <button type="button" className={'mealcell' + (name ? '' : ' empty')} onClick={() => setOpen(true)} aria-label={`${title}: ${name || 'add a meal'}`}>
+        {name ? <strong className="mc-name">{name}</strong> : <span className="mc-add">+ Add meal</span>}
+        {(name || cook || planner) && (
+          <span className="mc-roles small muted">
+            {cook ? `Cook: ${nameOf(cook).split(' ')[0]}` : 'No cook yet'}{planner && planner !== cook ? ` · Plans: ${nameOf(planner).split(' ')[0]}` : ''}
+          </span>
+        )}
+        {(groceries > 0 || r) && <span className="mc-roles small muted">{r ? 'From the recipe database' : `${groceries} grocer${groceries === 1 ? 'y' : 'ies'}`}</span>}
+      </button>
+      <Dialog open={open} onClose={() => { setOpen(false); setPick(false); }} title={title} wide
+        supporting="Type the meal in, or pick one from the recipe database. The planner plans, preps and buys the food; the cook makes it on the trip.">
+        <div className="mealform">
+          <TextField label="Meal" value={meal?.title || (r ? '' : '')} placeholder={r ? r.name : undefined} onSave={(v) => set({ title: v.trim() || undefined })} supporting={r ? `Leave blank to use the recipe name: ${r.name}` : 'For example: Chili with cornbread'} />
+          <TextField label="Groceries to buy" multiline value={meal?.groceries} onSave={(v) => set({ groceries: v.trim() || undefined })}
+            supporting={<span className="prewrap">{'One item per line, with the amount for the whole group. For example:\n2 kg ground beef\n3 cans beans\nCornbread mix'}</span>} />
+          <TextField label="Notes and how to make it" multiline value={meal?.notes} onSave={(v) => set({ notes: v.trim() || undefined })} />
+          {oneCook === undefined ? (
+            <div className="grid2">
+              <label className="field"><span className="field-label">Cook</span><PersonSelect value={meal?.cooks?.[0]} people={people} placeholder="Choose" onChange={(v) => set({ cooks: v ? [v] : [] })} /></label>
+              <label className="field"><span className="field-label">Planner</span><PersonSelect value={meal?.planner} people={people} placeholder="Choose" onChange={(v) => set({ planner: v || undefined })} /></label>
+            </div>
+          ) : <p className="small muted">{oneCook ? `${nameOf(oneCook)} plans and cooks every meal.` : 'One person is doing the food (not picked yet).'}</p>}
+
+          <div className="recipe-pick">
+            {r ? (
+              <div className="row wrap">
+                <span>Recipe: <strong>{r.name}</strong></span>
+                <button type="button" className="text-btn" onClick={() => { setOpen(false); openRecipe(r.id); }}>Open the recipe</button>
+                <button type="button" className="text-btn" onClick={() => set({ recipeId: null })}>Remove the recipe</button>
+              </div>
+            ) : pick ? (
+              <label className="field"><span className="field-label">Recipe from the database</span>
+                <select value="" onChange={(e) => { if (e.target.value) { set({ recipeId: e.target.value }); setPick(false); } }} autoFocus>
+                  <option value="">Choose a recipe</option>
+                  <optgroup label={`${slotLabel(slot)} recipes`}>{recipes.filter((x) => x.meal.includes(slot as any)).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
+                  <optgroup label="Other recipes">{recipes.filter((x) => !x.meal.includes(slot as any)).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</optgroup>
+                </select>
+              </label>
+            ) : (
+              <button type="button" className="outlined" onClick={() => setPick(true)}>Choose from the recipe database</button>
+            )}
+          </div>
+          <div className="row wrap">
+            {canRoad && <button type="button" className="text-btn" onClick={() => { set({ skip: 'road', recipeId: null }); setOpen(false); }}>We'll eat on the road</button>}
+            <button type="button" className="text-btn danger" onClick={() => { set({ skip: 'none' }); setOpen(false); }}>This meal isn't needed</button>
+          </div>
+        </div>
+      </Dialog>
+    </>
+  );
+}
+
+/** Meal plan by person: every meal each paddler plans or cooks, plus snacks and pantry items they bring. */
+function MealsByPerson({ dayName, recipes }: { dayName: (day: number) => string; recipes: Recipe[] }) {
+  const { store, people, nameOf } = useTripCtx();
+  const meals = store.list<Meal>('meal').filter((m) => !m.skip).sort((a, b) => a.day - b.day || MEAL_ORDER.indexOf(a.slot) - MEAL_ORDER.indexOf(b.slot));
+  const snacks = store.list<Snack>('snack');
+  const pantry = store.list<PantryItem>('pantry');
+  const one = useMenuSurvey();
+  return (
+    <section className="card bypers">
+      <h2>Meal plan by person</h2>
+      <p className="muted small">Who plans, buys and cooks each meal, and what else they bring.</p>
+      <div className="bypers-grid">
+        {people.map((p) => {
+          const mine = meals.filter((m) => (one.resp === 'one' ? one.person === p.id : m.planner === p.id || m.cooks?.includes(p.id)));
+          const sn = snacks.filter((x) => x.by === p.id);
+          const pa = pantry.filter((x) => x.by === p.id);
+          return (
+            <div key={p.id} className="bp-person">
+              <h3>{nameOf(p.id)}</h3>
+              {!mine.length && !sn.length && !pa.length ? <p className="muted small">Nothing assigned yet.</p> : (
+                <ul>
+                  {mine.map((m) => {
+                    const roles = one.resp === 'one' ? 'plans and cooks' : [m.planner === p.id && 'plans', m.cooks?.includes(p.id) && 'cooks'].filter(Boolean).join(' and ');
+                    return <li key={m.id}><span className="bp-when">{dayName(m.day)} · {slotLabel(m.slot)}</span><span>{mealName(m, recipes) || <em className="muted">meal not chosen yet</em>}</span><span className="tag">{roles}</span></li>;
+                  })}
+                  {sn.map((x) => <li key={x.id}><span className="bp-when">{dayName(x.day)} · Snacks</span><span>{x.name}</span></li>)}
+                  {pa.map((x) => <li key={x.id}><span className="bp-when">{x.list === 'libations' ? 'Libations' : x.list.startsWith('dog-') ? 'Dog food' : 'Pantry'}</span><span>{x.qty ? `${x.qty} ` : ''}{x.name}</span></li>)}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+const MEAL_ORDER = ['Breakfast', 'Lunch', 'Supper', 'Dessert', 'Snacks', 'Libations'];
+type SortMode = 'az' | 'meal' | 'day' | 'buyer';
+const SORTS: [SortMode, string][] = [['az', 'Item A–Z'], ['meal', 'Meal'], ['day', 'Day needed'], ['buyer', 'Buyer']];
+
 function MealRoles({ title, planner, cook, people, nameOf, onPlanner, onCook, onRecipe, onSkip }: {
   title: string; planner?: string; cook?: string; people: { id: string; name: string }[]; nameOf: (id: string) => string;
   onPlanner: (v: string) => void; onCook: (v: string) => void; onRecipe?: () => void; onSkip: () => void;

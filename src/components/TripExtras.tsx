@@ -12,7 +12,7 @@ import { ReservationForm, fmtRange } from '../pages/PlanTrip';
 import { safeUrl } from '../lib/safe';
 
 const when = (t?: string) => (t ? new Date(t).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
-const mapLink = (text?: string) => (text ? <a href={placeUrl({ text })} target="_blank" rel="noreferrer">🗺️ Map</a> : null);
+const mapLink = (text?: string) => (text ? <a href={placeUrl({ text })} target="_blank" rel="noreferrer">🗺 Map</a> : null);
 
 /** Dates still being voted on: the plan uses day numbers until one is confirmed. */
 export function ProposedDates() {

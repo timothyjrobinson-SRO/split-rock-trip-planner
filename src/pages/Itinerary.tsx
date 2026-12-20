@@ -142,7 +142,7 @@ function PreTrip() {
         </Q>
         {setup.accom === 'yes' && (
           <div className="indent">
-            {accoms.length ? <ul className="info small">{accoms.map((r) => <li key={r.id}>🛏️ {r.what || 'Accommodation'}{r.where ? `, ${r.where}` : ''}{r.start ? ` · ${r.start}` : ''}{r.file ? ' · 📎 confirmation' : ''}</li>)}</ul> : <p className="muted small">No accommodation reservation yet.</p>}
+            {accoms.length ? <ul className="info small">{accoms.map((r) => <li key={r.id}>🛏 {r.what || 'Accommodation'}{r.where ? `, ${r.where}` : ''}{r.start ? ` · ${r.start}` : ''}{r.file ? ' · 📎 confirmation' : ''}</li>)}</ul> : <p className="muted small">No accommodation reservation yet.</p>}
             {addAccom ? (
               <div className="resvcard">
                 <ReservationForm value={store.get('reservation', addAccom) || { id: addAccom, kind: 'Accommodation' }} people={people} onChange={(r) => store.put('reservation', addAccom, r)} />
@@ -269,7 +269,7 @@ function PlanSummary({ plan }: { plan: Plan }) {
       </div>
       {!plan.destination && <p className="muted">Answer the trip set-up questions below to build the plan.</p>}
       {self && <p className="tag selfshuttle">🔁 Self Shuttle: {(setup.shuttleDriverIds?.length || 0) + (setup.dropOffDriver ? 1 : 0) || '?'} car(s){setup.shuttleLength ? ` · ${setup.shuttleLength}` : ''}</p>}
-      {plan.warnings.map((w) => <div key={w} className="banner">⚠️ {w}</div>)}
+      {plan.warnings.map((w) => <div key={w} className="banner">⚠ {w}</div>)}
 
       <h3>🚗 Drivers and passengers</h3>
       {plan.cars.length === 0 && <p className="muted">No drivers yet.</p>}
@@ -563,7 +563,7 @@ export function PostTripPage() {
       <section className="card">
         <h2>Take Out</h2>
         <dl className="facts">
-          <dt>Where</dt><dd>{takeOutName || takeOut.text} <a href={placeUrl(takeOut)} target="_blank" rel="noreferrer">🗺️ Map</a></dd>
+          <dt>Where</dt><dd>{takeOutName || takeOut.text} <a href={placeUrl(takeOut)} target="_blank" rel="noreferrer">🗺 Map</a></dd>
           <dt>ETA off the river</dt><dd>{last.offRiverTime || <span className="muted">Set it on the last day in the Route Planner</span>}</dd>
           {last.shuttleWhere && <><dt>Shuttle pick-up</dt><dd>{last.shuttleWhere}{last.shuttleTime ? `, ${last.shuttleTime}` : ''}</dd></>}
         </dl>
@@ -625,13 +625,13 @@ export function PostTripPage() {
       </section>
 
       <section className="card">
-        <h3>🛏️ Accommodations after the trip</h3>
+        <h3>🛏 Accommodations after the trip</h3>
         <Q label="Will you need accommodations on the way home?" by={it.by('postAccom')}>
           <YesNo value={setup.postAccom} onChange={(postAccom) => setSetup({ postAccom })} />
         </Q>
         {setup.postAccom === 'yes' && (
           <div className="indent">
-            {accoms.length ? <ul className="info small">{accoms.map((r) => <li key={r.id}>🛏️ {r.what || 'Accommodation'}{r.where ? `, ${r.where}` : ''}{r.start ? ` · ${r.start}` : ''}</li>)}</ul> : <p className="muted small">No accommodation reservation yet.</p>}
+            {accoms.length ? <ul className="info small">{accoms.map((r) => <li key={r.id}>🛏 {r.what || 'Accommodation'}{r.where ? `, ${r.where}` : ''}{r.start ? ` · ${r.start}` : ''}</li>)}</ul> : <p className="muted small">No accommodation reservation yet.</p>}
             {addAccom ? (
               <div className="resvcard">
                 <ReservationForm value={store.get('reservation', addAccom) || { id: addAccom, kind: 'Accommodation' }} people={people} onChange={(r) => store.put('reservation', addAccom, r)} />

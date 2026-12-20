@@ -88,7 +88,7 @@ export function DayPlaces({ d, places, setDay, planner, reserved }: { d: Planned
         </select>
       </div>
       {d.openInfo && !d.actual && (
-        <p className="small openday">🏕️ No specific campsite: paddle as far or as little as you like. {d.openInfo.remaining.toFixed(1)} km left to the take-out over {d.openInfo.daysLeft} paddling day{d.openInfo.daysLeft === 1 ? '' : 's'} (about {d.openInfo.perDay.toFixed(1)} km a day). {planner ? '' : 'Pick where you camp below and the next days recalculate.'}</p>
+        <p className="small openday">🏕 No specific campsite: paddle as far or as little as you like. {d.openInfo.remaining.toFixed(1)} km left to the take-out over {d.openInfo.daysLeft} paddling day{d.openInfo.daysLeft === 1 ? '' : 's'} (about {d.openInfo.perDay.toFixed(1)} km a day). {planner ? '' : 'Pick where you camp below and the next days recalculate.'}</p>
       )}
       {!d.last && !planner && (
         <label className="row wrap small actualcamp">
@@ -250,7 +250,7 @@ export function RouteDays({ onRiver }: { onRiver?: boolean }) {
                   ) : (
                     <div className="row wrap small dayextra">
                       <label>Shuttle Meeting Location <input value={d.shuttleWhere || ''} placeholder="Address or place name" onChange={(e) => setShuttle({ shuttleWhere: e.target.value })} /></label>
-                      {d.shuttleWhere && <a href={placeUrl({ text: d.shuttleWhere })} target="_blank" rel="noreferrer">🗺️ Map</a>}
+                      {d.shuttleWhere && <a href={placeUrl({ text: d.shuttleWhere })} target="_blank" rel="noreferrer">🗺 Map</a>}
                       <label>Meet Time <input type="time" value={d.shuttleTime || ''} onChange={(e) => setShuttle({ shuttleTime: e.target.value })} /></label>
                       <label>Shuttle length <input className="short" value={d.shuttleLength || ''} placeholder="e.g. 1 h 15 min" onChange={(e) => setDay(0, { shuttleLength: e.target.value })} /></label>
                     </div>
@@ -281,7 +281,7 @@ export function RouteDays({ onRiver }: { onRiver?: boolean }) {
                   ) : (
                     <div className="row wrap small dayextra">
                       <label>Shuttle Meeting Location <input value={d.shuttleWhere || ''} placeholder="Address or place name" onChange={(e) => setDay(d.i, { shuttleWhere: e.target.value })} /></label>
-                      {d.shuttleWhere && <a href={placeUrl({ text: d.shuttleWhere })} target="_blank" rel="noreferrer">🗺️ Map</a>}
+                      {d.shuttleWhere && <a href={placeUrl({ text: d.shuttleWhere })} target="_blank" rel="noreferrer">🗺 Map</a>}
                       <label>Meet Time <input type="time" value={d.shuttleTime || ''} onChange={(e) => setDay(d.i, { shuttleTime: e.target.value })} /></label>
                       <label>Shuttle length <input className="short" value={d.shuttleLength || ''} placeholder="e.g. 1 h 15 min" onChange={(e) => setDay(d.i, { shuttleLength: e.target.value })} /></label>
                       <label>ETA off the river <input type="time" value={d.offRiverTime || ''} onChange={(e) => setDay(d.i, { offRiverTime: e.target.value })} /></label>
@@ -305,7 +305,7 @@ export function RouteDays({ onRiver }: { onRiver?: boolean }) {
       {prompt && (
         <div className="modal-back" role="dialog" aria-modal="true">
           <div className="modal card">
-            <h3>⚠️ Check your itinerary</h3>
+            <h3>⚠ Check your itinerary</h3>
             <p><strong>{ROUTE_CHANGE_PROMPT}</strong></p>
             <p className="small">{prompt.summary}</p>
             <p className="muted small">Things to check: dates and the shuttle pick-up time, food for any extra day, the overdue time on your float plan, and campsite permits.</p>
@@ -396,7 +396,7 @@ export function RouteChangeBanner() {
   if (!c?.pending) return null;
   return (
     <div className="banner">
-      <strong>⚠️ The route changed{c.by ? ` (${nameOf(c.by)})` : ''}.</strong> {ROUTE_CHANGE_PROMPT}
+      <strong>⚠ The route changed{c.by ? ` (${nameOf(c.by)})` : ''}.</strong> {ROUTE_CHANGE_PROMPT}
       {c.summary && <div className="small">{c.summary}</div>}
       <div className="row wrap" style={{ marginTop: 6 }}>
         <button className="small primary" onClick={() => store.put('itin', 'routeChange', { ...c, pending: false, by: me, at: Date.now() })}>Confirm, these changes work</button>

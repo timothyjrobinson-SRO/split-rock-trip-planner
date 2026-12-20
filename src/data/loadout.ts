@@ -58,8 +58,8 @@ export const LAYOUTS: Record<LayoutKind, { label: string; stations: Station[]; z
 /** Things that go in a boat, with their footprint seen from above (cm along the boat × across). */
 export type ItemKind = 'barrel60' | 'barrel30' | 'pack' | 'foodpack' | 'daybag' | 'dog' | 'child' | 'water' | 'float' | 'paddle';
 export const ITEMS: Record<ItemKind, { label: string; icon: string; len: number; wid: number; shape: 'circle' | 'rect' | 'oval' | 'float' | 'line' }> = {
-  barrel60: { label: '60 L barrel', icon: '🛢️', len: 40, wid: 40, shape: 'circle' },
-  barrel30: { label: '30 L barrel', icon: '🛢️', len: 32, wid: 32, shape: 'circle' },
+  barrel60: { label: '60 L barrel', icon: '🛢', len: 40, wid: 40, shape: 'circle' },
+  barrel30: { label: '30 L barrel', icon: '🛢', len: 32, wid: 32, shape: 'circle' },
   pack: { label: 'Canoe pack or dry bag', icon: '🎒', len: 60, wid: 38, shape: 'rect' },
   foodpack: { label: 'Food pack or cooler', icon: '🧺', len: 50, wid: 45, shape: 'rect' },
   daybag: { label: 'Day bag', icon: '👜', len: 35, wid: 25, shape: 'rect' },

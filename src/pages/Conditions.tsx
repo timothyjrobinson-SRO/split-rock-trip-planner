@@ -7,10 +7,10 @@ type Reading = { time: string; level?: number; flow?: number };
 export type Day = { date: string; max: number; min: number; rain: number; pop: number; wind: number; code: number; sunrise?: string; sunset?: string; hours?: Hour[] };
 
 export const WMO: Record<number, string> = {
-  0: '☀️ Clear', 1: '🌤️ Mostly clear', 2: '⛅ Partly cloudy', 3: '☁️ Overcast', 45: '🌫️ Fog', 48: '🌫️ Fog',
-  51: '🌦️ Drizzle', 53: '🌦️ Drizzle', 55: '🌦️ Drizzle', 61: '🌧️ Rain', 63: '🌧️ Rain', 65: '🌧️ Heavy rain',
-  71: '🌨️ Snow', 73: '🌨️ Snow', 75: '🌨️ Heavy snow', 80: '🌦️ Showers', 81: '🌧️ Showers', 82: '⛈️ Heavy showers',
-  95: '⛈️ Thunderstorm', 96: '⛈️ Thunderstorm', 99: '⛈️ Thunderstorm',
+  0: '☀ Clear', 1: '🌤 Mostly clear', 2: '⛅ Partly cloudy', 3: '☁ Overcast', 45: '🌫 Fog', 48: '🌫 Fog',
+  51: '🌦 Drizzle', 53: '🌦 Drizzle', 55: '🌦 Drizzle', 61: '🌧 Rain', 63: '🌧 Rain', 65: '🌧 Heavy rain',
+  71: '🌨 Snow', 73: '🌨 Snow', 75: '🌨 Heavy snow', 80: '🌦 Showers', 81: '🌧 Showers', 82: '⛈ Heavy showers',
+  95: '⛈ Thunderstorm', 96: '⛈ Thunderstorm', 99: '⛈ Thunderstorm',
 };
 
 /** Real-time hydrometric data from Environment and Climate Change Canada (no key needed). */

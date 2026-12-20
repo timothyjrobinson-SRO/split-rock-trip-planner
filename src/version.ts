@@ -5,6 +5,19 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.24.0',
+    date: '2026-12-20',
+    notes: [
+      'My Deckplate is now My roles: one card shows your boat and paddle partner, tent mates, ride, meals, group gear, shopping, tasks and costs, each linking to its page.',
+      'Menu: type each meal in yourself (name, groceries to buy, notes, cook and planner), or choose one from the recipe database. A new Meal plan by person card lists what each paddler plans, cooks and brings.',
+      'Shopping list: each grocery shows which meals it is for, and the list sorts by item, meal, day needed or buyer.',
+      'Tap a paddler on the Crew page to see their email, phone, when they were last active on the trip, and a See profile link.',
+      'Profile page redesign: a clean header with photo, name and stats, then each section laid out as a card. Only the owner sees the edit pencils.',
+      'Trip Home: announcements come first, and the to-do card is now the Group to do list. The floating weather and fire button is gone.',
+      'Icons are black and white throughout, sub-tabs look like chips so they read as a level below the main tabs, and headers sit flat, edge to edge on phones.',
+    ],
+  },
+  {
     version: '0.23.1',
     date: '2026-12-20',
     notes: ['The trip header on Trip Home now sits on the page itself, not in a card, so it stands apart from the content below it.'],

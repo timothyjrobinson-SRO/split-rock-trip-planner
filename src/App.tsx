@@ -11,7 +11,6 @@ import Dashboard from './pages/Dashboard';
 import Deckplate from './pages/Deckplate';
 import { Reservations } from './components/TripExtras';
 import Tents from './pages/Tents';
-import { DailyInfo } from './components/DailyInfo';
 import { Review } from './components/Review';
 import Critical from './pages/Critical';
 import MapPage from './pages/MapPage';
@@ -54,28 +53,29 @@ import Notes from './pages/Notes';
 import Report from './pages/Report';
 import Roster from './pages/Roster';
 import { TopBar } from './components/TopBar';
+import { useTrackSeen } from './components/PersonCard';
 
 /** Every page of a trip. Ids stay stable so links keep working; GROUPS sets the six main tabs. */
 export const TABS = [
   { id: 'home', label: 'Home', icon: '', el: Dashboard },
-  { id: 'critical', label: 'Critical', icon: '⚠️', el: Critical },
-  { id: 'deckplate', label: 'Deckplate', icon: '🛶', el: Deckplate },
+  { id: 'critical', label: 'Critical', icon: '⚠', el: Critical },
+  { id: 'deckplate', label: 'My roles', icon: '🛶', el: Deckplate },
   { id: 'roster', label: 'Crew and Skills', icon: '👥', el: Roster },
-  { id: 'overview', label: 'Trip Info', icon: '🏞️', el: TripInfoPage },
-  { id: 'route', label: 'Route Planner', icon: '〰️', el: RoutePage },
+  { id: 'overview', label: 'Trip Info', icon: '🏞', el: TripInfoPage },
+  { id: 'route', label: 'Route Planner', icon: '〰', el: RoutePage },
   { id: 'reservations', label: 'Reservations', icon: '📋', el: Reservations },
   { id: 'boats', label: 'Boats and seats', icon: '🛶', el: Boats },
   // Trip Decisions now live on My Deckplate; the old link opens it.
   { id: 'decisions', label: 'Trip Decisions', icon: '🧭', el: Deckplate },
   { id: 'tents', label: 'Tent Arrangements', icon: '⛺', el: Tents },
-  { id: 'map', label: 'Map', icon: '🗺️', el: MapPage },
+  { id: 'map', label: 'Map', icon: '🗺', el: MapPage },
   { id: 'itinerary', label: 'Trip Itinerary', icon: '🧭', el: TripItinerary },
   { id: 'pretrip', label: 'Pre-Trip', icon: '🚗', el: PreTripPage },
   { id: 'onriver', label: 'On the River', icon: '🛶', el: OnRiverPage },
   { id: 'posttrip', label: 'Post-Trip', icon: '🏠', el: PostTripPage },
   { id: 'plan', label: 'Checklists', icon: '✅', el: Plan },
   { id: 'safety', label: 'Safety on the River', icon: '🛟', el: SafetyPage },
-  { id: 'debrief', label: 'Post-Trip Debrief', icon: '🗒️', el: DebriefPage },
+  { id: 'debrief', label: 'Post-Trip Debrief', icon: '🗒', el: DebriefPage },
   { id: 'menu', label: 'Menu', icon: '🍳', el: Menu },
   { id: 'gear', label: 'Gear', icon: '🎒', el: Gear },
   { id: 'costs', label: 'Costs', icon: '💵', el: Costs },
@@ -85,8 +85,8 @@ export const TABS = [
 
 export const GROUPS = [
   { id: 'home', label: 'Home', icon: '', pages: ['home'] },
-  { id: 'deckplate', label: 'My Deckplate', icon: '🛶', pages: ['deckplate', 'decisions'] },
-  { id: 'details', label: 'Trip Details', icon: '🏞️', pages: ['overview', 'roster', 'route', 'reservations', 'boats', 'tents', 'map'] },
+  { id: 'deckplate', label: 'My roles', icon: '🛶', pages: ['deckplate', 'decisions'] },
+  { id: 'details', label: 'Trip Details', icon: '🏞', pages: ['overview', 'roster', 'route', 'reservations', 'boats', 'tents', 'map'] },
   { id: 'itinerary', label: 'Itinerary', icon: '🧭', pages: ['pretrip', 'onriver', 'posttrip', 'itinerary'] },
   { id: 'menu', label: 'Menu', icon: '🍳', pages: ['menu'] },
   { id: 'gear', label: 'Gear', icon: '🎒', pages: ['gear'] },
@@ -148,6 +148,7 @@ function Routes() {
 
 function TripShell({ tab }: { tab: string }) {
   const ctx = useTripCtx();
+  useTrackSeen();
   // The Levels and weather tab was removed in v0.17.1; its old links open River Details.
   const T = TABS.find((t) => t.id === (tab === 'conditions' ? 'overview' : tab)) || TABS[0];
   const G = GROUPS.find((g) => g.pages.includes(T.id));
@@ -183,7 +184,6 @@ function TripShell({ tab }: { tab: string }) {
           </div>
         )}
         <Page />
-        <DailyInfo />
         <footer className="muted small foot">Split Rock Outdoors Trip Planner {VERSION_LABEL}<Credit text={CREDIT_TEXT} /></footer>
       </main>
     </div>

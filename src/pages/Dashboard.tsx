@@ -41,10 +41,10 @@ export default function Dashboard() {
   return (
     <div className="dash">
       <Hero />
+      <Announcements />
       <ProgressTiles />
       <div className="dash-grid">
         <div className="dash-main">
-          <Announcements />
           <TodoCard />
           <RecentUpdates />
         </div>
@@ -348,7 +348,7 @@ function TodoCard() {
   return (
     <section className="card dash-card">
       <div className="dc-head">
-        <h2>To do</h2>
+        <h2>Group to do list</h2>
         <span className="tag">{open.length} open</span>
         <span className="spacer" />
         <button className="text-btn" onClick={() => go(page(tripId, 'pretrip'))}>All tasks</button>
@@ -393,9 +393,9 @@ const KINDS: Record<string, { what: string; tab: string; icon: string }> = {
   payment: { what: 'recorded a payment', tab: 'costs', icon: '💵' },
   tent: { what: 'changed the tents', tab: 'tents', icon: '⛺' },
   note: { what: 'wrote a note', tab: 'notes', icon: '📝' },
-  info: { what: 'updated the trip info', tab: 'overview', icon: '🏞️' },
+  info: { what: 'updated the trip info', tab: 'overview', icon: '🏞' },
   itin: { what: 'changed the itinerary', tab: 'itinerary', icon: '🧭' },
-  riverDay: { what: 'changed the route plan', tab: 'route', icon: '〰️' },
+  riverDay: { what: 'changed the route plan', tab: 'route', icon: '〰' },
   stop: { what: 'changed the stops on the way', tab: 'pretrip', icon: '🚗' },
   travel: { what: 'updated travel plans', tab: 'pretrip', icon: '🚗' },
   person: { what: 'updated the crew', tab: 'roster', icon: '👥' },
@@ -403,7 +403,7 @@ const KINDS: Record<string, { what: string; tab: string; icon: string }> = {
   boatAns: { what: 'answered the boats question', tab: 'boats', icon: '🛶' },
   boatLoad: { what: 'changed boats and seats', tab: 'boats', icon: '🛶' },
   decision: { what: 'made a trip decision', tab: 'deckplate', icon: '🧭' },
-  poll: { what: 'voted on a trip decision', tab: 'deckplate', icon: '🗳️' },
+  poll: { what: 'voted on a trip decision', tab: 'deckplate', icon: '🗳' },
   meta: { what: 'changed the trip basics', tab: 'deckplate', icon: '🛶' },
 };
 

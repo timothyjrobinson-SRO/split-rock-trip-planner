@@ -15,7 +15,7 @@ type GS = { gearId: string; personId: string; status: Status; spare?: number; le
 
 const LABEL: Record<Status, string> = { have: '✓ Have it', borrow: 'Need to borrow', lend: 'Can lend' };
 
-const GEAR_ICONS: Record<string, string> = { 'Camp Gear': '⛺', 'Kitchen Gear': '🍳', 'Emergency Gear': '🩹', 'Packing Gear': '🛢️', 'Dog Gear': '🐕', Children: '🧒' };
+const GEAR_ICONS: Record<string, string> = { 'Camp Gear': '⛺', 'Kitchen Gear': '🍳', 'Emergency Gear': '🩹', 'Packing Gear': '🛢', 'Dog Gear': '🐕', Children: '🧒' };
 
 export default function Gear() {
   const { store, people, me, nameOf, meta } = useTripCtx();
@@ -277,7 +277,7 @@ export default function Gear() {
         <div className="stack">
           <div className="row spread nowrap gearhead">
             <h2 className="grouphead">Group gear</h2>
-            <button className={'small' + (editing ? ' primary' : '')} onClick={() => setEditing(!editing)}>{editing ? '✓ Done editing' : '✏️ Edit lists'}</button>
+            <button className={'small' + (editing ? ' primary' : '')} onClick={() => setEditing(!editing)}>{editing ? '✓ Done editing' : '✏ Edit lists'}</button>
           </div>
           <p className="lead">Tick what you're bringing. Once an item has enough ticks, it's covered.</p>
           <More label="How the numbers work"><p className="muted small">Each item takes only as many ticks as its recommended number, so once it's covered nobody else needs to bring one. Kitchen, emergency and packing numbers follow the group size ({groupSize}); camp gear is set by hand.</p></More>

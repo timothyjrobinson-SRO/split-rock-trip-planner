@@ -45,7 +45,7 @@ export function TopBar() {
         <small className={'sync ' + (online ? store.status : 'offline')}>{status}</small>
       </div>
       <NotificationBell />
-      <button type="button" className="icon-btn crit-icon" onClick={() => go(`trip/${tripId}/critical`)} aria-label="Critical info: water level, weather, fire danger, emergency" title="Critical info">⚠️</button>
+      <button type="button" className="icon-btn crit-icon" onClick={() => go(`trip/${tripId}/critical`)} aria-label="Critical info: water level, weather, fire danger, emergency" title="Critical info">⚠</button>
       <Menu
         label={mine ? `You are ${mine.name}. Change who you are` : 'Who are you on this trip?'}
         className={'icon-btn me-btn' + (mine ? '' : ' unknown')}
@@ -57,7 +57,7 @@ export function TopBar() {
       />
       <Menu label="Trip actions" items={[
         { icon: '🔗', label: 'Share the trip link', onSelect: share },
-        { icon: '⚠️', label: 'Critical info: water, weather, fire, emergency', onSelect: () => go(`trip/${tripId}/critical`) },
+        { icon: '⚠', label: 'Critical info: water, weather, fire, emergency', onSelect: () => go(`trip/${tripId}/critical`) },
         { icon: '👤', label: 'My profile', onSelect: () => go('profile') },
         { icon: '🏠', label: 'All trips', onSelect: () => go('') },
       ]} />

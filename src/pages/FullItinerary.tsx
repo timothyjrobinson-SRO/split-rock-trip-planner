@@ -150,7 +150,7 @@ export default function FullItinerary() {
           </details>
         ) : (
           <details key={s.title} className="isec" open={!s.closed}>
-            <summary><h2>{s.title}{s.lines.some((l) => l.warn) ? ' ⚠️' : ''}</h2></summary>
+            <summary><h2>{s.title}{s.lines.some((l) => l.warn) ? ' ⚠' : ''}</h2></summary>
             <Lines s={s} />
           </details>
         ))}
@@ -161,10 +161,10 @@ export default function FullItinerary() {
         <p className="muted small">Send it to the crew and to whoever's keeping an eye on the trip from home. Emergency information is in Trip Details › River Details › Safety & Emergency.</p>
         <label className="small">To (comma-separated)<input value={to} placeholder="friend@example.com, home.contact@example.com" onChange={(e) => setTo(e.target.value)} /></label>
         <div className="row wrap" style={{ marginTop: 8 }}>
-          <a className="button primary" href={mailto}>✉️ Email itinerary</a>
+          <a className="button primary" href={mailto}>✉ Email itinerary</a>
           <button onClick={async () => { await navigator.clipboard?.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800); }}>{copied ? 'Copied' : 'Copy as text'}</button>
           {'share' in navigator && <button onClick={() => navigator.share({ title: it.title, text }).catch(() => {})}>📲 Share</button>}
-          <button onClick={() => window.print()}>🖨️ Print / PDF</button>
+          <button onClick={() => window.print()}>🖨 Print / PDF</button>
         </div>
         {warnings.length > 0 && (
           <details>

@@ -1,3 +1,4 @@
+import { MyRoles } from '../components/MyRoles';
 import { MyToDo } from '../components/Tasks';
 import { WelcomePrompt } from '../components/Welcome';
 import { useState } from 'react';
@@ -43,6 +44,7 @@ export default function Deckplate() {
   return (
     <div className="stack">
       <WelcomePrompt big />
+      <MyRoles />
       <ProposedDates />
       <TripDecisions />
       <MyToDo />
@@ -211,7 +213,7 @@ function GroupDecisions({ decisions, crew }: { decisions: Decision[]; crew: Crew
               <th key={p.id} title={p.name}>
                 <Avatar name={p.name} photo={p.photo} size={30} />
                 <div className="small">{p.name.split(' ')[0]}</div>
-                {planner && p.id !== me && (p.email ? <a className="small" href={mail(p)} title={`Email ${p.name}`}>✉️ Email</a> : <span className="muted small" title="No email on file">no email</span>)}
+                {planner && p.id !== me && (p.email ? <a className="small" href={mail(p)} title={`Email ${p.name}`}>✉ Email</a> : <span className="muted small" title="No email on file">no email</span>)}
               </th>
             ))}
             <th />

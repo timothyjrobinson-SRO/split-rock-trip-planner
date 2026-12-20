@@ -25,6 +25,8 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         navigateFallback: 'index.html',
+        // The black-and-white emoji font (about 1 MB) is cached so icons stay monochrome offline.
+        globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
         runtimeCaching: [
           {
             // Map tiles: cache-first so maps work on the river after pre-downloading.

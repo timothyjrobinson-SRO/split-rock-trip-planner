@@ -20,7 +20,7 @@ const TRIP_TYPES = ['Base Camping', 'Expedition'];
 /**
  * "Plan Your Trip": questions in three sections (Trip Details, Trip Participants, Trip Logistics) that
  * set up a new overnight trip. Each answer opens the next question; the answers build the draft plan.
- * The planner can answer for everyone now; anything left open goes to Trip Decisions on My Deckplate.
+ * The planner can answer for everyone now; anything left open goes to Trip Decisions on My roles.
  */
 const onThe = (n?: string) => (!n ? '' : /^the /i.test(n) ? `in ${n}` : /river|canyon|gorge/i.test(n) ? `on the ${n}` : `at ${n}`);
 
@@ -240,7 +240,7 @@ export default function PlanTrip() {
                     {a.crew.map((r, i) => named(r) && <Family key={i} kind="dog" who={rowName(r, i)} row={r} prof={rowProfile(r)} onRow={(p) => setRow(i, p)} onAddToProfile={(x) => addToProfile(r, 'dogs', x)} />)}
                   </div>
                 )}
-                {a.dogs === 'unknown' && <p className="muted small">It goes on Trip Decisions (My Deckplate) for each paddler to answer.</p>}
+                {a.dogs === 'unknown' && <p className="muted small">It goes on Trip Decisions (My roles) for each paddler to answer.</p>}
               </Q>
             )}
             {q10 && (
@@ -304,10 +304,10 @@ export default function PlanTrip() {
                     <YesNo value={a.rentBooked} onChange={(rentBooked) => set({ rentBooked })} />
                   </Q>
                   {a.rentBooked === 'yes' && <RentalForm value={a.rental || {}} onChange={(rental) => set({ rental })} />}
-                  {a.rentBooked === 'no' && <p className="muted small">Booking the canoes goes on your Trip Decisions (My Deckplate), with rental outfitters for this river and a form for the reservation once it's booked.</p>}
+                  {a.rentBooked === 'no' && <p className="muted small">Booking the canoes goes on your Trip Decisions (My roles), with rental outfitters for this river and a form for the reservation once it's booked.</p>}
                 </div>
               )}
-              {a.rentCanoes === 'unknown' && <p className="muted small">It goes on Trip Decisions (My Deckplate): each paddler says whether they need a rental canoe.</p>}
+              {a.rentCanoes === 'unknown' && <p className="muted small">It goes on Trip Decisions (My roles): each paddler says whether they need a rental canoe.</p>}
             </Q>
             <Q label={num() + 'Do you plan to have shared tents or individual tents?'}>
               <Choice value={a.tents === 'shared' ? 'Shared tents' : a.tents === 'individual' ? 'Individual tents' : ''} options={['Shared tents', 'Individual tents']} onChange={(v) => set({ tents: v === 'Shared tents' ? 'shared' : v === 'Individual tents' ? 'individual' : undefined })} />

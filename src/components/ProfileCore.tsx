@@ -106,8 +106,16 @@ export function MyGear({ p, set }: { p: Profile; set: Set }) {
 }
 
 /** What other people see on your profile. Medical details are never shown here. */
-export function CoreProfileSummary({ p }: { p: Profile }) {
+export function CoreProfileSummary({ p, bare }: { p: Profile; bare?: boolean }) {
   const training = trainingList(p).filter((g) => g.items.length);
+  if (bare) return (
+    <dl className="ps-dl">
+      {CRAFTS.map((c) => <Fragment key={c}><dt>{c}</dt><dd>{shortSkill(skillFor(p, c))}{p.crafts?.includes(c) && p.tripExp?.[c] ? <div className="muted small">{p.tripExp[c]}</div> : null}</dd></Fragment>)}
+      {p.tandemExp?.length ? <><dt>Tandem</dt><dd>{p.tandemExp.join(', ')}</dd></> : null}
+      {p.side ? <><dt>Paddles</dt><dd>{p.side} side</dd></> : null}
+      {p.swim === 'no' && <><dt>Swimming</dt><dd className="warn">Does not swim</dd></>}
+    </dl>
+  );
   return (
     <section className="card">
       <h3>Paddling</h3>

@@ -1,3 +1,4 @@
+import { PersonButton } from '../components/PersonCard';
 import { Avatar } from '../components/Avatar';
 import { Fragment, useState } from 'react';
 import { ROLES } from '../data/profile';
@@ -149,7 +150,7 @@ export default function Roster() {
         return (
           <section className="card" key={p.id}>
             <div className="row spread">
-              <div className="row"><Avatar name={p.name} photo={(p as P & { photo?: string }).photo} size={40} /><h3><Editable value={p.name} onSave={(v) => store.patch('person', p.id, { name: v })} /></h3></div>
+              <div className="row"><PersonButton person={p as P & { photo?: string }} size={40}><span className="sr-only">Contact</span></PersonButton><h3><Editable value={p.name} onSave={(v) => store.patch('person', p.id, { name: v })} /></h3></div>
               <span className="row">
                 {p.invited && <span className="tag warn">Invited, not joined yet</span>}
                 {p.placeholder && <span className="tag">Open place</span>}
@@ -226,7 +227,7 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
     if (p.arriveDay != null && p.arriveDay > 0) out.push('🕓 Late arrival');
     if (p.leaveDay != null && p.leaveDay < (meta.days || 1) - 1) out.push('🕓 Early departure');
     const diet = [p.diet, x?.dietAllergy, x?.epiAllergy, ...(x?.diets || [])].filter(Boolean);
-    if (diet.length || x?.dietIssues === 'yes') out.push(`🍽️ ${diet.join(', ') || 'Diet or allergies'}`);
+    if (diet.length || x?.dietIssues === 'yes') out.push(`🍽 ${diet.join(', ') || 'Diet or allergies'}`);
     const b = store.get<{ bringing?: string; hasSpace?: string }>('boatAns', p.id);
     if (b?.bringing === 'no' && b.hasSpace === 'no') out.push('🛶 Needs to borrow or rent a canoe');
     return out;
@@ -243,11 +244,11 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
               const d = details(p);
               return (
                 <tr key={p.id}>
-                  <td><span className="row"><Avatar name={p.name} photo={(p as P & { photo?: string }).photo} size={34} /> <strong>{p.name}</strong>{p.id === me && <span className="tag ok">You</span>}</span></td>
+                  <td><span className="row"><PersonButton person={p as P & { photo?: string }} />{p.id === me && <span className="tag ok">You</span>}</span></td>
                   <td><span className={'rsvp ' + st}>{RS_LABEL[st]}</span></td>
                   <td className="small">{d.length ? d.map((x) => <div key={x}>{x}</div>) : <span className="muted">None</span>}</td>
                   <td className="row">
-                    {p.profileId ? <button className="small" onClick={() => go(`profile/${p.profileId}`)}>Paddler Profile</button> : <span className="muted small">No profile yet</span>}
+                    {p.profileId ? <button className="text-btn small" onClick={() => go(`profile/${p.profileId}`)}>See profile</button> : <span className="muted small">No profile yet</span>}
                     {planner && st === 'no' && <RemoveButton name={p.name} onRemove={() => removePaddler(store, p.id)} />}
                   </td>
                 </tr>

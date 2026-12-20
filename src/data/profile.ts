@@ -61,9 +61,9 @@ export const PREF_LEVELS = ['Prefer', 'Happy to', 'Rather not'];
 
 export const ROLES = [
   { id: 'planner', label: 'Planner', icon: '📋', detail: 'Permits, logistics, keeping everyone organized.' },
-  { id: 'cartographer', label: 'Cartographer', icon: '🗺️', detail: 'Maps, route finding, distances.' },
+  { id: 'cartographer', label: 'Cartographer', icon: '🗺', detail: 'Maps, route finding, distances.' },
   { id: 'chef', label: 'Chef', icon: '🍳', detail: 'Menu planning and running the kitchen.' },
-  { id: 'medic', label: 'Medic', icon: '⛑️', detail: 'First aid kit and first response.' },
+  { id: 'medic', label: 'Medic', icon: '⛑', detail: 'First aid kit and first response.' },
   { id: 'bard', label: 'Bard', icon: '🪕', detail: 'Music, stories, morale.' },
 ];
 

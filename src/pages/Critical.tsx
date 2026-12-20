@@ -152,7 +152,7 @@ function CrewMedical() {
   if (!rows.length) return null;
   return (
     <section className="card danger">
-      <h3>⛑️ Crew medical</h3>
+      <h3>⛑ Crew medical</h3>
       <ul className="info">
         {rows.map((p) => (
           <li key={p.id}>

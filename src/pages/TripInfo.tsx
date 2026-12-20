@@ -22,7 +22,7 @@ type InfoSection = { id: string; title: string; icon: string; blurb: string; fie
 
 export const INFO_SECTIONS: InfoSection[] = [
   {
-    id: 'about', title: 'About the trip', icon: '🏞️', wide: true,
+    id: 'about', title: 'About the trip', icon: '🏞', wide: true,
     blurb: 'What the trip is, in a few lines.',
     fields: [
       { key: 'river', label: 'River or area', short: true },
@@ -54,7 +54,7 @@ export const INFO_SECTIONS: InfoSection[] = [
     ],
   },
   {
-    id: 'hazards', title: 'Rapids, hazards and portages', icon: '⚠️', wide: true,
+    id: 'hazards', title: 'Rapids, hazards and portages', icon: '⚠', wide: true,
     blurb: 'What to scout, what to portage and what to watch for.',
     fields: [
       { key: 'hazards', label: 'Hazards', multiline: true, hint: 'One per line, starting with "-"' },
@@ -63,7 +63,7 @@ export const INFO_SECTIONS: InfoSection[] = [
     ],
   },
   {
-    id: 'fees', title: 'Permits and fees', icon: '🎟️',
+    id: 'fees', title: 'Permits and fees', icon: '🎟',
     blurb: 'Camping permits, parking fees and how to book.',
     fields: [
       { key: 'permits', label: 'Permits', multiline: true },
@@ -81,7 +81,7 @@ export const INFO_SECTIONS: InfoSection[] = [
     ],
   },
   {
-    id: 'maps', title: 'Maps and guides', icon: '🗺️',
+    id: 'maps', title: 'Maps and guides', icon: '🗺',
     blurb: 'Paper maps, apps and guidebooks.',
     fields: [
       { key: 'maps', label: 'Maps', multiline: true },

@@ -391,7 +391,7 @@ export const TOPICS: Topic[] = [
     Form: FamilyForm,
   },
   {
-    id: 'roles', title: 'Role on a camping trip', icon: '🏕️', group: 'trips',
+    id: 'roles', title: 'Role on a camping trip', icon: '🏕', group: 'trips',
     intro: 'Jobs you like to take on. Pick any that fit.',
     summary: (p) => (p.roles || []).map((r) => ROLES.find((x) => x.id === r)?.label || r).join(', ') || 'None picked',
     Form: RolesForm,

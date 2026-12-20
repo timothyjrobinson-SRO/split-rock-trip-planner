@@ -33,7 +33,7 @@ export default function Plan() {
       <section className="card">
         <h2>Trip checklists</h2>
         <p className="muted">
-          Every checklist shows on each paddler's own To Do (My Deckplate), and here you can see who hasn't done theirs yet. Travel, shuttle and day-by-day plans are on the Itinerary tab. Roster is on the Crew tab, meals on Menu, gear on Gear and costs on Costs. Review the{' '}
+          Every checklist shows on each paddler's own To Do (My roles), and here you can see who hasn't done theirs yet. Travel, shuttle and day-by-day plans are on the Itinerary tab. Roster is on the Crew tab, meals on Menu, gear on Gear and costs on Costs. Review the{' '}
           <a href={river.handbookUrl} target="_blank" rel="noreferrer">Whitewater Handbook</a> before the trip.
         </p>
       </section>

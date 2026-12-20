@@ -4,7 +4,7 @@
   --brand: #0a0f5c; --brand-deep: #020313; --brand2: #0b6da3; --accent: #ea2088; --accent-dark: #c81870; --sky: #c9daf8;
   --ok: #2e7d32; --warn: #b26a00; --bad: #b3261e;
   --r: 12px;
-  font-family: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--ink); background: var(--bg);
+  font-family: 'Open Sans', 'Noto Emoji', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--ink); background: var(--bg);
   -webkit-text-size-adjust: 100%;
 }
 * { box-sizing: border-box; }
@@ -263,7 +263,7 @@ input.detail { width: auto; flex: 1; }
 .indent.access { margin-top: 8px; }
 
 /* ---- Branding ---- */
-h1, h2, h3, h4, .topbar .title strong, .tabs button, button.primary, .button.primary { font-family: Lexend, 'Open Sans', system-ui, sans-serif; }
+h1, h2, h3, h4, .topbar .title strong, .tabs button, button.primary, .button.primary { font-family: Lexend, 'Open Sans', 'Noto Emoji', system-ui, sans-serif; }
 h1, h2 { color: var(--brand); }
 button.primary, .button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 button.primary:hover, .button.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
@@ -280,7 +280,7 @@ a, button.linkish { color: var(--brand2); }
 /* Launch splash */
 .splash { position: fixed; inset: 0; z-index: 5000; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #0a0f5c 0%, #020313 75%); animation: splashout .5s ease 1.3s forwards; }
 .splash img { width: min(46vw, 240px); height: auto; border-radius: 50%; animation: splashin .7s ease; box-shadow: 0 6px 30px rgba(234,32,136,.25); }
-.splash p { color: var(--sky); font-family: Lexend, system-ui, sans-serif; text-align: center; margin-top: 14px; letter-spacing: .04em; }
+.splash p { color: var(--sky); font-family: Lexend, 'Noto Emoji', system-ui, sans-serif; text-align: center; margin-top: 14px; letter-spacing: .04em; }
 @keyframes splashin { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes splashout { to { opacity: 0; visibility: hidden; } }
 .topbar button.home { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px; margin: 0; max-width: none; }
@@ -290,14 +290,14 @@ a, button.linkish { color: var(--brand2); }
 .paddlercard { max-width: 560px; border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 22px rgba(10,15,92,.18); border-left: 6px solid var(--accent); }
 .pc-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: #fff; background: linear-gradient(90deg, var(--brand), var(--brand-deep)); }
 .pc-head img { width: 40px; height: 40px; border-radius: 50%; }
-.pc-head div { display: grid; flex: 1; line-height: 1.15; font-family: Lexend, system-ui, sans-serif; }
+.pc-head div { display: grid; flex: 1; line-height: 1.15; font-family: Lexend, 'Noto Emoji', system-ui, sans-serif; }
 .pc-head div span { color: var(--sky); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
 .pc-status { font-size: .75rem; padding: 2px 8px; border-radius: 99px; background: rgba(255,255,255,.15); }
 .pc-status.ok { background: #2e7d32; } .pc-status.todo { background: var(--accent); }
 .pc-body { display: flex; gap: 14px; padding: 14px; background: repeating-linear-gradient(180deg, #fff 0 27px, #eef3fc 27px 28px); }
 .pc-photo .avatar { border: 3px solid var(--sky); }
 .pc-main { flex: 1; min-width: 0; }
-.pc-name { font-family: Lexend, system-ui, sans-serif; font-size: 1.35rem; font-weight: 700; color: var(--brand); }
+.pc-name { font-family: Lexend, 'Noto Emoji', system-ui, sans-serif; font-size: 1.35rem; font-weight: 700; color: var(--brand); }
 .pc-meta { font-size: .78rem; color: var(--muted); letter-spacing: .04em; margin-bottom: 6px; }
 .pc-fields { display: grid; grid-template-columns: max-content 1fr; gap: 3px 10px; margin: 0; font-size: .86rem; }
 .pc-fields dt { color: var(--muted); text-transform: uppercase; font-size: .7rem; letter-spacing: .08em; padding-top: .2em; }
