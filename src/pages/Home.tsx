@@ -13,7 +13,7 @@ import { FleetReminder } from '../components/Reminders';
 import { CHANGELOG, VERSION_LABEL } from '../version';
 import { CREDIT_TEXT, Credit, More } from '../components/ui';
 import { ListItem, Menu } from '../components/m3';
-import { safeUrl } from '../lib/safe';
+import { safeUrl, imgUrl, coverFor } from '../lib/safe';
 import exampleCover from '../assets/example-cover.jpg';
 import { Avatar } from '../components/Avatar';
 
@@ -196,11 +196,12 @@ function TripsTable({ trips, onForget }: { trips: TripSummary[]; onForget: (id: 
       {!list.length && <p className="muted small">{past ? 'No past trips yet.' : 'No upcoming trips. Plan one or join one above.'}</p>}
       <ul className="tripcards">
         {list.map((t) => {
-          const src = t.cover ? safeUrl(t.cover) : '';
+          const c = coverFor(t.cover, t.name);
+          const src = c ? imgUrl(c) : '';
           return (
             <li key={t.id} className="tripcard">
               <button className="tc-open" onClick={() => go(`trip/${t.id}/home`)}>
-                <span className={'tc-cover' + (src ? '' : ' none')}>{src ? <img src={src} alt="" loading="lazy" /> : <span aria-hidden="true">🛶</span>}</span>
+                <span className={'tc-cover' + (src ? '' : ' none')}>{src ? <img src={src} alt="" loading="lazy" onError={(e) => { const el = e.currentTarget; el.parentElement?.classList.add('none'); el.replaceWith(Object.assign(document.createElement('span'), { textContent: '🛶' })); }} /> : <span aria-hidden="true">🛶</span>}</span>
                 <span className="tc-text">
                   <strong>{t.name}</strong>
                   <span className="small muted">{[t.river, prettyDate(t.dates)].filter(Boolean).join(' · ')}</span>

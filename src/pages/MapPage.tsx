@@ -6,7 +6,7 @@ import { chainage, fmtKm, haversine, locate, parseLatLng } from '../lib/geo';
 import { uploadPhoto, uid } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { saveTilesForOffline } from '../lib/offlineTiles';
-import { escapeHtml, safeUrl } from '../lib/safe';
+import { escapeHtml, safeUrl, imgUrl } from '../lib/safe';
 import { Menu } from '../components/m3';
 
 type Rapid = RapidSeed & { id: string };
@@ -472,7 +472,7 @@ function CampPhotos({ campId }: { campId: string }) {
             <div className="thumbs">
               {ps.map((p) => (
                 <figure key={p.id} onClick={() => setView(p.url)}>
-                  <img src={safeUrl(p.url)} alt={c.label} loading="lazy" />
+                  <img src={imgUrl(p.url)} alt={c.label} loading="lazy" />
                   <figcaption>{p.by}</figcaption>
                 </figure>
               ))}

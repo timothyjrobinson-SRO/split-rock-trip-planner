@@ -363,7 +363,8 @@ function upload_(b) {
   var file = folder.createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   var id = file.getId();
-  var url = type.indexOf('image/') === 0 ? 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1600' : 'https://drive.google.com/uc?export=download&id=' + id;
+  // lh3.googleusercontent.com/d/ID is the address Drive pictures load from inside other sites.
+  var url = type.indexOf('image/') === 0 ? 'https://lh3.googleusercontent.com/d/' + id + '=w1600' : 'https://drive.google.com/uc?export=download&id=' + id;
   return { ok: true, id: id, url: url };
 }
 

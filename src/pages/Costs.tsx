@@ -3,7 +3,7 @@ import { PersonSelect, money } from '../components/ui';
 import { uploadPhoto } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
-import { safeUrl } from '../lib/safe';
+import { safeUrl, imgUrl } from '../lib/safe';
 import { Dialog } from '../components/m3';
 import { Comments } from '../components/Comments';
 
@@ -178,7 +178,7 @@ export default function Costs() {
                 {x.category} {'·'} paid by {nameOf(x.paidBy)} {'·'} {x.date} {'·'} split {x.split?.length === ids.length ? 'evenly between everyone' : `between ${x.split.map(nameOf).join(', ')}`} {'·'} entered by {nameOf(x.enteredBy) || 'unknown'}
               </div>
               {'auto' in x ? <div className="muted small">From <button className="linkish small" onClick={() => go(`trip/${tripId}/reservations`)}>Reservations</button>. Change the cost or who paid there.</div> : <div className="row">
-                {x.photo && <a href={safeUrl(x.photo)} target="_blank" rel="noreferrer"><img className="rthumb" src={safeUrl(x.photo)} alt="receipt" /></a>}
+                {x.photo && <a href={safeUrl(x.photo)} target="_blank" rel="noreferrer"><img className="rthumb" src={imgUrl(x.photo)} alt="receipt" /></a>}
                 <button className="ghost small" onClick={() => { setEditId(x.id); setR(x); setAmt(String(x.amount)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>Edit</button>
                 <button className="ghost small" onClick={() => confirm('Delete this receipt?') && store.remove('receipt', x.id)}>Delete</button>
               </div>}

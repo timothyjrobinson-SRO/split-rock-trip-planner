@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 import { shrinkImage } from '../lib/store';
-import { safeUrl } from '../lib/safe';
+import { safeUrl, imgUrl } from '../lib/safe';
 
 /** A paddler's photo, or their initials on a coloured circle if there's no photo. */
 export function Avatar({ name, photo, size = 32 }: { name?: string; photo?: string; size?: number }) {
   const initials = (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
   const hue = [...(name || '')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   return photo
-    ? <img className="avatar" src={safeUrl(photo)} alt={name || ''} style={{ width: size, height: size }} />
+    ? <img className="avatar" src={imgUrl(photo)} alt={name || ''} style={{ width: size, height: size }} />
     : <span className="avatar initials" style={{ width: size, height: size, fontSize: size * 0.4, background: `hsl(${hue} 35% 45%)` }}>{initials}</span>;
 }
 

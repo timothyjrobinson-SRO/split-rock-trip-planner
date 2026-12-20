@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Editable, Linkify } from '../components/ui';
 import { uploadPhoto } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
-import { safeUrl } from '../lib/safe';
+import { safeUrl, imgUrl } from '../lib/safe';
 import { Dialog } from '../components/m3';
 import { Comments } from '../components/Comments';
 
@@ -54,7 +54,7 @@ export default function Notes() {
           ) : (
             <p className="prewrap"><Linkify text={n.body} /></p>
           )}
-          {n.photos?.length ? <div className="thumbs">{n.photos.map((p) => <a key={p} href={safeUrl(p)} target="_blank" rel="noreferrer"><img src={safeUrl(p)} alt="" /></a>)}</div> : null}
+          {n.photos?.length ? <div className="thumbs">{n.photos.map((p) => <a key={p} href={safeUrl(p)} target="_blank" rel="noreferrer"><img src={imgUrl(p)} alt="" /></a>)}</div> : null}
           <div className="row">
             <button className="ghost small" onClick={() => setEdit(edit === n.id ? null : n.id)}>{edit === n.id ? 'Done' : 'Edit'}</button>
             <label className="button ghost small">

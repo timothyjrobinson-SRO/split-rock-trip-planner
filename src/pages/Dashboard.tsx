@@ -14,7 +14,7 @@ import { Dialog, Menu } from '../components/m3';
 import { EditIcon, Loader } from '../components/ui';
 import { ImageIcon, useImageUpload } from '../components/ImagePicker';
 import { INFO_SECTIONS, sectionFilled, useTripInfo } from './TripInfo';
-import { safeUrl } from '../lib/safe';
+import { safeUrl, imgUrl, coverFor } from '../lib/safe';
 import type { Rec } from '../lib/store';
 import type { Tent } from './Tents';
 import type { Receipt } from './Costs';
@@ -80,20 +80,21 @@ function Hero() {
   const { meta, store, tripId, people } = useTripCtx();
   const { info } = useTripInfo();
   const leader = useIsLeader();
-  const cover = meta.cover;
+  const cover = coverFor(meta.cover, meta.name);
   const setCover = (url: string) => store.put('meta', 'trip', { ...(store.get<Meta>('meta', 'trip') || meta), cover: url });
   const up = useImageUpload(tripId, 'covers', setCover);
   const cal = tripCalendar(meta);
   const cd = countdown(meta);
   const crew = people as { id: string; name: string; photo?: string }[];
-  const src = cover ? safeUrl(cover) : '';
+  const [broken, setBroken] = useState('');
+  const src = cover && broken !== cover ? imgUrl(cover) : '';
   return (
     <section className={'dash-hero' + (src ? ' has-cover' : '') + (up.over ? ' dragover' : '')} {...(leader ? up.handlers : {})} tabIndex={leader ? 0 : undefined} aria-label="Trip summary">
       <div className="hero-cover">
-        {src ? <img src={src} alt="" /> : (
+        {src ? <img src={src} alt="" onError={() => setBroken(cover || '')} /> : (
           <div className="cover-empty">
-            {leader ? <button className="tonal" onClick={up.choose}><ImageIcon /> Add a trip photo</button> : <span aria-hidden="true">🛶</span>}
-            {leader && <span className="small muted">or paste or drop a picture here</span>}
+            {leader ? <button className="tonal" onClick={up.choose}><ImageIcon /> {broken ? 'Add the trip photo again' : 'Add a trip photo'}</button> : <span aria-hidden="true">🛶</span>}
+            {leader && <span className="small muted">{broken ? "The trip photo didn't load. " : ''}or paste or drop a picture here</span>}
           </div>
         )}
         {up.busy > 0 && <div className="cover-busy"><Loader /></div>}
@@ -274,7 +275,7 @@ function Composer({ post, onDone }: { post?: Post & { id: string }; onDone: () =
         <div className="thumbs">
           {images.map((u, i) => (
             <span key={u + i} className="thumb">
-              <img src={safeUrl(u)} alt="" />
+              <img src={imgUrl(u)} alt="" />
               <button className="thumb-x" aria-label="Remove this picture" onClick={() => setImages((l) => l.filter((_, k) => k !== i))}>✕</button>
             </span>
           ))}
@@ -298,7 +299,7 @@ function Composer({ post, onDone }: { post?: Post & { id: string }; onDone: () =
 
 function Gallery({ images }: { images: string[] }) {
   const [open, setOpen] = useState<number | null>(null);
-  const list = images.map((u) => safeUrl(u)).filter(Boolean) as string[];
+  const list = images.map((u) => imgUrl(u)).filter(Boolean) as string[];
   if (!list.length) return null;
   return (
     <>

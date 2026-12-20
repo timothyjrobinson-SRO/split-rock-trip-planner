@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.25.2',
+    date: '2026-12-20',
+    notes: [
+      'Trip photos and other pictures stored in Google Drive now load through Google\'s direct image address, which works inside other sites. Older Drive links are converted automatically.',
+      'If a trip photo can\'t load, leaders see a prompt to add it again instead of an empty box. Example trips opened earlier now get the example photo too, and it is saved for offline use.',
+    ],
+  },
+  {
     version: '0.25.1',
     date: '2026-12-20',
     notes: ['The example trip now opens with a photo of two canoes and gear on the rocks above a rapid.'],
