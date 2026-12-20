@@ -88,7 +88,7 @@ function Hero() {
   const crew = people as { id: string; name: string; photo?: string }[];
   const src = cover ? safeUrl(cover) : '';
   return (
-    <section className={'dash-hero card' + (src ? ' has-cover' : '') + (up.over ? ' dragover' : '')} {...(leader ? up.handlers : {})} tabIndex={leader ? 0 : undefined} aria-label="Trip summary">
+    <section className={'dash-hero' + (src ? ' has-cover' : '') + (up.over ? ' dragover' : '')} {...(leader ? up.handlers : {})} tabIndex={leader ? 0 : undefined} aria-label="Trip summary">
       <div className="hero-cover">
         {src ? <img src={src} alt="" /> : (
           <div className="cover-empty">

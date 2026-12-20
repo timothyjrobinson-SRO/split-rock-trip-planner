@@ -780,3 +780,9 @@ details.comments[open] > summary { border-radius: 0; border-bottom: 1px solid va
 .tripemergency .info-dl dd { justify-self: stretch; display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); }
 .tripemergency .editdd select, .tripemergency .editdd input { width: 100%; max-width: 360px; min-width: 0; }
 .info-card, .info-card.empty { text-align: left; }
+/* v0.23.1: the trip header sits on the page background, not in a card. */
+.dash-hero { background: transparent; box-shadow: none; border-radius: 0; padding: var(--sp-2) 0 var(--sp-4); border-bottom: 1px solid var(--outline-variant); margin-bottom: var(--sp-2); overflow: visible; }
+.dash-hero .hero-cover { border-radius: var(--sh-l); box-shadow: var(--el-2); }
+.dash-hero .hero-body { padding: 0; }
+@media (min-width: 840px) { .dash-hero { gap: var(--sp-8); align-items: center; } .dash-hero .hero-cover { min-height: 260px; } }
+.dash-hero .hero-name { font-size: clamp(30px, 5vw, 44px); }
