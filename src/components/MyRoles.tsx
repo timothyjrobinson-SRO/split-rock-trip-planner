@@ -90,7 +90,7 @@ export function MyRoles() {
   return (
     <section className="card myroles">
       <div className="dc-head">
-        <h2>My roles</h2>
+        <h2>My details</h2>
         <span className="spacer" />
         <span className="small muted">{nameOf(me)}</span>
       </div>

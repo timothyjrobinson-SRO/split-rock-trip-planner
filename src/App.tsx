@@ -59,7 +59,7 @@ import { useTrackSeen } from './components/PersonCard';
 export const TABS = [
   { id: 'home', label: 'Home', icon: '', el: Dashboard },
   { id: 'critical', label: 'Critical', icon: '⚠', el: Critical },
-  { id: 'deckplate', label: 'My roles', icon: '🛶', el: Deckplate },
+  { id: 'deckplate', label: 'My details', icon: '🛶', el: Deckplate },
   { id: 'roster', label: 'Crew and Skills', icon: '👥', el: Roster },
   { id: 'overview', label: 'Trip Info', icon: '🏞', el: TripInfoPage },
   { id: 'route', label: 'Route Planner', icon: '〰', el: RoutePage },
@@ -69,7 +69,7 @@ export const TABS = [
   { id: 'decisions', label: 'Trip Decisions', icon: '🧭', el: Deckplate },
   { id: 'tents', label: 'Tent Arrangements', icon: '⛺', el: Tents },
   { id: 'map', label: 'Map', icon: '🗺', el: MapPage },
-  { id: 'itinerary', label: 'Trip Itinerary', icon: '🧭', el: TripItinerary },
+  { id: 'itinerary', label: 'Full itinerary', icon: '🧭', el: TripItinerary },
   { id: 'pretrip', label: 'Pre-Trip', icon: '🚗', el: PreTripPage },
   { id: 'onriver', label: 'On the River', icon: '🛶', el: OnRiverPage },
   { id: 'posttrip', label: 'Post-Trip', icon: '🏠', el: PostTripPage },
@@ -85,7 +85,7 @@ export const TABS = [
 
 export const GROUPS = [
   { id: 'home', label: 'Home', icon: '', pages: ['home'] },
-  { id: 'deckplate', label: 'My roles', icon: '🛶', pages: ['deckplate', 'decisions'] },
+  { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate', 'decisions'] },
   { id: 'details', label: 'Trip Details', icon: '🏞', pages: ['overview', 'roster', 'route', 'reservations', 'boats', 'tents', 'map'] },
   { id: 'itinerary', label: 'Itinerary', icon: '🧭', pages: ['pretrip', 'onriver', 'posttrip', 'itinerary'] },
   { id: 'menu', label: 'Menu', icon: '🍳', pages: ['menu'] },

@@ -18,6 +18,7 @@ import { Welcome, WelcomePrompt, useTrailerOptions } from '../components/Welcome
 import type { RentalRec } from './Decisions';
 import { Section } from '../components/ui';
 import { Comments } from '../components/Comments';
+import { Timeline } from '../components/Timeline';
 
 /** The steps from "Finish your trip plan" that belong on this page, still to do (v0.16: embedded, not a separate card). */
 function StillToDo({ match }: { match: RegExp }) {
@@ -46,6 +47,7 @@ export function PreTripPage() {
   return (
     <div className="stack">
       <WelcomePrompt />
+      <Timeline phases={['pre']} title="Pre-trip timeline" addPhase="pre" intro="Built from the answers further down this page, reservations and rides. Add anything else that applies." />
       <ProposedDates />
       <StillToDo match={/dates|crew|Pre-Trip|getting there|boats/i} />
       <ReservationCard />
@@ -531,9 +533,13 @@ function StopsCard() {
 export function OnRiverPage() {
   return (
     <div className="stack">
-      <StillToDo match={/each day on the water/i} />
-      <ComingAndGoing />
-      <section className="card"><RouteDays onRiver /></section>
+      <Timeline phases={['river']} title="On the river" addPhase="river" editRiver intro="Each day on the water. Tap the pencil to give a day its title and plans." empty="Set the trip dates and number of days first." />
+      <details className="card advanced-route">
+        <summary><span><strong>Advanced: route, campsites and map</strong><span className="muted small"> Distances, put-in and take-out times, late arrivals and early departures</span></span></summary>
+        <StillToDo match={/each day on the water/i} />
+        <ComingAndGoing />
+        <RouteDays onRiver />
+      </details>
     </div>
   );
 }

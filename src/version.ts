@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.25.0',
+    date: '2026-12-20',
+    notes: [
+      'Start a trip, join a trip and the example trip are now under a + button in the lower right of the first page.',
+      'Pre-Trip opens with a timeline of everything before the put-in, built from the answers on that page, reservations, rides and the shuttle. Anyone can add more events.',
+      'On the River is now the same kind of timeline: one entry per day with a simple title and text. The route, campsite and map tools are under Advanced.',
+      'Trip Itinerary is now Full itinerary: the whole timeline from planning to getting home, plus travel plans, stays, shuttle, parking and boats.',
+      'My roles is now My details.',
+    ],
+  },
+  {
     version: '0.24.0',
     date: '2026-12-20',
     notes: [

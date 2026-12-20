@@ -1,7 +1,7 @@
 import { SURVEY_QS, surveyProgress } from '../data/paddlerSurvey';
 import { defaultTripName } from '../lib/newTrip';
 import { ProfileCard } from '../components/ProfileCard';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { RIVERS } from '../data/rivers';
 import { newTripRecords } from '../data/template';
 import { forgetTrip, getStore, isShared, knownTrips, uid, useTrip, type TripSummary } from '../lib/store';
@@ -77,19 +77,18 @@ export default function Home() {
 
       {!isShared && <div className="banner">Demo mode: trips are saved on this device only until the shared database is connected.</div>}
 
-      <section className="card plancta">
-        <h2>Plan a trip</h2>
-        {draftName() && <p><button className="primary" onClick={() => go('plan-trip')}>Continue planning: {draftName()}</button> <span className="muted small">Not saved as a trip yet</span></p>}
-        <div className="ctagrid">
-          <button className={draftName() ? 'big' : 'primary big'} onClick={() => go('plan-trip')}>Plan a trip</button>
-          <button className="big" onClick={() => go('join')}>Join a trip{inviteCount() ? <span className="badge">{inviteCount()}</span> : null}</button>
-        </div>
-        <More label="Other options">
-          <div className="row">
-            <button onClick={openExample}>Open the example trip (Petawawa)</button>
-          </div>
-        </More>
-      </section>
+      {draftName() && (
+        <section className="card draftcard">
+          <div><strong>Continue planning: {draftName()}</strong><span className="muted small"> Not saved as a trip yet</span></div>
+          <button className="filled" onClick={() => go('plan-trip')}>Continue</button>
+        </section>
+      )}
+      {!trips.length && !draftName() && (
+        <section className="card empty-start">
+          <h2>No trips yet</h2>
+          <p className="muted">Tap the <strong>+</strong> button to plan a trip or join one.</p>
+        </section>
+      )}
 
       {trips.length > 0 && <TripsTable trips={trips} onForget={(id) => { forgetTrip(id); setTrips(knownTrips()); }} />}
 
@@ -112,7 +111,41 @@ export default function Home() {
         </details>
         <Credit text={CREDIT_TEXT} />
       </footer>
+      <StartFab onExample={openExample} />
     </div>
+  );
+}
+
+/** The + button in the lower right: plan a trip, join a trip, or open the example. */
+function StartFab({ onExample }: { onExample: () => void }) {
+  const [open, setOpen] = useState(false);
+  const invites = inviteCount();
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  }, [open]);
+  const item = (label: string, fn: () => void, badge?: number) => (
+    <li><button className="fab-item" onClick={() => { setOpen(false); fn(); }}>{label}{badge ? <span className="badge">{badge}</span> : null}</button></li>
+  );
+  return (
+    <>
+      {open && <div className="fab-scrim" onClick={() => setOpen(false)} />}
+      <div className={'fab-wrap' + (open ? ' open' : '')}>
+        {open && (
+          <ul className="fab-menu" role="menu">
+            {item('Start a trip', () => go('plan-trip'))}
+            {item('Join a trip', () => go('join'), invites)}
+            {item('Open the example trip', onExample)}
+          </ul>
+        )}
+        <button className="fab" aria-expanded={open} aria-label={open ? 'Close' : 'Start or join a trip'} onClick={() => setOpen(!open)}>
+          <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" /></svg>
+          {!open && invites > 0 && <span className="badge fab-badge">{invites}</span>}
+        </button>
+      </div>
+    </>
   );
 }
 

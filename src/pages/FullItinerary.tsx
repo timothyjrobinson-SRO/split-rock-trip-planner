@@ -11,6 +11,7 @@ import { vehicleLabel } from '../components/Vehicles';
 import { useRiverDays } from './Route';
 import { BoatDiagram, boatName } from './Boats';
 import { safeUrl } from '../lib/safe';
+import { Timeline } from '../components/Timeline';
 
 /**
  * Trip Itinerary (v0.16): a high-level overview with the key details. The trip calendar (dates,
@@ -97,7 +98,7 @@ export function useFullItinerary(): { title: string; key: string; sections: Sec[
   if (boatPlan.needsRide.length) boatLines.push({ label: 'Needs a seat', text: boatPlan.needsRide.map((n) => nameOf(n.id)).join(', '), warn: true });
   S.push({ title: 'Boats', lines: boatLines.length ? boatLines : [{ text: 'No boats yet' }] });
 
-  return { title: `${meta.name}: Trip Itinerary`, key, sections: S };
+  return { title: `${meta.name}: Full itinerary`, key, sections: S };
 }
 
 export function itineraryText(it: { title: string; key: string; sections: Sec[] }) {
@@ -138,9 +139,12 @@ export default function FullItinerary() {
   return (
     <div className="stack">
       <section className="card itinerary-doc">
-        <h1>Trip Itinerary</h1>
+        <h1>Full itinerary</h1>
         <p className="muted">{meta.name} · {it.key}</p>
-        <div className="isec"><h2>{cal.title}</h2><Lines s={cal} /></div>
+      </section>
+      <Timeline phases={['plan', 'pre', 'river', 'post']} title="Timeline" addPhase="pre" intro="Everything from planning to getting home, built from the Itinerary pages. Tap Open to change something." />
+      <section className="card itinerary-doc">
+        <div className="printonly isec"><h2>{cal.title}</h2><Lines s={cal} /></div>
         {rest.map((s) => s.title === 'Boats' ? (
           <details key={s.title} className="isec" open>
             <summary><h2>Boats</h2></summary>
@@ -158,7 +162,7 @@ export default function FullItinerary() {
 
       <section className="card noprint">
         <h2>Share the itinerary</h2>
-        <p className="muted small">Send it to the crew and to whoever's keeping an eye on the trip from home. Emergency information is in Trip Details › River Details › Safety & Emergency.</p>
+        <p className="muted small">Send it to the crew and to whoever's keeping an eye on the trip from home. Emergency information is in Trip Details › Trip Info › Emergency services.</p>
         <label className="small">To (comma-separated)<input value={to} placeholder="friend@example.com, home.contact@example.com" onChange={(e) => setTo(e.target.value)} /></label>
         <div className="row wrap" style={{ marginTop: 8 }}>
           <a className="button primary" href={mailto}>✉ Email itinerary</a>
