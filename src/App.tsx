@@ -54,6 +54,7 @@ import Report from './pages/Report';
 import Roster from './pages/Roster';
 import { TopBar } from './components/TopBar';
 import { useTrackSeen } from './components/PersonCard';
+import { importMove, moveLink, newAddressLive, onOldAddress } from './lib/move';
 
 /** Every page of a trip. Ids stay stable so links keep working; GROUPS sets the six main tabs. */
 export const TABS = [
@@ -113,7 +114,32 @@ function FindTrips() {
 }
 
 export default function App() {
-  return <><Splash /><Routes />{REVIEW_ON && <Review />}</>;
+  return <><Splash /><MoveBanner /><Routes />{REVIEW_ON && <Review />}</>;
+}
+
+/** On the old github.io address: offer to move to planner.splitrockoutdoors.ca, once it's live. */
+function MoveBanner() {
+  const [live, setLive] = useState(false);
+  useEffect(() => { if (onOldAddress()) newAddressLive().then(setLive); }, []);
+  if (!live) return null;
+  return (
+    <div className="move-banner" role="region" aria-label="New address">
+      <span><strong>The planner has moved</strong> to planner.splitrockoutdoors.ca. Your trips, profile and unsynced changes come with you.</span>
+      <a className="filled" href={moveLink()}>Move now</a>
+    </div>
+  );
+}
+
+/** On the new address: take in a device's data from the old address. */
+function MoveIn({ d }: { d: string }) {
+  const [n] = useState(() => importMove(d));
+  useEffect(() => { history.replaceState(null, '', location.pathname + '#/'); const t = setTimeout(() => go(''), 2500); return () => clearTimeout(t); }, []);
+  return (
+    <div className="page"><section className="card empty-start">
+      <h2>{n ? 'Welcome to the new address' : 'Nothing to move'}</h2>
+      <p className="muted">{n ? 'Your trips and profile are here now. Bookmark this page, and if you added the planner to your home screen, add it again from here.' : 'This device had no saved trips or profile to bring over.'}</p>
+    </section></div>
+  );
 }
 
 function Routes() {
@@ -128,10 +154,11 @@ function Routes() {
     const tripId = parts[1].split('?')[0];
     return (
       <TripProvider tripId={tripId}>
-        <TripShell tab={(parts[2] || 'deckplate').split('?')[0]} />
+        <TripShell tab={(parts[2] || 'home').split('?')[0]} />
       </TripProvider>
     );
   }
+  if (parts[0]?.startsWith('move')) return <MoveIn d={new URLSearchParams(location.hash.split('?')[1] || '').get('d') || ''} />;
   if (parts[0] === 'plan-trip') return <PlanTrip />;
   if (parts[0] === 'join') return <JoinTrip />;
   if (parts[0] === 'find-trips') return <FindTrips />;

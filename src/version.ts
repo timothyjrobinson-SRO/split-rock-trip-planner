@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.26.0',
+    date: '2026-12-21',
+    notes: [
+      'The planner is moving to planner.splitrockoutdoors.ca. Once the new address is live, the old one shows a Move now button that brings your trips, profile edit keys and unsynced changes with you.',
+      'Opening a trip link without a page now lands on the trip Home page.',
+      'Comment emails link to the new address.',
+    ],
+  },
+  {
     version: '0.25.2',
     date: '2026-12-20',
     notes: [

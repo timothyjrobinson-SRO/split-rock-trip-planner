@@ -40,7 +40,7 @@ var PROFILES = 'profiles';
 var NOTIFY_SHEET = 'notify_state';
 
 /** Where the app lives. Email links point here (never at an address taken from a comment). */
-var APP_URL = 'https://timothyjrobinson-sro.github.io/split-rock-trip-planner/';
+var APP_URL = 'https://planner.splitrockoutdoors.ca/';
 
 var MAX_ROWS_PER_PUSH = 200;
 var MAX_ITEM_CHARS = 6000000;        // one item, e.g. a profile with a photo or an attached permit

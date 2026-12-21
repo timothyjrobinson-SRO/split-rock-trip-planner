@@ -962,3 +962,7 @@ button, input, select, textarea, option { font-family: var(--font-body); }
 .tl-title { flex: 1; min-width: 0; }
 .tl-time { flex: none; margin-top: 2px; }
 .tl-top .edit-ic, .tl-top .tl-open { flex: none; margin-top: -6px; }
+/* v0.26: moving to planner.splitrockoutdoors.ca */
+.move-banner { position: sticky; top: 0; z-index: 70; display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) var(--margin); background: var(--primary-container); color: var(--on-primary-container); }
+.move-banner span { flex: 1; min-width: 220px; }
+.move-banner a.filled { display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--sp-5); border-radius: var(--sh-full); background: var(--primary); color: #fff; text-decoration: none; font-weight: 600; }

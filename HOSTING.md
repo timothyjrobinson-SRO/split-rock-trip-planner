@@ -5,7 +5,7 @@ The app is hosted free on GitHub Pages and shares its data through a Google Shee
 ## Website (GitHub Pages)
 
 Already set up for `timothyjrobinson-SRO/split-rock-trip-planner`: every push to `main` publishes
-the app to https://timothyjrobinson-sro.github.io/split-rock-trip-planner/ (Settings > Pages > Source: GitHub Actions).
+the app to https://planner.splitrockoutdoors.ca (Settings > Pages > Source: GitHub Actions; Custom domain: planner.splitrockoutdoors.ca, with a CNAME record `planner` → `timothyjrobinson-sro.github.io` at GoDaddy). The old address, https://timothyjrobinson-sro.github.io/split-rock-trip-planner/, redirects there; devices that used it get a "Move now" banner that carries their saved keys over.
 
 ## Shared data (Google Sheet + Apps Script), once
 
