@@ -112,73 +112,17 @@ export function itineraryText(it: { title: string; key: string; sections: Sec[] 
   return L.join('\n');
 }
 
+/** Trip plan › Full itinerary (v0.42): the whole trip as one timeline, everyone's travel included. */
 export default function FullItinerary() {
-  const it = useFullItinerary();
-  const { people, meta } = useTripCtx();
-  const { boatPlan } = useItin();
-  const [copied, setCopied] = useState(false);
-  const text = itineraryText(it);
-  const ps = profileStore();
-  const emails = people.map((p: any) => (p.profileId ? ps.get<Profile>('profile', p.profileId)?.email : '')).filter(Boolean) as string[];
-  const mine = ps.get<Profile>('profile', myProfileId())?.email;
-  const [to, setTo] = useState(emails.filter((e) => e !== mine).join(', '));
-  const mailto = `mailto:${encodeURIComponent(to).replace(/%2C/g, ',').replace(/%40/g, '@')}?subject=${encodeURIComponent(it.title)}&body=${encodeURIComponent(text)}`;
-  const warnings = it.sections.flatMap((s) => s.lines.filter((l) => l.warn).map((l) => `${s.title}: ${l.label ? l.label + ' ' : ''}${l.text}`));
-  const Lines = ({ s }: { s: Sec }) => (
-    <dl>
-      {s.lines.map((l, i) => (
-        <div key={i} className={'iline' + (l.warn ? ' warnline' : '')}>
-          {l.label && <dt>{l.label}</dt>}
-          <dd>{l.text}{l.url && <> <a href={safeUrl(l.url)} target="_blank" rel="noreferrer" className="noprint">{l.url.includes('/dir/') ? 'Directions' : 'Map'}</a></>}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-  const [cal, ...rest] = it.sections;
-
+  const { meta } = useTripCtx();
   return (
     <div className="stack">
       <section className="card itinerary-doc">
         <h1>Full itinerary</h1>
-        <p className="muted">{meta.name} · {it.key}</p>
+        <p className="muted">This is the entire timeline for the trip including all paddlers' travel plans.</p>
+        <p className="small muted">{meta.name}</p>
       </section>
-      <Timeline phases={['plan', 'pre', 'river', 'post']} title="Timeline" addPhase="pre" intro="Everything from planning to getting home, built from the Itinerary pages. Tap Open to change something." />
-      <section className="card itinerary-doc">
-        <div className="printonly isec"><h2>{cal.title}</h2><Lines s={cal} /></div>
-        {rest.map((s) => s.title === 'Boats' ? (
-          <details key={s.title} className="isec" open>
-            <summary><h2>Boats</h2></summary>
-            <div className="boats scaled">{boatPlan.boats.map((b) => <BoatDiagram key={b.key} boat={b} />)}</div>
-            {!boatPlan.boats.length && <p className="muted small">No boats yet (Trip Details › Boats and seats).</p>}
-            <div className="printonly"><Lines s={s} /></div>
-          </details>
-        ) : (
-          <details key={s.title} className="isec" open={!s.closed}>
-            <summary><h2>{s.title}{s.lines.some((l) => l.warn) ? ' ⚠' : ''}</h2></summary>
-            <Lines s={s} />
-          </details>
-        ))}
-      </section>
-
-      <section className="card noprint">
-        <h2>Share the itinerary</h2>
-        <p className="muted small">Send it to the crew and to whoever's keeping an eye on the trip from home. Emergency information is in Trip Details › Trip Info › Emergency services.</p>
-        <label className="small">To (comma-separated)<input value={to} placeholder="friend@example.com, home.contact@example.com" onChange={(e) => setTo(e.target.value)} /></label>
-        <div className="row wrap" style={{ marginTop: 8 }}>
-          <a className="button primary" href={mailto}>✉ Email itinerary</a>
-          <button onClick={async () => { await navigator.clipboard?.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800); }}>{copied ? 'Copied' : 'Copy as text'}</button>
-          {'share' in navigator && <button onClick={() => navigator.share({ title: it.title, text }).catch(() => {})}>📲 Share</button>}
-          <button onClick={() => window.print()}>🖨 Print / PDF</button>
-        </div>
-        {warnings.length > 0 && (
-          <details>
-            <summary className="warn small">{warnings.length} thing(s) still to fill in</summary>
-            <ul className="small">{warnings.map((w) => <li key={w}>{w}</li>)}</ul>
-          </details>
-        )}
-      </section>
+      <Timeline phases={['plan', 'pre', 'river', 'post']} addPhase="pre" />
     </div>
   );
 }
-
-export { dayLabel };

@@ -5,6 +5,19 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.42.0',
+    date: '2026-12-22',
+    notes: [
+      'Timelines: every item has a pencil (change its wording, date or time, put it back to automatic, or hide it), and items can be dragged up and down within a day.',
+      'Full itinerary is now just the whole-trip timeline; My itinerary is the same timeline with only what involves you.',
+      'Trip decisions: My decisions and Group decisions side by side (stacked on phones).',
+      'Start a trip: a cleaner form with numbered questions and section steps, a "Somewhere else" destination you type in, and an Add a paddler list instead of a head count.',
+      'Trip set-up: a new "vehicle shuttle" choice for shuttles that move your vehicles while you paddle. "Time to launch on the river" wording.',
+      'Costs: the split (who owes whom) stays hidden until someone taps "Split costs for group" once all the costs are in.',
+      'Crew and Skills: Paddler details removed (it lives in each profile). Canoe labels lean evenly left and right. "Set the trip dates" opens Trip Info. Missinaibi train is the VIA train.',
+    ],
+  },
+  {
     version: '0.41.0',
     date: '2026-12-22',
     notes: [

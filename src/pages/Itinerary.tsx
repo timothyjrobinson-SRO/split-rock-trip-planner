@@ -248,7 +248,7 @@ function PlanSummary({ plan }: { plan: Plan }) {
       ) : self ? (
         <p className="small">Self Shuttle. Vehicles left at the take-out: {setup.shuttleDriverIds?.length ? setup.shuttleDriverIds.map(nameOf).join(', ') : 'not picked yet'}. Drop-off vehicle: {setup.dropOffDriver ? nameOf(setup.dropOffDriver) : 'not picked yet'}.{setup.shuttleLength ? ` About ${setup.shuttleLength}.` : ''}</p>
       ) : (
-        <p className="small">Paid shuttle{o.name ? ` with ${o.name}` : ''}{o.meet?.text ? ` at ${o.meet.text}` : ''}{o.dateTime ? `, ${fmtTime(new Date(o.dateTime))}` : ''}.{setup.shuttleOwnVehicle === 'yes' && setup.shuttleOwnDriver ? ` Using ${nameOf(setup.shuttleOwnDriver)}'s vehicle.` : ''}</p>
+        setup.shuttleKind === 'relocate' ? <p className="small">Vehicle shuttle{o.name ? ` by ${o.name}` : ''}: they move the vehicles to the take-out{setup.takeOut?.text ? ` (${setup.takeOut.text})` : ''} while the group paddles.</p> : <p className="small">Paid shuttle{o.name ? ` with ${o.name}` : ''}{o.meet?.text ? ` at ${o.meet.text}` : ''}{o.dateTime ? `, ${fmtTime(new Date(o.dateTime))}` : ''}.{setup.shuttleOwnVehicle === 'yes' && setup.shuttleOwnDriver ? ` Using ${nameOf(setup.shuttleOwnDriver)}'s vehicle.` : ''}</p>
       )}
       <label className="field shuttle-notes"><span className="field-label">Shuttle name and details</span>
         <Field value={setup.shuttleNotes} placeholder="e.g. Valley Ventures, call the day before; keys left with the driver" onSave={(shuttleNotes) => setSetup({ shuttleNotes })} />

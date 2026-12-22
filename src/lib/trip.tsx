@@ -1,11 +1,13 @@
 import { profileStore } from './profile';
 import { registerPhoto } from '../components/Avatar';
 import { createContext, useContext, useEffect, useMemo } from 'react';
-import { riverById, type River, type Route } from '../data/rivers';
+import { customRiver, riverById, type River, type Route } from '../data/rivers';
 import { getStore, useTrip, type TripStore } from './store';
 
 export type Meta = {
   name: string; riverId: string; routeId: string; startDate: string; days: number; slots: string[];
+  /** A destination typed in by hand (riverId 'custom', v0.42). */
+  customRiver?: string; customPutIn?: string; customTakeOut?: string;
   // From Plan a Trip (v0.6)
   plannerId?: string;
   paddling?: 'Flat Water' | 'Whitewater';
@@ -44,7 +46,7 @@ export const useTripCtx = () => useContext(TripContext)!;
 export function TripProvider({ tripId, children }: { tripId: string; children: React.ReactNode }) {
   const store = useTrip(getStore(tripId));
   const meta = store.get<Meta>('meta', 'trip') || { name: 'Loading trip…', riverId: 'petawawa', routeId: 'travers-mcmanus', startDate: '', days: 4, slots: ['Breakfast', 'Lunch', 'Supper', 'Dessert'] };
-  const river = riverById(meta.riverId);
+  const river = meta.riverId === 'custom' ? customRiver(meta.customRiver, meta.customPutIn, meta.customTakeOut) : riverById(meta.riverId);
   const riverStore = useTrip(getStore('river:' + river.id));
   const route = river.routes.find((r) => r.id === meta.routeId) || river.routes[0];
 

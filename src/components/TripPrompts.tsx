@@ -27,7 +27,7 @@ export function useTripSteps(): Step[] {
   const open_ = (people as any[]).filter((p) => p.placeholder).length;
 
   const steps: Step[] = [
-    { done: !!meta.startDate, text: 'Set the trip dates', detail: store.get<{ ranges: unknown[] }>('poll', 'dates')?.ranges?.length ? 'Vote on the suggested dates, then the planner confirms one.' : 'First day on the water, and any travel days.', tab: store.get('poll', 'dates') ? 'decisions' : 'deckplate', button: store.get('poll', 'dates') ? 'Vote' : 'Set dates' },
+    { done: !!meta.startDate, text: 'Set the trip dates', detail: store.get<{ ranges: unknown[] }>('poll', 'dates')?.ranges?.length ? 'Vote on the suggested dates, then the planner confirms one.' : 'First day on the water, and any travel days.', tab: store.get('poll', 'dates') ? 'decisions' : 'overview', button: store.get('poll', 'dates') ? 'Vote' : 'Set dates' },
     { done: !pending && !open_, text: 'Fill the crew', detail: `${pending ? `${pending} invitation${pending === 1 ? '' : 's'} not accepted yet. ` : ''}${open_ ? `${open_} open place${open_ === 1 ? '' : 's'} to name.` : ''}` || undefined, tab: 'roster', button: 'Crew' },
     { done: !!setup.meet && !!setup.accom && (setup.shuttle !== 'yes' || !!setup.selfShuttle), text: 'Planner: answer the Pre-Trip questions', detail: 'The shuttle, a place to stay the night before, and a meeting place.', tab: 'pretrip', button: 'Pre-Trip' },
     { done: crew.length > 0 && travelDone === crew.length, text: 'Everyone: how are you getting there?', detail: `${travelDone} of ${crew.length} answered (driving, seats, or needs a ride).`, tab: 'pretrip', button: 'Pre-Trip' },

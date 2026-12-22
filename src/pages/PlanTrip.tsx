@@ -41,7 +41,8 @@ export default function PlanTrip() {
   const connections = (me?.connections || []).map((id) => ({ id, p: ps.get<Profile>('profile', id) })).filter((c) => c.p) as { id: string; p: Profile }[];
   connections.sort((x, y) => (partners[y.id] || 0) - (partners[x.id] || 0) || x.p.name.localeCompare(y.p.name));
 
-  const river = a.riverId ? riverById(a.riverId) : undefined;
+  const custom = a.riverId === 'custom';
+  const river = a.riverId && !custom ? riverById(a.riverId) : undefined;
   const days = (a.nights || 0) + 1;
   // Which questions are open: each one appears once the one before it is answered.
   const q1 = !!a.name?.trim();
@@ -51,11 +52,11 @@ export default function PlanTrip() {
   const q4 = q3 && !!a.nights;
   const q4done = q4 && (a.hasDate === 'yes' ? !!a.date : a.hasDate === 'no');
   const q5 = q4done;
-  const q5done = q5 && !!a.riverId && !!a.putInId && !!a.takeOutId;
+  const q5done = q5 && (custom ? !!a.customRiver?.trim() && !!a.customPutIn?.trim() : !!a.riverId && !!a.putInId && !!a.takeOutId);
   const q6 = q5done;
   const detailsDone = q6 && (a.travel === 'no' || (a.travel === 'yes' && a.travelBefore != null && a.travelAfter != null));
   const named = (r: CrewRow) => r.mode === 'me' || (r.mode === 'connection' && !!r.profileId) || !!r.name?.trim();
-  const q8 = detailsDone && !!a.headcount;
+  const q8 = detailsDone && a.crew.length > 0;
   const q9 = q8 && !!a.children;
   const baseCamp = a.tripType === 'Base Camping';
   const q10 = q9 && !!a.dogs && baseCamp;
@@ -65,12 +66,8 @@ export default function PlanTrip() {
 
   const cal = tripCalendar({ startDate: a.hasDate === 'yes' ? a.date || '' : '', days, travelBefore: a.travel === 'yes' ? a.travelBefore : 0, travelAfter: a.travel === 'yes' ? a.travelAfter : 0, tripType: a.tripType });
 
-  const setCount = (n: number) => {
-    const count = Math.max(1, Math.min(40, n || 1));
-    const crew = [...a.crew];
-    while (crew.length < count) crew.push({ mode: 'person' });
-    set({ headcount: count, crew: crew.slice(0, count) });
-  };
+  const addRow = () => set({ crew: [...a.crew, { mode: 'person' } as CrewRow].slice(0, 40) });
+  const removeRow = (i: number) => set({ crew: a.crew.filter((_, j) => j !== i) });
   const setRow = (i: number, r: Partial<CrewRow>) => set({ crew: a.crew.map((x, j) => (j === i ? { ...x, ...r } : x)) });
   const rowName = (r: CrewRow, i: number) => (r.mode === 'me' ? me?.name || r.name || 'You' : r.mode === 'connection' && r.profileId ? ps.get<Profile>('profile', r.profileId)?.name || '' : r.name?.trim()) || `Paddler ${i + 1}`;
   const rowProfile = (r: CrewRow) => (r.mode === 'me' ? me : r.mode === 'connection' && r.profileId ? ps.get<Profile>('profile', r.profileId) : undefined);
@@ -85,7 +82,7 @@ export default function PlanTrip() {
   };
 
   const create = () => {
-    const res = createPlannedTrip({ ...a, kidList: [], dogList: [] });
+    const res = createPlannedTrip({ ...a, headcount: a.crew.length, kidList: [], dogList: [] });
     try { localStorage.removeItem(DRAFT_KEY); } catch { /* */ }
     setDone(res);
   };
@@ -96,21 +93,26 @@ export default function PlanTrip() {
 
   return (
     <div className="home plantrip">
-      <header className="row spread">
-        <button className="ghost small" onClick={() => go('')}>← Home</button>
-        <span className="row">
-          <button className="small" onClick={saveForLater}>💾 Save and finish later</button>
-          <button className="ghost small" onClick={() => { try { localStorage.removeItem(DRAFT_KEY); } catch { /* */ } setA(blank()); setSavedAt(''); }}>Start over</button>
-        </span>
+      <header className="pt-bar">
+        <button className="text-btn" onClick={() => go('')}>← All trips</button>
+        <span className="spacer" />
+        <button className="text-btn" onClick={() => { try { localStorage.removeItem(DRAFT_KEY); } catch { /* */ } setA(blank()); setSavedAt(''); }}>Start over</button>
+        <button className="tonal" onClick={saveForLater}>Save and finish later</button>
       </header>
       {savedAt && <div className="banner ok">Saved at {savedAt}. Your answers stay on this device, and "Continue planning" on the home page brings you back here. Once everything is filled in, press Create Trip Plan at the bottom.</div>}
-      <section className="card">
-        <h1>Plan Your Trip</h1>
-        <p className="muted center">Answer the questions below to start creating Your Trip Plan.</p>
+      <section className="pt-hero">
+        <p className="pt-kicker">New trip</p>
+        <h1>Plan your trip</h1>
+        <p className="pt-sub">Answer a few questions and the planner builds your trip: the calendar, crew, boats, menu, gear and timeline. Everything can be changed later.</p>
+        <ol className="pt-steps" aria-label="Sections">
+          <li className={detailsDone ? 'done' : 'on'}><span>{detailsDone ? '✓' : 1}</span>Trip details</li>
+          <li className={partsDone ? 'done' : detailsDone ? 'on' : ''}><span>{partsDone ? '✓' : 2}</span>Paddlers</li>
+          <li className={logisticsDone ? 'done' : partsDone ? 'on' : ''}><span>{logisticsDone ? '✓' : 3}</span>Logistics</li>
+        </ol>
         {!me && <p className="warn small">You don't have a profile on this device yet. You can still plan, but <button className="linkish" onClick={() => go('profile')}>create your profile</button> to bring in your connections and join the trip as yourself.</p>}
       </section>
 
-      <h2 className="sechead">Trip Details</h2>
+      <h2 className="sechead">Trip details</h2>
       <section className="card">
         <Q label={num() + 'What do you want to call this trip?'} hint="This name is used everywhere for this trip.">
           <input aria-label="Trip name" placeholder="e.g. Petawawa long weekend 2027" value={a.name || ''} onChange={(e) => set({ name: e.target.value })} />
@@ -155,7 +157,18 @@ export default function PlanTrip() {
             <select aria-label="Destination" value={a.riverId || ''} onChange={(e) => { const r = choices.find((x) => x.id === e.target.value); set({ riverId: e.target.value || undefined, putInId: r?.accessOptions.putIns.find((o) => o.typical)?.id, takeOutId: r?.accessOptions.takeOuts.find((o) => o.typical)?.id }); }}>
               <option value="">Choose a destination…</option>
               {choices.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.region})</option>)}
+              <option value="custom">Somewhere else (type it in)</option>
             </select>
+            {custom && (
+              <div className="indent pt-custom">
+                <label className="field"><span className="field-label">Destination</span><input value={a.customRiver || ''} placeholder="e.g. Dumoine River, Kipawa Lake" onChange={(e) => set({ customRiver: e.target.value })} /></label>
+                <div className="grid2">
+                  <label className="field"><span className="field-label">Put-in</span><input value={a.customPutIn || ''} placeholder="Where you start" onChange={(e) => set({ customPutIn: e.target.value })} /></label>
+                  <label className="field"><span className="field-label">Take-out (if different)</span><input value={a.customTakeOut || ''} placeholder="Where you finish" onChange={(e) => set({ customTakeOut: e.target.value })} /></label>
+                </div>
+                <p className="muted small">River guide details (rapids, campsites, water levels) aren't available for places typed in by hand. You can add your own notes in Trip Info.</p>
+              </div>
+            )}
             {river && (
               <div className="indent access">
                 <AccessPick label="Where do you want to put in?" options={river.accessOptions.putIns} value={a.putInId} onChange={(putInId) => set({ putInId })} river={river} kind="put-in" other={river.accessOptions.takeOuts.find((x) => x.id === a.takeOutId)} />
@@ -183,11 +196,9 @@ export default function PlanTrip() {
       {detailsDone && (
         <>
           <h2 className="sechead">Paddlers</h2>
+          <p className="secexplain">Add everyone who's coming, including yourself. Pick people with a profile, or type a name or an email: an email address gets an invitation when you create the plan.</p>
           <section className="card">
-            <Q label={num() + 'How many paddlers?'} hint="Add all paddlers to this list, including yourself. Add their profile name or, if they don't have one, their email and an invitation will be sent to them when you create the Plan.">
-              <input type="number" className="tiny" min={1} max={40} aria-label="How many paddlers" value={a.headcount ?? ''} onChange={(e) => setCount(+e.target.value)} />
-            </Q>
-            {!!a.headcount && (
+            {(
               <ol className="crewrows">
                 {a.crew.map((r, i) => {
                   const prof = rowProfile(r);
@@ -215,12 +226,14 @@ export default function PlanTrip() {
                           {r.how === 'invite' && <><input type="email" placeholder="Their email" aria-label={`Email for ${r.name}`} value={r.email || ''} onChange={(e) => setRow(i, { email: e.target.value })} /><p className="muted small">An invitation goes to them when you create the Trip Plan.</p></>}
                         </div>
                       )}
+                      {r.mode !== 'me' && <button type="button" className="icon-btn sm crew-remove" aria-label={`Remove ${rowName(r, i)}`} title="Remove" onClick={() => removeRow(i)}>✕</button>}
                     </li>
                   );
                 })}
               </ol>
             )}
-            {!!a.headcount && a.crew.some((r) => r.boatId) && <p className="muted small">Boats picked here are a starting point for the boat plan. Each paddler can change theirs.</p>}
+            <button type="button" className="tonal" onClick={addRow}>+ Add a paddler</button>
+            {a.crew.some((r) => r.boatId) && <p className="muted small">Boats picked here are a starting point for the boat plan. Each paddler can change theirs.</p>}
 
             {q8 && (
               <Q label={num() + 'Are any of the paddlers under the age of 18?'} hint="Each child is listed under the paddler responsible for them (one adult can be responsible for several).">
@@ -278,7 +291,7 @@ export default function PlanTrip() {
 
       {partsDone && (
         <>
-          <h2 className="sechead">Trip Logistics</h2>
+          <h2 className="sechead">Logistics</h2>
           <p className="secexplain">The following questions will help tailor your trip plans. You will be able to adjust these answers later.</p>
           <section className="card">
             <Q label={num() + 'Do you have a reservation to build your itinerary around?'} hint="A campsite, a backcountry permit, a lodge or a shuttle.">
@@ -338,7 +351,7 @@ export default function PlanTrip() {
           <h2>Ready to create your trip plan for {a.name?.trim() || defaultTripName(a)}</h2>
           <ul className="small">
             <li>{cal.length} day{cal.length === 1 ? '' : 's'} in all{calendarRange(cal) ? `: ${calendarRange(cal)}` : a.dateRanges?.length ? `, dates to vote on: ${a.dateRanges.map(fmtRange).join('; ')}` : ', dates not set yet'}</li>
-            <li>{a.headcount} paddler{a.headcount === 1 ? '' : 's'}; invitations go to {inviteCount(a)} of them</li>
+            <li>{a.crew.length} paddler{a.crew.length === 1 ? '' : 's'}; invitations go to {inviteCount(a)} of them</li>
             {a.children === 'yes' && <li>Children: {a.crew.flatMap((r, i) => (r.kids || []).map((k) => `${k.name} (with ${rowName(r, i)})`)).join(', ') || 'none named yet'}</li>}
             {a.dogs === 'yes' && <li>Dogs: {a.crew.flatMap((r, i) => (r.dogs || []).map((d) => `${d.name} (with ${rowName(r, i)})`)).join(', ') || 'none named yet'}</li>}
             {a.crew.some((r) => r.diff) && <li>Different travel plans: {a.crew.map((r, i) => (r.diff ? rowName(r, i) : '')).filter(Boolean).join(', ')}</li>}

@@ -1423,3 +1423,55 @@ dl.setup-list { margin: var(--sp-2) 0 0; display: grid; }
 .topbar .title-link { border: 0; background: transparent; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: none; text-align: left; min-height: 0; }
 .topbar .title-link:hover, .topbar .title-link:focus { text-decoration: none; background: transparent; }
 .shuttle-notes { display: grid; gap: 4px; margin-top: var(--sp-3); }
+
+/* ---------- v0.42 ---------- */
+.decisions-head h2 { margin: 0; }
+.decisions-pair { display: grid; gap: var(--sp-4); align-items: start; }
+@media (min-width: 900px) { .decisions-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } }
+.decisions-pair > .card > h3:first-child { margin: 0 0 var(--sp-3); font: 600 18px var(--font-head); }
+.decisions-pair .gridscroll, .decisions-pair table { max-width: 100%; }
+/* Timeline: a grip to drag items, and a pencil on each. */
+.timeline .tl-item { position: relative; }
+.tl-grip { display: inline-grid; place-items: center; width: 24px; min-height: 32px; padding: 0; margin-right: 2px; border: 0; background: transparent; color: #a3a8b8; cursor: grab; touch-action: none; border-radius: 6px; flex: none; }
+.tl-grip:hover, .tl-grip:focus-visible { color: var(--on-surface); background: rgba(0, 0, 0, .04); }
+.tl-item.dragging { opacity: .92; background: #fdf0f6; border-radius: 10px; box-shadow: 0 6px 18px rgba(20, 24, 40, .14); z-index: 2; }
+.tl-item.dragging .tl-grip { cursor: grabbing; }
+.crewnote { margin: var(--sp-4) 0 0; padding-top: var(--sp-3); border-top: 1px solid var(--outline-variant); }
+/* Start a trip (v0.42): a cleaner form. */
+.plantrip { max-width: 820px; padding-top: var(--sp-4); }
+.pt-bar { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.pt-bar .spacer { flex: 1; }
+.pt-hero { padding: var(--sp-8) var(--sp-6); border-radius: 18px; color: #fff; background: linear-gradient(135deg, #0F1253 0%, #1b1f7a 55%, #3a1d6e 100%); box-shadow: var(--el-2); }
+.pt-hero h1 { color: #fff; margin: 0; font: 700 clamp(32px, 5vw, 44px)/1.1 var(--font-head); text-align: left; }
+.pt-kicker { margin: 0 0 var(--sp-2); font: 700 12px/1 Lato, var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: #ff8ac6; }
+.pt-sub { margin: var(--sp-3) 0 0; max-width: 560px; color: rgba(255, 255, 255, .88); line-height: 1.5; }
+.pt-steps { list-style: none; margin: var(--sp-5) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); }
+.pt-steps li { display: inline-flex; align-items: center; gap: var(--sp-2); font: 600 14px var(--font-head); color: rgba(255, 255, 255, .6); }
+.pt-steps li span { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid currentColor; font-size: 12px; }
+.pt-steps li.on { color: #fff; }
+.pt-steps li.on span { background: #EA2088; border-color: #EA2088; }
+.pt-steps li.done { color: #fff; }
+.pt-steps li.done span { background: rgba(255, 255, 255, .2); border-color: transparent; }
+.pt-hero .warn { color: #ffd59a; margin-top: var(--sp-4); }
+.pt-hero .warn .linkish { color: #fff; }
+.plantrip h2.sechead { margin: var(--sp-8) 0 var(--sp-2); font: 700 24px var(--font-head); color: var(--on-surface); text-align: left; }
+.plantrip .secexplain { margin: 0 0 var(--sp-3); color: var(--on-surface-variant, #5d6275); }
+.plantrip > .card { padding: var(--sp-2) var(--sp-6) var(--sp-4); border-radius: 18px; }
+.plantrip .q { padding: var(--sp-5) 0; gap: var(--sp-3); }
+.plantrip .card > .q:first-child { border-top: 0; }
+.plantrip .q .qlabel { font: 600 18px/1.35 var(--font-head); gap: var(--sp-3); align-items: flex-start; flex-wrap: nowrap; }
+.qnum { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; margin-top: -1px; border-radius: 50%; background: #fdf0f6; color: #c91a73; font: 700 14px var(--font-head); }
+.plantrip .q > .muted.small { margin-left: 40px; margin-top: -4px; }
+.plantrip .q .qbody { margin-left: 40px; display: grid; gap: var(--sp-3); }
+@media (max-width: 599px) { .plantrip .q > .muted.small, .plantrip .q .qbody { margin-left: 0; } .plantrip > .card { padding: var(--sp-1) var(--sp-4) var(--sp-3); } .pt-hero { padding: var(--sp-6) var(--sp-5); } }
+.plantrip .q .chips .chip { min-height: 40px; padding: 0 var(--sp-4); }
+.plantrip .indent { border-left: 2px solid #f7c6de; padding-left: var(--sp-4); margin-left: 0; display: grid; gap: var(--sp-3); }
+.pt-custom .field { display: grid; gap: 4px; }
+.plantrip ol.crewrows { list-style: none; margin: var(--sp-2) 0 var(--sp-3); padding: 0; display: grid; gap: var(--sp-2); counter-reset: crew; }
+.plantrip ol.crewrows > li { position: relative; padding: var(--sp-3) var(--sp-10, 40px) var(--sp-3) var(--sp-4); border: 1px solid var(--outline-variant); border-radius: 12px; background: var(--surface-card, #fff); }
+.crew-remove { position: absolute; top: var(--sp-2); right: var(--sp-2); }
+.plantrip .primary.big { min-height: 52px; padding: 0 var(--sp-8); font-size: 17px; }
+.costsplit, .costsplit-closed { display: grid; gap: var(--sp-3); margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--outline-variant); } .costsplit-closed { justify-items: start; } .costsplit h3 { margin: 0; }
+/* The drag grip sits in the margin to the left of each item's icon. */
+.timeline .tl-day > ol { padding-left: 26px; }
+.tl-item > .tl-grip { position: absolute; left: -28px; top: 4px; }

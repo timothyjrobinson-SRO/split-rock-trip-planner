@@ -111,66 +111,10 @@ export default function Roster() {
             <dt>Stern experience</dt><dd>{list.filter((p) => { const x = profOf(p); return x && (x.tandemExp?.some((t) => /Stern|stern/.test(t)) || positionPrefs(x).stern === 'Prefer'); }).map(withCerts).join(', ') || '\u2014'}</dd>
             <dt>Bow experience</dt><dd>{list.filter((p) => { const x = profOf(p); return x && (x.tandemExp?.some((t) => /Bow/.test(t)) || positionPrefs(x).bow === 'Prefer'); }).map(withCerts).join(', ') || '\u2014'}</dd>
           </dl>
-          <p className="muted small">From the profiles of {profiles.length} of {list.length} people. People added by name only don't show here.</p>
+          <p className="muted small crewnote">From the profiles of {profiles.length} of {list.length} people. People added by name only don't show here.</p>
         </section>
       )}
 
-      <details className="paddlerdetails">
-        <summary className="card"><strong>Paddler details</strong> <span className="muted small">phone, emergency contact, travel days, diet</span></summary>
-      {list.map((p) => {
-        const prof = profOf(p);
-        return (
-          <section className="card" key={p.id}>
-            <div className="row spread">
-              <div className="row"><PersonButton person={p as P & { photo?: string }} size={40}><span className="sr-only">Contact</span></PersonButton><h3><Editable value={p.name} onSave={(v) => store.patch('person', p.id, { name: v })} /></h3></div>
-              <span className="row">
-                {p.invited && <span className="tag warn">Invited, not joined yet</span>}
-                {p.placeholder && <span className="tag">Open place</span>}
-                {p.id === me ? <span className="tag ok">You</span> : <button className="small" onClick={() => setMe(p.id)}>This is me</button>}
-                <RemoveButton name={p.name} onRemove={() => { if (p.id === me) setMe(''); removePaddler(store, p.id); }} />
-              </span>
-            </div>
-            {prof ? (
-              <div className="profsum">
-                <div>
-                  <strong>{skillSummary(prof) || 'Skill level not set'}</strong>
-                  {prof.side && <span className="muted"> {'\u00B7'} paddles {prof.side.toLowerCase()} side</span>}
-                  {prof.tandemExp?.length ? <span className="muted"> {'\u00B7'} tandem: {prof.tandemExp.join(', ').toLowerCase()}</span> : null}
-                  {!prof.coreDone && <span className="tag warn">profile incomplete</span>}
-                </div>
-                <div className="chips">
-                  {trainingList(prof).flatMap((g) => g.items).map((i) => <span key={i.label} className={'chip cert' + (i.expired ? ' expired' : '')}>{i.label}</span>)}
-                  {(prof.roles || []).map((r) => { const R = ROLES.find((x) => x.id === r); return R ? <span key={r} className="chip on">{R.icon} {R.label}</span> : null; })}
-                </div>
-                {(p.medical || p.epi || p.medsReminder) && (
-                  <div className="medalert small">🔒 Trip-only medical: {[p.medical, p.epi && `Epi-pen: ${p.epi}`, p.medsReminder && `daily medication${p.medsPeer ? ' (crew reminds)' : ''}`].filter(Boolean).join(' · ')}</div>
-                )}
-                <div className="row">
-                  <button className="linkish small" onClick={() => go(`profile/${p.profileId}`)}>View full profile</button>
-                  <button className="ghost small" onClick={() => importProfileIntoTrip(store, p.profileId!, prof, trip)}>Refresh from profile</button>
-                </div>
-              </div>
-            ) : (
-              <div className="noprof">
-                <p className="small"><span className="tag">No profile</span> Added by the trip planner. Once {p.name.split(' ')[0]} makes a profile, the trip fills in their details (skills, boats, gear, medical needs) and keeps their place in the boats, tents and menu.</p>
-                <div className="row wrap">
-                  <button className="small primary" onClick={() => { setMe(p.id); startProfileFor(tripId, p); go('profile'); }}>I'm {p.name.split(' ')[0]}: create my profile</button>
-                  {p.email ? <a className="button small" href={inviteMailto({ id: tripId, name: meta.name, river: river.name, dates: calendarRange(tripCalendar(meta)) }, [p.email], p.name.split(' ')[0])}>Email {p.name.split(' ')[0]} a link to make one</a> : <span className="muted small">Add their email below to send them a link.</span>}
-                </div>
-              </div>
-            )}
-            <div className="form">
-              <label className="check"><input type="checkbox" checked={p.committed !== false} onChange={(e) => store.patch('person', p.id, { committed: e.target.checked })} /> 100% committed</label>
-              {!prof && <label>Email (to invite them)<Editable value={p.email || ''} placeholder="name@example.com" onSave={(v) => { store.patch('person', p.id, { email: v.trim(), invited: !!v.trim() }); if (v.trim()) store.put('invite', p.id, { ...(store.get<Invite>('invite', p.id) || {}), personId: p.id, name: p.placeholder ? '' : p.name, email: v.trim(), status: 'pending', created: new Date().toISOString() }); }} /></label>}
-              <label>Phone<Editable value={p.phone || ''} onSave={(v) => store.patch('person', p.id, { phone: v })} /></label>
-              <ArriveLeave p={p as P & { arriveDay?: number; leaveDay?: number }} />
-              <label>Emergency contact<Editable value={p.emergency || ''} onSave={(v) => store.patch('person', p.id, { emergency: v })} /></label>
-              <label>Dietary needs / allergies<Editable value={p.diet || ''} onSave={(v) => store.patch('person', p.id, { diet: v })} /></label>
-            </div>
-          </section>
-        );
-      })}
-      </details>
     </div>
   );
 }

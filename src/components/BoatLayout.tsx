@@ -236,6 +236,14 @@ function layoutCallouts(zones: Zone[], labels: Record<number, string>, fs: numbe
     for (let i = 0; i < row.length; i++) row[i].left = Math.max(row[i].left, i ? row[i - 1].left + row[i - 1].w + GAP : MIN);
     for (let i = row.length - 1; i >= 0; i--) row[i].left = Math.min(row[i].left, (i < row.length - 1 ? row[i + 1].left - GAP : MAX) - row[i].w);
     for (let i = 0; i < row.length; i++) row[i].left = Math.max(row[i].left, MIN);
+    // Balance the row (v0.42): shift it so the lines lean left and right evenly instead of all
+    // leaning right, then keep it inside the drawing.
+    if (row.length) {
+      const lean = row.reduce((s, c) => s + (c.left + c.w / 2 - c.ax), 0) / row.length;
+      const first = row[0].left, last = row[row.length - 1].left + row[row.length - 1].w;
+      const shift = Math.max(MIN - first, Math.min(MAX - last, -lean));
+      row.forEach((c) => (c.left += shift));
+    }
     out.push(...row);
   }
   return out;

@@ -200,18 +200,19 @@ function TripDecisions() {
   const placed = new Set(tents.flatMap((t) => t.occupants));
   // Tents: a check once you have a spot; drops off when everyone does.
   const decisions = raw.map((d) => (d.id === 'tents' ? { ...d, mark: (pid: string): Mark => (placed.has(pid) ? 'done' : '') } : d)).filter((d) => d.id !== 'tents' || crew.some((p) => !placed.has(p.id)));
-  const [tab, setTab] = useState<'mine' | 'group'>('mine');
   const leader = useIsLeader();
+  // My and group decisions side by side (v0.42); stacked on phones.
   return (
-    <section className="card decisions">
-      <div className="dc-head"><h2>Trip decisions</h2><span className="spacer" />{leader && <AddDecision />}</div>
-      <div className="segtabs" role="tablist">
-        <button role="tab" className={tab === 'mine' ? 'active' : ''} onClick={() => setTab('mine')}>My Decisions</button>
-        <button role="tab" className={tab === 'group' ? 'active' : ''} onClick={() => setTab('group')}>Group Decisions</button>
+    <>
+      <div className="row spread wrap decisions-head">
+        <h2>Trip decisions</h2>
+        {leader && <AddDecision />}
       </div>
-      {tab === 'mine' ? <MyDecisions decisions={decisions} /> : <GroupDecisions decisions={decisions} crew={crew} />}
-      <Comments thread="decisions" label="Trip decisions" />
-    </section>
+      <div className="decisions-pair">
+        <section className="card decisions"><h3>My decisions</h3><MyDecisions decisions={decisions} /></section>
+        <section className="card decisions"><h3>Group decisions</h3><GroupDecisions decisions={decisions} crew={crew} /><Comments thread="decisions" label="Trip decisions" /></section>
+      </div>
+    </>
   );
 }
 

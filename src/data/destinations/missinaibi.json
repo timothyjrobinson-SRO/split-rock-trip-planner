@@ -55,7 +55,7 @@
   },
   {
    "id": "foleyet",
-   "name": "Foleyet train station (VIA Budd car)",
+   "name": "Foleyet train station (VIA Rail)",
    "kind": "train",
    "note": "Book Peterbell by phone (no longer a listed stop). Search \"Hornpayne\" for times.",
    "pos": [
@@ -11624,7 +11624,7 @@
   ],
   "shuttles": [
    {
-    "name": "VIA Rail Budd car (Sudbury to White River)",
+    "name": "VIA Rail train (Sudbury to White River)",
     "url": "https://www.viarail.ca/en"
    },
    {

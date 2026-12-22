@@ -133,7 +133,7 @@ export function DebriefPage() {
           </ul>
         ) : <p className="muted small">No borrowed gear recorded.</p>}
         <h3>💵 Settle up</h3>
-        {transfers.length ? <ul className="info">{transfers.map((t) => <li key={t.from + t.to}>{nameOf(t.from)} pays {nameOf(t.to)} <strong>{money(t.amount)}</strong></li>)}</ul> : <p className="muted small">All square so far.</p>}
+        {!store.get<{ open?: boolean }>('itin', 'costSplit')?.open ? <p className="muted small">The split opens on Costs once all the costs are in.</p> : transfers.length ? <ul className="info">{transfers.map((t) => <li key={t.from + t.to}>{nameOf(t.from)} pays {nameOf(t.to)} <strong>{money(t.amount)}</strong></li>)}</ul> : <p className="muted small">All square so far.</p>}
         <button className="linkish small" onClick={() => go(`trip/${tripId}/costs`)}>Open Costs</button>
       </section>
     </div>

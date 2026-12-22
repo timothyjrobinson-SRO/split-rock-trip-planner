@@ -285,3 +285,23 @@ export const PETAWAWA: River = {
 export const RIVERS: River[] = [PETAWAWA, ...DESTINATIONS.filter((d) => d.id !== PETAWAWA.id).map(toRiver)];
 export const riversFor = (p: 'whitewater' | 'flatwater') => RIVERS.filter((r) => (r.paddling || ['whitewater']).includes(p));
 export const riverById = (id: string) => RIVERS.find((r) => r.id === id) || PETAWAWA;
+
+/**
+ * A destination typed in by hand (v0.42), for anywhere not in the list. It has the trip's own name,
+ * put-in and take-out, and none of the river guide details. Map spots default to central Ontario
+ * until they're located.
+ */
+export function customRiver(name?: string, putIn?: string, takeOut?: string, at?: LatLng): River {
+  const pos = at || ([45.6, -78.4] as LatLng);
+  const p = (text: string) => ({ text, lat: pos[0], lng: pos[1] });
+  const pi = p(putIn || 'Put-in'), to = p(takeOut || putIn || 'Take-out');
+  return {
+    id: 'custom', name: name || 'Destination', region: '', handbookUrl: '', routeUrl: '', summary: '',
+    routes: [{ id: 'custom', name: name || 'Route', putIn: pi.text, takeOut: to.text, paddleKm: 0, nights: '', shuttle: '', summary: '', line: [] }],
+    gauge: { stationId: '', name: '', url: '', guidance: [] },
+    weatherPoint: pos, outfitters: [], rentals: [], parking: [], fees: [], maps: [], guides: [], emergency: [], emergencyServices: [], sarRegion: '', parkingRules: [],
+    accessPoints: { putIn: pi, takeOut: to },
+    accessOptions: { putIns: [{ id: 'custom-in', name: pi.text, place: pi, typical: true }], takeOuts: [{ id: 'custom-out', name: to.text, place: to, typical: true }] },
+    rapids: [], campsites: [], pois: [],
+  };
+}

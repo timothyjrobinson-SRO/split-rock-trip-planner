@@ -5,7 +5,7 @@ import { markCreated } from './membership';
  * an invitation for everyone who was invited.
  */
 import { CONDITIONAL_SECTIONS, newTripRecords, starterRecords } from '../data/template';
-import { riverById } from '../data/rivers';
+import { customRiver, riverById } from '../data/rivers';
 import { getStore, rememberTrip, uid } from './store';
 import { importProfileIntoTrip, myProfileId, profileStore, type Child, type Dog, type Profile } from './profile';
 import { childSummary, dogSummary } from '../components/Family';
@@ -70,6 +70,10 @@ export type PlanAnswers = {
   date?: string; // the day trip date, or the first day on the water
   nights?: number;
   riverId?: string;
+  /** Somewhere not in the list (riverId 'custom'): typed in by hand (v0.42). */
+  customRiver?: string;
+  customPutIn?: string;
+  customTakeOut?: string;
   putInId?: string;
   takeOutId?: string;
   travel?: YN;
@@ -106,7 +110,7 @@ export type Invite = { personId: string; name: string; email?: string; profileId
 export const tripLink = (tripId: string) => `${location.origin}${location.pathname}#/trip/${tripId}/home`;
 
 export function defaultTripName(a: PlanAnswers) {
-  const river = riverById(a.riverId || 'petawawa').name.replace(/ River$/, '');
+  const river = (a.riverId === 'custom' ? a.customRiver || 'Canoe' : riverById(a.riverId || 'petawawa').name).replace(/ River$/, '');
   const year = (a.date || '').slice(0, 4) || String(new Date().getFullYear() + (new Date().getMonth() > 8 ? 1 : 0));
   return `${river} ${a.tripType === 'Day Trip' ? 'day trip' : a.tripType === 'Base Camping' ? 'base camp' : 'trip'} ${year}`;
 }
@@ -121,8 +125,9 @@ function routeFor(riverId: string, putInId?: string) {
 export function createPlannedTrip(a: PlanAnswers) {
   const tripId = uid().replace(/-/g, '').slice(0, 20);
   const riverId = a.riverId || 'petawawa';
-  const river = riverById(riverId);
-  const route = routeFor(riverId, a.putInId);
+  const custom = riverId === 'custom';
+  const river = custom ? customRiver(a.customRiver, a.customPutIn, a.customTakeOut) : riverById(riverId);
+  const route = custom ? river.routes[0] : routeFor(riverId, a.putInId);
   const dayTrip = a.tripType === 'Day Trip';
   const days = dayTrip ? 1 : Math.max(1, (a.nights || 1) + 1);
   const name = a.name?.trim() || defaultTripName(a);
@@ -132,14 +137,15 @@ export function createPlannedTrip(a: PlanAnswers) {
   const extra: Partial<Meta> = {
     paddling: a.paddling, tripType: a.tripType, hasDate: a.hasDate,
     putInId: a.putInId, takeOutId: a.takeOutId,
+    ...(custom ? { customRiver: a.customRiver?.trim(), customPutIn: a.customPutIn?.trim(), customTakeOut: a.customTakeOut?.trim() } : {}),
     travelBefore: a.travel === 'yes' ? a.travelBefore || 0 : 0,
     travelAfter: a.travel === 'yes' ? a.travelAfter || 0 : 0,
     headcount: a.headcount, children: a.children, dogs: a.dogs === 'unknown' ? '' : a.dogs, draft: true,
   };
   Object.assign(metaRec.data, extra);
 
-  const putIn = river.accessOptions.putIns.find((o) => o.id === a.putInId);
-  const takeOut = river.accessOptions.takeOuts.find((o) => o.id === a.takeOutId);
+  const putIn = custom ? (a.customPutIn?.trim() ? { name: a.customPutIn.trim(), place: { text: a.customPutIn.trim() } } : undefined) : river.accessOptions.putIns.find((o) => o.id === a.putInId);
+  const takeOut = custom ? (a.customTakeOut?.trim() ? { name: a.customTakeOut.trim(), place: { text: a.customTakeOut.trim() } } : undefined) : river.accessOptions.takeOuts.find((o) => o.id === a.takeOutId);
   const setup: Setup = {
     putIn: putIn?.place, takeOut: takeOut?.place,
     shuttle: putIn && takeOut && putIn.place.text !== takeOut.place.text ? 'yes' : '',

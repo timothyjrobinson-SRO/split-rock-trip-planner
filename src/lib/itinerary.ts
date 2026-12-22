@@ -14,6 +14,8 @@ export type Setup = {
   takeOut?: Place;
   shuttle?: YN;
   selfShuttle?: YN;
+  /** Paid shuttle kind (v0.42): 'relocate' = the company moves your vehicles to the take-out while you paddle (no meeting). */
+  shuttleKind?: 'meet' | 'relocate';
   shuttleVehicles?: number;
   shuttleDriverIds?: string[];
   arranged?: YN;
@@ -158,7 +160,7 @@ const where = (t?: Travel) => (t?.needRide === 'yes' && hasCoords(t.pickup) ? t.
 export function destinationOf(s: Setup): { place: Place | null; label: string } {
   if (s.meet === 'yes' && s.meetPlace?.text) return { place: s.meetPlace, label: 'Meeting place' };
   if (s.accom === 'yes' && s.accomPlace?.text) return { place: s.accomPlace, label: 'Accommodation' };
-  if (s.shuttle === 'yes' && s.selfShuttle === 'no' && s.outfitter?.meet?.text) return { place: s.outfitter.meet, label: 'Shuttle meeting point' };
+  if (s.shuttle === 'yes' && s.selfShuttle === 'no' && s.shuttleKind !== 'relocate' && s.outfitter?.meet?.text) return { place: s.outfitter.meet, label: 'Shuttle meeting point' };
   if (s.putIn?.text) return { place: s.putIn, label: 'Put-in' };
   return { place: null, label: '' };
 }

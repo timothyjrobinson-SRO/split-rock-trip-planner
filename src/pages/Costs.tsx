@@ -74,6 +74,9 @@ export default function Costs() {
   const [busy, setBusy] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  // The split (who owes whom) opens once the group says all the costs are in (v0.42).
+  const split = !!store.get<{ open?: boolean }>('itin', 'costSplit')?.open;
+  const [confirmSplit, setConfirmSplit] = useState(false);
 
   const save = () => {
     const amount = parseFloat(amt.replace(/[$,]/g, ''));
@@ -104,36 +107,49 @@ export default function Costs() {
         <h2>Trip costs</h2>
         <div className="costtotal"><span className="muted small">Current total</span><strong>{money(total)}</strong></div>
         <p className="muted">{people.length ? `${money(total / people.length)} per person if split evenly.` : 'Add people on the Crew tab.'} {byCat.map(([c, v]) => `${c} ${money(v)}`).join(' · ')}</p>
+        {split ? (
+          <div className="costsplit">
+            <div className="row spread wrap"><h3>Splitting costs</h3><button className="text-btn small" onClick={() => store.put('itin', 'costSplit', { open: false })}>Hide the split</button></div>
         <table className="tbl">
-          <thead><tr><th>Person</th><th>Paid</th><th>Share</th><th>Balance</th></tr></thead>
-          <tbody>
-            {people.map((p) => (
-              <tr key={p.id}>
-                <td>{p.name}</td>
-                <td>{money(paid[p.id] || 0)}</td>
-                <td>{money(share[p.id] || 0)}</td>
-                <td className={bal[p.id] > 0.005 ? 'pos' : bal[p.id] < -0.005 ? 'neg' : ''}>{bal[p.id] > 0.005 ? 'is owed ' : bal[p.id] < -0.005 ? 'owes ' : ''}{money(Math.abs(bal[p.id] || 0))}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <h3>To settle up</h3>
-        {transfers.length === 0 ? <p className="muted">All square.</p> : (
-          <ul className="gearlist">
-            {transfers.map((t) => (
-              <li key={t.from + t.to}>
-                <div className="gname"><strong>{nameOf(t.from)}</strong> pays <strong>{nameOf(t.to)}</strong> {money(t.amount)}</div>
-                <button className="small" onClick={() => store.add('payment', { ...t, date: new Date().toISOString() })}>Mark paid</button>
-              </li>
-            ))}
-          </ul>
+            <thead><tr><th>Person</th><th>Paid</th><th>Share</th><th>Balance</th></tr></thead>
+            <tbody>
+              {people.map((p) => (
+                <tr key={p.id}>
+                  <td>{p.name}</td>
+                  <td>{money(paid[p.id] || 0)}</td>
+                  <td>{money(share[p.id] || 0)}</td>
+                  <td className={bal[p.id] > 0.005 ? 'pos' : bal[p.id] < -0.005 ? 'neg' : ''}>{bal[p.id] > 0.005 ? 'is owed ' : bal[p.id] < -0.005 ? 'owes ' : ''}{money(Math.abs(bal[p.id] || 0))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <h3>To settle up</h3>
+          {transfers.length === 0 ? <p className="muted">All square.</p> : (
+            <ul className="gearlist">
+              {transfers.map((t) => (
+                <li key={t.from + t.to}>
+                  <div className="gname"><strong>{nameOf(t.from)}</strong> pays <strong>{nameOf(t.to)}</strong> {money(t.amount)}</div>
+                  <button className="small" onClick={() => store.add('payment', { ...t, date: new Date().toISOString() })}>Mark paid</button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {payments.length > 0 && (
+            <details>
+              <summary className="muted">Payments recorded ({payments.length})</summary>
+              <ul>{payments.map((p) => <li key={p.id}>{nameOf(p.from)} paid {nameOf(p.to)} {money(p.amount)} <button className="ghost small" onClick={() => store.remove('payment', p.id)}>undo</button></li>)}</ul>
+            </details>
+          )}
+            </div>
+        ) : (
+          <div className="costsplit-closed">
+            <p className="muted small">Who owes whom stays hidden until all the costs are in, so nobody pays early.</p>
+            <button className="filled" onClick={() => setConfirmSplit(true)}>Split costs for group</button>
+          </div>
         )}
-        {payments.length > 0 && (
-          <details>
-            <summary className="muted">Payments recorded ({payments.length})</summary>
-            <ul>{payments.map((p) => <li key={p.id}>{nameOf(p.from)} paid {nameOf(p.to)} {money(p.amount)} <button className="ghost small" onClick={() => store.remove('payment', p.id)}>undo</button></li>)}</ul>
-          </details>
-        )}
+        <Dialog open={confirmSplit} onClose={() => setConfirmSplit(false)} title="Are all the costs in?" actionLabel="Split costs" action={() => { store.put('itin', 'costSplit', { open: true, at: new Date().toISOString(), by: me }); setConfirmSplit(false); }}>
+          <p>Splitting shows everyone what they owe and who to pay. Do this once every receipt and booking has been added.</p>
+        </Dialog>
         <Comments thread="costs" label="Trip costs" />
       </section>
 

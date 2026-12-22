@@ -10,7 +10,7 @@ export function Q({ label, pq, by, hint, children }: { label: string; pq?: boole
     <div className={'q' + (pq ? ' pq' : '')}>
       <div className="qlabel">
         {pq && <span className="pqtag" title="Planner question: the Planner sets this, but anyone can fill it in if it's blank">Planner</span>}
-        <span>{label}</span>
+        {(() => { const m = /^(\d+)\.\s+(.*)$/.exec(label); return m ? <><span className="qnum" aria-hidden="true">{m[1]}</span><span>{m[2]}</span></> : <span>{label}</span>; })()}
         {by && <span className="muted small"> · answered by {by}</span>}
       </div>
       {hint && <div className="muted small">{hint}</div>}

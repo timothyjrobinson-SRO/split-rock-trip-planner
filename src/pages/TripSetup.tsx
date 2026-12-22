@@ -15,16 +15,16 @@ import type { Place } from '../lib/places';
 import { useIsLeader } from './Dashboard';
 import { timeLabel } from '../components/TimePick';
 
-type StepId = 'putin' | 'shuttle' | 'paid' | 'self' | 'launch' | 'accom' | 'meet' | 'postAccom' | 'postMeal' | 'done';
-const SHUTTLE = ['Paid shuttle', 'Self shuttle', 'No shuttle'];
-const shuttleValue = (s: Setup) => (s.shuttle === 'no' ? 'No shuttle' : s.shuttle === 'yes' ? (s.selfShuttle === 'yes' ? 'Self shuttle' : s.selfShuttle === 'no' ? 'Paid shuttle' : '') : '');
+type StepId = 'putin' | 'shuttle' | 'paid' | 'relocate' | 'self' | 'launch' | 'accom' | 'meet' | 'postAccom' | 'postMeal' | 'done';
+const SHUTTLE = ['Paid shuttle (meet them)', 'Vehicle shuttle (they move your vehicles)', 'Self shuttle', 'No shuttle'];
+const shuttleValue = (s: Setup) => (s.shuttle === 'no' ? 'No shuttle' : s.shuttle === 'yes' ? (s.selfShuttle === 'yes' ? 'Self shuttle' : s.selfShuttle === 'no' ? (s.shuttleKind === 'relocate' ? 'Vehicle shuttle (they move your vehicles)' : 'Paid shuttle (meet them)') : '') : '');
 const carName = (c: Car, travel: Record<string, Travel>, nameOf: (id?: string) => string) => `${nameOf(c.driverId)}'s ${travel[c.driverId]?.vehicle?.makeModel || 'vehicle'}`;
 const when = (v?: string) => (v ? fmtTime(new Date(v)) : '');
 
 /** The steps that apply, given the answers so far. */
 function stepsFor(s: Setup): StepId[] {
   const out: StepId[] = ['putin', 'shuttle'];
-  if (s.shuttle === 'yes' && s.selfShuttle === 'no') out.push('paid');
+  if (s.shuttle === 'yes' && s.selfShuttle === 'no') out.push(s.shuttleKind === 'relocate' ? 'relocate' : 'paid');
   if (s.shuttle === 'yes' && s.selfShuttle === 'yes') out.push('self');
   out.push('launch', 'accom', 'meet', 'postAccom', 'postMeal', 'done');
   return out;
@@ -54,6 +54,15 @@ function useStep(step: StepId, withBranch = false): { title: string; body: React
         : <p className="muted small">Pick the vehicle once drivers have answered their travel questions.</p>)}
     </div>
   </div>;
+  const relocate = () => <div className="wiz-fields">
+    <p className="muted">The company moves your vehicles to the take-out while you're on the river, so there's no meeting. They'll be waiting when you finish.</p>
+    <div className="grid2">
+      <label className="field"><span className="field-label">Shuttle company</span><Field value={setup.outfitter?.name} onSave={(v) => setSetup({ outfitter: { ...setup.outfitter, name: v } })} /></label>
+      <label className="field"><span className="field-label">Phone or email (optional)</span><Field value={setup.outfitter?.contact} onSave={(v) => setSetup({ outfitter: { ...setup.outfitter, contact: v } })} /></label>
+    </div>
+    <label className="field"><span className="field-label">Where the vehicles end up (the take-out)</span><PlaceField noLocate value={setup.takeOut} presets={presets} onChange={(takeOut) => setSetup({ takeOut })} /></label>
+    <label className="field"><span className="field-label">Keys and other details (optional)</span><Field value={setup.shuttleNotes} placeholder="e.g. keys in the lockbox, pay on pick-up" onSave={(shuttleNotes) => setSetup({ shuttleNotes })} /></label>
+  </div>;
   const self = () => <div className="wiz-fields">
     <label className="field"><span className="field-label">Where is the take-out?</span><PlaceField noLocate value={setup.takeOut} presets={presets} onChange={(takeOut) => setSetup({ takeOut })} /></label>
     {cars.length ? <>
@@ -72,14 +81,16 @@ function useStep(step: StepId, withBranch = false): { title: string; body: React
       const sv = shuttleValue(setup);
       return { title: 'Is a shuttle needed?', body: <>
         <p className="muted">Needed when the take-out is somewhere other than the put-in.</p>
-        <Choice value={sv} options={SHUTTLE} onChange={(v) => setSetup(v === 'No shuttle' ? { shuttle: 'no', selfShuttle: '' } : v === 'Self shuttle' ? { shuttle: 'yes', selfShuttle: 'yes' } : v ? { shuttle: 'yes', selfShuttle: 'no' } : { shuttle: '', selfShuttle: '' })} />
-        {withBranch && sv === 'Paid shuttle' && paid()}
+        <Choice value={sv} options={SHUTTLE} onChange={(v) => setSetup(v === 'No shuttle' ? { shuttle: 'no', selfShuttle: '' } : v === 'Self shuttle' ? { shuttle: 'yes', selfShuttle: 'yes' } : v.startsWith('Vehicle') ? { shuttle: 'yes', selfShuttle: 'no', shuttleKind: 'relocate' } : v ? { shuttle: 'yes', selfShuttle: 'no', shuttleKind: 'meet' } : { shuttle: '', selfShuttle: '' })} />
+        {withBranch && sv.startsWith('Paid') && paid()}
+        {withBranch && sv.startsWith('Vehicle') && relocate()}
         {withBranch && sv === 'Self shuttle' && self()}
       </> };
     }
     case 'paid': return { title: 'The paid shuttle', body: paid() };
+    case 'relocate': return { title: 'The vehicle shuttle', body: relocate() };
     case 'self': return { title: 'The self shuttle', body: self() };
-    case 'launch': return { title: 'What time do you launch on day 1?', body: <><p className="muted">When the group plans to be on the water.</p><Field type="time" value={setup.launchTime} onSave={(launchTime) => setSetup({ launchTime })} /></> };
+    case 'launch': return { title: 'Time to launch on the river', body: <><p className="muted">When the group plans to be on the water.</p><Field type="time" value={setup.launchTime} onSave={(launchTime) => setSetup({ launchTime })} /></> };
     case 'accom': return { title: 'Is a place to stay needed before the put-in?', body: <>
       <YesNo value={setup.accom} onChange={(accom) => setSetup({ accom })} />
       {setup.accom === 'yes' && <div className="wiz-fields">
@@ -161,10 +172,11 @@ function SetupList({ onEdit }: { onEdit?: (s: StepId) => void }) {
     ['putin', 'Put-in', setup.putIn?.text || ''],
     ['shuttle', 'Shuttle', sv],
   ];
-  if (sv === 'Paid shuttle') rows.push(['paid', 'Shuttle meet', [setup.outfitter?.meet?.text, when(setup.outfitter?.dateTime), setup.outfitter?.name].filter(Boolean).join(' · ')]);
+  if (sv.startsWith('Vehicle')) rows.push(['relocate', 'Vehicles moved to', [setup.takeOut?.text, setup.outfitter?.name].filter(Boolean).join(' · ')]);
+  if (sv.startsWith('Paid')) rows.push(['paid', 'Shuttle meet', [setup.outfitter?.meet?.text, when(setup.outfitter?.dateTime), setup.outfitter?.name].filter(Boolean).join(' · ')]);
   if (sv === 'Self shuttle') rows.push(['self', 'Take-out', [setup.takeOut?.text, setup.shuttleLength].filter(Boolean).join(' · ')]);
   rows.push(
-    ['launch', 'Launch on day 1', setup.launchTime ? timeLabel(setup.launchTime) : ''],
+    ['launch', 'Time to launch on the river', setup.launchTime ? timeLabel(setup.launchTime) : ''],
     ['accom', 'Stay before the put-in', setup.accom === 'yes' ? setup.accomPlace?.text || 'Yes' : setup.accom === 'no' ? 'No' : ''],
     ['meet', 'Meeting place', setup.meet === 'yes' ? [setup.meetPlace?.text || 'Yes', when(setup.meetDateTime)].filter(Boolean).join(' · ') : setup.meet === 'no' ? 'No' : ''],
     ['postAccom', 'Stay on the way home', setup.postAccom === 'yes' ? setup.postAccomPlace?.text || 'Yes' : setup.postAccom === 'no' ? 'No' : ''],
