@@ -495,9 +495,9 @@ function Lendable() {
 
 /** Pack spaces for one boat (v0.30): tap a numbered space to say what goes there. */
 type PackLabels = { labels: Record<number, string>; merged?: number[] };
-const SUGGEST = {
-  bag: ['First aid kit', 'Repair kit', 'Throw bag and pin kit', 'Lunch', 'Rain gear', 'Water and snacks', 'Camera and phone'],
-  large: ['Food barrel', 'Kitchen barrel', 'Group gear barrel', 'Tent and sleeping bags', 'Personal dry bag', 'Clothing dry bag', 'Water filter and fuel'],
+const SUGGEST: Record<'bag' | 'large', string[]> = {
+  bag: [],
+  large: ['Personal dry bag', 'Large dry bag', '60L Barrel'],
 };
 function PackSpaces({ ownerId, solo }: { ownerId: string; solo: boolean }) {
   const { store } = useTripCtx();
@@ -565,7 +565,7 @@ function PackSpaces({ ownerId, solo }: { ownerId: string; solo: boolean }) {
             <label className="field"><span className="field-label">What goes here</span>
               <input value={text} onChange={(e) => setText(e.target.value)} placeholder={zone.kind === 'bag' ? 'For example: First aid kit' : 'For example: Food barrel'} maxLength={40} autoFocus onKeyDown={(e) => { if (e.key === 'Enter') save(text); }} />
             </label>
-            <div className="chips">{SUGGEST[zone.kind].map((x) => <button key={x} type="button" className={'chip' + (text === x ? ' on' : '')} onClick={() => setText(x)}>{x}</button>)}</div>
+            {SUGGEST[zone.kind].length > 0 && <div className="chips">{SUGGEST[zone.kind].map((x) => <button key={x} type="button" className={'chip' + (text === x ? ' on' : '')} onClick={() => setText(x)}>{x}</button>)}</div>}
             {partner != null && (
               <label className="check">
                 <input type="checkbox" checked={merge} onChange={(e) => { setMerge(e.target.checked); if (e.target.checked && !text && labels[partner]) setText(labels[partner]); }} />

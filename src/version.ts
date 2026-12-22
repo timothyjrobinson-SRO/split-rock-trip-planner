@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.34.0',
+    date: '2026-12-22',
+    notes: [
+      'Start page: "Trip Planner" on one line, half the screen wide on wide monitors, and more side room on phones.',
+      'Boat plan: more space between each canoe\'s title and its labels, and between the labels and the canoe. Large spaces suggest Personal dry bag, Large dry bag or 60L Barrel.',
+    ],
+  },
+  {
     version: '0.33.0',
     date: '2026-12-22',
     notes: [

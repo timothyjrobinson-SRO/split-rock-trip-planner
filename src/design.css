@@ -1270,3 +1270,8 @@ div.home { padding-top: 0; }
 @keyframes cmFlash { 0%, 40% { box-shadow: 0 0 0 3px #EA2088, var(--el-1); } 100% { box-shadow: var(--el-1); } }
 .notif-head { margin: var(--sp-2) 0 var(--sp-1); font: 600 13px var(--font-head); letter-spacing: .06em; text-transform: uppercase; color: var(--on-surface-variant, #5d6275); }
 .li-lead.at { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #EA2088; color: #fff; font: 700 15px/1 var(--font-head); }
+/* v0.34 */
+.boatcard-head { margin-bottom: var(--sp-5); }
+.home-hero-title { white-space: nowrap; font-size: clamp(42px, 8.4vw, 104px); }
+@media (min-width: 1920px) { div.home, .home-hero-in { max-width: 50vw; } }
+@media (max-width: 599px) { .home-hero-in { padding-left: 28px; padding-right: 28px; } }

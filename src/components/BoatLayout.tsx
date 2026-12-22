@@ -263,9 +263,10 @@ export function CanyonTop({ solo, label, labels, merged, onZone, callouts, pxWid
   const py = (y: number) => 520 + (y - 520) * sy;
   // Room above and below the boat only for the rows that have labels.
   const top = calls.some((c) => c.top), bottom = calls.some((c) => !c.top);
-  const rowH = fs * 2.6;
-  const topY = 444 - rowH, botY = 596 + rowH;
-  const y0 = top ? topY : 444, y1 = bottom ? botY : 596;
+  // Label rows sit well clear of the hull, with a little room beyond them.
+  const gapY = fs * 2.9;
+  const topRow = 444 - gapY, botRow = 596 + gapY;
+  const y0 = top ? topRow - fs * 1.1 : 444, y1 = bottom ? botRow + fs * 1.1 : 596;
   const view = withCalls ? `${CALL_X0} ${y0} ${CALL_W} ${y1 - y0}` : `70 ${y0} 860 ${y1 - y0}`;
   const badge = (z: Zone, cx: number, cy: number, r = 8.5) => {
     const w = z.name.length > 1 ? 30 : r * 2;
@@ -309,7 +310,7 @@ export function CanyonTop({ solo, label, labels, merged, onZone, callouts, pxWid
         const r = fs * 0.62;
         const bw = c.z.name.length > 1 ? fs * 2.1 : r * 2;
         const bx = c.left + bw / 2;
-        const by = c.top ? topY + rowH * 0.42 : botY - rowH * 0.42;
+        const by = c.top ? topRow : botRow;
         return (
           <g key={'c' + c.z.n} className={'pz-call pz-' + c.z.kind} onClick={() => onZone?.(c.z.n)}>
             <path className="pz-lead" d={`M${px(c.ax)},${py(c.ay)} L${bx},${c.top ? by + r + 2 : by - r - 2}`} style={{ strokeWidth: 1.1 / scale }} />
