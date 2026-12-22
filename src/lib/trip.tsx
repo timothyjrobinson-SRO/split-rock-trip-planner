@@ -50,6 +50,20 @@ export function TripProvider({ tripId, children }: { tripId: string; children: R
   const riverStore = useTrip(getStore('river:' + river.id));
   const route = river.routes.find((r) => r.id === meta.routeId) || river.routes[0];
 
+  // The Missinaibi train is the VIA train, not the Budd car (that's the Spanish): fix older trips (v0.44).
+  useEffect(() => {
+    if (meta.riverId !== 'missinaibi') return;
+    const fix = (t: string) => t.replace(/VIA Rail Budd car/g, 'VIA Rail train').replace(/VIA Budd car/g, 'VIA Rail').replace(/Budd car/g, 'VIA train');
+    for (const kind of ['itin', 'section', 'meta', 'tlEdit', 'tlEvent']) {
+      for (const r of store.list<Record<string, unknown>>(kind)) {
+        const { id, _rec, ...data } = r as Record<string, unknown> & { id: string; _rec: unknown };
+        void _rec;
+        const txt = JSON.stringify(data);
+        if (/Budd/.test(txt)) store.put(kind, id, JSON.parse(fix(txt)));
+      }
+    }
+  }, [meta.riverId, store.version]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     riverStore.seed([
       ...river.rapids.map((r) => ({ kind: 'rapid', id: r.id, data: r })),

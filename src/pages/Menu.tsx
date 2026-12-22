@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { COOKING_MANUAL_URL, RECIPES, type Ingredient, type Recipe } from '../data/recipes';
-import { Editable, PersonSelect, dayLabel } from '../components/ui';
+import { EditIcon, Editable, PersonSelect, dayLabel } from '../components/ui';
 import { Dialog, TextField } from '../components/m3';
 import { getStore, useTrip } from '../lib/store';
 import { useTripCtx, type Meta } from '../lib/trip';
@@ -223,7 +223,7 @@ export default function Menu() {
                               <td key={slot} data-label={slotLabel(slot)}>
                                 <MealCell meal={m} title={`${label} ${slotLabel(slot).toLowerCase()}`} slot={slot} recipes={recipes} oneCook={survey.resp === 'one' ? survey.person || '' : undefined}
                                   canRoad={travelDay || day === 0 || day === meta.days - 1}
-                                  set={(p) => setMeal(day, slot, p)} openRecipe={(id) => { setOpen(id); setView('recipes'); }} />
+                                  set={(p) => setMeal(day, slot, p)} clear={() => store.remove('meal', `${day}-${slot}`)} openRecipe={(id) => { setOpen(id); setView('recipes'); }} />
                               </td>
                             );
                           })}
@@ -428,6 +428,22 @@ function RecipeDb({ open, setOpen, servings }: { open: string | null; setOpen: (
   );
 }
 
+/** "2 cups rice" lines into recipe ingredients; "(staple)" or a trailing * marks a kitchen staple. */
+export function parseIngredients(text: string): Ingredient[] {
+  return text.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
+    const staple = /\(staple\)|\*$/i.test(l);
+    const clean = l.replace(/\(staple\)|\*$/gi, '').trim();
+    const m = clean.match(/^(\d+(?:[.,]\d+)?|\d+\/\d+)\s*([a-zA-Z]+\.?)?\s+(.*)$/);
+    const units = ['g', 'kg', 'ml', 'l', 'cup', 'cups', 'tbsp', 'tsp', 'can', 'cans', 'pack', 'packs', 'bag', 'bags', 'box', 'bottle', 'bunch', 'head', 'lb', 'oz'];
+    if (m) {
+      const qty = m[1].includes('/') ? +m[1].split('/')[0] / +m[1].split('/')[1] : parseFloat(m[1].replace(',', '.'));
+      const unitOk = m[2] && units.includes(m[2].toLowerCase());
+      return { qty, unit: unitOk ? m[2] : '', name: unitOk ? m[3] : `${m[2] ? m[2] + ' ' : ''}${m[3]}`, type: staple ? 'staple' : 'grocery' } as Ingredient;
+    }
+    return { qty: 1, unit: '', name: clean, type: staple ? 'staple' : 'grocery' } as Ingredient;
+  });
+}
+
 function RecipeForm({ onSave }: { onSave: (r: Recipe) => void }) {
   const [name, setName] = useState('');
   const [meal, setMeal] = useState<Recipe['meal'][number]>('Supper');
@@ -495,6 +511,16 @@ function Snacks({ day }: { day: number }) {
 /** General Pantry or Libations: stable, trip-wide lists at the top of the menu plan. */
 function PantryList({ list, title, hint, owner }: { list: PantryItem['list']; title: string; hint: string; owner?: string }) {
   const { store, people } = useTripCtx();
+  // One pencil beside "Item" turns every name into a field (v0.44). Enter, a click outside or the pencil again closes it.
+  const [editNames, setEditNames] = useState(false);
+  const tbl = useRef<HTMLTableElement>(null);
+  useEffect(() => {
+    if (!editNames) return;
+    const out = (e: MouseEvent | TouchEvent) => { if (tbl.current && !tbl.current.contains(e.target as Node)) { (document.activeElement as HTMLElement | null)?.blur(); setEditNames(false); } };
+    document.addEventListener('mousedown', out);
+    document.addEventListener('touchstart', out);
+    return () => { document.removeEventListener('mousedown', out); document.removeEventListener('touchstart', out); };
+  }, [editNames]);
   const items = store.list<PantryItem>('pantry').filter((x) => x.list === list).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const [x, setX] = useState({ name: '', qty: '' });
   const add = () => { if (!x.name.trim()) return; store.add('pantry', { list, name: x.name.trim(), qty: x.qty.trim(), order: items.length }); setX({ name: '', qty: '' }); };
@@ -503,12 +529,14 @@ function PantryList({ list, title, hint, owner }: { list: PantryItem['list']; ti
       <h3>{title}</h3>
       {hint && <p className="muted small">{hint}</p>}
       {items.length > 0 && (
-        <table className="tbl">
-          <thead><tr><th>Item</th><th>Amount</th><th>Who's bringing</th><th></th></tr></thead>
+        <table className="tbl pantry-tbl" ref={tbl}>
+          <thead><tr><th><span className="th-edit">Item <button type="button" className={'icon-btn sm' + (editNames ? ' on' : '')} aria-pressed={editNames} aria-label={editNames ? 'Done editing item names' : 'Edit item names'} title={editNames ? 'Done' : 'Edit item names'} onClick={() => { (document.activeElement as HTMLElement | null)?.blur(); setEditNames(!editNames); }}><EditIcon /></button></span></th><th>Amount</th><th>Who's bringing</th><th></th></tr></thead>
           <tbody>
-            {items.map((i) => (
+            {items.map((i, k) => (
               <tr key={i.id}>
-                <td><Editable value={i.name} onSave={(name) => store.patch('pantry', i.id, { name })} /></td>
+                <td>{editNames
+                  ? <input className="pantry-name" defaultValue={i.name} autoFocus={k === 0} aria-label={`Item ${k + 1}`} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== i.name) store.patch('pantry', i.id, { name: v }); }} onKeyDown={(e) => { if (e.key === 'Enter') { (e.target as HTMLInputElement).blur(); setEditNames(false); } if (e.key === 'Escape') setEditNames(false); }} />
+                  : <span>{i.name}</span>}</td>
                 <td><Editable value={i.qty || ''} placeholder="—" onSave={(qty) => store.patch('pantry', i.id, { qty })} /></td>
                 <td><PersonSelect value={i.by || owner} people={people} placeholder="—" onChange={(by) => store.patch('pantry', i.id, { by })} /></td>
                 <td><button className="ghost small" title="Remove" onClick={() => store.remove('pantry', i.id)}>✕</button></td>
@@ -605,9 +633,9 @@ export function useAtCamp() {
  * that opens a dialog with the choices, the recipe, and "not needed".
  */
 /** One meal on the menu: what people typed (or a recipe), and who plans and cooks it. Tap to edit. */
-function MealCell({ meal, title, slot, recipes, oneCook, canRoad, set, openRecipe }: {
+function MealCell({ meal, title, slot, recipes, oneCook, canRoad, set, clear, openRecipe }: {
   meal?: Meal; title: string; slot: string; recipes: Recipe[]; oneCook?: string; canRoad: boolean;
-  set: (p: Partial<Meal>) => void; openRecipe: (id: string) => void;
+  set: (p: Partial<Meal>) => void; clear: () => void; openRecipe: (id: string) => void;
 }) {
   const { people, nameOf } = useTripCtx();
   const [open, setOpen] = useState(false);
@@ -617,8 +645,22 @@ function MealCell({ meal, title, slot, recipes, oneCook, canRoad, set, openRecip
   const cook = oneCook ?? meal?.cooks?.[0];
   const planner = oneCook ?? meal?.planner;
   const groceries = (meal?.groceries || '').split('\n').filter((l) => l.trim()).length;
+  const [confirmDel, setConfirmDel] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const saveRecipe = () => {
+    const nm = (meal?.title || '').trim();
+    if (!nm) return;
+    const id = 'r-' + Date.now().toString(36);
+    getStore('library').put('recipe', id, { id, name: nm, meal: [slot === 'Supper' || slot === 'Dinner' ? 'Supper' : slot], serves: 6, ingredients: parseIngredients(meal?.groceries || ''), gear: [], steps: (meal?.notes || '').split('\n').map((x) => x.trim()).filter(Boolean), custom: true });
+    set({ recipeId: id });
+    setSaved(true);
+  };
   return (
-    <>
+    <div className="mealcell-wrap">
+      {name && <button type="button" className="icon-btn sm mc-del" aria-label={`Delete ${title}`} title="Delete this meal" onClick={() => setConfirmDel(true)}>✕</button>}
+      <Dialog open={confirmDel} onClose={() => setConfirmDel(false)} title={`Delete ${title}?`} actionLabel="Delete" action={() => { clear(); setConfirmDel(false); }}>
+        <p>The meal, its groceries, notes and cooks are cleared. The slot stays, ready for a new meal.</p>
+      </Dialog>
       <button type="button" className={'mealcell' + (name ? '' : ' empty')} onClick={() => setOpen(true)} aria-label={`${title}: ${name || 'add a meal'}`}>
         {name ? <strong className="mc-name">{name}</strong> : <span className="mc-add">+ Add meal</span>}
         {(name || cook || planner) && (
@@ -661,13 +703,21 @@ function MealCell({ meal, title, slot, recipes, oneCook, canRoad, set, openRecip
               <button type="button" className="outlined" onClick={() => setPick(true)}>Choose from the recipe database</button>
             )}
           </div>
+          {!r && (meal?.title || '').trim() && (
+            <div className="row wrap">
+              <button type="button" className="outlined" onClick={saveRecipe}>Save to the recipe database</button>
+              <span className="muted small">Keeps this meal, its groceries and notes as a recipe for future trips.</span>
+            </div>
+          )}
+          {saved && r && <p className="small ok">Saved to the recipe database.</p>}
           <div className="row wrap">
+            {name && <button type="button" className="text-btn danger" onClick={() => { clear(); setOpen(false); }}>Delete this meal</button>}
             {canRoad && <button type="button" className="text-btn" onClick={() => { set({ skip: 'road', recipeId: null }); setOpen(false); }}>We'll eat on the road</button>}
             <button type="button" className="text-btn danger" onClick={() => { set({ skip: 'none' }); setOpen(false); }}>This meal isn't needed</button>
           </div>
         </div>
       </Dialog>
-    </>
+    </div>
   );
 }
 

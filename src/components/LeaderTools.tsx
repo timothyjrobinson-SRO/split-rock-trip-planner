@@ -1,3 +1,4 @@
+import { EditIcon } from './ui';
 import { useEffect, useState } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { authOn } from '../lib/auth';
@@ -136,6 +137,7 @@ function Leaders({ members, me, setRole }: { members: Member[]; me: string; setR
   const { people } = useTripCtx();
   const [err, setErr] = useState('');
   const [removing, setRemoving] = useState<Member | null>(null);
+  const [editing, setEditing] = useState<Member | null>(null);
   const onCrew = (m: Member) => people.some((p) => (p as { profileId?: string }).profileId && (p as { profileId?: string }).profileId === m.profileId);
   const change = async (m: Member, r: 'leader' | 'member' | 'removed') => {
     setErr('');
@@ -154,15 +156,25 @@ function Leaders({ members, me, setRole }: { members: Member[]; me: string; setR
               <strong>{m.name}{m.mid === me && <span className="tag ok">You</span>}</strong>
               <span className="small muted">{m.email}{!onCrew(m) ? ' · not on the crew list yet' : ''}</span>
             </div>
-            <select value={m.role} aria-label={`Role for ${m.name}`} onChange={(e) => { const v = e.target.value as 'leader' | 'member' | 'removed'; if (v === 'removed') setRemoving(m); else change(m, v); }}>
-              <option value="leader">Leader</option>
-              <option value="member">Member</option>
-              <option value="removed">Remove from trip</option>
-            </select>
+            <span className={'rolepill' + (m.role === 'leader' ? ' lead' : '')}>{m.role === 'leader' ? 'Leader' : 'Member'}</span>
+            <button type="button" className="icon-btn sm" aria-label={`Change ${m.name}'s role`} title="Change role" onClick={() => setEditing(m)}><EditIcon /></button>
           </li>
         ))}
       </ul>
       {err && <p className="warn small">{err}</p>}
+      <Dialog open={!!editing} onClose={() => setEditing(null)} title={editing ? `${editing.name.split(' ')[0]}'s role` : ''}>
+        {editing && (
+          <div className="radios">
+            {([['leader', 'Leader', 'Approves requests, invites people and can change anything on the trip.'], ['member', 'Member', 'Part of the trip. Can fill in their own answers and help plan.']] as const).map(([v, l, d]) => (
+              <label key={v} className={'radio' + (editing.role === v ? ' on' : '')}>
+                <input type="radio" name="role" checked={editing.role === v} onChange={() => { change(editing, v); setEditing(null); }} />
+                <span><strong>{l}</strong><br /><span className="muted small">{d}</span></span>
+              </label>
+            ))}
+            <button type="button" className="text-btn danger" onClick={() => { setRemoving(editing); setEditing(null); }}>Remove from the trip</button>
+          </div>
+        )}
+      </Dialog>
       <Dialog open={!!removing} onClose={() => setRemoving(null)} title={`Remove ${removing?.name.split(' ')[0]} from the trip?`} actionLabel="Remove" action={async () => { if (removing) await change(removing, 'removed'); setRemoving(null); }}>
         <p>They won't be able to open the trip any more. Their entry on the crew list stays until someone removes it there.</p>
       </Dialog>

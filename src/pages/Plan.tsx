@@ -62,6 +62,37 @@ export function WhoComing() {
   );
 }
 
+/** Dogs (v0.44): one card. Turning it on adds dog gear and prep tasks; the notes sit in the same card. */
+export function DogsCard() {
+  const { store, meta } = useTripCtx();
+  const c = CONDITIONAL_SECTIONS.find((x) => x.when === 'dogs')!;
+  const on = meta.dogs === 'yes';
+  const body = store.get<{ body: string }>('section', c.key)?.body || '';
+  const [editing, setEditing] = useState(false);
+  const tasks = store.list<Task>('task');
+  const toggle = (v: boolean) => {
+    store.patch('meta', 'trip', { dogs: v ? 'yes' : 'no' });
+    if (!v) return;
+    if (!store.get('section', c.key)) store.put('section', c.key, { body: c.body });
+    const gear = store.list<{ name: string }>('gear');
+    c.gear.filter((g) => !gear.some((x) => x.name === g)).forEach((g, i) => store.add('gear', { name: g, group: 'communal', category: c.category, order: 1000 + i }));
+    c.tasks.filter((t) => !tasks.some((x) => x.text === t)).forEach((t, i) => store.add('task', { text: t, done: false, order: tasks.length + i }));
+  };
+  return (
+    <section className="card dogs-card">
+      <div className="row spread wrap">
+        <h3>Dogs</h3>
+        {on && <button className="ghost small" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Edit notes'}</button>}
+      </div>
+      <label className="check"><input type="checkbox" checked={on} onChange={(e) => toggle(e.target.checked)} /> Dogs are coming on this trip</label>
+      {on && (editing
+        ? <Editable multiline value={body} placeholder={c.hint} onSave={(v) => store.put('section', c.key, { body: v })} />
+        : body ? <p className="prewrap"><Linkify text={body} /></p> : <p className="muted">{c.hint}</p>)}
+      {on && <Comments thread={`checklist:${c.key}`} label="Dogs" />}
+    </section>
+  );
+}
+
 /** Whitewater skills and knowledge review: things to go over as a group before the whitewater. */
 export function SkillsReview() {
   const { store, river } = useTripCtx();

@@ -29,6 +29,13 @@ function TaskRow({ t }: { t: GroupTask }) {
         <span className="row">
           {t.who === 'all' && <span className="tag">Everyone</span>}
           {Array.isArray(t.who) && t.who.length <= 3 && <span className="tag">{t.who.map((x) => nameOf(x).split(' ')[0]).join(', ')}</span>}
+          {!t.auto && !t.id.startsWith('post:') && (
+            <select className="assign-sel" aria-label={`Who does: ${t.text}`} value={t.who === 'all' ? 'all' : t.who === 'group' ? 'group' : t.who[0] || 'group'} onChange={(e) => { const v = e.target.value; store.patch('task', t.id, { everyone: v === 'all', assignee: v === 'all' || v === 'group' ? '' : v }); }}>
+              <option value="all">Everyone</option>
+              <option value="group">The group</option>
+              {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          )}
           {!t.auto && !t.id.startsWith('post:') && <button className="ghost small" title="Delete this task" onClick={() => store.remove('task', t.id)}>✕</button>}
         </span>
       </div>
@@ -47,7 +54,7 @@ function TaskRow({ t }: { t: GroupTask }) {
 }
 
 /** A stage's checklist (Pre-Trip To Do List, On the River, Post-Trip), with an add box. */
-export function StageChecklist({ stage, title, compact }: { stage: Stage; title?: string; compact?: boolean }) {
+export function StageChecklist({ stage, title, compact, top }: { stage: Stage; title?: string; compact?: boolean; top?: React.ReactNode }) {
   const { tasks, store, people } = useTasks();
   const list = tasks.filter((t) => t.stage === stage);
   const [text, setText] = useState('');
@@ -63,10 +70,11 @@ export function StageChecklist({ stage, title, compact }: { stage: Stage; title?
   return (
     <section className="card checklist-card">
       <h3>{title || `${S.icon} ${S.label}`} <span className="muted small">({list.length - left} of {list.length} done)</span></h3>
+      {top}
       <ul className="tasks">{list.map((t) => <TaskRow key={t.id} t={t} />)}</ul>
       {!compact && (
         <>
-          <button type="button" className="text-btn add-task" onClick={() => setAdding(true)}>+ Add a task</button>
+          <button type="button" className="tonal add-task" onClick={() => setAdding(true)}>+ Add a task</button>
           <Dialog open={adding} onClose={() => setAdding(false)} title="Add a task" actionLabel="Add" action={() => { add(); setAdding(false); }}>
             <div className="tf"><input id={'task-' + stage} placeholder=" " value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { add(); setAdding(false); } }} /><label htmlFor={'task-' + stage}>Task</label></div>
             <label className="field"><span className="field-label">Who does it</span>

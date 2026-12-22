@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.44.0',
+    date: '2026-12-22',
+    notes: [
+      'Pre-Trip: "Paddlers\' travel" is replaced by Individual travel summaries, one sentence per paddler on getting there and home (each can be rewritten with its pencil). Travel answers live on My details.',
+      'Pre-Trip: the plan card edits its drivers with a pencil, and no longer repeats the shuttle or the group route. "Prep to-do list" (with adding and assigning tasks), "Additional prep", a single Dogs card, and "Redo trip set-up form" at the bottom of the set-up card. Shuttle "Type".',
+      'Leaders and access: roles change with a pencil.',
+      'Menu: delete a meal with its ✕, cells line up at the top, and a typed-in meal can be saved to the recipe database. General Pantry: one pencil beside "Item" edits every name.',
+      'Missinaibi: the train is the VIA Rail train in older trips too.',
+    ],
+  },
+  {
     version: '0.43.0',
     date: '2026-12-22',
     notes: [

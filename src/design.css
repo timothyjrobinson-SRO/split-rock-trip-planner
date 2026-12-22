@@ -1514,3 +1514,37 @@ dl.setup-list { margin: var(--sp-2) 0 0; display: grid; }
 .infotip-pop ul { margin: 4px 0 0; padding-left: 18px; }
 .infotip:hover .infotip-pop, .infotip:focus-within .infotip-pop, .infotip.open .infotip-pop { display: block; }
 .info-grid { grid-auto-flow: row dense; }
+
+/* ---------- v0.44 ---------- */
+/* Menu: every cell lines up at the top; a ✕ to delete a meal. */
+table.menutable td { vertical-align: top; }
+.mealcell-wrap { position: relative; height: 100%; }
+.mealcell { align-content: start; justify-items: start; height: 100%; padding-right: 30px; }
+.mc-del { position: absolute; top: 4px; right: 2px; z-index: 1; width: 26px; height: 26px; min-height: 26px; opacity: .55; font-size: 13px; }
+.mc-del:hover, .mc-del:focus-visible { opacity: 1; background: #fdeaea; color: #b3261e; }
+.menutable td.road, .menutable td.muted { vertical-align: top; padding-top: var(--sp-3); }
+/* Pantry: one pencil beside "Item". */
+.th-edit { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.th-edit .icon-btn.on { background: #fdf0f6; color: #c91a73; }
+.pantry-name { width: 100%; min-width: 140px; }
+/* Pre-Trip: travel summaries, drivers, set-up redo, prep list. */
+ul.travel-sums { list-style: none; margin: var(--sp-2) 0; padding: 0; display: grid; }
+ul.travel-sums li { display: grid; grid-template-columns: 30px 1fr auto; align-items: start; gap: var(--sp-3); padding: var(--sp-3) 0; border-bottom: 1px solid var(--outline-variant); }
+ul.travel-sums li:last-child { border-bottom: 0; }
+.ts-text { line-height: 1.5; padding-top: 4px; }
+.ts-edit { display: grid; gap: var(--sp-2); }
+.ts-edit textarea { width: 100%; }
+ul.driver-edit { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+ul.driver-edit li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 44px; border-bottom: 1px solid var(--outline-variant); }
+ul.driver-edit .seats { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.setup-redo { display: flex; justify-content: flex-end; margin-top: var(--sp-3); padding-top: var(--sp-2); border-top: 1px solid var(--outline-variant); }
+.prep-prompts { margin: var(--sp-2) 0 var(--sp-3); }
+.assign-sel { width: auto; min-height: 32px; font-size: 13px; padding: 0 24px 0 8px; }
+.add-task { margin-top: var(--sp-3); }
+/* Leaders: role shown as a pill, changed with the pencil. */
+.rolepill { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: #eceef3; color: #3c4152; font: 600 12px var(--font-head); }
+.rolepill.lead { background: #fdf0f6; color: #c91a73; }
+.dogs-card { display: grid; gap: var(--sp-2); }
+.dogs-card h3 { margin: 0; }
+/* Step-by-step forms: the ✕ sits top right. */
+.dlg-head .dlg-close.always { order: 3; margin-left: auto; }

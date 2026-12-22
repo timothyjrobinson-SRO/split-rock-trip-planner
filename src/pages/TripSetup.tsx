@@ -211,7 +211,6 @@ export function SetupCard() {
     <section className="card setup-card">
       <div className="row spread wrap">
         <h2>Trip set-up</h2>
-        {started && canEdit && <button className="tonal" onClick={() => { setN((x) => x + 1); setOpen(true); }}>Go through the set-up</button>}
       </div>
       {!started ? (
         <div className="setup-start">
@@ -221,6 +220,7 @@ export function SetupCard() {
           </> : <p className="muted">The trip leaders set up the put-in, shuttle, places to stay and meeting up. Their answers show here.</p>}
         </div>
       ) : <SetupList onEdit={canEdit ? (s) => setOne(s) : undefined} />}
+      {started && canEdit && <div className="setup-redo"><button className="text-btn small" onClick={() => { setN((x) => x + 1); setOpen(true); }}>Redo trip set-up form</button></div>}
       <SetupWizard key={n} open={open} onClose={() => setOpen(false)} />
       {one && <EditOne step={one} onClose={() => setOne(null)} />}
     </section>
@@ -248,8 +248,8 @@ export function ShuttleCard() {
       <h2>Shuttle</h2>
       <dl className="setup-list">
         <div className={'setup-row' + (canEdit ? '' : ' ro')}>
-          <dt>Kind</dt><dd className={sv ? '' : 'muted'}>{sv || 'Not decided yet'}</dd>
-          {canEdit && <button type="button" className="icon-btn sm" aria-label="Change the shuttle" title="Change" onClick={() => setOne('shuttle')}><EditIcon /></button>}
+          <dt>Type</dt><dd className={sv ? '' : 'muted'}>{sv || 'Not decided yet'}</dd>
+          {canEdit && <button type="button" className="icon-btn sm" aria-label="Change the type of shuttle" title="Change" onClick={() => setOne('shuttle')}><EditIcon /></button>}
         </div>
         {sv && sv !== 'No shuttle' && (
           <div className={'setup-row' + (canEdit ? '' : ' ro')}>

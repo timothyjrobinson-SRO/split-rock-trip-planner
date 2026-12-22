@@ -19,11 +19,29 @@ import type { RentalRec } from './Decisions';
 import { Section } from '../components/ui';
 import { Comments } from '../components/Comments';
 import { Timeline } from '../components/Timeline';
-import { PlanNotes, SkillsReview, WhoComing } from './Plan';
+import { DogsCard, PlanNotes, SkillsReview } from './Plan';
+import { Dialog } from '../components/m3';
+import { Avatar } from '../components/Avatar';
+import { EditIcon } from '../components/ui';
 import { DebriefPage, SafetyPage, TripDebrief } from './Logistics';
 import { SetupCard, ShuttleCard } from './TripSetup';
 import { StageChecklist } from '../components/Tasks';
 import { useIsLeader } from './Dashboard';
+
+/** The same steps, as lines at the top of the Prep to-do list (v0.44). */
+function PrepPrompts({ match }: { match: RegExp }) {
+  const { tripId } = useTripCtx();
+  const steps = useTripSteps().filter((s: Step) => match.test(s.text) && !s.done);
+  if (!steps.length) return null;
+  return (
+    <ul className="promptlist prep-prompts">
+      {steps.map((s) => (
+        <li key={s.text}><span className="pmark">○</span><span className="ptext"><strong>{s.text}</strong>{s.detail && <span className="muted small"> {s.detail}</span>}</span>
+          <button className="small" onClick={() => go(`trip/${tripId}/${s.tab}`)}>{s.button}</button></li>
+      ))}
+    </ul>
+  );
+}
 
 /** The steps from "Finish your trip plan" that belong on this page, still to do (v0.16: embedded, not a separate card). */
 function StillToDo({ match }: { match: RegExp }) {
@@ -60,11 +78,10 @@ export function PreTripPage() {
       <SetupCard />
       <ShuttleCard />
       <Timeline phases={['pre']} title="Pre-trip timeline" addPhase="pre" intro="Built from the trip set-up, everyone's travel answers, reservations and rides. Add anything else that applies." />
-      <StillToDo match={/dates|crew|Pre-Trip|getting there|boats/i} />
       <PreTrip />
-      <StageChecklist stage="pre" title="Pre-trip checklist" />
+      <StageChecklist stage="pre" title="Prep to-do list" top={<PrepPrompts match={/dates|crew|Pre-Trip|getting there|boats/i} />} />
       <PlanNotes keys={['prep', 'resources']} />
-      <WhoComing />
+      <DogsCard />
       <SkillsReview />
       <ReservationCard />
     </div>
@@ -96,20 +113,7 @@ function PreTrip() {
       <TravelSchedule />
 
 
-      <section className="card">
-        <div className="row spread wrap">
-          <h2>Paddlers' travel</h2>
-          {me && people.some((p) => p.id === me) && <button className="small" onClick={() => setWelcome(true)}>My travel, boat and return trip answers</button>}
-        </div>
-        {missing.length ? (
-          <>
-            <p className="muted small">Only paddlers with something missing are shown. {nowMissing.length} of {people.length} still to fill in.</p>
-            {missing.map((p) => <TravelCard key={p.id} id={p.id} mine={p.id === me} />)}
-          </>
-        ) : <p className="small">✓ Everyone's travel details are in.</p>}
-        <p className="muted small">The Planner can add people on the <button className="linkish" onClick={() => go(`trip/${it.tripId}/roster`)}>Crew tab</button>.</p>
-        <Comments thread="travel" label="Paddlers' travel" />
-      </section>
+      <TravelSummaries />
       {welcome && <Welcome onClose={() => setWelcome(false)} />}
 
       <StopsCard />
@@ -184,12 +188,113 @@ function TravelCard({ id, mine }: { id: string; mine?: boolean }) {
   );
 }
 
+/** Who's driving, and how many passengers each can take (v0.44). Changes the same travel answers. */
+function DriversDialog({ onClose }: { onClose: () => void }) {
+  const { people, travel, setTravel } = useItin();
+  return (
+    <Dialog open onClose={onClose} title="Drivers" supporting="Tick everyone who's driving. The plan matches passengers to drivers from these and everyone's travel answers.">
+      <ul className="driver-edit">
+        {people.map((p) => {
+          const t = travel[p.id] || {};
+          const on = t.drive === 'yes';
+          return (
+            <li key={p.id}>
+              <label className="check"><input type="checkbox" checked={on} onChange={(e) => setTravel(p.id, e.target.checked ? { drive: 'yes', needRide: '' } : { drive: 'no' })} /> {p.name}</label>
+              {on && <label className="small seats">Passenger seats <input className="tiny" type="number" min={0} max={8} value={t.seats ?? ''} onChange={(e) => setTravel(p.id, { seats: e.target.value === '' ? undefined : Math.max(0, Math.min(8, +e.target.value)) })} /></label>}
+            </li>
+          );
+        })}
+      </ul>
+    </Dialog>
+  );
+}
+
+/**
+ * Individual travel summaries (v0.44): one plain sentence per paddler on how they get to the trip
+ * and home again, built from their travel answers and the driving plan. Anyone can rewrite a
+ * sentence with its pencil; "Back to automatic" returns to the worked-out one.
+ */
+/** One sentence on how a paddler gets to the trip and home (v0.44), or what someone typed over it. */
+export function useTravelSentence() {
+  const { people, plan, travel, nameOf, store } = useItin();
+  const post: Record<string, PostTravel> = Object.fromEntries(people.map((p) => [p.id, store.get<PostTravel>('postTravel', p.id) || {}]));
+  const home = buildReturn(plan, travel, post, people);
+  const first = (id?: string) => nameOf(id).split(' ')[0];
+  const auto = (id: string) => {
+    const n = first(id);
+    const t = travel[id] || {};
+    const car = plan.cars.find((c) => c.driverId === id);
+    const ride = plan.cars.find((c) => c.passengers.some((p) => p.id === id));
+    let there = '';
+    if (car) there = `${n} is driving${car.start?.text ? ` from ${car.start.text}` : ''}${car.passengers.length ? `, picking up ${car.passengers.map((p) => first(p.id)).join(' and ')}` : ''}`;
+    else if (ride) { const p = ride.passengers.find((x) => x.id === id)!; const at = t.pickupType === 'driver' ? ` at ${first(ride.driverId)}'s place` : p.pickup?.text ? ` at ${p.pickup.text}` : ''; there = `${n} is being picked up${at} by ${first(ride.driverId)}`; }
+    else if (t.drive === 'no' && t.needRide === 'no') there = `${n} is making their own way there`;
+    else if (t.drive || t.needRide) there = `${n} still needs a ride there`;
+    else there = `${n} hasn't said how they're getting there yet`;
+    const hc = home.cars.find((c) => c.driverId === id);
+    const hr = home.cars.find((c) => c.passengers.some((p) => p.id === id));
+    let back = '';
+    if (hc) back = `drives home${hc.home?.text ? ` to ${hc.home.text}` : ''}${hc.passengers.length ? ` with ${hc.passengers.map((p) => first(p.id)).join(' and ')}` : ''}`;
+    else if (hr) { const p = hr.passengers.find((x) => x.id === id)!; back = `will be dropped off${p.drop?.text ? ` at ${p.drop.text}` : ''} by ${first(hr.driverId)} at the end of the trip`; }
+    else if (home.own.includes(id)) back = 'is making their own way home';
+    else if (home.needRide.includes(id)) back = 'still needs a ride home';
+    return back ? `${there}, and ${back}.` : `${there}.`;
+  };
+  const own = (id: string) => store.get<{ text?: string }>('travelSummary', id)?.text;
+  return { auto, own, text: (id: string) => own(id) || auto(id) };
+}
+
+function TravelSummaries() {
+  const { people, store, me } = useItin();
+  const { auto } = useTravelSentence();
+  const [edit, setEdit] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
+  const [answers, setAnswers] = useState(false);
+  return (
+    <section className="card">
+      <div className="row spread wrap">
+        <h2>Individual travel summaries</h2>
+        {me && people.some((p) => p.id === me) && <button className="text-btn small" onClick={() => setAnswers(true)}>My travel answers</button>}
+      </div>
+      <p className="muted small">Built from everyone's travel answers (in My details) and the driving plan. Use the pencil to change a summary.</p>
+      <ul className="travel-sums">
+        {people.map((p) => {
+          const own = store.get<{ text?: string }>('travelSummary', p.id)?.text;
+          return (
+            <li key={p.id}>
+              <Avatar name={p.name} photo={(p as { photo?: string }).photo} size={30} />
+              {edit === p.id ? (
+                <span className="ts-edit">
+                  <textarea rows={2} value={draft} autoFocus onChange={(e) => setDraft(e.target.value)} />
+                  <span className="row">
+                    <button className="filled small" onClick={() => { if (draft.trim()) store.put('travelSummary', p.id, { text: draft.trim() }); setEdit(null); }}>Save</button>
+                    {own && <button className="text-btn small" onClick={() => { store.remove('travelSummary', p.id); setEdit(null); }}>Back to automatic</button>}
+                    <button className="text-btn small" onClick={() => setEdit(null)}>Cancel</button>
+                  </span>
+                </span>
+              ) : (
+                <>
+                  <span className="ts-text">{own || auto(p.id)}</span>
+                  <button className="icon-btn sm" aria-label={`Edit ${p.name}'s travel summary`} title="Edit" onClick={() => { setDraft(own || auto(p.id)); setEdit(p.id); }}><EditIcon /></button>
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <Comments thread="travel" label="Travel" />
+      {answers && <Welcome onClose={() => setAnswers(false)} />}
+    </section>
+  );
+}
+
 /** Drivers and passengers, side by side: driver, starting point, passengers, gear, and a trailer tab under each vehicle. */
 function PlanSummary({ plan }: { plan: Plan }) {
   const { setup, setSetup, nameOf, travel, setTravel, me, plannerId } = useItin();
   const o = setup.outfitter || {};
   const groupLeg: Place[] = [plan.destination, setup.shuttle === 'yes' && setup.selfShuttle === 'no' && plan.destinationLabel !== 'Shuttle meeting point' ? o.meet : null, plan.destination !== setup.putIn ? setup.putIn : null].filter((x): x is Place => !!x?.text);
   const [copied, setCopied] = useState(false);
+  const [editDrivers, setEditDrivers] = useState(false);
   const text = planText(plan, setup, nameOf);
   const self = setup.shuttle === 'yes' && setup.selfShuttle === 'yes';
 
@@ -200,10 +305,10 @@ function PlanSummary({ plan }: { plan: Plan }) {
         <button className="small" onClick={async () => { await navigator.clipboard?.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800); }}>{copied ? 'Copied' : 'Copy plan as text'}</button>
       </div>
       {!plan.destination && <p className="muted">Go through the trip set-up above to build the plan.</p>}
-      {self && <p className="tag selfshuttle">🔁 Self Shuttle: {(setup.shuttleDriverIds?.length || 0) + (setup.dropOffDriver ? 1 : 0) || '?'} car(s){setup.shuttleLength ? ` · ${setup.shuttleLength}` : ''}</p>}
       {plan.warnings.map((w) => <div key={w} className="banner">⚠ {w}</div>)}
 
-      <h3>🚗 Drivers and passengers</h3>
+      <div className="row spread wrap"><h3>Drivers and passengers</h3><button className="icon-btn sm" aria-label="Edit the drivers" title="Edit the drivers" onClick={() => setEditDrivers(true)}><EditIcon /></button></div>
+      {editDrivers && <DriversDialog onClose={() => setEditDrivers(false)} />}
       {plan.cars.length === 0 && <p className="muted">No drivers yet.</p>}
       <div className="cars horizontal">
         {plan.cars.map((c) => {
@@ -235,22 +340,6 @@ function PlanSummary({ plan }: { plan: Plan }) {
       {plan.cars.some((c) => c.passengers.some((p) => !p.manual)) && <p className="muted small">* matched automatically to the driver with the smallest detour.</p>}
       {plan.unassigned.length > 0 && <p className="warn">Still need a ride: {plan.unassigned.map((u) => `${nameOf(u.id)} (${u.reason})`).join('; ')}</p>}
 
-      {groupLeg.length > 1 && (
-        <>
-          <h3>👥 Together from the {plan.destinationLabel.toLowerCase()}</h3>
-          <ol className="routelist">{groupLeg.map((p, i) => <li key={i}>{p.text}</li>)}</ol>
-          <a className="button small" href={directionsUrl(groupLeg)} target="_blank" rel="noreferrer">🧭 Group route</a>
-        </>
-      )}
-
-      <h3>🚐 Shuttle</h3>
-      {setup.shuttle !== 'yes' ? (
-        <p className="small">{setup.shuttle === 'no' ? 'No shuttle: the trip ends where it starts.' : 'Not decided yet.'}</p>
-      ) : self ? (
-        <p className="small">Self Shuttle. Vehicles left at the take-out: {setup.shuttleDriverIds?.length ? setup.shuttleDriverIds.map(nameOf).join(', ') : 'not picked yet'}. Drop-off vehicle: {setup.dropOffDriver ? nameOf(setup.dropOffDriver) : 'not picked yet'}.{setup.shuttleLength ? ` About ${setup.shuttleLength}.` : ''}</p>
-      ) : (
-        setup.shuttleKind === 'relocate' ? <p className="small">Vehicle shuttle{o.name ? ` by ${o.name}` : ''}: they move the vehicles to the take-out{setup.takeOut?.text ? ` (${setup.takeOut.text})` : ''} while the group paddles.</p> : <p className="small">Paid shuttle{o.name ? ` with ${o.name}` : ''}{o.meet?.text ? ` at ${o.meet.text}` : ''}{o.dateTime ? `, ${fmtTime(new Date(o.dateTime))}` : ''}.{setup.shuttleOwnVehicle === 'yes' && setup.shuttleOwnDriver ? ` Using ${nameOf(setup.shuttleOwnDriver)}'s vehicle.` : ''}</p>
-      )}
       <Comments thread="pretrip-plan" label="Pre-trip plan" />
     </section>
   );

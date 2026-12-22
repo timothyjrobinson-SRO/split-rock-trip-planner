@@ -206,7 +206,9 @@ class TripStore {
   seed(recs: { kind: string; id: string; data: any }[]) {
     let changed = false;
     for (const r of recs) {
-      if (this.cache[r.kind]?.[r.id]) continue;
+      const cur = this.cache[r.kind]?.[r.id];
+      // Seeded records nobody has edited follow the app's data when it changes (v0.44).
+      if (cur && !(cur.updated_at === '2000-01-01T00:00:00.000Z' && JSON.stringify(cur.data) !== JSON.stringify(r.data))) continue;
       this.apply({ id: r.id, kind: r.kind, data: r.data, updated_at: '2000-01-01T00:00:00.000Z' });
       changed = true;
     }

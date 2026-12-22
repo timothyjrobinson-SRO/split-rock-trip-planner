@@ -1,3 +1,5 @@
+import { useTravelSentence } from './Itinerary';
+import { Welcome } from '../components/Welcome';
 import { MyRoles } from '../components/MyRoles';
 import { useIsLeader } from './Dashboard';
 import { Dialog } from '../components/m3';
@@ -48,6 +50,7 @@ export default function Deckplate() {
       <WelcomePrompt big />
       <MyRoles />
       <ProposedDates />
+      <MyTravelCard />
       <MyToDo />
       <section className="card pointer-card">
         <div><strong>My itinerary</strong><span className="muted small"> Your own rides there and back, and the trip day by day</span></div>
@@ -187,6 +190,25 @@ export function useDecisions(): { decisions: Decision[]; crew: Crew[] } {
 
   if (meta.tents === 'shared') out.push({ id: 'tents', icon: '⛺', title: 'Tent Discussion', ask: 'Find a spot in a tent', mark: () => '', group: true, detail: () => <TentDecision /> });
   return { decisions: out, crew };
+}
+
+/** My travel (v0.44): how I'm getting there and home, and my travel answers. */
+function MyTravelCard() {
+  const { me, people } = useTripCtx();
+  const { text } = useTravelSentence();
+  const [open, setOpen] = useState(false);
+  if (!me || !people.some((p) => p.id === me)) return null;
+  return (
+    <section className="card mytravel">
+      <div className="row spread wrap">
+        <h3>My travel</h3>
+        <button className="tonal" onClick={() => setOpen(true)}>Change my travel answers</button>
+      </div>
+      <p>{text(me)}</p>
+      <p className="muted small">Your answers about getting there, your boat and getting home. They build the driving plan and the travel summaries on Pre-Trip.</p>
+      {open && <Welcome onClose={() => setOpen(false)} />}
+    </section>
+  );
 }
 
 /** Trip decisions on their own page in Trip plan (v0.39). */
