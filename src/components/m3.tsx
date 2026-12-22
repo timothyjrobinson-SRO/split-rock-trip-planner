@@ -60,7 +60,7 @@ export function Dialog({ open, onClose, title, children, action, actionLabel = '
     <div className="dlg-scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={box} className={'dlg' + (wide ? ' wide' : '')} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <header className="dlg-head">
-          <button type="button" className="icon-btn dlg-close" aria-label="Close" onClick={onClose}>✕</button>
+          <button type="button" className={'icon-btn dlg-close' + (footer ? ' always' : '')} aria-label="Close" onClick={onClose}>✕</button>
           <h2 id={titleId}>{title}</h2>
           {!footer && <button type="button" className="text-btn dlg-action-top" onClick={confirm}>{actionLabel}</button>}
         </header>

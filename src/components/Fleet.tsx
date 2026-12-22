@@ -3,7 +3,7 @@ import { Choice, Field, Q, YesNo } from './itin';
 import { BoatSchematic, colourHex, interiorLitres, type Outfit } from './BoatSchematic';
 import { CANOES } from '../data/canoes';
 import type { BoatKind, CatalogBoat } from '../data/canoeTypes';
-import type { FleetBoat, Profile } from '../lib/profile';
+import { profileStore, type FleetBoat, type Profile } from '../lib/profile';
 import { uid } from '../lib/store';
 import { safeUrl } from '../lib/safe';
 
@@ -233,4 +233,18 @@ function Checks({ options, value, onChange }: { options: string[]; value?: strin
       ))}
     </div>
   );
+}
+
+/**
+ * A trip member's boats (v0.41): their profile's My Fleet when this device has it, so a boat added
+ * there shows up on the trip straight away; otherwise the copy kept on the trip.
+ */
+export function fleetFor(person?: { profileId?: string; fleet?: FleetBoat[] }): FleetBoat[] {
+  const pid = person?.profileId;
+  let prof: Profile | undefined;
+  try { prof = pid ? profileStore().get<Profile>('profile', pid) : undefined; } catch { prof = undefined; }
+  const fromProfile = prof?.fleet || [];
+  const onTrip = person?.fleet || [];
+  // Profile first, then anything only the trip copy has.
+  return [...fromProfile, ...onTrip.filter((b) => !fromProfile.some((x) => x.id === b.id))];
 }

@@ -42,7 +42,7 @@ export function Choice({ value, options, onChange }: { value?: string; options: 
  * A location: type an address or place name (or paste a Google Maps link), use the phone's
  * location, or pick a known spot. It's looked up on the map so routes and distances work.
  */
-export function PlaceField({ value, onChange, presets = [], placeholder = 'Address, town or place name' }: { value?: Place; onChange: (p: Place) => void; presets?: Place[]; placeholder?: string }) {
+export function PlaceField({ value, onChange, presets = [], placeholder = 'Address, town or place name', noLocate }: { value?: Place; onChange: (p: Place) => void; presets?: Place[]; placeholder?: string; noLocate?: boolean }) {
   const [text, setText] = useState(value?.text || '');
   const [status, setStatus] = useState('');
   useEffect(() => setText(value?.text || ''), [value?.text]);
@@ -80,7 +80,7 @@ export function PlaceField({ value, onChange, presets = [], placeholder = 'Addre
     <div className="placefield">
       <div className="row">
         <input value={text} placeholder={placeholder} onChange={(e) => setText(e.target.value)} onBlur={() => text !== (value?.text || '') && find()} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
-        <button className="small" title="Use my current location" onClick={here}>📍</button>
+        {!noLocate && <button className="small" title="Use my current location" onClick={here}>📍</button>}
       </div>
       {presets.length > 0 && (
         <div className="chips">

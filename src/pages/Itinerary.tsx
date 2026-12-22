@@ -185,7 +185,7 @@ function TravelCard({ id, mine }: { id: string; mine?: boolean }) {
 
 /** Drivers and passengers, side by side: driver, starting point, passengers, gear, and a trailer tab under each vehicle. */
 function PlanSummary({ plan }: { plan: Plan }) {
-  const { setup, nameOf, travel, setTravel, me, plannerId } = useItin();
+  const { setup, setSetup, nameOf, travel, setTravel, me, plannerId } = useItin();
   const o = setup.outfitter || {};
   const groupLeg: Place[] = [plan.destination, setup.shuttle === 'yes' && setup.selfShuttle === 'no' && plan.destinationLabel !== 'Shuttle meeting point' ? o.meet : null, plan.destination !== setup.putIn ? setup.putIn : null].filter((x): x is Place => !!x?.text);
   const [copied, setCopied] = useState(false);
@@ -250,6 +250,9 @@ function PlanSummary({ plan }: { plan: Plan }) {
       ) : (
         <p className="small">Paid shuttle{o.name ? ` with ${o.name}` : ''}{o.meet?.text ? ` at ${o.meet.text}` : ''}{o.dateTime ? `, ${fmtTime(new Date(o.dateTime))}` : ''}.{setup.shuttleOwnVehicle === 'yes' && setup.shuttleOwnDriver ? ` Using ${nameOf(setup.shuttleOwnDriver)}'s vehicle.` : ''}</p>
       )}
+      <label className="field shuttle-notes"><span className="field-label">Shuttle name and details</span>
+        <Field value={setup.shuttleNotes} placeholder="e.g. Valley Ventures, call the day before; keys left with the driver" onSave={(shuttleNotes) => setSetup({ shuttleNotes })} />
+      </label>
       <Comments thread="pretrip-plan" label="Pre-trip plan" />
     </section>
   );

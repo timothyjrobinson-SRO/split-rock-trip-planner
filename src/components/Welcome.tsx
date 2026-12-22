@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Choice, Field, PlaceField, Q, YesNo } from './itin';
 import { FamilyEditor } from './Family';
 import { VehiclePicker, trailerLabel, vehicleLabel } from './Vehicles';
-import { boatTitle, kindOf, tripKind } from './Fleet';
+import { boatTitle, fleetFor, kindOf, tripKind } from './Fleet';
 import { useItin } from '../lib/useItin';
 import { myProfileId, profileIdFor, profileStore, type Child, type Dog, type Profile } from '../lib/profile';
 import { useTrip } from '../lib/store';
@@ -55,7 +55,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
   const canTow = t.vehicle?.canTow === 'yes';
 
   // Boats
-  const fleet = person?.fleet || prof?.fleet || [];
+  const fleet = fleetFor(person);
   const lenders = crewProfiles.filter((c) => c.pid !== me && c.prof?.lendBoats?.length).map((c) => ({ id: c.pid, boats: (c.prof!.fleet || []).filter((b) => c.prof!.lendBoats!.includes(b.id)).map((b) => boatTitle(c.prof!.name, b)) }));
   const myPartners = (() => { const mp = myProfileId() ? ps.get<Profile>('profile', myProfileId()) : undefined; return [...(mp?.partners || []), ...(mp?.connections || [])].map((id) => ps.get<Profile>('profile', id)).filter((x): x is Profile => !!x && !!x.lendBoats?.length && !people.some((p) => p.name === x.name)); })();
   const otherBoats = boatPlan.boats.filter((b) => b.ownerId !== me);

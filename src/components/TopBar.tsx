@@ -41,7 +41,7 @@ export function TopBar() {
         {'←'} <img className="brandlogo" src={logoUrl} alt="" />
       </button>
       <div className="title">
-        <strong>{meta.name}</strong>
+        <button type="button" className="title-link" onClick={() => go(`trip/${tripId}/home`)} aria-label={`${meta.name}: trip home`}><strong>{meta.name}</strong></button>
       </div>
       <span className={'syncstate ' + (online ? store.status : 'offline')} role="status" aria-live="polite"><span className="syncdot" aria-hidden="true" />{status}</span>
       <NotificationBell />

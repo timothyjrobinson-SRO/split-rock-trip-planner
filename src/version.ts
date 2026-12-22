@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.41.0',
+    date: '2026-12-22',
+    notes: [
+      'Boats added to My Fleet now show up on trips straight away, in the travel questions and in Add a boat (as quick picks).',
+      'Boat cards: owner in bold, then the make and model, with the pencil beside it.',
+      'Tapping the trip name at the top goes to Trip Home.',
+      'Trip set-up: only trip leaders see it, it no longer asks who the planner is, it has a ✕ to close early (answers are kept), and each pencil on the set-up card changes just that one answer in a pop-up. No "use my location" pin on the put-in.',
+      'Pre-trip plan: a text field for the shuttle name and details. Roster: "Coming?" is now "Confirmed".',
+    ],
+  },
+  {
     version: '0.40.0',
     date: '2026-12-22',
     notes: [

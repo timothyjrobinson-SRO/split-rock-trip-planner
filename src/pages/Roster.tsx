@@ -209,7 +209,7 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
       <h2>Roster ({crew.length})</h2>
       <div className="gridscroll">
         <table className="paddlertable">
-          <thead><tr><th>Paddler</th><th>Coming?</th><th>Important Details</th><th /></tr></thead>
+          <thead><tr><th>Paddler</th><th>Confirmed</th><th>Important Details</th><th /></tr></thead>
           <tbody>
             {crew.map((p) => {
               const st = status(p as P & { rsvp?: 'yes' | 'maybe' | 'no' });

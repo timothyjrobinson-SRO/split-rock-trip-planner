@@ -57,6 +57,8 @@ export type Setup = {
   answeredBy?: Record<string, string>;
   /** The trip set-up form was finished (v0.40). */
   setupDone?: boolean;
+  /** Free text about the shuttle: its name, contact and other details (v0.41). */
+  shuttleNotes?: string;
 };
 
 /** A borrowed trailer (v0.16): whose, and whether it's picked up in advance or on the way. */

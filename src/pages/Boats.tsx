@@ -1,5 +1,5 @@
 import { Avatar } from '../components/Avatar';
-import { boatSummary, boatTitle, catalogOf, kindOf, okForTrip, tripKind } from '../components/Fleet';
+import { boatSummary, boatTitle, catalogOf, fleetFor, kindOf, okForTrip, tripKind } from '../components/Fleet';
 import { BoatLayout, CanyonTop, LoadEditor, MERGE_PAIRS, ZONE_KIND_LABEL, useWide, zonesWith } from '../components/BoatLayout';
 import { EditIcon } from '../components/ui';
 import { Dialog } from '../components/m3';
@@ -209,7 +209,7 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
   const { people, nameOf, store, prefs, overrides, me, boatRecs } = useBoats();
   const [editLoad, setEditLoad] = useState(false);
   const seats = seatsOf(boat.type);
-  const fb = (store.get<{ fleet?: FleetBoat[] }>('person', boat.ownerId)?.fleet || []).find((x) => x.id === boatRecs.find((r) => r.key === boat.key)?.a.fleetBoatId);
+  const fb = fleetFor(store.get<{ profileId?: string; fleet?: FleetBoat[] }>('person', boat.ownerId)).find((x) => x.id === boatRecs.find((r) => r.key === boat.key)?.a.fleetBoatId);
   const tint = fb?.colour ? colourHex(fb.colour, fb.colourOther) : undefined;
   const shape = boatShape(boat.type, fb, boat.model);
   const load = store.get<BoatLoad>('boatLoad', boat.key) || { zones: {} };
@@ -242,19 +242,21 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
   return (
     <section className="card boatcard">
       <div className="boatcard-head">
-        <h3 className="boatcard-title">{nameOf(boat.ownerId)}</h3>
-        {renaming ? (
-          <span className="boatcard-rename">
-            <input autoFocus aria-label="Make and model" value={newName} maxLength={80} placeholder="Make and model" onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveName(); if (e.key === 'Escape') setRenaming(false); }} />
-            <button type="button" className="filled small" onClick={saveName}>Save</button>
-            <button type="button" className="text-btn small" onClick={() => setRenaming(false)}>Cancel</button>
-          </span>
-        ) : (
-          <span className="boatcard-model">
-            <span>{rec?.a.model || boat.type}</span>
-            {rec && <button type="button" className="icon-btn sm" aria-label="Rename this boat" title="Rename" onClick={() => { setNewName(rec.a.model || ''); setRenaming(true); }}><EditIcon /></button>}
-          </span>
-        )}
+        <h3 className="boatcard-title">
+          <strong>{nameOf(boat.ownerId)}</strong>
+          {renaming ? (
+            <span className="boatcard-rename">
+              <input autoFocus aria-label="Make and model" value={newName} maxLength={80} placeholder="Make and model" onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveName(); if (e.key === 'Escape') setRenaming(false); }} />
+              <button type="button" className="filled small" onClick={saveName}>Save</button>
+              <button type="button" className="text-btn small" onClick={() => setRenaming(false)}>Cancel</button>
+            </span>
+          ) : (
+            <>
+              <span className="boatcard-model">{(rec?.a.model || boat.type).replace(new RegExp(`^${nameOf(boat.ownerId).split(' ')[0].replace(/[.*+?^${}()|[\]\\]/g, '')}'s\\s+`), '')}</span>
+              {rec && <button type="button" className="icon-btn sm" aria-label="Rename this boat" title="Rename" onClick={() => { setNewName(rec.a.model || ''); setRenaming(true); }}><EditIcon /></button>}
+            </>
+          )}
+        </h3>
       </div>
       {canoe
         ? <PackSpaces ownerId={boat.key} solo={seats.length === 1} />
@@ -321,8 +323,8 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
   if (!draft) return null;
   const d = draft;
   const set = (p: Partial<Draft>) => setDraft({ ...d, ...p });
-  const person = d.owner ? store.get<{ name: string; fleet?: FleetBoat[] }>('person', d.owner) : undefined;
-  const fleet = person?.fleet || [];
+  const person = d.owner ? store.get<{ name: string; profileId?: string; fleet?: FleetBoat[] }>('person', d.owner) : undefined;
+  const fleet = fleetFor(person);
   const tripPaddling = store.get<{ paddling?: string }>('meta', 'trip')?.paddling;
   const chosen = fleet.find((x) => x.id === d.fleetBoatId);
   const hasFirst = (id: string) => ans[id]?.bringing === 'yes' && !!ans[id]?.boatType;
@@ -360,12 +362,16 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
           </select>
         </label>
         {fleet.length > 0 && (
-          <label className="field"><span className="field-label">From {nameOf(d.owner).split(' ')[0]}'s fleet</span>
-            <select value={d.fleetBoatId} onChange={(e) => { const fb = fleet.find((x) => x.id === e.target.value); set(fb ? { fleetBoatId: fb.id, boatType: tripKind(fb) as BoatType, model: boatTitle(person?.name || '', fb) } : { fleetBoatId: '' }); }}>
-              <option value="">Another boat (not in the fleet)</option>
-              {fleet.map((fb) => <option key={fb.id} value={fb.id} disabled={!okForTrip(fb, tripPaddling)}>{boatTitle(person?.name || '', fb)}{!okForTrip(fb, tripPaddling) ? ' (flat water boat)' : ''}</option>)}
-            </select>
-          </label>
+          <div className="field"><span className="field-label">Pick from {nameOf(d.owner).split(' ')[0]}'s fleet</span>
+            <div className="chips">
+              {fleet.map((fb) => { const ok = okForTrip(fb, tripPaddling); return (
+                <button key={fb.id} type="button" disabled={!ok} className={'chip' + (d.fleetBoatId === fb.id ? ' on' : '')} onClick={() => set(d.fleetBoatId === fb.id ? { fleetBoatId: '' } : { fleetBoatId: fb.id, boatType: tripKind(fb) as BoatType, model: boatTitle(person?.name || '', fb) })}>
+                  {boatTitle(person?.name || '', fb)}{!ok ? ' (flat water boat)' : ''}
+                </button>
+              ); })}
+              <button type="button" className={'chip' + (!d.fleetBoatId ? ' on' : '')} onClick={() => set({ fleetBoatId: '' })}>Another boat</button>
+            </div>
+          </div>
         )}
         <div className="form-row">
           <label className="field grow"><span className="field-label">Make and model</span>
@@ -507,7 +513,7 @@ export function RepairNudge() {
 function Lendable() {
   const { people, store, ans } = useBoats();
   const rows = people.flatMap((p) => {
-    const fleet = store.get<{ fleet?: FleetBoat[] }>('person', p.id)?.fleet || [];
+    const fleet = fleetFor(store.get<{ profileId?: string; fleet?: FleetBoat[] }>('person', p.id));
     return (ans[p.id]?.lend || []).map((id) => fleet.find((b) => b.id === id)).filter(Boolean).map((b) => ({ owner: p.name, b: b! }));
   });
   if (!rows.length) return null;
