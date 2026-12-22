@@ -19,6 +19,7 @@ import type { RentalRec } from './Decisions';
 import { Section } from '../components/ui';
 import { Comments } from '../components/Comments';
 import { Timeline } from '../components/Timeline';
+import { useIsLeader } from './Dashboard';
 
 /** The steps from "Finish your trip plan" that belong on this page, still to do (v0.16: embedded, not a separate card). */
 function StillToDo({ match }: { match: RegExp }) {
@@ -60,7 +61,8 @@ function PreTrip() {
   const it = useItin();
   const { setup, setSetup, by, river, people, me, nameOf, plannerId, store, travel, plan } = it;
   const presets: Place[] = [river.accessPoints.putIn, river.accessPoints.takeOut];
-  const isPlanner = !!me && me === plannerId;
+  const leader = useIsLeader();
+  const isPlanner = (!!me && me === plannerId) || leader;
   const accoms = useReservations().filter((r) => r.kind === 'Accommodation');
   const [addAccom, setAddAccom] = useState('');
   const [welcome, setWelcome] = useState(false);

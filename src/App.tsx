@@ -55,6 +55,7 @@ import Roster from './pages/Roster';
 import { TopBar } from './components/TopBar';
 import { useTrackSeen } from './components/PersonCard';
 import { importMove, moveLink, newAddressLive, onOldAddress } from './lib/move';
+import { NeedsSignIn, TripGate } from './components/Gates';
 
 /** Every page of a trip. Ids stay stable so links keep working; GROUPS sets the six main tabs. */
 export const TABS = [
@@ -114,7 +115,7 @@ function FindTrips() {
 }
 
 export default function App() {
-  return <><Splash /><MoveBanner /><Routes />{REVIEW_ON && <Review />}</>;
+  return <><Splash /><MoveBanner /><Gated />{REVIEW_ON && <Review />}</>;
 }
 
 /** On the old github.io address: offer to move to planner.splitrockoutdoors.ca, once it's live. */
@@ -142,6 +143,13 @@ function MoveIn({ d }: { d: string }) {
   );
 }
 
+/** Moving devices never needs sign-in; everything else does when Google accounts are on. */
+function Gated() {
+  const parts = useHash();
+  if (parts[0]?.startsWith('move')) return <Routes />;
+  return <NeedsSignIn><Routes /></NeedsSignIn>;
+}
+
 function Routes() {
   const parts = useHash();
   if (parts[0] === 'trip' && parts[1]) {
@@ -153,9 +161,11 @@ function Routes() {
     }
     const tripId = parts[1].split('?')[0];
     return (
-      <TripProvider tripId={tripId}>
-        <TripShell tab={(parts[2] || 'home').split('?')[0]} />
-      </TripProvider>
+      <TripGate tripId={tripId}>
+        <TripProvider tripId={tripId}>
+          <TripShell tab={(parts[2] || 'home').split('?')[0]} />
+        </TripProvider>
+      </TripGate>
     );
   }
   if (parts[0]?.startsWith('move')) return <MoveIn d={new URLSearchParams(location.hash.split('?')[1] || '').get('d') || ''} />;

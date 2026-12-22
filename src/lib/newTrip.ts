@@ -1,3 +1,4 @@
+import { markCreated } from './membership';
 /**
  * Plan a Trip: turns the wizard's answers into a new, independent trip (its own record set),
  * adds the crew (your profile, your connections, named people, or open places), and records
@@ -181,6 +182,7 @@ export function createPlannedTrip(a: PlanAnswers) {
     }
   }
 
+  markCreated(tripId);
   const store = getStore(tripId);
   store.bulk(recs);
 

@@ -1,3 +1,4 @@
+import { LeaderTools } from '../components/LeaderTools';
 import { PersonButton } from '../components/PersonCard';
 import { Avatar } from '../components/Avatar';
 import { Fragment, useState } from 'react';
@@ -95,6 +96,7 @@ export default function Roster() {
 
   return (
     <div className="stack">
+      <LeaderTools />
       <PaddlerTable list={list} profOf={profOf} />
       <GroupDetails list={list} profOf={profOf} />
       <details className="card addpaddlers">

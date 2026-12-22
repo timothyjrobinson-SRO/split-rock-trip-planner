@@ -41,3 +41,19 @@ A free Gmail account can send about 100 emails a day; summaries stop for the day
 | Uploaded photos and files (receipts, campsite photos, permits) | Drive folder "Split Rock Trip Planner files", shared as view-only links |
 | Comments | Sheet tab `items`, kind `comment` |
 | Confirmed emails, last summary sent, unsubscribe tokens | Sheet tab `notify_state` |
+
+
+## Google sign-in (v0.27)
+
+1. Google Cloud console (console.cloud.google.com), signed in as the Sheet's owner: create a project
+   (e.g. "SRO Planner"). APIs & Services > OAuth consent screen: External, app name "SRO Planner",
+   support email, then Publish app (only the basic name, email and photo are asked for, so Google
+   doesn't need to review it).
+2. APIs & Services > Credentials > Create credentials > OAuth client ID > Web application.
+   Authorized JavaScript origins: https://planner.splitrockoutdoors.ca (no redirect URIs needed).
+   Copy the Client ID (ends in .apps.googleusercontent.com).
+3. Put it in Code.gs (GOOGLE_CLIENT_ID near the bottom), run setup, and deploy a new version.
+4. Put the same ID in public/config.js as googleClientId.
+
+Tabs it adds: accounts, sessions, members, trip_invites, approvals. Trips made before v0.27 stay open
+until their planner signs in and opens them; then they become leader-only.

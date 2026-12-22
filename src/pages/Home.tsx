@@ -12,10 +12,12 @@ import { missingCore, skillSummary } from '../lib/profile';
 import { FleetReminder } from '../components/Reminders';
 import { CHANGELOG, VERSION_LABEL } from '../version';
 import { CREDIT_TEXT, Credit, More } from '../components/ui';
-import { ListItem, Menu } from '../components/m3';
+import { Dialog, ListItem, Menu } from '../components/m3';
 import { safeUrl, imgUrl, coverFor } from '../lib/safe';
-import exampleCover from '../assets/example-cover.jpg';
+import { cachedAccess, markCreated } from '../lib/membership';
+import { authOn, refreshMyTrips, signOut, useAccount } from '../lib/auth';
 import { Avatar } from '../components/Avatar';
+import exampleCover from '../assets/example-cover.jpg';
 
 function MyProfileCard() {
   const id = myProfileId();
@@ -60,9 +62,12 @@ export function Invitations() {
 
 export default function Home() {
   const [trips, setTrips] = useState(knownTrips());
+  // Trips this Google account is on, from any device.
+  useEffect(() => { refreshMyTrips().then(() => setTrips(knownTrips())); }, []);
 
   const openExample = () => {
     const id = uid().replace(/-/g, '').slice(0, 20);
+    markCreated(id);
     const st = getStore(id);
     st.bulk(newTripRecords({ name: 'Petawawa 2026 (example)', riverId: RIVERS[0].id, routeId: RIVERS[0].routes[0].id, start: '', days: 4, sample: true }));
     // The example trip's photo ships with the app; stored as a full web address so it shows anywhere.
@@ -77,6 +82,7 @@ export default function Home() {
         <div>
           <h1><small className="herokick">Split Rock Outdoors</small> <span className="herotitle">Trip Planner</span></h1>
         </div>
+        <AccountButton />
       </header>
 
       {!isShared && <div className="banner">Demo mode: trips are saved on this device only until the shared database is connected.</div>}
@@ -117,6 +123,27 @@ export default function Home() {
       </footer>
       <StartFab onExample={openExample} />
     </div>
+  );
+}
+
+/** Signed-in Google account: profile and sign out. */
+function AccountButton() {
+  const a = useAccount();
+  const [open, setOpen] = useState(false);
+  if (!authOn || !a) return null;
+  return (
+    <>
+      <button className="icon-btn acct-btn" aria-label={`Account: ${a.email}`} onClick={() => setOpen(true)}><Avatar name={a.name} photo={a.picture} size={36} /></button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Your account">
+        <div className="pcard">
+          <div className="pcard-head"><Avatar name={a.name} photo={a.picture} size={56} /><div><h3>{a.name}</h3><p className="small muted">{a.email} · Google account</p></div></div>
+          <div className="row wrap">
+            <button className="tonal" onClick={() => { setOpen(false); go('profile'); }}>My paddler profile</button>
+            <button className="text-btn" onClick={() => { setOpen(false); signOut(); }}>Sign out</button>
+          </div>
+        </div>
+      </Dialog>
+    </>
   );
 }
 
@@ -175,7 +202,7 @@ function classify(t: TripSummary): TripRow {
       end.setDate(end.getDate() + (meta.days || 1) - 1 + (meta.travelAfter || 0));
       if (end.getTime() < Date.now() - 86400000) group = 'taken';
     }
-    if (group !== 'taken' && meta?.plannerId && meta.plannerId === me) group = 'planning';
+    if (group !== 'taken' && ((meta?.plannerId && meta.plannerId === me) || cachedAccess(t.id)?.access === 'leader')) group = 'planning';
   } catch { /* unknown trip */ }
   return { ...t, group };
 }
@@ -206,6 +233,7 @@ function TripsTable({ trips, onForget }: { trips: TripSummary[]; onForget: (id: 
                   <strong>{t.name}</strong>
                   <span className="small muted">{[t.river, prettyDate(t.dates)].filter(Boolean).join(' · ')}</span>
                   {t.group === 'planning' && <span className="tag primary">You're leading</span>}
+                  {cachedAccess(t.id)?.access === 'pending' && <span className="tag warn">Waiting for approval</span>}
                 </span>
               </button>
               <Menu label={`Options for ${t.name}`} items={[{ label: 'Remove from this list', onSelect: () => onForget(t.id) }]} />

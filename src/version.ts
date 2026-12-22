@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.27.0',
+    date: '2026-12-22',
+    notes: [
+      'Google accounts: everyone signs in with Google. Your name, email and photo start your paddler profile, you fill in the rest, and you can edit it from any device you sign in on. My trips follows you to every device.',
+      'Trip leaders: whoever starts a trip leads it, and leaders can make others leaders. Only leaders and approved members can open a trip.',
+      'Asking to join: someone opening a trip link asks to join, and every leader gets an email with one-click Approve and Decline buttons (or answers on the Crew page). Approved people get an email and go straight onto the crew list.',
+      'Invite links: leaders make links that work for a set time. Anyone who signs in through one joins without waiting for approval. Links can be turned off at any time.',
+      'Email summaries: when your profile email is your Google address, it is confirmed without a code.',
+    ],
+  },
+  {
     version: '0.26.0',
     date: '2026-12-21',
     notes: [

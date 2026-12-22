@@ -18,12 +18,23 @@ export type Rec<T = any> = { id: string; kind: string; data: T; updated_at: stri
 type TripCache = Record<string, Record<string, Rec>>; // kind -> id -> record
 
 // The Sheet's web app URL comes from public/config.js (editable after deploying) or a build-time env var.
-const RUNTIME = ((window as any).SRTP_CONFIG || {}) as { sheetUrl?: string };
+const RUNTIME = ((window as any).SRTP_CONFIG || {}) as { sheetUrl?: string; googleClientId?: string };
 const SHEET_URL = (RUNTIME.sheetUrl || (import.meta.env.VITE_SHEET_URL as string | undefined) || '').trim();
 export const isShared = !!SHEET_URL;
 
+/** Google sign-in (v0.27): the session code this device got when signing in, sent with every request. */
+export const GOOGLE_CLIENT_ID = (RUNTIME.googleClientId || '').trim();
+export const authOn = isShared && !!GOOGLE_CLIENT_ID;
+export const sessionCode = () => localStorage.getItem('srtp:session') || '';
+
+/** The Sheet refused because of trip membership: 'signin' | 'none' | 'pending' | 'declined' | 'removed'. */
+export class AccessError extends Error {
+  constructor(public reason: string) { super('ACCESS:' + reason); }
+}
+
 /** Talks to the Apps Script web app. POSTs use text/plain so the browser sends them without a CORS preflight. */
 async function sheetApi(params: Record<string, string> | null, body?: unknown): Promise<any> {
+  if (body && typeof body === 'object' && sessionCode()) body = { ...(body as object), session: sessionCode() };
   const url = params ? SHEET_URL + (SHEET_URL.includes('?') ? '&' : '?') + new URLSearchParams(params) : SHEET_URL;
   const res = await fetch(
     url,
@@ -31,7 +42,10 @@ async function sheetApi(params: Record<string, string> | null, body?: unknown): 
   );
   if (!res.ok) throw new Error('Sheet HTTP ' + res.status);
   const j = await res.json();
-  if (!j.ok) throw new Error(j.error || 'Sheet error');
+  if (!j.ok) {
+    if (/^ACCESS:/.test(j.error || '')) throw new AccessError(j.error.slice(7));
+    throw new Error(j.error || 'Sheet error');
+  }
   return j;
 }
 
@@ -80,6 +94,8 @@ class TripStore {
   version = 0;
   channel: BroadcastChannel | null = null;
   status: 'local' | 'online' | 'offline' | 'syncing' = isShared ? 'syncing' : 'local';
+  /** Set when the Sheet says this person may not use the trip (yet). */
+  denied = '';
   me = '';
 
   constructor(public tripId: string) {
@@ -247,12 +263,20 @@ class TripStore {
       await send();
       this.setStatus('online');
     } catch (e) {
+      if (e instanceof AccessError) this.setDenied(e.reason);
       this.setStatus('offline');
       return;
     } finally {
       this.flushing = false;
     }
     if (this.outbox().length) this.flush();
+  }
+
+  setDenied(reason: string) {
+    if (this.denied !== reason) {
+      this.denied = reason;
+      this.emit();
+    }
   }
 
   private setStatus(s: TripStore['status']) {
@@ -285,8 +309,9 @@ class TripStore {
       }
       const last = localStorage.getItem(sinceKey(this.tripId)) || '';
       params.since = last ? new Date(Date.parse(last) - PULL_OVERLAP_MS).toISOString() : '';
-      // Profile requests carry keys and many ids, so they go in a POST body, not the web address.
-      const j = this.tripId === PROFILES ? await sheetApi(null, params) : await sheetApi(params);
+      // Always a POST: requests carry the sign-in session (and, for profiles, keys and many ids).
+      const j = await sheetApi(null, params);
+      if (this.denied) this.setDenied('');
       let changed = false;
       let newest = last;
       for (const row of j.rows || []) {
@@ -300,6 +325,7 @@ class TripStore {
       if (newest) localStorage.setItem(sinceKey(this.tripId), newest);
       this.setStatus('online');
     } catch (e) {
+      if (e instanceof AccessError) this.setDenied(e.reason);
       this.setStatus('offline');
     } finally {
       this.pulling = false;

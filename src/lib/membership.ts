@@ -1,0 +1,109 @@
+/**
+ * Trip membership (v0.27): who may open a trip, who leads it, and asking to join.
+ * The Sheet decides; this keeps the last answer on the device so trips still open offline.
+ */
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { authOn, callSheet, getStore } from './store';
+import { account } from './auth';
+
+export type Access = 'leader' | 'member' | 'pending' | 'declined' | 'removed' | 'none' | 'open' | 'signin';
+export type AccessInfo = { access: Access; tripName?: string; leaders?: string[]; requestedAt?: string; startDate?: string };
+export type Member = { mid: string; name: string; email: string; role: Access; profileId?: string; requestedAt?: string; note?: string; decidedBy?: string };
+export type Invite = { id: string; createdBy: string; createdAt: string; expires: string; uses: number };
+
+const KEY = (trip: string) => `srtp:access:${trip}`;
+export const cachedAccess = (trip: string): AccessInfo | null => { try { return JSON.parse(localStorage.getItem(KEY(trip)) || 'null'); } catch { return null; } };
+const listeners = new Set<() => void>();
+const save = (trip: string, a: AccessInfo) => { try { localStorage.setItem(KEY(trip), JSON.stringify(a)); } catch { /* full */ } listeners.forEach((l) => l()); };
+/** This person's role on a trip, kept up to date. 'open' when sign-in isn't in use. */
+export function useMyRole(trip: string): Access {
+  const read = () => (authOn ? cachedAccess(trip)?.access || 'none' : 'open');
+  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, read, read);
+}
+export const canUse = (a?: Access) => a === 'leader' || a === 'member' || a === 'open';
+
+/** Marks a trip this device just created, so the Sheet makes this person its first leader. */
+export const markCreated = (trip: string) => sessionStorage.setItem('srtp:created:' + trip, '1');
+
+/** An invite code in the trip link (…/home?invite=…), kept until it has been used. */
+function inviteFromHash(trip: string) {
+  const q = location.hash.split('?')[1] || '';
+  const inv = new URLSearchParams(q).get('invite');
+  if (inv) sessionStorage.setItem('srtp:invite:' + trip, inv);
+  return sessionStorage.getItem('srtp:invite:' + trip) || '';
+}
+
+export function useTripAccess(trip: string) {
+  const [info, setInfo] = useState<AccessInfo | null>(() => (authOn ? cachedAccess(trip) : { access: 'open' }));
+  const [error, setError] = useState('');
+  const check = useCallback(async () => {
+    if (!authOn) return;
+    if (!account()) { setInfo({ access: 'signin' }); return; }
+    try {
+      const j = await callSheet({ action: 'access', trip, invite: inviteFromHash(trip) || undefined, create: sessionStorage.getItem('srtp:created:' + trip) === '1' || undefined });
+      const a: AccessInfo = { access: j.access, tripName: j.tripName, leaders: j.leaders, requestedAt: j.requestedAt, startDate: j.startDate };
+      if (canUse(a.access)) sessionStorage.removeItem('srtp:invite:' + trip);
+      save(trip, a);
+      setInfo(a);
+      setError('');
+      if (canUse(a.access)) getStore(trip).pull();
+    } catch (e) {
+      // Offline: keep the last answer; with none, let the trip open from this device's copy.
+      setInfo((cur) => cur || { access: 'open' });
+      setError(String((e as Error).message || e));
+    }
+  }, [trip]);
+  useEffect(() => { check(); }, [check]);
+  // The Sheet refused a sync (removed from the trip, say): ask again.
+  useEffect(() => {
+    if (!authOn) return;
+    const st = getStore(trip);
+    const t = setInterval(() => { if (st.denied) { st.setDenied(''); check(); } }, 3000);
+    return () => clearInterval(t);
+  }, [trip, check]);
+  const request = async (note?: string) => {
+    const j = await callSheet({ action: 'requestJoin', trip, note: note?.trim() || undefined });
+    const a: AccessInfo = { access: j.access, tripName: j.tripName, leaders: j.leaders, requestedAt: j.requestedAt };
+    save(trip, a);
+    setInfo(a);
+  };
+  return { info, error, check, request };
+}
+
+/** Leaders and members of a trip (leaders also see requests and emails). */
+export function useCrewList(trip: string, enabled = true) {
+  const [members, setMembers] = useState<Member[] | null>(null);
+  const [me, setMe] = useState('');
+  const [err, setErr] = useState('');
+  const load = useCallback(async () => {
+    if (!authOn || !enabled) return;
+    try {
+      const j = await callSheet({ action: 'crew', trip });
+      setMembers(j.members);
+      setMe(j.me);
+      setErr('');
+    } catch (e) { setErr(String((e as Error).message || e)); }
+  }, [trip, enabled]);
+  useEffect(() => { load(); const t = setInterval(load, 60000); return () => clearInterval(t); }, [load]);
+  const act = async (body: Record<string, unknown>) => {
+    const j = await callSheet({ trip, ...body });
+    if (j.members) setMembers(j.members);
+    return j;
+  };
+  return {
+    members, me, err, reload: load,
+    decide: (mid: string, approve: boolean) => act({ action: 'decide', mid, approve }),
+    setRole: (mid: string, role: 'leader' | 'member' | 'removed') => act({ action: 'setRole', mid, role }),
+  };
+}
+
+export async function makeInvite(trip: string, days: number) {
+  return callSheet({ action: 'makeInvite', trip, days }) as Promise<{ token: string; expires: string; invites: Invite[] }>;
+}
+export async function listInvites(trip: string) {
+  return ((await callSheet({ action: 'listInvites', trip })).invites || []) as Invite[];
+}
+export async function revokeInvite(trip: string, id: string) {
+  return ((await callSheet({ action: 'revokeInvite', trip, id })).invites || []) as Invite[];
+}
+export const inviteLink = (trip: string, token: string) => `${location.origin}${location.pathname}#/trip/${trip}/home?invite=${token}`;

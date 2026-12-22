@@ -60,6 +60,10 @@ function setup() {
   getFolder_(FILES_FOLDER);
   getFolder_(OVERFLOW_FOLDER);
   getNotifySheet_();
+  tab_(ACCOUNTS, ACCOUNT_HEADERS); tab_(SESSIONS, SESSION_HEADERS); tab_(MEMBERS, MEMBER_HEADERS); tab_(INVITES, INVITE_HEADERS); tab_(APPROVALS, APPROVAL_HEADERS);
+  // Google sign-in checks tokens with Google: ask for that permission now.
+  UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=x', { muteHttpExceptions: true });
+  if (!clientId_()) Logger.log('Google sign-in is off until GOOGLE_CLIENT_ID is filled in near the bottom of this file.');
   // Email summaries: one hourly trigger runs sendDigests (it sends hourly or daily, per person).
   var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'sendDigests'; });
   if (!has) ScriptApp.newTrigger('sendDigests').timeBased().everyHours(1).create();
@@ -168,10 +172,12 @@ function getFolder_(name, parent) {
 
 // ---------- Web app entry points ----------
 function doGet(e) {
+  ITEMS_ = null;
   var p = (e && e.parameter) || {};
   try {
     if (p.action === 'pull') return json_(pull_(String(p.trip || ''), String(p.since || ''), String(p.ids || ''), String(p.own || '')));
     if (p.action === 'unsub') return unsubscribe_(String(p.p || ''), String(p.t || ''));
+    if (p.action === 'decide') return decideByLink_(String(p.t || ''));
     return json_({ ok: true, app: 'Split Rock Trip Planner', now: new Date().toISOString() });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -179,13 +185,16 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  ITEMS_ = null;
   try {
     var raw = (e && e.postData && e.postData.contents) || '{}';
     if (raw.length > MAX_PUSH_CHARS + 100000) throw new Error('Request too large');
     var body = JSON.parse(raw);
-    if (body.action === 'push') return json_(push_(String(body.trip || ''), body.rows || [], body.keys || {}));
+    if (body.action === 'push') return json_(push_(String(body.trip || ''), body.rows || [], body.keys || {}, body));
     if (body.action === 'upload') return json_(upload_(body));
-    if (body.action === 'pull') return json_(pull_(String(body.trip || ''), String(body.since || ''), String(body.ids || ''), body.own || ''));
+    if (body.action === 'pull') return json_(pull_(String(body.trip || ''), String(body.since || ''), String(body.ids || ''), body.own || '', body));
+    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_ };
+    if (acts[body.action]) return json_(acts[body.action](body));
     if (body.action === 'emailStatus') return json_(emailStatus_(body));
     if (body.action === 'emailCode') return json_(emailCode_(body));
     if (body.action === 'emailConfirm') return json_(emailConfirm_(body));
@@ -200,9 +209,10 @@ function json_(obj) {
 }
 
 // ---------- Pull: everything for a trip changed since a server time ----------
-function pull_(trip, since, idsText, ownText) {
+function pull_(trip, since, idsText, ownText, b) {
   if (since && !/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(since)) since = '';
   checkTrip_(trip);
+  tripGate_(trip, b);
   var isProfiles = trip === PROFILES;
   var wanted = null;   // profiles: ids this phone may read
   var owned = {};      // profiles: ids whose invitations this phone may read
@@ -210,6 +220,8 @@ function pull_(trip, since, idsText, ownText) {
     wanted = {};
     idsText.split(',').slice(0, MAX_PROFILE_IDS).forEach(function (id) { if (ID_RE.test(id)) wanted[id] = true; });
     owned = checkKeys_(parseOwn_(ownText), false).ok;
+    var acct = account_(b && b.session);
+    if (acct && acct.profile_id) { owned[acct.profile_id] = true; wanted[acct.profile_id] = true; }
   }
   var sheet = getSheet_();
   var now = new Date().toISOString();
@@ -246,8 +258,10 @@ function pull_(trip, since, idsText, ownText) {
 }
 
 // ---------- Push: save a batch of items, newest edit wins ----------
-function push_(trip, incoming, offeredKeys) {
+function push_(trip, incoming, offeredKeys, b) {
   checkTrip_(trip);
+  tripGate_(trip, b);
+  var acct = trip === PROFILES ? account_(b && b.session) : null;
   if (!incoming || !incoming.length) return { ok: true, accepted: 0, now: new Date().toISOString() };
   if (incoming.length > MAX_ROWS_PER_PUSH) throw new Error('Too many items in one request');
   rateLimit_(incoming.length);
@@ -275,7 +289,8 @@ function push_(trip, incoming, offeredKeys) {
       if (isProfiles) {
         if (r.kind === 'profile') {
           // A claimed profile can only be changed with its owner's key.
-          if (keyCheck.claimed[r.id] && !keyCheck.ok[r.id]) continue;
+          // A signed-in owner may change their own profile from any device.
+          if (keyCheck.claimed[r.id] && !keyCheck.ok[r.id] && !(acct && acct.profile_id === r.id)) continue;
         } else if (r.kind !== 'invite') continue;
       }
       var key = r.kind + '/' + r.id;
@@ -348,6 +363,7 @@ function upload_(b) {
   var trip = String(b.trip || '');
   checkTrip_(trip);
   if (trip === PROFILES) throw new Error('Not allowed');
+  tripGate_(trip, b);
   var type = String(b.type || '');
   var ext = UPLOAD_TYPES[type];
   if (!ext) throw new Error('Only photos (JPEG, PNG, WebP, GIF) and PDF files can be uploaded');
@@ -448,7 +464,8 @@ function ownProfile_(b) {
   if (!ID_RE.test(pid)) throw new Error('Unknown profile');
   var offered = {};
   offered[pid] = String(b.key || '');
-  if (!checkKeys_(offered, false).ok[pid]) throw new Error('This device cannot change these settings');
+  var acct = account_(b.session);
+  if (!checkKeys_(offered, false).ok[pid] && !(acct && acct.profile_id === pid)) throw new Error('This device cannot change these settings');
   var prof = readProfile_(pid);
   if (!prof) throw new Error('Your profile has not reached the shared database yet. Try again in a minute.');
   return { pid: pid, prof: prof };
@@ -472,6 +489,12 @@ function emailCode_(b) {
     var o = ownProfile_(b);
     var email = cleanEmail_(o.prof.email);
     if (!EMAIL_RE.test(email)) throw new Error('Add a valid email under Contact and emergency first');
+    // Signed in with Google as this same address: Google already proved it, so no code is needed.
+    var acct = account_(b.session);
+    if (acct && acct.profile_id === o.pid && acct.email === email) {
+      writeNotify_(o.pid, { confirmed_email: email, last_sent: new Date().toISOString(), unsub_token: Utilities.getUuid().replace(/-/g, ''), code_fp: '', code_expires: '' });
+      return { ok: true, confirmed: true };
+    }
     var st = (readNotify_()[o.pid] || { data: {} }).data;
     var today = new Date().toISOString().slice(0, 10);
     var count = st.codes_day === today ? Number(st.codes_today || 0) : 0;
@@ -607,4 +630,439 @@ function sendDigests() {
   } finally {
     lock.releaseLock();
   }
+}
+
+// =====================================================================
+// Google accounts, trip leaders and join requests (v0.27)
+//
+// Sign-in
+// - The app signs people in with "Sign in with Google" and sends the Google ID token here.
+//   This script asks Google to check it (tokeninfo), confirms it was made for this planner's
+//   client ID, and then hands the device a session code (only a fingerprint is stored).
+// - accounts tab: one row per Google account, with the paddler profile it owns.
+// - A signed-in owner can change their profile from any device, without the old edit key.
+//
+// Trips
+// - members tab: who is on each trip: leader, member, pending (asked to join) or declined.
+// - A trip with at least one leader is "managed": only its leaders and members can read or
+//   change it. Trips made before v0.27 stay open until their planner signs in and opens them.
+// - Whoever creates a trip is its first leader. Leaders can make other members leaders.
+// - Asking to join emails every leader a one-click Approve / Decline link. Leaders can also
+//   approve inside the app. Invite links made by a leader approve whoever uses them.
+// =====================================================================
+
+/** Paste the OAuth client ID from Google Cloud here, or set the script property GOOGLE_CLIENT_ID. */
+var GOOGLE_CLIENT_ID = '';
+var ACCOUNTS = 'accounts';
+var SESSIONS = 'sessions';
+var MEMBERS = 'members';
+var INVITES = 'trip_invites';
+var APPROVALS = 'approvals';
+var ACCOUNT_HEADERS = ['sub', 'email', 'name', 'given_name', 'family_name', 'picture', 'profile_id', 'created', 'last_seen'];
+var SESSION_HEADERS = ['fingerprint', 'sub', 'created', 'expires'];
+var MEMBER_HEADERS = ['trip_id', 'sub', 'email', 'name', 'role', 'profile_id', 'requested_at', 'decided_by', 'decided_at', 'note'];
+var INVITE_HEADERS = ['trip_id', 'fingerprint', 'created_by', 'created_at', 'expires', 'uses', 'revoked'];
+var APPROVAL_HEADERS = ['fingerprint', 'trip_id', 'sub', 'leader_sub', 'decision', 'expires', 'used'];
+var SESSION_DAYS = 180;
+
+function clientId_() {
+  return PropertiesService.getScriptProperties().getProperty('GOOGLE_CLIENT_ID') || GOOGLE_CLIENT_ID;
+}
+
+// ---------- Small table helpers ----------
+function tab_(name, headers) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, sheet.getMaxRows(), headers.length).setNumberFormat('@');
+  }
+  return sheet;
+}
+function rows_(name, headers) {
+  var sheet = tab_(name, headers);
+  var last = sheet.getLastRow();
+  var out = [];
+  if (last > 1) {
+    var v = sheet.getRange(2, 1, last - 1, headers.length).getValues();
+    for (var i = 0; i < v.length; i++) {
+      var o = { _row: i + 2 };
+      for (var j = 0; j < headers.length; j++) o[headers[j]] = String(v[i][j]);
+      out.push(o);
+    }
+  }
+  return out;
+}
+function put_(name, headers, obj) {
+  var sheet = tab_(name, headers);
+  var line = headers.map(function (h) { return obj[h] == null ? '' : String(obj[h]).replace(/^[=+\-@]+/, ''); });
+  if (obj._row) sheet.getRange(obj._row, 1, 1, headers.length).setValues([line]);
+  else { var r = sheet.getLastRow() + 1; sheet.getRange(r, 1, 1, headers.length).setNumberFormat('@').setValues([line]); obj._row = r; }
+  return obj;
+}
+function hash_(s, salt) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, (salt || 'srtp') + ':' + s)).replace(/=+$/, '');
+}
+function newToken_() { return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); }
+function firstName_(n) { return String(n || '').split(' ')[0]; }
+
+// ---------- Google sign-in ----------
+function verifyGoogle_(credential) {
+  var cid = clientId_();
+  if (!cid) throw new Error('Google sign-in is not set up yet (no client ID in Code.gs)');
+  var res = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(String(credential || '')), { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) throw new Error('Google could not confirm this sign-in');
+  var c = JSON.parse(res.getContentText());
+  if (c.aud !== cid) throw new Error('This sign-in was made for a different app');
+  if (c.iss !== 'accounts.google.com' && c.iss !== 'https://accounts.google.com') throw new Error('Unexpected sign-in issuer');
+  if (Number(c.exp) * 1000 < Date.now()) throw new Error('This sign-in has expired. Try again.');
+  if (String(c.email_verified) !== 'true') throw new Error('Your Google email address is not verified');
+  return c;
+}
+
+function findAccount_(sub) {
+  var all = rows_(ACCOUNTS, ACCOUNT_HEADERS);
+  for (var i = 0; i < all.length; i++) if (all[i].sub === sub) return all[i];
+  return null;
+}
+function accountOut_(a) {
+  return { email: a.email, name: a.name, givenName: a.given_name, familyName: a.family_name, picture: a.picture, profileId: a.profile_id };
+}
+
+function signIn_(b) {
+  rateLimit_(2);
+  var c = verifyGoogle_(b.credential);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var now = new Date().toISOString();
+    var a = findAccount_(c.sub) || { sub: c.sub, created: now };
+    a.email = String(c.email || '').toLowerCase();
+    a.name = c.name || a.name || a.email;
+    a.given_name = c.given_name || '';
+    a.family_name = c.family_name || '';
+    a.picture = c.picture || '';
+    a.last_seen = now;
+    // Link the paddler profile this device already owns (proved by its edit key).
+    var pid = String(b.profileId || '');
+    if (!a.profile_id && pid && ID_RE.test(pid)) {
+      var offered = {}; offered[pid] = String(b.profileKey || '');
+      if (checkKeys_(offered, true).ok[pid] && !profileTaken_(pid, c.sub)) a.profile_id = pid;
+    }
+    put_(ACCOUNTS, ACCOUNT_HEADERS, a);
+    var token = newToken_();
+    put_(SESSIONS, SESSION_HEADERS, { fingerprint: hash_(token, 'session'), sub: c.sub, created: now, expires: new Date(Date.now() + SESSION_DAYS * 86400000).toISOString() });
+    return { ok: true, session: token, account: accountOut_(a) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function profileTaken_(pid, sub) {
+  return rows_(ACCOUNTS, ACCOUNT_HEADERS).some(function (x) { return x.profile_id === pid && x.sub !== sub; });
+}
+
+/** The signed-in account behind a session code, or null. Cached for a few minutes. */
+function account_(token) {
+  token = String(token || '');
+  if (token.length < 40 || token.length > 100) return null;
+  var fp = hash_(token, 'session');
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('S' + fp);
+  if (hit === '-') return null;
+  var sub = hit;
+  if (!sub) {
+    var s = rows_(SESSIONS, SESSION_HEADERS).filter(function (x) { return x.fingerprint === fp; })[0];
+    sub = s && s.expires > new Date().toISOString() ? s.sub : '';
+    cache.put('S' + fp, sub || '-', 600);
+    if (!sub) return null;
+  }
+  return findAccount_(sub);
+}
+function needAccount_(b) {
+  var a = account_(b.session);
+  if (!a) throw new Error('ACCESS:signin');
+  return a;
+}
+
+function signOut_(b) {
+  var fp = hash_(String(b.session || ''), 'session');
+  rows_(SESSIONS, SESSION_HEADERS).forEach(function (s) { if (s.fingerprint === fp) { s.expires = new Date(0).toISOString(); put_(SESSIONS, SESSION_HEADERS, s); } });
+  CacheService.getScriptCache().put('S' + fp, '-', 600);
+  return { ok: true };
+}
+
+/** After making a profile while signed in: tie it to the account. */
+function linkProfile_(b) {
+  var a = needAccount_(b);
+  var pid = String(b.profileId || '');
+  if (!ID_RE.test(pid)) throw new Error('Unknown profile');
+  if (a.profile_id && a.profile_id !== pid) return { ok: true, account: accountOut_(a) };
+  var offered = {}; offered[pid] = String(b.profileKey || '');
+  if (!checkKeys_(offered, true).ok[pid] || profileTaken_(pid, a.sub)) throw new Error('This profile belongs to someone else');
+  a.profile_id = pid;
+  put_(ACCOUNTS, ACCOUNT_HEADERS, a);
+  return { ok: true, account: accountOut_(a) };
+}
+
+function whoami_(b) {
+  var a = needAccount_(b);
+  return { ok: true, account: accountOut_(a), trips: myTrips_(a) };
+}
+
+// ---------- Members ----------
+function members_(trip) {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('M' + trip);
+  if (hit) return JSON.parse(hit);
+  var list = rows_(MEMBERS, MEMBER_HEADERS).filter(function (m) { return m.trip_id === trip; });
+  try { cache.put('M' + trip, JSON.stringify(list), 600); } catch (e) {}
+  return list;
+}
+function forgetMembers_(trip) { CacheService.getScriptCache().remove('M' + trip); }
+function managed_(list) { return list.some(function (m) { return m.role === 'leader'; }); }
+function memberOf_(list, sub) { return list.filter(function (m) { return m.sub === sub; })[0] || null; }
+function midOf_(sub) { return hash_(sub, 'member').slice(0, 16); }
+
+/** Throws unless the caller may read and change this trip. Open (pre-v0.27) trips allow anyone. */
+function tripGate_(trip, b) {
+  if (trip === PROFILES) return null;
+  var list = members_(trip);
+  if (!managed_(list)) return null;
+  var a = account_(b && b.session);
+  if (!a) throw new Error('ACCESS:signin');
+  var m = memberOf_(list, a.sub);
+  if (!m || (m.role !== 'leader' && m.role !== 'member')) throw new Error('ACCESS:' + (m ? m.role : 'none'));
+  return a;
+}
+function needLeader_(trip, a) {
+  checkTrip_(trip);
+  var m = memberOf_(members_(trip), a.sub);
+  if (!m || m.role !== 'leader') throw new Error('Only trip leaders can do that');
+  return m;
+}
+
+function addMember_(trip, a, role, decidedBy, note) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var all = rows_(MEMBERS, MEMBER_HEADERS);
+    var m = all.filter(function (x) { return x.trip_id === trip && x.sub === a.sub; })[0] || { trip_id: trip, sub: a.sub, requested_at: new Date().toISOString() };
+    m.email = a.email; m.name = a.name; m.profile_id = a.profile_id || m.profile_id || '';
+    m.role = role;
+    if (role === 'pending') { m.requested_at = new Date().toISOString(); m.decided_by = ''; m.decided_at = ''; m.note = String(note || '').slice(0, 500); }
+    else { m.decided_by = decidedBy || ''; m.decided_at = new Date().toISOString(); }
+    put_(MEMBERS, MEMBER_HEADERS, m);
+    forgetMembers_(trip);
+    return m;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** The trip's name and planner, read from its meta item. */
+var ITEMS_ = null; // one read of the items tab per request
+function tripMeta_(trip) {
+  if (!ITEMS_) { var sh = getSheet_(); var lr = sh.getLastRow(); ITEMS_ = lr < 2 ? [] : sh.getRange(2, 1, lr - 1, 4).getValues(); }
+  var v = ITEMS_;
+  var meta = null, people = {};
+  for (var i = 0; i < v.length; i++) {
+    if (String(v[i][0]) !== trip) continue;
+    if (String(v[i][1]) === 'meta' && String(v[i][2]) === 'trip') meta = readData_(String(v[i][3]));
+    if (String(v[i][1]) === 'person') { var p = readData_(String(v[i][3])); if (p) people[String(v[i][2])] = p; }
+  }
+  meta = meta || {};
+  var planner = meta.plannerId ? people[meta.plannerId] : null;
+  return { name: meta.name || '', startDate: meta.startDate || '', plannerProfile: planner ? planner.profileId || '' : '', hasPlanner: !!planner, exists: !!meta.name };
+}
+
+/**
+ * How the signed-in caller stands with a trip. Also: makes the creator of a brand-new trip its
+ * leader, lets an older open trip's planner take it over, and approves invite-link arrivals.
+ */
+function access_(b) {
+  var trip = String(b.trip || '');
+  checkTrip_(trip);
+  var a = needAccount_(b);
+  var list = members_(trip);
+  var me = memberOf_(list, a.sub);
+  if (!managed_(list)) {
+    var tm = tripMeta_(trip);
+    var claim = b.create === true && !tm.exists
+      || tm.exists && (!tm.hasPlanner || !tm.plannerProfile || tm.plannerProfile === a.profile_id);
+    if (claim) { me = addMember_(trip, a, 'leader', 'started the trip'); list = members_(trip); }
+    else return accessOut_(trip, list, me, 'open');
+  }
+  if ((!me || me.role === 'pending' || me.role === 'declined' || me.role === 'removed') && b.invite) {
+    var inv = findInvite_(trip, String(b.invite));
+    if (inv) {
+      me = addMember_(trip, a, 'member', 'invite link');
+      inv.uses = String(Number(inv.uses || 0) + 1);
+      put_(INVITES, INVITE_HEADERS, inv);
+      list = members_(trip);
+    }
+  }
+  return accessOut_(trip, list, me, me ? me.role : 'none');
+}
+function accessOut_(trip, list, me, role) {
+  var tm = tripMeta_(trip);
+  var leaders = list.filter(function (m) { return m.role === 'leader'; }).map(function (m) { return firstName_(m.name); });
+  return { ok: true, access: role, tripName: tm.name, startDate: tm.startDate, leaders: leaders, requestedAt: me && me.role === 'pending' ? me.requested_at : '' };
+}
+
+function findInvite_(trip, token) {
+  var fp = hash_(token, 'invite');
+  var now = new Date().toISOString();
+  return rows_(INVITES, INVITE_HEADERS).filter(function (x) { return x.trip_id === trip && x.fingerprint === fp && x.revoked !== 'TRUE' && x.expires > now; })[0] || null;
+}
+
+// ---------- Asking to join ----------
+function requestJoin_(b) {
+  var trip = String(b.trip || '');
+  checkTrip_(trip);
+  var a = needAccount_(b);
+  var list = members_(trip);
+  if (!managed_(list)) throw new Error('This trip has no leaders yet');
+  var me = memberOf_(list, a.sub);
+  if (me && (me.role === 'leader' || me.role === 'member')) return accessOut_(trip, list, me, me.role);
+  // At most one request email every 6 hours per person per trip.
+  if (me && me.role === 'pending' && Date.now() - Date.parse(me.requested_at) < 6 * 3600000) return accessOut_(trip, list, me, 'pending');
+  rateLimit_(5);
+  me = addMember_(trip, a, 'pending', '', b.note);
+  var tm = tripMeta_(trip);
+  var leaders = members_(trip).filter(function (m) { return m.role === 'leader'; });
+  var service = ScriptApp.getService().getUrl();
+  leaders.forEach(function (l) {
+    if (!EMAIL_RE.test(l.email) || MailApp.getRemainingDailyQuota() < 5) return;
+    var links = {};
+    ['approve', 'decline'].forEach(function (d) {
+      var t = newToken_();
+      put_(APPROVALS, APPROVAL_HEADERS, { fingerprint: hash_(t, 'approve'), trip_id: trip, sub: a.sub, leader_sub: l.sub, decision: d, expires: new Date(Date.now() + 14 * 86400000).toISOString(), used: '' });
+      links[d] = service + '?action=decide&t=' + t;
+    });
+    var who = esc_(a.name) + ' (' + esc_(a.email) + ')';
+    var html = '<p style="font-size:18px;margin:0 0 8px"><strong>' + who + '</strong> wants to join <strong>' + esc_(tm.name || 'your trip') + '</strong>.</p>'
+      + (me.note ? '<p style="margin:0 0 16px;padding:12px;background:#f4f4f8;border-radius:8px">' + esc_(me.note) + '</p>' : '')
+      + '<p style="margin:16px 0"><a href="' + links.approve + '" style="display:inline-block;background:#EA2088;color:#fff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600">Approve</a>'
+      + '&nbsp;&nbsp;<a href="' + links.decline + '" style="display:inline-block;color:#5f5f6e;padding:12px 16px">Decline</a></p>'
+      + '<p style="margin:0;color:#5f5f6e;font-size:13px">Any trip leader can answer. You can also answer from the trip\'s Crew page: <a href="' + APP_URL + '#/trip/' + encodeURIComponent(trip) + '/roster">open the Crew page</a>.</p>';
+    MailApp.sendEmail({ to: l.email, subject: a.name + ' wants to join ' + (tm.name || 'your trip'), htmlBody: wrapEmail_(html, 'You get this because you are a leader of this trip on the Split Rock Trip Planner.'), name: 'Split Rock Trip Planner' });
+  });
+  return accessOut_(trip, members_(trip), me, 'pending');
+}
+
+/** Email button: Approve / Decline without opening the app. */
+function decideByLink_(token) {
+  var fp = hash_(String(token || ''), 'approve');
+  var ap = rows_(APPROVALS, APPROVAL_HEADERS).filter(function (x) { return x.fingerprint === fp; })[0];
+  var page = function (title, text, trip) {
+    var body = '<h2 style="margin:0 0 8px">' + esc_(title) + '</h2><p>' + esc_(text) + '</p>'
+      + (trip ? '<p><a href="' + APP_URL + '#/trip/' + encodeURIComponent(trip) + '/roster" style="display:inline-block;background:#EA2088;color:#fff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600">Open the Crew page</a></p>' : '');
+    return HtmlService.createHtmlOutput('<meta name="viewport" content="width=device-width,initial-scale=1">' + wrapEmail_(body)).setTitle(title);
+  };
+  if (!ap || ap.expires < new Date().toISOString()) return page('This link has expired', 'Open the trip\'s Crew page to answer the request.', ap && ap.trip_id);
+  var list = members_(ap.trip_id);
+  var leader = memberOf_(list, ap.leader_sub);
+  var who = memberOf_(list, ap.sub);
+  if (!leader || leader.role !== 'leader') return page('You are no longer a leader of this trip', 'Another leader can answer the request.', '');
+  if (!who) return page('Request not found', 'The person may have withdrawn their request.', ap.trip_id);
+  if (who.role === 'member' || who.role === 'leader') return page(firstName_(who.name) + ' is already on the trip', 'Another leader approved the request.', ap.trip_id);
+  if (ap.used) return page('Already answered', 'This request was already answered.', ap.trip_id);
+  decide_(ap.trip_id, leader, who, ap.decision === 'approve');
+  // Every leader's links for this request stop working once it is answered.
+  rows_(APPROVALS, APPROVAL_HEADERS).forEach(function (x) { if (x.trip_id === ap.trip_id && x.sub === ap.sub && !x.used) { x.used = new Date().toISOString(); put_(APPROVALS, APPROVAL_HEADERS, x); } });
+  return ap.decision === 'approve'
+    ? page(firstName_(who.name) + ' is on the trip', 'They have been emailed a link to the trip.', ap.trip_id)
+    : page('Request declined', firstName_(who.name) + ' was not added to the trip.', ap.trip_id);
+}
+
+function decide_(trip, leader, who, approve) {
+  var acct = findAccount_(who.sub) || who;
+  addMember_(trip, { sub: who.sub, email: who.email, name: who.name, profile_id: acct.profile_id || who.profile_id }, approve ? 'member' : 'declined', leader.name);
+  if (approve && EMAIL_RE.test(who.email) && MailApp.getRemainingDailyQuota() > 2) {
+    var tm = tripMeta_(trip);
+    var html = '<p style="font-size:18px;margin:0 0 8px">You\'re on <strong>' + esc_(tm.name || 'the trip') + '</strong>.</p><p>' + esc_(firstName_(leader.name)) + ' approved your request.</p>'
+      + '<p><a href="' + APP_URL + '#/trip/' + encodeURIComponent(trip) + '/home" style="display:inline-block;background:#EA2088;color:#fff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600">Open the trip</a></p>';
+    MailApp.sendEmail({ to: who.email, subject: 'You\'re on ' + (tm.name || 'the trip'), htmlBody: wrapEmail_(html), name: 'Split Rock Trip Planner' });
+  }
+}
+
+// ---------- Leaders' tools ----------
+function crew_(b) {
+  var trip = String(b.trip || '');
+  checkTrip_(trip);
+  var a = tripGate_(trip, b) || account_(b.session);
+  var list = members_(trip);
+  var leader = a && memberOf_(list, a.sub) && memberOf_(list, a.sub).role === 'leader';
+  return {
+    ok: true,
+    managed: managed_(list),
+    me: a ? midOf_(a.sub) : '',
+    members: list.filter(function (m) { return leader || m.role === 'leader' || m.role === 'member'; }).map(function (m) {
+      return { mid: midOf_(m.sub), name: m.name, email: leader ? m.email : '', role: m.role, profileId: (findAccount_(m.sub) || m).profile_id || m.profile_id, requestedAt: m.requested_at, note: leader ? m.note : '', decidedBy: m.decided_by };
+    }),
+  };
+}
+
+function bySub_(list, mid) { return list.filter(function (m) { return midOf_(m.sub) === mid; })[0] || null; }
+
+function decideInApp_(b) {
+  var trip = String(b.trip || '');
+  var a = needAccount_(b);
+  var leader = needLeader_(trip, a);
+  var who = bySub_(members_(trip), String(b.mid || ''));
+  if (!who) throw new Error('Request not found');
+  decide_(trip, leader, who, !!b.approve);
+  rows_(APPROVALS, APPROVAL_HEADERS).forEach(function (x) { if (x.trip_id === trip && x.sub === who.sub && !x.used) { x.used = new Date().toISOString(); put_(APPROVALS, APPROVAL_HEADERS, x); } });
+  return crew_(b);
+}
+
+function setRole_(b) {
+  var trip = String(b.trip || '');
+  var a = needAccount_(b);
+  var leader = needLeader_(trip, a);
+  var list = members_(trip);
+  var who = bySub_(list, String(b.mid || ''));
+  var role = String(b.role || '');
+  if (!who || ['leader', 'member', 'removed'].indexOf(role) < 0) throw new Error('Not allowed');
+  var leaders = list.filter(function (m) { return m.role === 'leader'; });
+  if (who.role === 'leader' && role !== 'leader' && leaders.length < 2) throw new Error('A trip needs at least one leader. Make someone else a leader first.');
+  addMember_(trip, { sub: who.sub, email: who.email, name: who.name, profile_id: who.profile_id }, role, leader.name);
+  return crew_(b);
+}
+
+function makeInvite_(b) {
+  var trip = String(b.trip || '');
+  var a = needAccount_(b);
+  needLeader_(trip, a);
+  rateLimit_(2);
+  var days = Math.max(1, Math.min(90, Number(b.days) || 14));
+  var t = newToken_();
+  var expires = new Date(Date.now() + days * 86400000).toISOString();
+  put_(INVITES, INVITE_HEADERS, { trip_id: trip, fingerprint: hash_(t, 'invite'), created_by: a.name, created_at: new Date().toISOString(), expires: expires, uses: '0', revoked: '' });
+  return { ok: true, token: t, expires: expires, invites: invitesOut_(trip) };
+}
+function invitesOut_(trip) {
+  var now = new Date().toISOString();
+  return rows_(INVITES, INVITE_HEADERS).filter(function (x) { return x.trip_id === trip && x.revoked !== 'TRUE' && x.expires > now; })
+    .map(function (x) { return { id: x.fingerprint.slice(0, 12), createdBy: x.created_by, createdAt: x.created_at, expires: x.expires, uses: Number(x.uses || 0) }; });
+}
+function listInvites_(b) {
+  var trip = String(b.trip || '');
+  needLeader_(trip, needAccount_(b));
+  return { ok: true, invites: invitesOut_(trip) };
+}
+function revokeInvite_(b) {
+  var trip = String(b.trip || '');
+  needLeader_(trip, needAccount_(b));
+  rows_(INVITES, INVITE_HEADERS).forEach(function (x) { if (x.trip_id === trip && x.fingerprint.slice(0, 12) === String(b.id || '')) { x.revoked = 'TRUE'; put_(INVITES, INVITE_HEADERS, x); } });
+  return { ok: true, invites: invitesOut_(trip) };
+}
+
+/** Trips this account is on, for "My trips" on any device. */
+function myTrips_(a) {
+  return rows_(MEMBERS, MEMBER_HEADERS).filter(function (m) { return m.sub === a.sub && m.role !== 'removed' && m.role !== 'declined'; })
+    .map(function (m) { var tm = tripMeta_(m.trip_id); return { id: m.trip_id, name: tm.name, dates: tm.startDate, role: m.role }; });
 }

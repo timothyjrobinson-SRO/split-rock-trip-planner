@@ -7,6 +7,7 @@ import { slotLabel, useMenuSurvey, useRecipes } from '../pages/Menu';
 import type { Tent } from '../pages/Tents';
 import type { Receipt } from '../pages/Costs';
 import { dayLabel } from './ui';
+import { useIsLeader } from '../pages/Dashboard';
 
 /**
  * My roles (v0.24): everything on this trip that's down to the person using the app,
@@ -35,6 +36,7 @@ export function MyRoles() {
   const { setup, plan, boatPlan } = useItin();
   const survey = useMenuSurvey();
   const recipes = useRecipes();
+  const leader = useIsLeader();
   if (!me) return null;
   const first = (id?: string) => nameOf(id).split(' ')[0];
   const list = (ids: string[]) => ids.map(first).join(', ');
@@ -42,7 +44,7 @@ export function MyRoles() {
 
   // Roles on the trip
   const roles = [
-    me === meta.plannerId && 'Trip leader',
+    leader && 'Trip leader',
     person?.role,
     setup.satDevice === me && 'Carries the satellite messenger',
     setup.shuttleDriverIds?.includes(me) && 'Shuttle driver',

@@ -12,6 +12,7 @@ import { OWNED_GEAR, ROLES, SAT_KINDS, TRIP_PREFS } from '../data/profile';
 import { MY_GEAR } from '../data/myGear';
 import { SURVEY_QS, surveyProgress } from '../data/paddlerSurvey';
 import { missingCore, profileKey, skillSummary, trainingList, type NotifySettings, type Profile } from '../lib/profile';
+import { account } from '../lib/auth';
 import { callSheet, isShared } from '../lib/store';
 import { Choice, YesNo, emailError, phoneError } from '../components/itin';
 import { CertPicker, MyGear, Radios } from '../components/ProfileCore';
@@ -265,14 +266,18 @@ function NotifyForm({ id, p, set }: FormProps) {
   const [msg, setMsg] = useState('');
   const key = profileKey(id);
   const refresh = () => {
-    if (!isShared || !key) return;
+    if (!isShared || (!key && !account())) return;
     callSheet({ action: 'emailStatus', profileId: id, key }).then((r) => setStatus({ verified: !!r.verified, email: r.email })).catch(() => setStatus(null));
   };
   useEffect(refresh, [id, key, p.email]);
   const send = async () => {
     setMsg(''); setStep('sending');
     (document.activeElement as HTMLElement | null)?.blur();
-    try { const r = await callSheet({ action: 'emailCode', profileId: id, key }); setStep('code'); setMsg(`We sent a 6-digit code to ${r.to}. It works for 15 minutes.`); }
+    try {
+      const r = await callSheet({ action: 'emailCode', profileId: id, key });
+      if (r.confirmed) { setStep('idle'); refresh(); setMsg('Confirmed: this is the address of the Google account you signed in with.'); }
+      else { setStep('code'); setMsg(`We sent a 6-digit code to ${r.to}. It works for 15 minutes.`); }
+    }
     catch (e) { setStep('idle'); setMsg(String((e as Error).message || e)); }
   };
   const confirm = async () => {
@@ -285,7 +290,7 @@ function NotifyForm({ id, p, set }: FormProps) {
     <div className="form-stack">
       <p className="privacy-note">🔔 New comments always show on the bell at the top of each trip, and as a pink "new" badge on the card they belong to. Email is extra, and only you can change it.</p>
       {!isShared && <div className="banner">Email notifications start working once the shared database is connected.</div>}
-      {isShared && !key && <div className="banner">This device can't change your email settings. Open your profile on the device you made it on, or use your private "Use on another device" link here.</div>}
+      {isShared && !key && !account() && <div className="banner">This device can't change your email settings. Open your profile on the device you made it on, or use your private "Use on another device" link here.</div>}
       <Ask label="Email me about new comments">
         <Radios options={['Off', 'Hourly summary (only when there is something new)', 'Daily summary']} value={cur.email === 'hourly' ? 'Hourly summary (only when there is something new)' : cur.email === 'daily' ? 'Daily summary' : 'Off'}
           onChange={(v) => save({ email: v.startsWith('Hourly') ? 'hourly' : v.startsWith('Daily') ? 'daily' : 'off' })} />
@@ -296,7 +301,7 @@ function NotifyForm({ id, p, set }: FormProps) {
             onChange={(v) => save({ events: v.startsWith('Every') ? 'all' : 'involved' })} />
         </Ask>
       )}
-      {cur.email !== 'off' && isShared && key && (
+      {cur.email !== 'off' && isShared && (key || account()) && (
         <div className="subcard">
           <h3 className="form-sub">{verified ? '✓ Email confirmed' : 'Confirm your email'}</h3>
           {!p.email ? <p className="ask-help">Add your email under Contact and emergency first.</p> : verified ? (

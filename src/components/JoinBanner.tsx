@@ -4,6 +4,8 @@ import { startProfileFor } from '../lib/crew';
 import { importProfileIntoTrip, missingCore, myProfileId, profileStore, type Profile } from '../lib/profile';
 import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
+import { authOn } from '../lib/auth';
+import { useMyRole } from '../lib/membership';
 
 /** Shown until this device knows who you are on the trip. Joining = importing your profile. */
 export function JoinBanner({ visible = true }: { visible?: boolean }) {
@@ -26,6 +28,16 @@ export function JoinBanner({ visible = true }: { visible?: boolean }) {
     importProfileIntoTrip(store, pid, prof, { id: tripId, name: meta.name, river: river.name, dates: meta.startDate });
     setMe(link.personId);
   }, [prof, incomplete, tripId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Google accounts on: an approved member (or leader) goes onto the crew list straight away,
+  // with whatever their profile has so far; the profile nudge reminds them to finish it.
+  const role = useMyRole(tripId);
+  useEffect(() => {
+    if (!authOn || !(role === 'leader' || role === 'member') || !prof || meP) return;
+    const onList = people.find((p) => (p as { profileId?: string }).profileId === pid);
+    if (onList) { setMe(onList.id); return; }
+    const id = importProfileIntoTrip(store, pid, prof, { id: tripId, name: meta.name, river: river.name, dates: meta.startDate });
+    setMe(id);
+  }, [role, !!prof, !!meP, people.length]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!visible) return null;
   // On the roster as a leader-added entry (no profile): link it to my profile, or ask for one.
   if (meP && !meP.profileId) {

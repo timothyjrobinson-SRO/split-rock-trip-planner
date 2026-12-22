@@ -15,6 +15,7 @@ import { EditIcon, Loader } from '../components/ui';
 import { ImageIcon, useImageUpload } from '../components/ImagePicker';
 import { INFO_SECTIONS, sectionFilled, useTripInfo } from './TripInfo';
 import { safeUrl, imgUrl, coverFor } from '../lib/safe';
+import { useMyRole } from '../lib/membership';
 import type { Rec } from '../lib/store';
 import type { Tent } from './Tents';
 import type { Receipt } from './Costs';
@@ -32,7 +33,10 @@ type GearStatus = { gearId: string; personId: string; status: string };
 const page = (tripId: string, tab: string) => `trip/${tripId}/${tab}`;
 
 export function useIsLeader() {
-  const { me, meta, people } = useTripCtx();
+  const { me, meta, people, tripId } = useTripCtx();
+  const role = useMyRole(tripId);
+  // With Google accounts on, the Sheet says who leads. Otherwise: the planner, or a crew role naming a leader.
+  if (role !== 'open') return role === 'leader';
   const p = people.find((x) => x.id === me);
   return !!me && (me === meta.plannerId || /lead|planner|organi[sz]er/i.test(p?.role || ''));
 }
