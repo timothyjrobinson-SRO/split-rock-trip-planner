@@ -1042,3 +1042,5 @@ button, input, select, textarea, option { font-family: var(--font-body); }
 .myitin .overline { margin: 0; color: var(--primary-hover); }
 .myitin .button { margin-top: var(--sp-2); }
 .crew-list .person-btn { justify-content: flex-start; }
+/* v0.28.1: trip photos on My trips cards run to the card's top and sides. */
+.tc-cover { margin: 0; border-radius: 0; }
