@@ -652,7 +652,7 @@ function sendDigests() {
 // =====================================================================
 
 /** Paste the OAuth client ID from Google Cloud here, or set the script property GOOGLE_CLIENT_ID. */
-var GOOGLE_CLIENT_ID = '';
+var GOOGLE_CLIENT_ID = '346690665760-i4nij7u8dn8tjvegkcj1l9sbseu09rjs.apps.googleusercontent.com';
 var ACCOUNTS = 'accounts';
 var SESSIONS = 'sessions';
 var MEMBERS = 'members';

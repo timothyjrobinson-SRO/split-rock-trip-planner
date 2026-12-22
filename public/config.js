@@ -4,6 +4,6 @@
 // googleClientId: the OAuth client ID from Google Cloud (APIs & Services > Credentials), so people
 // sign in with their Google accounts. Leave blank to run without sign-in.
 window.SRTP_CONFIG = {
-  googleClientId: '',
+  googleClientId: '346690665760-i4nij7u8dn8tjvegkcj1l9sbseu09rjs.apps.googleusercontent.com',
   sheetUrl: 'https://script.google.com/macros/s/AKfycbynmsEt8MaPZBNDvsQuzekwaaNg3_ReHaIYuC6kuQjlQ6W43pqIpvHNzL5Y0Z-t1m8/exec',
 };
