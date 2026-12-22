@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.33.0',
+    date: '2026-12-22',
+    notes: [
+      'Tag people in any comment by typing @ and picking a name. They get an alert under the bell that opens the comment and scrolls right to it.',
+      'Boat plan: the canoe drawing is a quarter smaller, labels use regular text, and the numbered list under each canoe is gone on bigger screens (phones keep it). Comments under each canoe have proper room.',
+    ],
+  },
+  {
     version: '0.32.0',
     date: '2026-12-22',
     notes: [

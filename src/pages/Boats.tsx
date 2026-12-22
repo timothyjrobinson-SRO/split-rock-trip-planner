@@ -7,7 +7,7 @@ import { LAYOUTS, type BoatLoad, type LayoutKind } from '../data/loadout';
 import { CANOES } from '../data/canoes';
 import { colourHex } from '../components/BoatSchematic';
 import type { FleetBoat } from '../lib/profile';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Field, Q, YesNo } from '../components/itin';
 import { BOAT_TYPES, FULLY_OUTFITTED, OUTFIT_ITEMS, OUTFIT_SHORT, isCanoe, seatsOf, type BoatType } from '../data/boats';
 import type { YN } from '../lib/itinerary';
@@ -502,6 +502,16 @@ const SUGGEST = {
 function PackSpaces({ ownerId, solo }: { ownerId: string; solo: boolean }) {
   const { store } = useTripCtx();
   const wide = useWide();
+  const box = useRef<HTMLDivElement>(null);
+  const [pxWidth, setPxWidth] = useState(0);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setPxWidth(el.clientWidth));
+    ro.observe(el);
+    setPxWidth(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
   const rec = store.get<PackLabels>('packZones', ownerId) || { labels: {} };
   const labels = rec.labels || {};
   const merged = rec.merged || [];
@@ -536,9 +546,9 @@ function PackSpaces({ ownerId, solo }: { ownerId: string; solo: boolean }) {
   };
   const kindName = (k: 'bag' | 'large') => (k === 'bag' ? 'Boat bag (20 L)' : 'Large pack');
   return (
-    <div className="packspaces">
-      <CanyonTop solo={solo} labels={labels} merged={merged} onZone={pick} callouts={wide} />
-      <ol className="pz-legend">
+    <div className="packspaces" ref={box}>
+      <CanyonTop solo={solo} labels={labels} merged={merged} onZone={pick} callouts={wide} pxWidth={pxWidth} />
+      {!wide && <ol className="pz-legend">
         {zones.map((z) => (
           <li key={z.n}>
             <button className={'pz-row pz-' + z.kind} onClick={() => pick(z.n)}>
@@ -547,7 +557,7 @@ function PackSpaces({ ownerId, solo }: { ownerId: string; solo: boolean }) {
             </button>
           </li>
         ))}
-      </ol>
+      </ol>}
       <p className="muted small pz-keyline"><span className="pz-key bag" /> 20 L boat bags &nbsp; <span className="pz-key large" /> 60 L barrels or 70–115 L dry bags. Tap a space to say what goes there.</p>
       <Dialog open={open != null} onClose={() => setOpen(null)} title={zone?.merged && merge ? `Spaces ${zone.name}` : `Space ${open}`} supporting={zone ? ZONE_KIND_LABEL[zone.kind] : ''} actionLabel="Save" action={() => save(text)}>
         {zone && (

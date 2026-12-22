@@ -24,8 +24,58 @@ export type Comment = {
   created: string;
   edited?: string;
   deleted?: boolean;
+  /** People tagged with @Name (v0.33). They get an alert under the bell. */
+  mentions?: string[];
 };
 type C = Comment & { id: string };
+type Person = { id: string; name: string; photo?: string };
+
+// ---------- @mentions (v0.33) ----------
+const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Who a comment tags: anyone whose full name follows an @. */
+export function findMentions(text: string, people: Person[], author?: string) {
+  const low = text.toLowerCase();
+  return people.filter((p) => p.id !== author && p.name && low.includes('@' + p.name.toLowerCase())).map((p) => p.id);
+}
+/** Comment text with each @Name picked out. */
+function MentionText({ text, people }: { text: string; people: Person[] }) {
+  const names = people.map((p) => p.name).filter(Boolean).sort((a, b) => b.length - a.length);
+  if (!names.length || !text.includes('@')) return <>{text}</>;
+  const re = new RegExp('(@(?:' + names.map(esc).join('|') + '))', 'gi');
+  return <>{text.split(re).map((part, i) => (i % 2 ? <span key={i} className="cm-mention">{part}</span> : part))}</>;
+}
+const mSeenKey = (scope: string) => `srtp:mseen:${scope}`;
+function readMSeen(scope: string): string[] {
+  try { return JSON.parse(localStorage.getItem(mSeenKey(scope)) || '[]'); } catch { return []; }
+}
+let mCache: { scope: string; raw: string | null; val: string[] } = { scope: '', raw: null, val: [] };
+function mSnapshot(scope: string) {
+  const raw = localStorage.getItem(mSeenKey(scope));
+  if (mCache.scope !== scope || mCache.raw !== raw) mCache = { scope, raw, val: readMSeen(scope) };
+  return mCache.val;
+}
+export function markMentionsSeen(scope: string, ids: string[]) {
+  if (!ids.length) return;
+  const next = [...new Set([...readMSeen(scope), ...ids])].slice(-500);
+  try { localStorage.setItem(mSeenKey(scope), JSON.stringify(next)); } catch { /* ignore */ }
+  listeners.forEach((l) => l());
+}
+/** Comments that tag this person, and which of those they haven't opened yet. */
+export function useMentions() {
+  const { tripId, me } = useTripCtx();
+  const { all } = useComments();
+  const seen = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => mSnapshot(`${tripId}:${me}`));
+  const mine = me ? all.filter((c) => !c.deleted && c.author !== me && c.mentions?.includes(me)) : [];
+  return { mentions: mine, unseen: mine.filter((c) => !seen.includes(c.id)) };
+}
+/** Open a comment's thread on its page and scroll to the comment. */
+function jumpTo(c: C) {
+  sessionStorage.setItem('srtp:openThread', c.thread);
+  sessionStorage.setItem('srtp:openComment', c.id);
+  go(c.link.replace(/^#\/?/, ''));
+  // Already on that page: the thread is mounted, so tell it to open.
+  setTimeout(() => window.dispatchEvent(new Event('srtp:openThread')), 60);
+}
 
 // ---------- What this device has read (per trip, per thread) ----------
 /** Read state is kept per trip and per person, so people sharing a device don't clear each other's badges. */
@@ -87,20 +137,32 @@ export function Comments({ thread, label }: { thread: string; label: string }) {
     const check = () => {
       if (sessionStorage.getItem('srtp:openThread') !== thread) return;
       sessionStorage.removeItem('srtp:openThread');
+      const cid = sessionStorage.getItem('srtp:openComment');
+      sessionStorage.removeItem('srtp:openComment');
       setOpen(true);
-      setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+      setTimeout(() => {
+        const el = cid ? document.getElementById('cm-' + cid) : null;
+        (el || box.current)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (el) { el.classList.add('cm-flash'); setTimeout(() => el.classList.remove('cm-flash'), 2600); }
+      }, 250);
     };
     check();
     window.addEventListener('srtp:openThread', check);
     return () => window.removeEventListener('srtp:openThread', check);
   }, [thread]);
   // While open, everything in it counts as read (including comments that arrive meanwhile).
-  useEffect(() => { if (open) markSeen(`${tripId}:${me}`, [thread]); }, [open, list.length, tripId, me, thread]);
+  useEffect(() => {
+    if (!open) return;
+    markSeen(`${tripId}:${me}`, [thread]);
+    if (me) markMentionsSeen(`${tripId}:${me}`, list.filter((c) => c.mentions?.includes(me)).map((c) => c.id));
+  }, [open, list.length, tripId, me, thread]);
 
-  const post = (text: string, parentId?: string) => {
-    const t = text.trim();
+  const post = (raw: string, parentId?: string) => {
+    const t = raw.trim();
     if (!t || !meP) return;
-    store.add<Comment>('comment', { thread, label, link: location.hash.split('?')[0], text: t.slice(0, 4000), author: meP.id, authorName: meP.name, parentId, created: new Date().toISOString() });
+    const text = t.slice(0, 4000);
+    const mentions = findMentions(text, people as Person[], meP.id);
+    store.add<Comment>('comment', { thread, label, link: location.hash.split('?')[0], text, author: meP.id, authorName: meP.name, parentId, created: new Date().toISOString(), ...(mentions.length ? { mentions } : {}) });
   };
   const top = list.filter((c) => !c.parentId);
 
@@ -129,19 +191,19 @@ export function Comments({ thread, label }: { thread: string; label: string }) {
 }
 
 function CommentItem({ c, photo, mine, unread, onReply }: { c: C; photo?: string; mine: boolean; unread: boolean; onReply?: (t: string) => void }) {
-  const { store } = useTripCtx();
+  const { store, people } = useTripCtx();
   const [replying, setReplying] = useState(false);
   const [editing, setEditing] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   if (c.deleted) return <div className="cm-item deleted"><span className="ask-help">Comment deleted</span></div>;
   return (
-    <div className={'cm-item' + (unread ? ' unread' : '')}>
+    <div className={'cm-item' + (unread ? ' unread' : '')} id={'cm-' + c.id}>
       <Avatar name={c.authorName} photo={photo} size={32} />
       <div className="cm-main">
         <div className="cm-meta"><strong>{c.authorName}</strong> <span>{ago(c.created)}{c.edited ? ' · edited' : ''}</span>{unread && <span className="cm-dot" aria-label="new" />}</div>
         {editing
-          ? <Composer initial={c.text} actionLabel="Save" onPost={(t) => { store.patch<Comment>('comment', c.id, { text: t.trim().slice(0, 4000), edited: new Date().toISOString() }); setEditing(false); }} onCancel={() => setEditing(false)} />
-          : <p className="cm-text">{c.text}</p>}
+          ? <Composer initial={c.text} actionLabel="Save" onPost={(t) => { const text = t.trim().slice(0, 4000); store.patch<Comment>('comment', c.id, { text, edited: new Date().toISOString(), mentions: [...new Set([...(c.mentions || []), ...findMentions(text, people as Person[], c.author)])] }); setEditing(false); }} onCancel={() => setEditing(false)} />
+          : <p className="cm-text"><MentionText text={c.text} people={people as Person[]} /></p>}
         {!editing && (
           <div className="cm-actions">
             {onReply && <button type="button" className="text-btn small" onClick={() => setReplying(!replying)}>Reply</button>}
@@ -161,18 +223,58 @@ function CommentItem({ c, photo, mine, unread, onReply }: { c: C; photo?: string
 function Composer({ onPost, onCancel, initial = '', placeholder = 'Add a comment', actionLabel = 'Post', who, autoFocus }: {
   onPost: (t: string) => void; onCancel?: () => void; initial?: string; placeholder?: string; actionLabel?: string; who?: { name: string; photo?: string }; autoFocus?: boolean;
 }) {
+  const { people, me } = useTripCtx();
   const [t, setT] = useState(initial);
+  const [q, setQ] = useState<{ start: number; text: string } | null>(null);
+  const [hi, setHi] = useState(0);
   const ta = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { if (autoFocus) ta.current?.focus(); }, [autoFocus]);
   // Grow with the text.
   useEffect(() => { const el = ta.current; if (el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 240) + 'px'; } }, [t]);
-  const send = () => { if (!t.trim()) return; onPost(t); setT(''); };
+  const send = () => { if (!t.trim()) return; onPost(t); setT(''); setQ(null); };
+  // Typing @ suggests people on the trip.
+  const look = (val: string, caret: number) => {
+    const m = /(^|\s)@([^\s@]{0,24})$/.exec(val.slice(0, caret));
+    setQ(m ? { start: caret - m[2].length - 1, text: m[2].toLowerCase() } : null);
+    setHi(0);
+  };
+  const matches = q ? (people as Person[]).filter((p) => p.id !== me && p.name && p.name.toLowerCase().split(/\s+/).some((w) => w.startsWith(q.text)) || (q && p.name?.toLowerCase().startsWith(q.text) && p.id !== me)).slice(0, 6) : [];
+  const pick = (p: Person) => {
+    if (!q) return;
+    const caret = ta.current?.selectionStart ?? t.length;
+    const next = t.slice(0, q.start) + '@' + p.name + ' ' + t.slice(caret);
+    setT(next);
+    setQ(null);
+    const pos = q.start + p.name.length + 2;
+    requestAnimationFrame(() => { ta.current?.focus(); ta.current?.setSelectionRange(pos, pos); });
+  };
   return (
     <div className="cm-composer">
       {who && <Avatar name={who.name} photo={who.photo} size={32} />}
       <div className="cm-input">
-        <textarea ref={ta} rows={1} value={t} placeholder={placeholder} aria-label={placeholder} onChange={(e) => setT(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(); } }} />
+        <textarea ref={ta} rows={1} value={t} placeholder={placeholder === 'Add a comment' ? 'Add a comment (type @ to tag someone)' : placeholder} aria-label={placeholder}
+          onChange={(e) => { setT(e.target.value); look(e.target.value, e.target.selectionStart); }}
+          onBlur={() => setTimeout(() => setQ(null), 150)}
+          onKeyDown={(e) => {
+            if (q && matches.length) {
+              if (e.key === 'ArrowDown') { e.preventDefault(); setHi((hi + 1) % matches.length); return; }
+              if (e.key === 'ArrowUp') { e.preventDefault(); setHi((hi - 1 + matches.length) % matches.length); return; }
+              if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); pick(matches[hi]); return; }
+              if (e.key === 'Escape') { setQ(null); return; }
+            }
+            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(); }
+          }} />
+        {q && matches.length > 0 && (
+          <ul className="cm-suggest" role="listbox" aria-label="Tag someone">
+            {matches.map((p, i) => (
+              <li key={p.id} role="option" aria-selected={i === hi}>
+                <button type="button" className={i === hi ? 'on' : ''} onMouseDown={(e) => { e.preventDefault(); pick(p); }}>
+                  <Avatar name={p.name} photo={p.photo} size={24} /> {p.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         {(t.trim() || onCancel) && (
           <div className="cm-actions end">
             {onCancel && <button type="button" className="text-btn small" onClick={onCancel}>Cancel</button>}
@@ -195,24 +297,45 @@ export function ThreadBadge({ thread }: { thread: string }) {
 export function NotificationBell() {
   const { tripId, me } = useTripCtx();
   const { unread, all } = useComments();
+  const { mentions, unseen } = useMentions();
   const [open, setOpen] = useState(false);
   const recent = (unread.length ? unread : all.filter((c) => !c.deleted)).slice().reverse().slice(0, 30);
+  const tags = mentions.slice().reverse().slice(0, 10);
+  const shownRecent = recent.filter((c) => !tags.some((m) => m.id === c.id));
+  const count = unread.length + unseen.filter((c) => !unread.some((u) => u.id === c.id)).length;
   const jump = (c: C) => {
     setOpen(false);
-    sessionStorage.setItem('srtp:openThread', c.thread);
-    go(c.link.replace(/^#\/?/, ''));
-    // Already on that page: the thread is mounted, so tell it to open.
-    setTimeout(() => window.dispatchEvent(new Event('srtp:openThread')), 60);
+    if (me) markMentionsSeen(`${tripId}:${me}`, [c.id]);
+    jumpTo(c);
   };
   return (
     <>
-      <button type="button" className="icon-btn bell" aria-label={unread.length ? `${unread.length} unread comments` : 'Comments and notifications'} onClick={() => setOpen(true)}>
-        🔔{unread.length > 0 && <span className="bell-badge">{unread.length > 99 ? '99+' : unread.length}</span>}
+      <button type="button" className="icon-btn bell" aria-label={count ? `${count} new notifications${unseen.length ? `, including ${unseen.length} where you were tagged` : ''}` : 'Comments and notifications'} onClick={() => setOpen(true)}>
+        🔔{count > 0 && <span className={'bell-badge' + (unseen.length ? ' tagged' : '')}>{count > 99 ? '99+' : count}</span>}
       </button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Notifications" supporting={unread.length ? `${unread.length} new comment${unread.length === 1 ? '' : 's'} on this trip` : 'No new comments. Here are the latest ones.'}>
+        {tags.length > 0 && (
+          <>
+            <h3 className="notif-head">You were tagged</h3>
+            <div className="m3-list notif-list">
+              {tags.map((c) => (
+                <button key={'m' + c.id} type="button" className={'li notif mention' + (unseen.some((u) => u.id === c.id) ? ' unread' : '')} onClick={() => jump(c)}>
+                  <span className="li-lead at" aria-hidden="true">@</span>
+                  <span className="li-text">
+                    <span className="li-head"><strong>{c.authorName}</strong> tagged you on {c.label}</span>
+                    <span className="li-sup">{c.text}</span>
+                    <span className="notif-time">{ago(c.created)}</span>
+                  </span>
+                  {unseen.some((u) => u.id === c.id) && <span className="cm-dot" aria-label="new" />}
+                </button>
+              ))}
+            </div>
+            {shownRecent.length > 0 && <h3 className="notif-head">Comments</h3>}
+          </>
+        )}
         {!recent.length && <p className="ask-help">No comments on this trip yet. Every card with a 💬 Comments drop-down can hold a discussion.</p>}
         <div className="m3-list notif-list">
-          {recent.map((c) => (
+          {shownRecent.map((c) => (
             <button key={c.id} type="button" className={'li notif' + (unread.includes(c) ? ' unread' : '')} onClick={() => jump(c)}>
               <span className="li-lead" aria-hidden="true">💬</span>
               <span className="li-text">
@@ -225,7 +348,7 @@ export function NotificationBell() {
           ))}
         </div>
         <div className="row">
-          {unread.length > 0 && <button type="button" className="outlined" onClick={() => markSeen(`${tripId}:${me}`, [...new Set(unread.map((c) => c.thread))])}>Mark all as read</button>}
+          {count > 0 && <button type="button" className="outlined" onClick={() => { markSeen(`${tripId}:${me}`, [...new Set(unread.map((c) => c.thread))]); markMentionsSeen(`${tripId}:${me}`, unseen.map((c) => c.id)); }}>Mark all as read</button>}
           <button type="button" className="text-btn" onClick={() => { setOpen(false); sessionStorage.setItem('srtp:openTopic', 'notify'); go('profile'); }}>Email notification settings</button>
         </div>
         {!me && <p className="ask-help">Choose who you are with <strong>I am…</strong> so your own comments don't count as new.</p>}

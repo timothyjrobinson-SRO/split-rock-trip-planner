@@ -213,22 +213,26 @@ export function useWide(q = '(min-width: 700px)') {
 }
 
 const TOP_ROW = new Set([1, 2, 4, 6]);
+/** With labels beside it, the boat is drawn 25% smaller: the view is this much wider than the boat's 860. */
+const CALL_W = 860 / 0.75;
+const CALL_X0 = 500 - CALL_W / 2;
 type Callout = { z: Zone; text: string; top: boolean; ax: number; ay: number; left: number; w: number };
-/** Place the labels in a row above and a row below the boat, in the same order as their spaces. */
-function layoutCallouts(zones: Zone[], labels: Record<number, string>): Callout[] {
+/** Place the labels in a row above and a row below the boat, in the same order as their spaces. `fs` is the text size in drawing units. */
+function layoutCallouts(zones: Zone[], labels: Record<number, string>, fs: number): Callout[] {
   const out: Callout[] = [];
   for (const top of [true, false]) {
     const row = zones
       .filter((z) => labels[z.n])
       .filter((z) => (z.merged ? (z.n === 2) === top : TOP_ROW.has(z.n) === top))
       .map((z) => {
-        const text = labels[z.n].length > 26 ? labels[z.n].slice(0, 25) + '…' : labels[z.n];
-        const w = 24 + text.length * 7.1 + (z.name.length > 1 ? 10 : 0);
+        const text = labels[z.n].length > 30 ? labels[z.n].slice(0, 29) + '…' : labels[z.n];
+        const badge = (z.name.length > 1 ? 2.4 : 1.4) * fs;
+        const w = badge + fs * 0.5 + text.length * fs * 0.54;
         const ax = z.x + z.w / 2;
-        return { z, text, top, ax, ay: top ? z.y + 7 : z.y + z.h - 7, w, left: ax - 10 };
+        return { z, text, top, ax, ay: top ? z.y + 7 : z.y + z.h - 7, w, left: ax - badge / 2 };
       })
       .sort((a, b) => a.ax - b.ax);
-    const GAP = 14, MIN = 76, MAX = 924;
+    const GAP = fs * 1.2, MIN = CALL_X0 + 8, MAX = CALL_X0 + CALL_W - 8;
     for (let i = 0; i < row.length; i++) row[i].left = Math.max(row[i].left, i ? row[i - 1].left + row[i - 1].w + GAP : MIN);
     for (let i = row.length - 1; i >= 0; i--) row[i].left = Math.min(row[i].left, (i < row.length - 1 ? row[i + 1].left - GAP : MAX) - row[i].w);
     for (let i = 0; i < row.length; i++) row[i].left = Math.max(row[i].left, MIN);
@@ -244,19 +248,25 @@ function layoutCallouts(zones: Zone[], labels: Record<number, string>): Callout[
  * With `labels`/`onZone`, the pack spaces are shaded and numbered; tap one to say what goes there.
  * With `callouts`, labelled spaces are named in rows above and below the boat, joined by lines.
  */
-export function CanyonTop({ solo, label, labels, merged, onZone, callouts }: { solo?: boolean; label?: string; labels?: Record<number, string>; merged?: number[]; onZone?: (n: number) => void; callouts?: boolean }) {
+export function CanyonTop({ solo, label, labels, merged, onZone, callouts, pxWidth }: { solo?: boolean; label?: string; labels?: Record<number, string>; merged?: number[]; onZone?: (n: number) => void; callouts?: boolean; pxWidth?: number }) {
   const sx = solo ? 442 / 500 : 1;
   const sy = solo ? 34.5 / 35 : 1;
   const cid = useId().replace(/:/g, '');
   const zones = zonesWith(merged);
-  const calls = labels && callouts ? layoutCallouts(zones, labels) : [];
+  const withCalls = !!(labels && callouts);
+  // Text in the labels is shown at the page's regular size (14 px), whatever the drawing's width.
+  const scale = withCalls && pxWidth ? pxWidth / CALL_W : 1.25;
+  const fs = 14 / scale;
+  const calls = withCalls ? layoutCallouts(zones, labels!, fs) : [];
   // Map a point drawn on the unscaled boat to where it lands on a scaled (solo) boat.
   const px = (x: number) => 500 + (x - 500) * sx;
   const py = (y: number) => 520 + (y - 520) * sy;
   // Room above and below the boat only for the rows that have labels.
   const top = calls.some((c) => c.top), bottom = calls.some((c) => !c.top);
-  const y0 = top ? 396 : 444, y1 = bottom ? 644 : 596;
-  const view = `70 ${y0} 860 ${y1 - y0}`;
+  const rowH = fs * 2.6;
+  const topY = 444 - rowH, botY = 596 + rowH;
+  const y0 = top ? topY : 444, y1 = bottom ? botY : 596;
+  const view = withCalls ? `${CALL_X0} ${y0} ${CALL_W} ${y1 - y0}` : `70 ${y0} 860 ${y1 - y0}`;
   const badge = (z: Zone, cx: number, cy: number, r = 8.5) => {
     const w = z.name.length > 1 ? 30 : r * 2;
     return (
@@ -296,14 +306,19 @@ export function CanyonTop({ solo, label, labels, merged, onZone, callouts }: { s
         )}
       </g>
       {calls.map((c) => {
-        const bx = c.left + 10 + (c.z.name.length > 1 ? 5 : 0);
-        const by = c.top ? 414 : 626;
+        const r = fs * 0.62;
+        const bw = c.z.name.length > 1 ? fs * 2.1 : r * 2;
+        const bx = c.left + bw / 2;
+        const by = c.top ? topY + rowH * 0.42 : botY - rowH * 0.42;
         return (
           <g key={'c' + c.z.n} className={'pz-call pz-' + c.z.kind} onClick={() => onZone?.(c.z.n)}>
-            <path className="pz-lead" d={`M${px(c.ax)},${py(c.ay)} L${bx},${c.top ? by + 10 : by - 10}`} />
+            <path className="pz-lead" d={`M${px(c.ax)},${py(c.ay)} L${bx},${c.top ? by + r + 2 : by - r - 2}`} style={{ strokeWidth: 1.1 / scale }} />
             <circle className="pz-dot" cx={px(c.ax)} cy={py(c.ay)} r={2.6} />
-            <g className={'pz-num pz-' + c.z.kind}>{badge(c.z, bx, by)}</g>
-            <text className="pz-calltext" x={bx + (c.z.name.length > 1 ? 20 : 13)} y={by} dominantBaseline="central">{c.text}</text>
+            <g className={'pz-num pz-' + c.z.kind}>
+              <rect x={bx - bw / 2} y={by - r} width={bw} height={r * 2} rx={r} style={{ strokeWidth: 1.2 / scale }} />
+              <text x={bx} y={by} textAnchor="middle" dominantBaseline="central" style={{ fontSize: fs * 0.78 }}>{c.z.name}</text>
+            </g>
+            <text className="pz-calltext" x={c.left + bw + fs * 0.45} y={by} dominantBaseline="central" style={{ fontSize: fs }}>{c.text}</text>
           </g>
         );
       })}
