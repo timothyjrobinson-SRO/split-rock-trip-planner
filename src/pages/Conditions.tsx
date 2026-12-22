@@ -32,7 +32,7 @@ export type Hour = { t: string; temp: number; pop: number; rain: number; wind: n
 
 /** 10-day forecast from Open-Meteo: daily summary with sunrise and sunset, plus every hour of each day. */
 export async function fetchWeather([lat, lng]: [number, number]): Promise<Day[]> {
-  const u = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,weather_code&timezone=America%2FToronto&forecast_days=10`;
+  const u = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,sunrise,sunset&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,weather_code&timezone=America%2FToronto&forecast_days=16`;
   const j = await (await fetch(u)).json();
   if (j.error || !j.daily) throw new Error(j.reason || 'Forecast unavailable');
   const d = j.daily;

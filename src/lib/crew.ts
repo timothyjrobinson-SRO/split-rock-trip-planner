@@ -28,6 +28,7 @@ export function removePaddler(store: Store, id: string) {
   for (const kind of ['travel', 'postTravel', 'boatAns', 'boatSeats', 'boatLoad', 'invite']) if (store.get(kind, id)) store.remove(kind, id);
   strip('boatSeats', (o) => (Object.entries(o).some(([k, v]) => k !== 'id' && v === id) ? Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'id').map(([k, v]) => [k, v === id ? undefined : v])) : null));
   strip('gearStatus', (g) => (g.personId === id ? 'remove' : null));
+  strip('boat', (b) => (b.ownerId === id ? 'remove' : null));
   strip('meal', (m) => (m.cooks?.includes(id) ? { cooks: m.cooks.filter((c: string) => c !== id) } : null));
   for (const kind of ['task', 'shop', 'shopExtra']) strip(kind, (t) => (t.assignee === id ? { assignee: '' } : null));
   for (const kind of ['snack', 'pantry']) strip(kind, (t) => (t.by === id ? { by: '' } : null));

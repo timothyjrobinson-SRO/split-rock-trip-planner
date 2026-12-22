@@ -98,31 +98,6 @@ export default function Roster() {
       <LeaderTools />
       <InvitesCard />
       <GroupDetails list={list} profOf={profOf} />
-      <details className="card addpaddlers">
-        <summary><strong>Add or invite paddlers</strong></summary>
-        <p className="muted small">Add or remove people any time: boats, tents, travel plans, the gear list, the menu headcount and costs all follow this list.</p>
-        {myConns.length > 0 && (
-          <>
-            <h4>Add one of your connections</h4>
-            <select value="" aria-label="Add a connection" onChange={(e) => e.target.value && addConnection(e.target.value)}>
-              <option value="">Pick a connection…</option>
-              {myConns.map((c) => <option key={c.id} value={c.id}>{c.p.name}</option>)}
-            </select>
-          </>
-        )}
-        <h4>Add from a profile</h4>
-        <div className="row">
-          <input placeholder="Paste a profile link or code" value={code} onChange={(e) => setCode(e.target.value)} />
-          <button className="primary" onClick={addProfile} disabled={!code.trim()}>Add</button>
-        </div>
-        <p className="muted small">Brings in their contact info, skills, certifications and gear (ticked on the gear list), and adds this trip to their trip history. {myProfileId() ? <button className="linkish" onClick={() => go('profile')}>Edit my profile</button> : <button className="linkish" onClick={() => go('profile')}>Create my profile</button>}</p>
-        <h4>Or add someone by name (trip leader)</h4>
-        <p className="muted small">They're added without a profile for now. When they make one, the trip fills in their details and keeps their place.</p>
-        <div className="row">
-          <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
-          <button onClick={add}>Add</button>
-        </div>
-      </details>
 
       {profiles.length > 0 && (
         <section className="card">

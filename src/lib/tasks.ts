@@ -50,12 +50,13 @@ export function tripTasks(store: TripStore, people: { id: string; name: string }
     for (const [pid, meals] of mine) auto.push({ id: `auto:mealplan:${pid}`, text: `Plan, prep and buy your meals (${meals.length})`, detail: meals.join(', '), stage: 'pre', who: [pid], auto: true, order: -6 });
   }
   // Boat repairs (v0.32): each one goes on the to-do list of whoever is doing it.
-  for (const b of store.list<RepairAns>('boatAns')) {
+  for (const b of [...store.list<RepairAns>('boatAns'), ...store.list<RepairAns>('boat')]) {
     if (b.bringing !== 'yes' || b.needRepairs !== 'yes') continue;
+    const owner = b.ownerId || b.id;
     for (const r of b.repairs || []) {
       if (!r.text) continue;
-      const doer = r.doer || b.id;
-      const whose = doer === b.id ? 'your boat' : `${nameOf(b.id).split(' ')[0]}'s boat`;
+      const doer = r.doer || owner;
+      const whose = doer === owner ? 'your boat' : `${nameOf(owner).split(' ')[0]}'s boat`;
       auto.push({ id: `auto:repair:${b.id}:${r.id}`, text: `Repair ${whose}: ${r.text}`, detail: r.by ? `Finish by ${r.by}` : undefined, stage: 'pre', who: [doer], auto: true, order: -4 });
     }
   }
@@ -67,13 +68,14 @@ export function tripTasks(store: TripStore, people: { id: string; name: string }
 /** Who has to tick it. */
 export const assignees = (t: GroupTask, people: { id: string }[]) => (t.who === 'all' ? people.map((p) => p.id) : t.who === 'group' ? [] : t.who);
 
-type RepairAns = { bringing?: string; needRepairs?: string; repairs?: { id: string; text: string; by?: string; done?: boolean; doer?: string }[] };
+type RepairAns = { ownerId?: string; bringing?: string; needRepairs?: string; repairs?: { id: string; text: string; by?: string; done?: boolean; doer?: string }[] };
 /** A repair task is done when the repair is ticked done on the boat (either place). */
 const repairOf = (store: TripStore, t: GroupTask) => {
   if (!t.id.startsWith('auto:repair:')) return null;
   const [, , owner, rid] = t.id.split(':');
-  const a = store.get<RepairAns>('boatAns', owner);
-  return a ? { owner, rid, a } : null;
+  const extra = store.get<RepairAns>('boat', owner);
+  const a = extra || store.get<RepairAns>('boatAns', owner);
+  return a ? { owner, rid, a, kind: extra ? 'boat' : 'boatAns' } : null;
 };
 
 export function isDone(store: TripStore, t: GroupTask, personId?: string) {
@@ -85,7 +87,7 @@ export function isDone(store: TripStore, t: GroupTask, personId?: string) {
 
 export function setDone(store: TripStore, t: GroupTask, personId: string | undefined, done: boolean) {
   const rep = repairOf(store, t);
-  if (rep) { store.put('boatAns', rep.owner, { ...rep.a, repairs: (rep.a.repairs || []).map((r) => (r.id === rep.rid ? { ...r, done } : r)) }); return; }
+  if (rep) { store.put(rep.kind, rep.owner, { ...rep.a, repairs: (rep.a.repairs || []).map((r) => (r.id === rep.rid ? { ...r, done } : r)) }); return; }
   if (t.who === 'group') {
     if (t.id.startsWith('post:')) store.put('postTask', t.text, { done });
     else store.patch('task', t.id, { done });

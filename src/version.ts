@@ -5,6 +5,16 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.38.0',
+    date: '2026-12-22',
+    notes: [
+      'Weather on Trip Home follows the trip dates: "No details yet" until the forecast reaches the trip, then each trip day as it is forecast, refreshed every few hours through the trip.',
+      'A person can own more than one boat: add as many as they are bringing.',
+      'Boats and seats: canoes are on white cards again, and "Needs a seat" (everyone without a boat, and whose boat they are in) sits under the Boats card.',
+      'Removed the Getting there card from Trip Info (that is in Trip plan) and Add or invite paddlers from Crew and Skills (use the Invitations card).',
+    ],
+  },
+  {
     version: '0.37.0',
     date: '2026-12-22',
     notes: [

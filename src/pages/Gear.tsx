@@ -449,11 +449,11 @@ function BoatsSection() {
         const crew = Object.values(b.seats).filter(Boolean) as string[];
         const pinOn = crew.filter((id) => person(id).pinKitOnPerson);
         return (
-          <details key={b.ownerId} className="boatkit">
+          <details key={b.key} className="boatkit">
             <summary><strong>{boatName(nameOf, b)}</strong> <span className="muted small">{crew.length ? crew.map(nameOf).join(' and ') : 'no one seated yet'} · {kit.filter((k) => (k.id === 'pinkit' && pinOn.length > 0) || store.get<{ done: boolean }>('boatGear', `${b.ownerId}:${k.id}`)?.done).length} of {kit.length} packed</span></summary>
             <ul className="checklist">
               {kit.map((k: { id: string; label: string; qty?: (n: number) => number; note?: string }) => {
-                const id = `${b.ownerId}:${k.id}`;
+                const id = `${b.key}:${k.id}`;
                 const auto = k.id === 'pinkit' && pinOn.length > 0;
                 const done = auto || !!store.get<{ done: boolean }>('boatGear', id)?.done;
                 const q = k.qty?.(crew.length);

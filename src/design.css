@@ -1335,3 +1335,15 @@ html { scrollbar-gutter: stable; }
 .card :is(.row, .form-row):has(> :is(input, select, textarea)) { margin-block: var(--sp-3); }
 .card :is(input, select, textarea) + :is(p, .muted, small, .ask-help) { margin-top: var(--sp-3); }
 .card :is(p, .muted) + :is(input, select, textarea) { margin-top: var(--sp-2); }
+
+/* ---------- v0.38 ---------- */
+/* Trip weather: one row per trip day. */
+.wx-trip { list-style: none; margin: 0; padding: 0; display: grid; }
+.wx-trip li { display: grid; grid-template-columns: minmax(84px, auto) 28px 1fr auto; align-items: center; gap: var(--sp-2); padding: var(--sp-2) 0; border-bottom: 1px solid var(--outline-variant); }
+.wx-trip li:last-child { border-bottom: 0; }
+.wx-tday, .wx-tdesc { display: grid; line-height: 1.3; }
+.wx-trip .wx-ic { font-size: 20px; }
+.wx-ttemp { white-space: nowrap; }
+/* Canoe cards are ordinary white cards again. */
+.card.boatcard { background: var(--surface-card, #fff); box-shadow: var(--el-1); }
+.nobot li.noseat span:first-child { font-weight: 600; }

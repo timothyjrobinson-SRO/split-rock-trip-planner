@@ -148,7 +148,7 @@ export default function FullItinerary() {
         {rest.map((s) => s.title === 'Boats' ? (
           <details key={s.title} className="isec" open>
             <summary><h2>Boats</h2></summary>
-            <div className="boats scaled">{boatPlan.boats.map((b) => <BoatDiagram key={b.ownerId} boat={b} />)}</div>
+            <div className="boats scaled">{boatPlan.boats.map((b) => <BoatDiagram key={b.key} boat={b} />)}</div>
             {!boatPlan.boats.length && <p className="muted small">No boats yet (Trip Details › Boats and seats).</p>}
             <div className="printonly"><Lines s={s} /></div>
           </details>

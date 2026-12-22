@@ -43,7 +43,8 @@ export type BoatAnswers = {
 };
 type Seat = 'bow' | 'stern' | 'solo';
 export type BoatPlan = {
-  boats: { ownerId: string; type: BoatType; model?: string; titled?: boolean; seats: Partial<Record<Seat, string>>; full: string[] }[];
+  /** `key` is the boat's own id: the owner's id for their first boat (kept from older versions), a record id for any more. */
+  boats: { key: string; ownerId: string; type: BoatType; model?: string; titled?: boolean; seats: Partial<Record<Seat, string>>; full: string[] }[];
   needsRide: { id: string; why: string }[];
   elsewhere: { id: string; text: string }[];
   unanswered: string[];
@@ -61,14 +62,18 @@ function usePrefs() {
 }
 
 /** Put everyone in a seat: manual choices first, then owners and their partners by preference. */
-export function buildBoats(people: { id: string }[], ans: Record<string, BoatAnswers>, overrides: Record<string, Partial<Record<Seat, string>>>, prefs: (id: string) => { pos: Record<string, string> }): BoatPlan {
+/** Every boat on the trip: each person's first boat (their boat answers) plus any more they own (v0.38). */
+export type BoatRec = { key: string; ownerId: string; a: BoatAnswers; extra: boolean };
+export function buildBoats(people: { id: string }[], ans: Record<string, BoatAnswers>, overrides: Record<string, Partial<Record<Seat, string>>>, prefs: (id: string) => { pos: Record<string, string> }, extras: BoatRec[] = []): BoatPlan {
   const ids = new Set(people.map((p) => p.id));
   const placed = new Set<string>();
-  const boats = people
-    .filter((p) => ans[p.id]?.bringing === 'yes' && ans[p.id]?.boatType)
-    .map((p) => ({ ownerId: p.id, type: ans[p.id].boatType!, model: ans[p.id].model, titled: !!ans[p.id].fleetBoatId, seats: {} as Partial<Record<Seat, string>>, full: [] as string[] }));
+  const recs: BoatRec[] = [
+    ...people.filter((p) => ans[p.id]?.bringing === 'yes' && ans[p.id]?.boatType).map((p) => ({ key: p.id, ownerId: p.id, a: ans[p.id], extra: false })),
+    ...extras.filter((r) => ids.has(r.ownerId) && r.a.boatType),
+  ];
+  const boats = recs.map((r) => ({ key: r.key, ownerId: r.ownerId, type: r.a.boatType!, model: r.a.model, titled: !!r.a.fleetBoatId, seats: {} as Partial<Record<Seat, string>>, full: [] as string[] }));
   for (const b of boats) {
-    const o = overrides[b.ownerId] || {};
+    const o = overrides[b.key] || {};
     for (const s of seatsOf(b.type)) {
       const who = o[s];
       if (who && ids.has(who) && !placed.has(who)) { b.seats[s] = who; placed.add(who); }
@@ -95,12 +100,14 @@ export function buildBoats(people: { id: string }[], ans: Record<string, BoatAns
   for (const p of people) {
     if (placed.has(p.id)) continue;
     const a = ans[p.id] || {};
+    if (boats.some((b) => b.ownerId === p.id)) continue; // owns a boat, but all its seats were given to others
     if (a.bringing === 'yes') { if (!a.boatType) unanswered.push(p.id); continue; }
     if (a.bringing !== 'no') { unanswered.push(p.id); continue; }
     if (a.hasSpace === 'yes' && a.withPerson === 'other') { elsewhere.push({ id: p.id, text: a.withText || 'another boat' }); continue; }
     if (a.hasSpace === 'yes' && a.withPerson) {
-      const b = boats.find((x) => x.ownerId === a.withPerson);
-      if (b && seatFor(b, p.id, false)) continue;
+      const theirs = boats.filter((x) => x.ownerId === a.withPerson);
+      if (theirs.some((x) => seatFor(x, p.id, false))) continue;
+      const b = theirs[0];
       if (b) { b.full.push(p.id); needsRide.push({ id: p.id, why: 'chosen boat is full' }); continue; }
     }
     if (a.hasSpace === 'yes' && !a.withPerson) { unanswered.push(p.id); continue; }
@@ -116,9 +123,19 @@ export function useBoats() {
   const prefs = usePrefs();
   const ans: Record<string, BoatAnswers> = Object.fromEntries(people.map((p) => [p.id, store.get<BoatAnswers>('boatAns', p.id) || {}]));
   const overrides: Record<string, Partial<Record<Seat, string>>> = Object.fromEntries(store.list<Partial<Record<Seat, string>> & { id: string }>('boatSeats').map((o) => [o.id, o]));
-  const plan = buildBoats(people, ans, overrides, prefs);
+  const extras: BoatRec[] = store.list<BoatAnswers & { ownerId: string }>('boat').filter((r) => r.bringing === 'yes').map((r) => ({ key: r.id, ownerId: r.ownerId, a: r, extra: true }));
+  const plan = buildBoats(people, ans, overrides, prefs, extras);
   const setAns = (id: string, p: Partial<BoatAnswers>) => store.put('boatAns', id, { ...(store.get<BoatAnswers>('boatAns', id) || {}), ...p });
-  return { ...ctx, ans, setAns, plan, prefs, overrides };
+  const boatRecs: BoatRec[] = [
+    ...people.filter((p) => ans[p.id]?.bringing === 'yes' && ans[p.id]?.boatType).map((p) => ({ key: p.id, ownerId: p.id, a: ans[p.id], extra: false })),
+    ...extras.filter((r) => people.some((p) => p.id === r.ownerId)),
+  ];
+  /** Change one boat, wherever it's kept. */
+  const putBoat = (r: Pick<BoatRec, 'key' | 'extra'>, p: Partial<BoatAnswers> & { ownerId?: string }) => {
+    if (r.extra) store.put('boat', r.key, { ...(store.get<BoatAnswers>('boat', r.key) || {}), ...p });
+    else setAns(r.key, p);
+  };
+  return { ...ctx, ans, setAns, plan, prefs, overrides, boatRecs, putBoat };
 }
 
 /** A fleet boat's model already holds its full profile title ("Robin's Pocket Canyon"), so it is not prefixed again. */
@@ -126,9 +143,11 @@ export const boatName = (nameOf: (id?: string) => string, b: { ownerId: string; 
   b.titled && b.model ? `${b.model} (${b.type.toLowerCase()})` : `${nameOf(b.ownerId)}'s ${b.model ? `${b.model} (${b.type.toLowerCase()})` : b.type.toLowerCase()}`;
 
 export default function Boats() {
-  const { people, me, plan, nameOf, ans } = useBoats();
+  const { people, me, plan, nameOf, boatRecs } = useBoats();
   const order = [...people].sort((a, b) => (a.id === me ? -1 : b.id === me ? 1 : 0));
-  const repairs = people.flatMap((p) => (ans[p.id]?.needRepairs === 'yes' ? (ans[p.id].repairs || []).map((r) => ({ ...r, who: p.id })) : []));
+  const repairs = boatRecs.flatMap((b) => (b.a.needRepairs === 'yes' ? (b.a.repairs || []).map((r) => ({ ...r, who: b.ownerId, rec: b })) : []));
+  const owners = new Set(boatRecs.map((b) => b.ownerId));
+  const free = people.filter((p) => !owners.has(p.id));
   const seatsTotal = plan.boats.reduce((s, b) => s + seatsOf(b.type).length, 0);
   const seated = plan.boats.reduce((s, b) => s + Object.keys(b.seats).length, 0);
   return (
@@ -142,23 +161,30 @@ export default function Boats() {
         <Comments thread="boats" label="Boat plan" />
       </section>
 
-      {plan.boats.map((b) => <BoatDiagram key={b.ownerId} boat={b} />)}
+      {plan.boats.map((b) => <BoatDiagram key={b.key} boat={b} />)}
 
-      {plan.needsRide.length > 0 && (
+      <BoatsList />
+
+      {free.length > 0 && (
         <section className="card needsride-card">
-          <h2>Needs a ride</h2>
-          <ul className="nobot">{plan.needsRide.map((n) => <li key={n.id}><span>{nameOf(n.id)}</span>{n.why && <span className="muted small">{n.why}</span>}</li>)}</ul>
-          {seatsTotal - seated > 0 && <p className="muted small">There {seatsTotal - seated === 1 ? 'is 1 open seat' : `are ${seatsTotal - seated} open seats`}. Use the pencil beside an open seat to place someone.</p>}
+          <h2>Needs a seat</h2>
+          <p className="muted small">Everyone without a boat of their own, and whose boat they're in.</p>
+          <ul className="nobot">
+            {free.map((p) => {
+              const b = plan.boats.find((x) => Object.values(x.seats).includes(p.id));
+              const why = plan.needsRide.find((n) => n.id === p.id)?.why;
+              return <li key={p.id} className={b ? '' : 'noseat'}><span>{nameOf(p.id)}{p.id === me ? ' (you)' : ''}</span><span className={b ? 'muted small' : 'small warn'}>{b ? `In ${boatName(nameOf, b)}` : why ? `No seat yet (${why})` : 'No seat yet'}</span></li>;
+            })}
+          </ul>
+          {seatsTotal - seated > 0 && plan.needsRide.length > 0 && <p className="muted small">There {seatsTotal - seated === 1 ? 'is 1 open seat' : `are ${seatsTotal - seated} open seats`}. Use the pencil beside an open seat to place someone.</p>}
           {seatsTotal - seated < plan.needsRide.length && <p className="warn small">Not enough seats: {plan.needsRide.length - Math.max(0, seatsTotal - seated)} more paddler(s) need a boat. Consider renting or borrowing one.</p>}
         </section>
       )}
 
-      <BoatsList />
-
       {repairs.length > 0 && (
         <section className="card">
           <h2>Repairs before the trip</h2>
-          {repairs.map((r) => <RepairRow key={r.id} who={r.who} repair={r} />)}
+          {repairs.map((r) => <RepairRow key={r.rec.key + r.id} rec={r.rec} repair={r} />)}
           <p className="muted small">Each repair is on the to-do list of whoever is doing it, and shows as a reminder at the top of the app for them as the finish-by date gets close.</p>
         </section>
       )}
@@ -180,27 +206,27 @@ function boatShape(type: BoatType, fb?: FleetBoat, model?: string) {
 
 /** Overhead view of the boat, to scale, with each paddler in their seat and the load laid out. */
 export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
-  const { people, nameOf, store, prefs, overrides, me } = useBoats();
+  const { people, nameOf, store, prefs, overrides, me, boatRecs } = useBoats();
   const [editLoad, setEditLoad] = useState(false);
   const seats = seatsOf(boat.type);
-  const fb = (store.get<{ fleet?: FleetBoat[] }>('person', boat.ownerId)?.fleet || []).find((x) => x.id === store.get<BoatAnswers>('boatAns', boat.ownerId)?.fleetBoatId);
+  const fb = (store.get<{ fleet?: FleetBoat[] }>('person', boat.ownerId)?.fleet || []).find((x) => x.id === boatRecs.find((r) => r.key === boat.key)?.a.fleetBoatId);
   const tint = fb?.colour ? colourHex(fb.colour, fb.colourOther) : undefined;
   const shape = boatShape(boat.type, fb, boat.model);
-  const load = store.get<BoatLoad>('boatLoad', boat.ownerId) || { zones: {} };
+  const load = store.get<BoatLoad>('boatLoad', boat.key) || { zones: {} };
   const loadNow: BoatLoad = load.layout && load.layout !== shape.layout ? { zones: {} } : load;
   const dogNames = store.list<{ name: string }>('dog').map((d) => d.name).filter(Boolean);
   const setSeat = (s: Seat, who: string) => {
-    const cur = { ...(overrides[boat.ownerId] || {}) } as Record<string, string | undefined>;
+    const cur = { ...(overrides[boat.key] || {}) } as Record<string, string | undefined>;
     delete cur.id;
     // A person sits in one seat only: take them out of any other boat's manual seat.
-    if (who) for (const [owner, o] of Object.entries(overrides)) for (const k of Object.keys(o) as Seat[]) if (k !== ('id' as string) && o[k] === who && !(owner === boat.ownerId && k === s)) {
-      if (owner === boat.ownerId) cur[k] = undefined;
+    if (who) for (const [owner, o] of Object.entries(overrides)) for (const k of Object.keys(o) as Seat[]) if (k !== ('id' as string) && o[k] === who && !(owner === boat.key && k === s)) {
+      if (owner === boat.key) cur[k] = undefined;
       else store.put('boatSeats', owner, { ...o, [k]: undefined });
     }
     cur[s] = who || undefined;
-    store.put('boatSeats', boat.ownerId, cur);
+    store.put('boatSeats', boat.key, cur);
   };
-  const swap = () => store.put('boatSeats', boat.ownerId, { bow: boat.seats.stern, stern: boat.seats.bow });
+  const swap = () => store.put('boatSeats', boat.key, { bow: boat.seats.stern, stern: boat.seats.bow });
   const sides = seats.map((s) => prefs(boat.seats[s] || '').side).filter((x) => x === 'Left' || x === 'Right');
   const paddlers = seats.filter((s) => boat.seats[s]).map((s) => ({ seat: s, name: nameOf(boat.seats[s]).split(' ')[0], side: prefs(boat.seats[s]!).side }));
   const items = Object.values(loadNow.zones).flat().length;
@@ -215,7 +241,7 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
         <span className="muted small">{shape.measured ? `${Math.round(shape.L)} × ${Math.round(shape.W)} cm` : 'Typical size (no specs for this model yet)'} · {LAYOUTS[shape.layout].label}</span>
       </div>
       {canoe
-        ? <PackSpaces ownerId={boat.ownerId} solo={seats.length === 1} />
+        ? <PackSpaces ownerId={boat.key} solo={seats.length === 1} />
         : <BoatLayout L={shape.L} W={shape.W} layout={shape.layout} colour={tint} paddlers={[]} load={loadNow} />}
       <div className="seatlines">
         {[...seats].reverse().map((s) => {
@@ -244,27 +270,28 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
       </div>
       {sides.length === 2 && sides[0] === sides[1] && <div className="warn small">Both paddlers prefer {sides[0].toLowerCase()} side. One will need to switch.</div>}
       {boat.full.length > 0 && <div className="warn small">Also asked to paddle here (boat full): {boat.full.map((id) => nameOf(id)).join(', ')}</div>}
-      {!canoe && editLoad && <LoadEditor L={shape.L} W={shape.W} layout={shape.layout} load={loadNow} dogNames={dogNames} onChange={(l) => store.put('boatLoad', boat.ownerId, { ...l, by: me })} />}
-      <Comments thread={'boat:' + boat.ownerId} label={title} />
+      {!canoe && editLoad && <LoadEditor L={shape.L} W={shape.W} layout={shape.layout} load={loadNow} dogNames={dogNames} onChange={(l) => store.put('boatLoad', boat.key, { ...l, by: me })} />}
+      <Comments thread={'boat:' + boat.key} label={title} />
     </section>
   );
 }
 
-function RepairRow({ who, repair }: { who: string; repair: Repair & { who: string } }) {
-  const { nameOf, ans, setAns } = useBoats();
+function RepairRow({ rec, repair }: { rec: BoatRec; repair: Repair & { who: string } }) {
+  const { nameOf, putBoat } = useBoats();
+  const who = rec.ownerId;
   const due = repair.by ? Math.ceil((new Date(repair.by + 'T23:59').getTime() - Date.now()) / 86400000) : undefined;
-  const toggle = () => setAns(who, { repairs: (ans[who].repairs || []).map((r) => (r.id === repair.id ? { ...r, done: !r.done } : r)) });
+  const toggle = () => putBoat(rec, { repairs: (rec.a.repairs || []).map((r) => (r.id === repair.id ? { ...r, done: !r.done } : r)) });
   return (
     <label className="check repair">
       <input type="checkbox" checked={!!repair.done} onChange={toggle} />
-      <span className={repair.done ? 'done' : ''}><strong>{nameOf(who)}'s boat:</strong> {repair.text || 'Repair'} · {repair.doer && repair.doer !== who ? `${nameOf(repair.doer)} is doing it` : `${nameOf(who).split(' ')[0]} is doing it`}{repair.by ? ` · finish by ${repair.by}` : ''}</span>
+      <span className={repair.done ? 'done' : ''}><strong>{nameOf(who)}'s {rec.a.model || 'boat'}:</strong> {repair.text || 'Repair'} · {repair.doer && repair.doer !== who ? `${nameOf(repair.doer)} is doing it` : `${nameOf(who).split(' ')[0]} is doing it`}{repair.by ? ` · finish by ${repair.by}` : ''}</span>
       {!repair.done && due != null && <span className={'tag' + (due < 0 ? ' bad' : due <= 14 ? ' warn' : '')}>{due < 0 ? `${-due} day(s) overdue` : `${due} day(s) left`}</span>}
     </label>
   );
 }
 
 type Draft = {
-  editing?: string; owner: string; fleetBoatId: string; model: string; boatType: BoatType | '';
+  editing?: string; extra?: boolean; owner: string; fleetBoatId: string; model: string; boatType: BoatType | '';
   cages: boolean; floatBags: boolean; kneelingPads: boolean; thighStraps: boolean; inspected: boolean; needRepairs: boolean; repairs: Repair[]; lend: string[];
 };
 const OUTFIT_CHECKS: { id: 'cages' | 'floatBags' | 'kneelingPads' | 'thighStraps'; label: string }[] = [
@@ -282,19 +309,28 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
   const fleet = person?.fleet || [];
   const tripPaddling = store.get<{ paddling?: string }>('meta', 'trip')?.paddling;
   const chosen = fleet.find((x) => x.id === d.fleetBoatId);
-  const taken = (id: string) => id !== d.editing && ans[id]?.bringing === 'yes' && !!ans[id]?.boatType;
+  const hasFirst = (id: string) => ans[id]?.bringing === 'yes' && !!ans[id]?.boatType;
   const canoe = isCanoe(d.boatType || undefined);
   const ok = !!d.owner && !!d.boatType;
   const save = () => {
     if (!ok) return;
-    if (d.editing && d.editing !== d.owner) setAns(d.editing, { bringing: undefined, boatType: undefined, model: undefined, fleetBoatId: undefined, repairs: [], needRepairs: undefined });
-    setAns(d.owner, {
+    const data: BoatAnswers = {
       bringing: 'yes', boatType: d.boatType as BoatType, model: d.model.trim() || undefined, fleetBoatId: d.fleetBoatId || undefined,
       cages: yn(d.cages), floatBags: yn(d.floatBags), kneelingPads: yn(d.kneelingPads), thighStraps: yn(d.thighStraps),
       outfitted: yn(d.cages && d.floatBags && d.kneelingPads && d.thighStraps), inspected: yn(d.inspected),
       needRepairs: yn(d.needRepairs && d.repairs.some((r) => r.text.trim())), repairs: d.needRepairs ? d.repairs.filter((r) => r.text.trim()) : [],
-      lend: d.lend, hasSpace: undefined, withPerson: undefined,
-    });
+      lend: d.lend,
+    };
+    const CLEAR: Partial<BoatAnswers> = { bringing: undefined, boatType: undefined, model: undefined, fleetBoatId: undefined, repairs: [], needRepairs: undefined };
+    // An extra boat stays its own record (its seats, packing and comments go with it); a first boat
+    // lives in its owner's boat answers. Moving a first boat to a new owner moves it into theirs.
+    if (d.editing && d.extra) store.put('boat', d.editing, { ...data, ownerId: d.owner });
+    else if (d.editing && d.editing === d.owner) setAns(d.owner, { ...data, hasSpace: undefined, withPerson: undefined });
+    else {
+      if (d.editing) setAns(d.editing, CLEAR);
+      if (hasFirst(d.owner)) store.add('boat', { ...data, ownerId: d.owner });
+      else setAns(d.owner, { ...data, hasSpace: undefined, withPerson: undefined });
+    }
     setDraft(null);
   };
   const setRepair = (id: string, p: Partial<Repair>) => set({ repairs: d.repairs.map((r) => (r.id === id ? { ...r, ...p } : r)) });
@@ -304,7 +340,7 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
         <label className="field"><span className="field-label">Boat owner</span>
           <select value={d.owner} onChange={(e) => set({ owner: e.target.value, fleetBoatId: '', lend: [] })}>
             <option value="">Choose…</option>
-            {people.map((p) => <option key={p.id} value={p.id} disabled={taken(p.id)}>{p.name}{taken(p.id) ? ' (already has a boat listed)' : ''}</option>)}
+            {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </label>
         {fleet.length > 0 && (
@@ -373,9 +409,10 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
   );
 }
 
-function draftFor(id: string, a: BoatAnswers): Draft {
+function draftFor(r: BoatRec): Draft {
+  const a = r.a, id = r.ownerId;
   return {
-    editing: id, owner: id, fleetBoatId: a.fleetBoatId || '', model: a.model || '', boatType: a.boatType || '',
+    editing: r.key, extra: r.extra, owner: id, fleetBoatId: a.fleetBoatId || '', model: a.model || '', boatType: a.boatType || '',
     cages: a.cages === 'yes' || a.outfitted === 'yes', floatBags: a.floatBags === 'yes' || a.outfitted === 'yes', kneelingPads: a.kneelingPads === 'yes' || a.outfitted === 'yes', thighStraps: a.thighStraps === 'yes' || a.outfitted === 'yes',
     inspected: a.inspected === 'yes', needRepairs: a.needRepairs === 'yes', repairs: (a.repairs || []).map((r) => ({ ...r, doer: r.doer || id })), lend: a.lend || [],
   };
@@ -384,28 +421,31 @@ const blankDraft = (owner: string): Draft => ({ owner, fleetBoatId: '', model: '
 
 /** The boats on the trip, and "Add a boat". */
 function BoatsList() {
-  const { people, ans, nameOf, me, setAns, plan } = useBoats();
+  const { nameOf, me, plan, boatRecs, putBoat, store, setAns } = useBoats();
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [del, setDel] = useState<string | null>(null);
-  const owners = people.filter((p) => ans[p.id]?.bringing === 'yes' && ans[p.id]?.boatType);
-  const free = people.filter((p) => !owners.some((o) => o.id === p.id));
+  const [del, setDel] = useState<BoatRec | null>(null);
+  const remove = (r: BoatRec) => {
+    if (r.extra) store.remove('boat', r.key);
+    else setAns(r.key, { bringing: 'no', boatType: undefined, model: undefined, fleetBoatId: undefined, repairs: [], needRepairs: undefined });
+  };
   return (
     <section className="card">
       <div className="row spread wrap">
         <h2>Boats</h2>
-        <button className="filled" onClick={() => setDraft(blankDraft(me && !owners.some((o) => o.id === me) ? me : ''))}>+ Add a boat</button>
+        <button className="filled" onClick={() => setDraft(blankDraft(me || ''))}>+ Add a boat</button>
       </div>
-      {!owners.length && <p className="muted">No boats yet. Add each boat coming on the trip.</p>}
+      {!boatRecs.length && <p className="muted">No boats yet. Add each boat coming on the trip.</p>}
       <ul className="boatlist">
-        {owners.map((p) => {
-          const a = ans[p.id];
-          const b = plan.boats.find((x) => x.ownerId === p.id);
+        {boatRecs.map((r) => {
+          const a = r.a;
+          const b = plan.boats.find((x) => x.key === r.key);
           const outfit = OUTFIT_CHECKS.filter((o) => a[o.id] === 'yes' || a.outfitted === 'yes').length;
-          const open = (a.repairs || []).filter((r) => !r.done).length;
+          const open = (a.repairs || []).filter((x) => !x.done).length;
+          const name = b ? boatName(nameOf, b) : `${nameOf(r.ownerId)}'s boat`;
           return (
-            <li key={p.id} className="boatrow">
+            <li key={r.key} className="boatrow">
               <div className="boatrow-main">
-                <strong>{b ? boatName(nameOf, b) : nameOf(p.id)}</strong>
+                <strong>{name}</strong>
                 <span className="muted small">{a.model && !a.fleetBoatId ? `${a.model} · ` : ''}{a.boatType}</span>
               </div>
               <div className="boatrow-tags">
@@ -413,26 +453,15 @@ function BoatsList() {
                 <span className={'tag' + (a.inspected === 'yes' ? ' ok' : ' warn')}>{a.inspected === 'yes' ? 'Inspected' : 'Not inspected'}</span>
                 {open > 0 && <span className="tag warn">{open} repair{open === 1 ? '' : 's'}</span>}
               </div>
-              <button className="icon-btn sm" aria-label={`Edit ${nameOf(p.id)}'s boat`} title="Edit" onClick={() => setDraft(draftFor(p.id, a))}><EditIcon /></button>
-              <button className="icon-btn sm" aria-label={`Remove ${nameOf(p.id)}'s boat`} title="Remove" onClick={() => setDel(p.id)}>✕</button>
+              <button className="icon-btn sm" aria-label={`Edit ${name}`} title="Edit" onClick={() => setDraft(draftFor(r))}><EditIcon /></button>
+              <button className="icon-btn sm" aria-label={`Remove ${name}`} title="Remove" onClick={() => setDel(r)}>✕</button>
             </li>
           );
         })}
       </ul>
-      {free.length > 0 && owners.length > 0 && (
-        <>
-          <h3 className="page-section">Paddlers without a boat</h3>
-          <ul className="nobot">
-            {free.map((p) => {
-              const b = plan.boats.find((x) => Object.values(x.seats).includes(p.id));
-              return <li key={p.id}><span>{nameOf(p.id)}{p.id === me ? ' (you)' : ''}</span><span className="muted small">{b ? `In ${boatName(nameOf, b)}` : 'No seat yet'}</span></li>;
-            })}
-          </ul>
-        </>
-      )}
       <BoatDialog draft={draft} setDraft={setDraft} />
-      <Dialog open={!!del} onClose={() => setDel(null)} title="Remove this boat?" actionLabel="Remove" action={() => { if (del) setAns(del, { bringing: 'no', boatType: undefined, model: undefined, fleetBoatId: undefined, repairs: [], needRepairs: undefined }); setDel(null); }}>
-        <p>{del ? nameOf(del) : ''}'s boat comes off the boat plan, along with its repairs.</p>
+      <Dialog open={!!del} onClose={() => setDel(null)} title="Remove this boat?" actionLabel="Remove" action={() => { if (del) remove(del); setDel(null); }}>
+        <p>{del ? `${nameOf(del.ownerId)}'s ${del.a.model || 'boat'}` : ''} comes off the boat plan, along with its repairs.</p>
       </Dialog>
     </section>
   );
@@ -443,9 +472,9 @@ export function RepairNudge() {
   const { store, me, tripId } = useTripCtx();
   const [hidden, setHidden] = useState(() => sessionStorage.getItem('srtp:repairNudge') === tripId);
   if (!me || hidden) return null;
-  const open = store.list<BoatAnswers & { id: string }>('boatAns')
+  const open = [...store.list<BoatAnswers & { id: string; ownerId?: string }>('boatAns'), ...store.list<BoatAnswers & { id: string; ownerId?: string }>('boat')]
     .filter((x) => x.bringing === 'yes' && x.needRepairs === 'yes')
-    .flatMap((x) => (x.repairs || []).filter((r) => (r.doer || x.id) === me))
+    .flatMap((x) => (x.repairs || []).filter((r) => (r.doer || x.ownerId || x.id) === me))
     .filter((r) => !r.done && (!r.by || new Date(r.by + 'T23:59').getTime() - Date.now() < 21 * 86400000));
   if (!open.length) return null;
   const first = open[0];

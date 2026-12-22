@@ -641,32 +641,50 @@ function SideCard({ title, to, children, className = '' }: { title: string; to?:
   );
 }
 
+/**
+ * Weather for the trip's own dates (v0.38). Before the dates are set it says so; until the forecast
+ * reaches the trip it says when it will; then it shows each trip day as the forecast covers it,
+ * refreshing every few hours, through the trip itself.
+ */
 function WeatherCard() {
-  const { tripId } = useTripCtx();
+  const { tripId, meta } = useTripCtx();
   const pt = usePoint();
   const wx = useLive<Day[]>(`wx:${pt[0].toFixed(2)},${pt[1].toFixed(2)}`, () => fetchWeather(pt), [pt[0], pt[1]]);
-  const days = wx.data?.slice(0, 4) || [];
-  const now = days[0];
+  useEffect(() => { const t = setInterval(() => wx.reload(), 3 * 3600 * 1000); return () => clearInterval(t); }, [pt[0], pt[1]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cal = tripCalendar(meta).filter((d) => d.iso);
+  const tripDates = cal.map((d) => d.iso!);
+  const today = new Date(); const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const days = (wx.data || []).filter((d) => tripDates.includes(d.date) && d.date >= todayIso);
+  const kindOf = (iso: string) => cal.find((c) => c.iso === iso)?.kind;
+  const fmtDay = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  const first = tripDates[0], last = tripDates[tripDates.length - 1];
+  const lastForecast = wx.data?.[wx.data.length - 1]?.date;
+  let note = '';
+  if (!first) note = 'No details yet. Set the trip dates and the forecast for those days shows here.';
+  else if (last < todayIso) note = 'The trip is over.';
+  else if (!days.length && wx.data && lastForecast && first > lastForecast) {
+    const from = new Date(first + 'T12:00:00'); from.setDate(from.getDate() - 15);
+    note = `No details yet. The forecast for the trip starts showing around ${from.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, about two weeks before it starts.`;
+  }
   return (
     <SideCard title="Weather" to={page(tripId, 'critical')} className="wxcard">
-      {!wx.data && !wx.error && <Loader />}
-      {wx.error && !wx.data && <p className="muted small">Forecast unavailable right now.</p>}
-      {now && (
+      {note ? <p className="muted small">{note}</p> : (
         <>
-          <div className="wx-now">
-            <span className="wx-ic" aria-hidden="true">{(WMO[now.code] || '').split(' ')[0]}</span>
-            <span className="wx-temp">{Math.round(now.max)}°</span>
-            <span className="wx-desc"><strong>{(WMO[now.code] || '').split(' ').slice(1).join(' ') || 'Today'}</strong><span className="small muted">Low {Math.round(now.min)}° · {now.pop}% rain · wind {Math.round(now.wind)} km/h</span></span>
-          </div>
-          <div className="wx-days">
-            {days.slice(1).map((d) => (
-              <div key={d.date} className="wx-day">
-                <span className="small muted">{new Date(d.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short' })}</span>
-                <span aria-hidden="true">{(WMO[d.code] || '').split(' ')[0]}</span>
-                <span className="small"><strong>{Math.round(d.max)}°</strong> {Math.round(d.min)}°</span>
-              </div>
-            ))}
-          </div>
+          {!wx.data && !wx.error && <Loader />}
+          {wx.error && !wx.data && <p className="muted small">Forecast unavailable right now.</p>}
+          {days.length > 0 && (
+            <ul className="wx-trip">
+              {days.map((d) => (
+                <li key={d.date}>
+                  <span className="wx-tday"><strong>{d.date === todayIso ? 'Today' : fmtDay(d.date)}</strong><span className="tiny muted">{kindOf(d.date) === 'river' ? 'On the water' : 'Travel'}</span></span>
+                  <span className="wx-ic" aria-hidden="true">{(WMO[d.code] || '').split(' ')[0]}</span>
+                  <span className="wx-tdesc small">{(WMO[d.code] || '').split(' ').slice(1).join(' ')}<span className="tiny muted">{d.pop}% rain · wind {Math.round(d.wind)} km/h</span></span>
+                  <span className="wx-ttemp"><strong>{Math.round(d.max)}°</strong> <span className="muted">{Math.round(d.min)}°</span></span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {days.length > 0 && days.length < tripDates.filter((x) => x >= todayIso).length && <p className="tiny muted">The later trip days appear as the forecast reaches them.</p>}
           {wx.at && <p className="tiny muted">Updated {ago(wx.at)}</p>}
         </>
       )}

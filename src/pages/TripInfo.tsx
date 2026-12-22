@@ -126,7 +126,7 @@ export default function TripInfoPage() {
       <TripDatesCard />
 
       <div className="info-grid">
-        {INFO_SECTIONS.map((s) => {
+        {INFO_SECTIONS.filter((s) => s.id !== 'access').map((s) => {
           const has = sectionFilled(info, s);
           return (
             <section key={s.id} className={'card info-card' + (s.wide ? ' wide' : '') + (has ? '' : ' empty')} id={'info-' + s.id}>
