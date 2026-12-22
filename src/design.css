@@ -1185,3 +1185,72 @@ span.chip { display: inline-flex; align-items: center; justify-content: center; 
 .pz-num rect { stroke: #fff; stroke-width: 1.5; stroke-dasharray: none; fill-opacity: 1; }
 .pz-num.pz-bag rect { fill: #3442BE; }
 .pz-num.pz-large rect { fill: #EA2088; }
+
+/* ---------- v0.32 ---------- */
+/* Tent cards: a tent icon and the names, no drawing. */
+.tentcard-head { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-2); }
+.tentcard-head h3 { margin: 0; font: 600 18px/1.3 var(--font-head); }
+.tenticon { color: var(--on-surface); flex: none; }
+ul.tentspots { list-style: none; margin: 0 0 var(--sp-3); padding: 0; display: grid; gap: 2px; }
+ul.tentspots .seatline { display: flex; min-height: 40px; }
+.spot-empty { width: 28px; height: 28px; border-radius: 50%; border: 1.5px dashed var(--outline-variant, #c9ccd6); flex: none; }
+/* Add a boat dialog and the boat list. */
+.boatform { display: grid; gap: var(--sp-4); }
+.boatform .form-row { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.boatform .grow { flex: 1 1 220px; }
+.boatform .field { display: grid; gap: 4px; }
+.checkset { border: 0; padding: 0; margin: 0; display: grid; gap: 2px; }
+.checkset legend { font: 600 14px var(--font-head); margin-bottom: 4px; padding: 0; }
+.checkset .check { min-height: 36px; display: flex; align-items: center; gap: var(--sp-2); }
+.repairlist { display: grid; gap: var(--sp-2); padding: var(--sp-3); border-radius: 12px; background: var(--surface, #f6f7fa); }
+.repairedit2 { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-2); }
+.repairedit2 .field { display: grid; gap: 4px; }
+ul.boatlist { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: var(--sp-2); }
+.boatrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--outline-variant); border-radius: 12px; }
+.boatrow-main { display: grid; flex: 1 1 200px; min-width: 0; }
+.boatrow-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.riderow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); padding: var(--sp-2) 0; border-bottom: 1px solid var(--outline-variant); }
+.riderow strong { min-width: 140px; }
+.riderow select { width: auto; }
+
+/* Start page hero (v0.32): river photo, darkened on the left and top for the white title, wave edge. */
+body { overflow-x: clip; }
+div.home { padding-top: 0; }
+.home-hero { position: relative; width: 100vw; margin-left: calc(50% - 50vw); min-height: clamp(520px, 78vh, 680px); color: #fff; display: flex; flex-direction: column; overflow: hidden; background: #0b1230; isolation: isolate; }
+.home-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 55%; z-index: -2; }
+.home-hero-shade { position: absolute; inset: 0; z-index: -1; background:
+  linear-gradient(180deg, rgba(5, 9, 32, .62) 0%, rgba(5, 9, 32, 0) 22%),
+  linear-gradient(90deg, rgba(5, 9, 32, .86) 0%, rgba(5, 9, 32, .66) 34%, rgba(5, 9, 32, .2) 62%, rgba(5, 9, 32, 0) 80%),
+  linear-gradient(0deg, rgba(5, 9, 32, .35) 0%, rgba(5, 9, 32, 0) 30%); }
+@media (max-width: 699px) { .home-hero-shade { background: linear-gradient(180deg, rgba(5, 9, 32, .66) 0%, rgba(5, 9, 32, .38) 30%, rgba(5, 9, 32, .62) 62%, rgba(5, 9, 32, .55) 100%); } .home-hero-img { object-position: 70% 60%; } }
+.home-hero-in { width: 100%; max-width: 960px; margin: 0 auto; padding: var(--sp-4) var(--margin) 0; flex: 1; display: flex; flex-direction: column; }
+.home-hero-bar { display: flex; align-items: center; gap: var(--sp-3); min-height: 48px; }
+.home-hero-bar img { border-radius: 50%; }
+.home-hero-brand { font: 600 15px var(--font-head); letter-spacing: .02em; }
+.home-hero-bar .acct-btn { color: #fff; }
+.home-hero-copy { margin: auto 0; padding: var(--sp-8) 0 120px; max-width: 620px; }
+.home-hero-kicker { margin: 0 0 var(--sp-2); font: 600 13px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: #ff7fc0; }
+.home-hero-title { margin: 0; font: 700 clamp(56px, 11vw, 112px)/.95 var(--font-head); letter-spacing: -.02em; color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, .25); }
+.home-hero-sub { margin: var(--sp-4) 0 0; max-width: 460px; font-size: clamp(16px, 2vw, 18px); line-height: 1.5; color: rgba(255, 255, 255, .9); }
+.home-hero-ctas { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-6); }
+.hero-cta, .hero-ghost { min-height: 48px; padding: 0 var(--sp-6); border-radius: 999px; font: 600 16px var(--font-head); cursor: pointer; }
+.hero-cta { background: #EA2088; border: 0; color: #fff; }
+.hero-cta:hover:not(:disabled) { background: #c91a73; }
+.hero-ghost { background: rgba(255, 255, 255, .06); border: 1.5px solid rgba(255, 255, 255, .85); color: #fff; backdrop-filter: blur(2px); }
+.hero-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .16); }
+.home-hero-wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: clamp(40px, 7vw, 90px); fill: var(--surface); }
+/* Counts under the hero. */
+.home-stats { list-style: none; margin: var(--sp-2) 0 var(--sp-2); padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-4) 0; }
+.home-stats li { display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-6); }
+.home-stats li + li { border-left: 1px solid var(--outline-variant); }
+.home-stats strong { font: 700 clamp(30px, 5vw, 40px)/1 var(--font-head); color: #EA2088; }
+.home-stats span { font-size: 12px; line-height: 1.25; color: var(--on-surface-variant, #5d6275); }
+@media (max-width: 420px) { .home-stats li { padding: 0 var(--sp-3); } }
+/* My trips: open layout with bigger photo cards. */
+.home .mytrips { background: transparent; box-shadow: none; border: 0; padding: var(--sp-4) 0 0; }
+.home .mytrips .dc-head h2 { font: 700 clamp(26px, 4vw, 34px)/1.2 var(--font-head); }
+.home .tripcards { gap: var(--sp-5); }
+@media (min-width: 600px) { .home .tripcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.home .tripcard { border-radius: 18px; }
+.home .tc-cover { aspect-ratio: 3 / 2; }
+.home .tc-text strong { font: 600 19px/1.3 var(--font-head); }

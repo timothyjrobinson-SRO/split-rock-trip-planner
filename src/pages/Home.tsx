@@ -18,6 +18,8 @@ import { cachedAccess, markCreated } from '../lib/membership';
 import { authOn, refreshMyTrips, signOut, useAccount } from '../lib/auth';
 import { Avatar } from '../components/Avatar';
 import exampleCover from '../assets/example-cover.jpg';
+import heroLarge from '../assets/hero.jpg';
+import heroSmall from '../assets/hero-1200.jpg';
 
 function MyProfileCard() {
   const id = myProfileId();
@@ -77,13 +79,29 @@ export default function Home() {
 
   return (
     <div className="home">
-      <header className="hero">
-        <img src={logoUrl} alt="Split Rock Outdoors" width={72} height={72} />
-        <div>
-          <h1><small className="herokick">Split Rock Outdoors</small> <span className="herotitle">Trip Planner</span></h1>
+      <header className="home-hero">
+        <img className="home-hero-img" src={heroLarge} srcSet={`${heroSmall} 1000w, ${heroLarge} 1920w`} sizes="100vw" alt="" />
+        <div className="home-hero-shade" aria-hidden="true" />
+        <div className="home-hero-in">
+          <div className="home-hero-bar">
+            <img src={logoUrl} alt="" width={40} height={40} />
+            <span className="home-hero-brand">Split Rock Outdoors</span>
+            <span className="spacer" />
+            <AccountButton />
+          </div>
+          <div className="home-hero-copy">
+            <p className="home-hero-kicker">Split Rock Outdoors</p>
+            <h1 className="home-hero-title">Trip Planner</h1>
+            <p className="home-hero-sub">Plan whitewater trips with your crew: who's coming, boats, food, gear and the river.</p>
+            <div className="home-hero-ctas">
+              <button className="hero-cta" onClick={() => go('plan-trip')}>Start a trip</button>
+              <button className="hero-ghost" onClick={() => go('join')}>Join a trip</button>
+            </div>
+          </div>
         </div>
-        <AccountButton />
+        <svg className="home-hero-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0,58 C180,18 360,10 560,34 C760,58 900,82 1100,70 C1260,60 1360,36 1440,30 L1440,90 L0,90 Z" /></svg>
       </header>
+      {trips.length > 0 && <TripStats trips={trips} />}
 
       {!isShared && <div className="banner">Demo mode: trips are saved on this device only until the shared database is connected.</div>}
 
@@ -123,6 +141,21 @@ export default function Home() {
       </footer>
       <StartFab onExample={openExample} />
     </div>
+  );
+}
+
+/** Counts under the hero: upcoming trips, trips you're leading, past trips. */
+function TripStats({ trips }: { trips: TripSummary[] }) {
+  const rows = trips.map(classify);
+  const stats = [
+    { n: rows.filter((r) => r.group !== 'taken').length, a: 'Upcoming', b: 'trips' },
+    { n: rows.filter((r) => r.group === 'planning').length, a: "Trips you're", b: 'leading' },
+    { n: rows.filter((r) => r.group === 'taken').length, a: 'Past', b: 'trips' },
+  ];
+  return (
+    <ul className="home-stats" aria-label="Your trips">
+      {stats.map((x) => <li key={x.a}><strong>{x.n}</strong><span>{x.a}<br />{x.b}</span></li>)}
+    </ul>
   );
 }
 

@@ -5,6 +5,16 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.32.0',
+    date: '2026-12-22',
+    notes: [
+      'New start page: a big title over a river photo, Start and Join buttons, counts of your trips, and bigger trip cards.',
+      'Boats: "Add a boat" asks for the owner, make and model, then simple checkboxes for outfitting, inspection and repairs. Paddlers without a boat pick whose boat they are in.',
+      'Each boat repair says who will do it, and goes on that person\'s own to-do list and reminder.',
+      'Tent cards show a tent icon and the names, with a pencil to change who sleeps where.',
+    ],
+  },
+  {
     version: '0.31.0',
     date: '2026-12-22',
     notes: [

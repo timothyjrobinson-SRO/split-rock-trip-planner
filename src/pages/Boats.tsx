@@ -18,7 +18,8 @@ import { go } from '../lib/useHash';
 import { More } from '../components/ui';
 import { Comments } from '../components/Comments';
 
-export type Repair = { id: string; text: string; by?: string; done?: boolean };
+/** A repair before the trip. `doer` is who will do it (v0.32); it goes on their personal to-do list. Defaults to the owner. */
+export type Repair = { id: string; text: string; by?: string; done?: boolean; doer?: string };
 export type BoatAnswers = {
   bringing?: YN;
   /** Boat chosen from the paddler's My Fleet ('' = another boat). */
@@ -140,7 +141,7 @@ export default function Boats() {
         <More label="How seating works"><p className="muted small">Each paddler's seat comes from their answers below and the bow/stern preference in their profile. Every boat is drawn to the same scale from its real length and width. Each paddler sits in their seat with the paddle on the side they like. Change a seat with the pickers under the boat, and plan where the barrels, packs and dog go with "Plan the packing".</p></More>
         <div className="boats scaled">
           {plan.boats.map((b) => <BoatDiagram key={b.ownerId} boat={b} />)}
-          {!plan.boats.length && <p className="muted">No boats yet. Answer "Are you bringing a boat?" below.</p>}
+          {!plan.boats.length && <p className="muted">No boats yet. Use "Add a boat" below.</p>}
         </div>
         {plan.needsRide.length > 0 && (
           <div className="needsride">
@@ -160,15 +161,11 @@ export default function Boats() {
         <section className="card">
           <h2>🔧 Repairs before the trip</h2>
           {repairs.map((r) => <RepairRow key={r.id} who={r.who} repair={r} />)}
-          <p className="muted small">Open repairs show as a reminder at the top of the app for the boat's owner as the finish-by date gets close.</p>
+          <p className="muted small">Each repair is on the to-do list of whoever is doing it, and shows as a reminder at the top of the app for them as the finish-by date gets close.</p>
         </section>
       )}
 
-      <section className="card">
-        <h2>Boat questions</h2>
-        <p className="muted small">Each paddler answers for themselves. Tap a name to open it.</p>
-        {order.map((p) => <BoatCard key={p.id} id={p.id} mine={p.id === me} />)}
-      </section>
+      <BoatsList />
     </div>
   );
 }
@@ -264,136 +261,198 @@ function RepairRow({ who, repair }: { who: string; repair: Repair & { who: strin
   return (
     <label className="check repair">
       <input type="checkbox" checked={!!repair.done} onChange={toggle} />
-      <span className={repair.done ? 'done' : ''}><strong>{nameOf(who)}:</strong> {repair.text || 'Repair'}{repair.by ? ` · finish by ${repair.by}` : ''}</span>
+      <span className={repair.done ? 'done' : ''}><strong>{nameOf(who)}'s boat:</strong> {repair.text || 'Repair'} · {repair.doer && repair.doer !== who ? `${nameOf(repair.doer)} is doing it` : `${nameOf(who).split(' ')[0]} is doing it`}{repair.by ? ` · finish by ${repair.by}` : ''}</span>
       {!repair.done && due != null && <span className={'tag' + (due < 0 ? ' bad' : due <= 14 ? ' warn' : '')}>{due < 0 ? `${-due} day(s) overdue` : `${due} day(s) left`}</span>}
     </label>
   );
 }
 
-function BoatCard({ id, mine }: { id: string; mine?: boolean }) {
-  const { ans, setAns, nameOf, plan, store } = useBoats();
-  const a = ans[id] || {};
-  const [open, setOpen] = useState(!!mine);
-  const set = (p: Partial<BoatAnswers>) => setAns(id, p);
-  const missing = OUTFIT_ITEMS.filter((o) => a[o.id] === 'no').map((o) => OUTFIT_SHORT[o.id]);
-  const person = store.get<{ name: string; fleet?: FleetBoat[] }>('person', id);
+type Draft = {
+  editing?: string; owner: string; fleetBoatId: string; model: string; boatType: BoatType | '';
+  cages: boolean; floatBags: boolean; kneelingPads: boolean; thighStraps: boolean; inspected: boolean; needRepairs: boolean; repairs: Repair[]; lend: string[];
+};
+const OUTFIT_CHECKS: { id: 'cages' | 'floatBags' | 'kneelingPads' | 'thighStraps'; label: string }[] = [
+  { id: 'cages', label: 'Flotation cages or lacing' }, { id: 'floatBags', label: 'Float bags' }, { id: 'kneelingPads', label: 'Kneeling pads' }, { id: 'thighStraps', label: 'Thigh straps' },
+];
+const yn = (b: boolean): YN => (b ? 'yes' : 'no');
+
+/** Add a boat (v0.32): who owns it and what it is, then simple checkboxes. Replaces "Are you bringing a boat?". */
+function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Draft | null) => void }) {
+  const { people, store, setAns, ans, nameOf } = useBoats();
+  if (!draft) return null;
+  const d = draft;
+  const set = (p: Partial<Draft>) => setDraft({ ...d, ...p });
+  const person = d.owner ? store.get<{ name: string; fleet?: FleetBoat[] }>('person', d.owner) : undefined;
   const fleet = person?.fleet || [];
-  const owner = person?.name || nameOf(id);
-  const chosen = fleet.find((x) => x.id === a.fleetBoatId);
   const tripPaddling = store.get<{ paddling?: string }>('meta', 'trip')?.paddling;
-  const flatTrip = tripPaddling === 'Flat Water';
-  const status = a.bringing === 'yes' ? (a.boatType || 'Bringing a boat') : a.bringing === 'no' ? (a.hasSpace === 'yes' ? 'Has a seat' : a.hasSpace === 'no' ? 'Needs a ride' : 'No boat') : 'Not answered';
-  const otherBoats = plan.boats.filter((b) => b.ownerId !== id && seatsOf(b.type).length > 1);
-  const repairs = a.repairs || [];
-  const setRepair = (rid: string, p: Partial<Repair>) => set({ repairs: repairs.map((r) => (r.id === rid ? { ...r, ...p } : r)) });
+  const chosen = fleet.find((x) => x.id === d.fleetBoatId);
+  const taken = (id: string) => id !== d.editing && ans[id]?.bringing === 'yes' && !!ans[id]?.boatType;
+  const canoe = isCanoe(d.boatType || undefined);
+  const ok = !!d.owner && !!d.boatType;
+  const save = () => {
+    if (!ok) return;
+    if (d.editing && d.editing !== d.owner) setAns(d.editing, { bringing: undefined, boatType: undefined, model: undefined, fleetBoatId: undefined, repairs: [], needRepairs: undefined });
+    setAns(d.owner, {
+      bringing: 'yes', boatType: d.boatType as BoatType, model: d.model.trim() || undefined, fleetBoatId: d.fleetBoatId || undefined,
+      cages: yn(d.cages), floatBags: yn(d.floatBags), kneelingPads: yn(d.kneelingPads), thighStraps: yn(d.thighStraps),
+      outfitted: yn(d.cages && d.floatBags && d.kneelingPads && d.thighStraps), inspected: yn(d.inspected),
+      needRepairs: yn(d.needRepairs && d.repairs.some((r) => r.text.trim())), repairs: d.needRepairs ? d.repairs.filter((r) => r.text.trim()) : [],
+      lend: d.lend, hasSpace: undefined, withPerson: undefined,
+    });
+    setDraft(null);
+  };
+  const setRepair = (id: string, p: Partial<Repair>) => set({ repairs: d.repairs.map((r) => (r.id === id ? { ...r, ...p } : r)) });
   return (
-    <div className={'travel' + (mine ? ' mine' : '')}>
-      <button className="travelhead" onClick={() => setOpen(!open)}>
-        <strong>{nameOf(id)}{mine ? ' (you)' : ''}</strong>
-        <span className={'tag' + (status === 'Not answered' || status === 'Needs a ride' ? ' warn' : ' ok')}>{status}</span>
-        <span className="muted">{open ? '▾' : '▸'}</span>
-      </button>
-      {open && (
-        <div className="travelbody">
-          {!mine && <p className="muted small">These are {nameOf(id)}'s answers. Normally they fill these in themselves.</p>}
-          <Q label="Are you bringing a boat?">
-            <YesNo value={a.bringing} onChange={(bringing) => set({ bringing })} />
-          </Q>
-          {a.bringing === 'yes' && (
-            <div className="indent">
-              {fleet.length > 0 && (
-                <Q label="Which boat from your fleet are you bringing?">
-                  <select value={a.fleetBoatId ?? ''} onChange={(e) => { const fb = fleet.find((x) => x.id === e.target.value); set(fb ? { fleetBoatId: fb.id, boatType: tripKind(fb) as BoatType, model: boatTitle(owner, fb) } : { fleetBoatId: '' }); }}>
-                    <option value="">Another boat (not in my fleet)…</option>
-                    {fleet.map((fb) => <option key={fb.id} value={fb.id} disabled={!okForTrip(fb, tripPaddling) && fb.id !== a.fleetBoatId}>{boatTitle(owner, fb)}{!okForTrip(fb, tripPaddling) ? ' (flat water boat: not for whitewater)' : ''}</option>)}
-                  </select>
-                  {chosen && !okForTrip(chosen, tripPaddling) && <p className="warn small">{boatTitle(owner, chosen)} is a flat water boat, so it can't be used on a whitewater trip. Pick a whitewater boat, or borrow or rent one.</p>}
-                  {!flatTrip && fleet.some((fb) => !okForTrip(fb, tripPaddling)) && fleet.every((fb) => !okForTrip(fb, tripPaddling)) && <p className="muted small">Your boats are all flat water boats. For this whitewater trip you'll need to borrow or rent a whitewater boat.</p>}
-                  {chosen && <p className="muted small">{boatSummary(chosen)}{tripKind(chosen) !== kindOf(chosen) ? ' · planned as a solo boat (outfitted for solo only)' : ''}</p>}
-                </Q>
-              )}
-              {!chosen && <Q label="What kind of boat?" hint="Add your boats to My Fleet in your profile to pick them here.">
-                <select value={a.boatType || ''} onChange={(e) => set({ boatType: (e.target.value || undefined) as BoatType })}>
-                  <option value="">Choose…</option>
-                  {BOAT_TYPES.map((b) => <option key={b.id} value={b.id}>{b.id}</option>)}
-                </select>
-                <Field value={a.model} placeholder="Make and model (optional), e.g. Esquif Prospecteur 16" onSave={(model) => set({ model })} />
-              </Q>}
-              {isCanoe(a.boatType) && (
-                <>
-                  {!chosen && !flatTrip && <>
-                  <Q label="Is your boat fully outfitted?" hint={FULLY_OUTFITTED}>
-                    <YesNo value={a.outfitted} onChange={(outfitted) => set({ outfitted })} />
-                  </Q>
-                  {a.outfitted === 'no' && (
-                    <div className="indent">
-                      {OUTFIT_ITEMS.map((o) => (
-                        <Q key={o.id} label={o.label}><YesNo value={a[o.id]} onChange={(v) => set({ [o.id]: v })} /></Q>
-                      ))}
-                      {missing.length > 0 && (
-                        <Q label={`Would you like to add ${missing.join(', ')}?`}>
-                          <YesNo value={a.addFeatures} onChange={(addFeatures) => set({ addFeatures })} />
-                          <p className="muted small">Options for adding outfitting (renting, buying, borrowing, help installing) are coming soon.</p>
-                        </Q>
-                      )}
-                    </div>
-                  )}
-                  </>}
-                  <Q label="Have you inspected your hull for damage?">
-                    <YesNo value={a.inspected} onChange={(inspected) => set({ inspected })} />
-                    {a.inspected === 'no' && <p className="warn small">Check it well before the trip: cracks, soft spots, worn skid plates, loose thwarts or seats.</p>}
-                  </Q>
-                  <Q label="Do you need to do any repairs before the trip?">
-                    <YesNo value={a.needRepairs} onChange={(needRepairs) => set({ needRepairs, ...(needRepairs === 'yes' && !repairs.length ? { repairs: [{ id: uid(), text: '' }] } : {}) })} />
-                  </Q>
-                  {a.needRepairs === 'yes' && (
-                    <div className="indent">
-                      {repairs.map((r) => (
-                        <div key={r.id} className="row wrap repairedit">
-                          <Field value={r.text} placeholder="What needs fixing? e.g. patch the stern skid plate" onSave={(text) => setRepair(r.id, { text })} />
-                          <label className="small">Finish by <Field type="date" value={r.by} onSave={(by) => setRepair(r.id, { by })} /></label>
-                          <label className="check small"><input type="checkbox" checked={!!r.done} onChange={(e) => setRepair(r.id, { done: e.target.checked })} /> Done</label>
-                          <button className="ghost small" onClick={() => set({ repairs: repairs.filter((x) => x.id !== r.id) })}>✕</button>
-                        </div>
-                      ))}
-                      <button className="small" onClick={() => set({ repairs: [...repairs, { id: uid(), text: '' }] })}>+ Add a repair</button>
-                      <p className="muted small">You'll get a reminder in the app as the finish-by date gets close.</p>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-          {fleet.filter((fb) => fb.id !== a.fleetBoatId && okForTrip(fb, tripPaddling)).length > 0 && (
-            <Q label={a.bringing === 'yes' ? 'Make your other boats available to borrow?' : 'Make any of your boats available to borrow?'} hint="Ticked boats show on the boat plan as available.">
-              <div className="checklist">
-                {fleet.filter((fb) => fb.id !== a.fleetBoatId && okForTrip(fb, tripPaddling)).map((fb) => (
-                  <label key={fb.id} className="check"><input type="checkbox" checked={!!a.lend?.includes(fb.id)} onChange={() => set({ lend: a.lend?.includes(fb.id) ? a.lend.filter((x) => x !== fb.id) : [...(a.lend || []), fb.id] })} /> {boatTitle(owner, fb)} <span className="muted small">({boatSummary(fb)})</span></label>
-                ))}
-              </div>
-            </Q>
-          )}
-          {a.bringing === 'no' && (
-            <div className="indent">
-              <Q label="Do you have a space in a boat already?">
-                <YesNo value={a.hasSpace} onChange={(hasSpace) => set({ hasSpace })} />
-              </Q>
-              {a.hasSpace === 'yes' && (
-                <Q label="Whose boat are you paddling in?">
-                  <select value={a.withPerson || ''} onChange={(e) => set({ withPerson: e.target.value })}>
-                    <option value="">Choose…</option>
-                    {otherBoats.map((b) => <option key={b.ownerId} value={b.ownerId}>{boatName(nameOf, b)}</option>)}
-                    <option value="other">Someone else (type it)</option>
-                  </select>
-                  {a.withPerson === 'other' && <Field value={a.withText} placeholder="Whose boat, e.g. Sam (not on the app yet)" onSave={(withText) => set({ withText })} />}
-                  {!otherBoats.length && <p className="muted small">No tandem boats listed yet. Choose "Someone else", or check back once others answer.</p>}
-                </Q>
-              )}
-              {a.hasSpace === 'no' && <p className="muted small">You'll show as "Needs a ride" on the boat plan until someone with an open seat picks you.</p>}
-            </div>
-          )}
+    <Dialog open onClose={() => setDraft(null)} title={d.editing ? 'Edit boat' : 'Add a boat'} actionLabel={d.editing ? 'Save' : 'Add boat'} action={save} wide>
+      <div className="boatform">
+        <label className="field"><span className="field-label">Boat owner</span>
+          <select value={d.owner} onChange={(e) => set({ owner: e.target.value, fleetBoatId: '', lend: [] })}>
+            <option value="">Choose…</option>
+            {people.map((p) => <option key={p.id} value={p.id} disabled={taken(p.id)}>{p.name}{taken(p.id) ? ' (already has a boat listed)' : ''}</option>)}
+          </select>
+        </label>
+        {fleet.length > 0 && (
+          <label className="field"><span className="field-label">From {nameOf(d.owner).split(' ')[0]}'s fleet</span>
+            <select value={d.fleetBoatId} onChange={(e) => { const fb = fleet.find((x) => x.id === e.target.value); set(fb ? { fleetBoatId: fb.id, boatType: tripKind(fb) as BoatType, model: boatTitle(person?.name || '', fb) } : { fleetBoatId: '' }); }}>
+              <option value="">Another boat (not in the fleet)</option>
+              {fleet.map((fb) => <option key={fb.id} value={fb.id} disabled={!okForTrip(fb, tripPaddling)}>{boatTitle(person?.name || '', fb)}{!okForTrip(fb, tripPaddling) ? ' (flat water boat)' : ''}</option>)}
+            </select>
+          </label>
+        )}
+        <div className="form-row">
+          <label className="field grow"><span className="field-label">Make and model</span>
+            <input value={d.model} onChange={(e) => set({ model: e.target.value })} placeholder="e.g. Esquif Canyon" maxLength={80} disabled={!!chosen} />
+          </label>
+          <label className="field"><span className="field-label">Type</span>
+            <select value={d.boatType} onChange={(e) => set({ boatType: e.target.value as BoatType })} disabled={!!chosen}>
+              <option value="">Choose…</option>
+              {BOAT_TYPES.map((b) => <option key={b.id} value={b.id}>{b.id}</option>)}
+            </select>
+          </label>
         </div>
+        {canoe && (
+          <fieldset className="checkset">
+            <legend>Outfitting</legend>
+            {OUTFIT_CHECKS.map((o) => <label key={o.id} className="check"><input type="checkbox" checked={d[o.id]} onChange={(e) => set({ [o.id]: e.target.checked } as Partial<Draft>)} /> {o.label}</label>)}
+          </fieldset>
+        )}
+        <fieldset className="checkset">
+          <legend>Condition</legend>
+          <label className="check"><input type="checkbox" checked={d.inspected} onChange={(e) => set({ inspected: e.target.checked })} /> Hull inspected for damage</label>
+          <label className="check"><input type="checkbox" checked={d.needRepairs} onChange={(e) => set({ needRepairs: e.target.checked, repairs: e.target.checked && !d.repairs.length ? [{ id: uid(), text: '', doer: d.owner }] : d.repairs })} /> Needs repairs before the trip</label>
+        </fieldset>
+        {d.needRepairs && (
+          <div className="repairlist">
+            {d.repairs.map((r) => (
+              <div key={r.id} className="repairedit2">
+                <label className="field grow"><span className="field-label">What needs fixing</span>
+                  <input value={r.text} onChange={(e) => setRepair(r.id, { text: e.target.value })} placeholder="e.g. patch the stern skid plate" maxLength={160} />
+                </label>
+                <label className="field"><span className="field-label">Who will do it</span>
+                  <select value={r.doer || d.owner} onChange={(e) => setRepair(r.id, { doer: e.target.value })}>
+                    {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                  </select>
+                </label>
+                <label className="field"><span className="field-label">Finish by</span>
+                  <input type="date" value={r.by || ''} onChange={(e) => setRepair(r.id, { by: e.target.value || undefined })} />
+                </label>
+                <button type="button" className="icon-btn sm" aria-label="Remove this repair" onClick={() => set({ repairs: d.repairs.filter((x) => x.id !== r.id) })}>✕</button>
+              </div>
+            ))}
+            <button type="button" className="text-btn" onClick={() => set({ repairs: [...d.repairs, { id: uid(), text: '', doer: d.owner }] })}>+ Another repair</button>
+            <p className="muted small">Each repair goes on that person's own to-do list.</p>
+          </div>
+        )}
+        {fleet.filter((fb) => fb.id !== d.fleetBoatId && okForTrip(fb, tripPaddling)).length > 0 && (
+          <fieldset className="checkset">
+            <legend>Other boats available to borrow</legend>
+            {fleet.filter((fb) => fb.id !== d.fleetBoatId && okForTrip(fb, tripPaddling)).map((fb) => (
+              <label key={fb.id} className="check"><input type="checkbox" checked={d.lend.includes(fb.id)} onChange={() => set({ lend: d.lend.includes(fb.id) ? d.lend.filter((x) => x !== fb.id) : [...d.lend, fb.id] })} /> {boatTitle(person?.name || '', fb)}</label>
+            ))}
+          </fieldset>
+        )}
+        {!ok && <p className="muted small">Choose the owner and the type of boat to add it.</p>}
+      </div>
+    </Dialog>
+  );
+}
+
+function draftFor(id: string, a: BoatAnswers): Draft {
+  return {
+    editing: id, owner: id, fleetBoatId: a.fleetBoatId || '', model: a.model || '', boatType: a.boatType || '',
+    cages: a.cages === 'yes' || a.outfitted === 'yes', floatBags: a.floatBags === 'yes' || a.outfitted === 'yes', kneelingPads: a.kneelingPads === 'yes' || a.outfitted === 'yes', thighStraps: a.thighStraps === 'yes' || a.outfitted === 'yes',
+    inspected: a.inspected === 'yes', needRepairs: a.needRepairs === 'yes', repairs: (a.repairs || []).map((r) => ({ ...r, doer: r.doer || id })), lend: a.lend || [],
+  };
+}
+const blankDraft = (owner: string): Draft => ({ owner, fleetBoatId: '', model: '', boatType: '', cages: false, floatBags: false, kneelingPads: false, thighStraps: false, inspected: false, needRepairs: false, repairs: [], lend: [] });
+
+/** The boats on the trip, and "Add a boat". */
+function BoatsList() {
+  const { people, ans, nameOf, me, setAns, plan } = useBoats();
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [del, setDel] = useState<string | null>(null);
+  const owners = people.filter((p) => ans[p.id]?.bringing === 'yes' && ans[p.id]?.boatType);
+  const free = people.filter((p) => !owners.some((o) => o.id === p.id));
+  return (
+    <section className="card">
+      <div className="row spread wrap">
+        <h2>Boats</h2>
+        <button className="filled" onClick={() => setDraft(blankDraft(me && !owners.some((o) => o.id === me) ? me : ''))}>+ Add a boat</button>
+      </div>
+      {!owners.length && <p className="muted">No boats yet. Add each boat coming on the trip.</p>}
+      <ul className="boatlist">
+        {owners.map((p) => {
+          const a = ans[p.id];
+          const b = plan.boats.find((x) => x.ownerId === p.id);
+          const outfit = OUTFIT_CHECKS.filter((o) => a[o.id] === 'yes' || a.outfitted === 'yes').length;
+          const open = (a.repairs || []).filter((r) => !r.done).length;
+          return (
+            <li key={p.id} className="boatrow">
+              <div className="boatrow-main">
+                <strong>{b ? boatName(nameOf, b) : nameOf(p.id)}</strong>
+                <span className="muted small">{a.model && !a.fleetBoatId ? `${a.model} · ` : ''}{a.boatType}</span>
+              </div>
+              <div className="boatrow-tags">
+                {isCanoe(a.boatType) && <span className={'tag' + (outfit === 4 ? ' ok' : ' warn')}>{outfit === 4 ? 'Fully outfitted' : `Outfitting ${outfit} of 4`}</span>}
+                <span className={'tag' + (a.inspected === 'yes' ? ' ok' : ' warn')}>{a.inspected === 'yes' ? 'Inspected' : 'Not inspected'}</span>
+                {open > 0 && <span className="tag warn">{open} repair{open === 1 ? '' : 's'}</span>}
+              </div>
+              <button className="icon-btn sm" aria-label={`Edit ${nameOf(p.id)}'s boat`} title="Edit" onClick={() => setDraft(draftFor(p.id, a))}><EditIcon /></button>
+              <button className="icon-btn sm" aria-label={`Remove ${nameOf(p.id)}'s boat`} title="Remove" onClick={() => setDel(p.id)}>✕</button>
+            </li>
+          );
+        })}
+      </ul>
+      {free.length > 0 && owners.length > 0 && (
+        <>
+          <h3 className="page-section">Paddlers without a boat</h3>
+          {free.map((p) => <RideRow key={p.id} id={p.id} mine={p.id === me} />)}
+        </>
       )}
+      <BoatDialog draft={draft} setDraft={setDraft} />
+      <Dialog open={!!del} onClose={() => setDel(null)} title="Remove this boat?" actionLabel="Remove" action={() => { if (del) setAns(del, { bringing: 'no', boatType: undefined, model: undefined, fleetBoatId: undefined, repairs: [], needRepairs: undefined }); setDel(null); }}>
+        <p>{del ? nameOf(del) : ''}'s boat comes off the boat plan, along with its repairs.</p>
+      </Dialog>
+    </section>
+  );
+}
+
+/** Someone without a boat: do they already have a seat, and in whose boat? */
+function RideRow({ id, mine }: { id: string; mine?: boolean }) {
+  const { ans, setAns, nameOf, plan } = useBoats();
+  const a = ans[id] || {};
+  const otherBoats = plan.boats.filter((b) => b.ownerId !== id && seatsOf(b.type).length > 1);
+  const set = (p: Partial<BoatAnswers>) => setAns(id, { bringing: 'no', ...p });
+  return (
+    <div className="riderow">
+      <strong>{nameOf(id)}{mine ? ' (you)' : ''}</strong>
+      <select aria-label={`${nameOf(id)}'s seat`} value={a.hasSpace === 'no' ? 'none' : a.hasSpace === 'yes' ? a.withPerson || '' : ''} onChange={(e) => { const v = e.target.value; set(v === 'none' ? { hasSpace: 'no', withPerson: undefined } : v ? { hasSpace: 'yes', withPerson: v } : { hasSpace: undefined, withPerson: undefined }); }}>
+        <option value="">Not answered</option>
+        <option value="none">Needs a seat</option>
+        {otherBoats.map((b) => <option key={b.ownerId} value={b.ownerId}>In {boatName(nameOf, b)}</option>)}
+        <option value="other">In someone else's boat</option>
+      </select>
+      {a.hasSpace === 'yes' && a.withPerson === 'other' && <Field value={a.withText} placeholder="Whose boat?" onSave={(withText) => set({ withText })} />}
     </div>
   );
 }
@@ -403,9 +462,10 @@ export function RepairNudge() {
   const { store, me, tripId } = useTripCtx();
   const [hidden, setHidden] = useState(() => sessionStorage.getItem('srtp:repairNudge') === tripId);
   if (!me || hidden) return null;
-  const a = store.get<BoatAnswers>('boatAns', me);
-  if (a?.needRepairs !== 'yes') return null;
-  const open = (a.repairs || []).filter((r) => !r.done && (!r.by || new Date(r.by + 'T23:59').getTime() - Date.now() < 21 * 86400000));
+  const open = store.list<BoatAnswers & { id: string }>('boatAns')
+    .filter((x) => x.bringing === 'yes' && x.needRepairs === 'yes')
+    .flatMap((x) => (x.repairs || []).filter((r) => (r.doer || x.id) === me))
+    .filter((r) => !r.done && (!r.by || new Date(r.by + 'T23:59').getTime() - Date.now() < 21 * 86400000));
   if (!open.length) return null;
   const first = open[0];
   return (
