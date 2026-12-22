@@ -1548,3 +1548,4 @@ ul.driver-edit .seats { display: inline-flex; align-items: center; gap: var(--sp
 .dogs-card h3 { margin: 0; }
 /* Step-by-step forms: the ✕ sits top right. */
 .dlg-head .dlg-close.always { order: 3; margin-left: auto; }
+.dlg .snacklist li { min-height: 44px; border-bottom: 1px solid var(--outline-variant); }

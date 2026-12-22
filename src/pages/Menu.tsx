@@ -483,27 +483,43 @@ function RecipeForm({ onSave }: { onSave: (r: Recipe) => void }) {
 
 /** Snacks for one day: a quick list with who's bringing each. */
 function Snacks({ day }: { day: number }) {
-  const { store, people } = useTripCtx();
+  const { store, people, nameOf } = useTripCtx();
   const items = store.list<Snack>('snack').filter((x) => x.day === day);
   const [name, setName] = useState('');
+  const [open, setOpen] = useState(false);
+  const [confirmDel, setConfirmDel] = useState(false);
   const add = () => { if (!name.trim()) return; store.add('snack', { day, name: name.trim() }); setName(''); };
+  const bringers = [...new Set(items.map((x) => x.by).filter(Boolean))] as string[];
+  // Looks and works like a meal (v0.45): "+ Add snacks", then the list; tap to edit in a pop-up.
   return (
-    <div className="snacks">
-      <div className="slot">🥨 Snacks</div>
-      <ul className="snacklist">
-        {items.map((x) => (
-          <li key={x.id}>
-            <span>{x.name}</span>
-            <PersonSelect value={x.by} people={people} placeholder="Who's bringing?" onChange={(by) => store.patch('snack', x.id, { by })} />
-            <button className="ghost small" title="Remove" onClick={() => store.remove('snack', x.id)}>✕</button>
-          </li>
-        ))}
-      </ul>
-      <div className="row">
-        <input placeholder="Add a snack (trail mix, jerky, bars…)" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
-        <button className="small" disabled={!name.trim()} onClick={add}>Add</button>
-      </div>
-      {items.length === 0 && <p className="muted small">No snacks yet for this day.</p>}
+    <div className="mealcell-wrap">
+      {items.length > 0 && <button type="button" className="icon-btn sm mc-del" aria-label="Delete the snacks for this day" title="Delete these snacks" onClick={() => setConfirmDel(true)}>✕</button>}
+      <button type="button" className={'mealcell' + (items.length ? '' : ' empty')} onClick={() => setOpen(true)} aria-label={items.length ? `Snacks: ${items.map((x) => x.name).join(', ')}` : 'Add snacks'}>
+        {items.length ? <strong className="mc-name">{items.map((x) => x.name).join(', ')}</strong> : <span className="mc-add">+ Add snacks</span>}
+        {items.length > 0 && <span className="mc-roles small muted">{bringers.length ? `Bringing: ${bringers.map((x) => nameOf(x).split(' ')[0]).join(', ')}` : 'No one bringing them yet'}</span>}
+      </button>
+      <Dialog open={confirmDel} onClose={() => setConfirmDel(false)} title="Delete these snacks?" actionLabel="Delete" action={() => { items.forEach((x) => store.remove('snack', x.id)); setConfirmDel(false); }}>
+        <p>All the snacks for this day are cleared.</p>
+      </Dialog>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Snacks" supporting="Trail mix, jerky, bars… and who's bringing each.">
+        <div className="mealform">
+          {items.length > 0 && (
+            <ul className="snacklist">
+              {items.map((x) => (
+                <li key={x.id}>
+                  <span>{x.name}</span>
+                  <PersonSelect value={x.by} people={people} placeholder="Who's bringing?" onChange={(by) => store.patch('snack', x.id, { by })} />
+                  <button className="ghost small" title="Remove" aria-label={`Remove ${x.name}`} onClick={() => store.remove('snack', x.id)}>✕</button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="row">
+            <input placeholder="Add a snack (trail mix, jerky, bars…)" value={name} autoFocus onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
+            <button className="small" disabled={!name.trim()} onClick={add}>Add</button>
+          </div>
+        </div>
+      </Dialog>
     </div>
   );
 }

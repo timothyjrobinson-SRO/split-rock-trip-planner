@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.45.0',
+    date: '2026-12-22',
+    notes: ['Menu: snacks look and work like meals: "+ Add snacks", then the list and who\'s bringing them; tap to edit in a pop-up, or the ✕ to clear the day\'s snacks.'],
+  },
+  {
     version: '0.44.0',
     date: '2026-12-22',
     notes: [
