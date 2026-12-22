@@ -1,3 +1,4 @@
+import { QuarterDateTime } from '../components/TimePick';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Choice, Q, YesNo } from '../components/itin';
 import { Avatar } from '../components/Avatar';
@@ -538,11 +539,11 @@ export function RentalForm({ value, onChange }: { value: Rental; onChange: (r: R
       </div>
       <div className="row wrap">
         <label className="small">Pick-up location <input value={value.pickup || ''} placeholder="Address or place name" onChange={(e) => set({ pickup: e.target.value })} /></label>
-        <label className="small">Pick-up time <input type="datetime-local" value={value.pickupTime || ''} onChange={(e) => set({ pickupTime: e.target.value })} /></label>
+        <label className="small">Pick-up time <QuarterDateTime value={value.pickupTime} onChange={(v) => set({ pickupTime: v })} /></label>
       </div>
       <div className="row wrap">
         <label className="small">Drop-off location <input value={value.dropoff || ''} placeholder="Address or place name" onChange={(e) => set({ dropoff: e.target.value })} /></label>
-        <label className="small">Drop-off time <input type="datetime-local" value={value.dropoffTime || ''} onChange={(e) => set({ dropoffTime: e.target.value })} /></label>
+        <label className="small">Drop-off time <QuarterDateTime value={value.dropoffTime} onChange={(v) => set({ dropoffTime: v })} /></label>
       </div>
       <AttachField value={value.file} onChange={(file) => set({ file })} label="Attach the confirmation (picture or PDF). Rental details will be saved in your Trip Details." />
     </div>

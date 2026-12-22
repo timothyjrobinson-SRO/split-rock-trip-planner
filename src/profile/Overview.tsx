@@ -108,7 +108,7 @@ export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string;
       {editable && <p className="ask-help center">Your answers are copied into each trip you join and kept up to date there.</p>}
 
       {open && (
-        <Dialog open onClose={() => setOpen(null)} title={open.title} supporting={open.intro} wide={open.id === 'survey' || open.id === 'fleet'}>
+        <Dialog open onClose={() => setOpen(null)} title={open.title} supporting={open.intro} wide={open.required || open.id === 'survey' || open.id === 'fleet'}>
           <open.Form id={id} p={p} set={set} />
         </Dialog>
       )}

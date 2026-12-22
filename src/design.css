@@ -1357,3 +1357,59 @@ html { scrollbar-gutter: stable; }
 .boatcard-model { display: inline-flex; align-items: center; gap: var(--sp-1); font: 500 15px var(--font-body); color: var(--on-surface); }
 .boatcard-rename { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .boatcard-rename input { width: 240px; max-width: 60vw; }
+
+/* ---------- v0.40 ---------- */
+/* 15-minute time pickers. */
+select.qtime { width: auto; min-width: 150px; }
+.qdatetime, .qdt-wrap { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.qdatetime input[type=date] { width: auto; }
+/* Trip set-up form. */
+.wiz-progress { height: 4px; border-radius: 4px; background: var(--surface-variant, #eceef3); overflow: hidden; margin-bottom: var(--sp-5); }
+.wiz-progress span { display: block; height: 100%; background: #EA2088; transition: width .25s; }
+.wiz-step { display: grid; gap: var(--sp-3); min-height: 220px; align-content: start; }
+.wiz-title { margin: 0; font: 600 22px/1.3 var(--font-head); }
+.wiz-fields { display: grid; gap: var(--sp-4); margin-top: var(--sp-2); }
+.wiz-fields .field, .wiz-step > .field { display: grid; gap: 6px; }
+.wiz-foot { display: flex; align-items: center; gap: var(--sp-2); width: 100%; }
+.wiz-foot .spacer { flex: 1; }
+.setup-card .setup-start { display: grid; gap: var(--sp-3); justify-items: start; padding: var(--sp-2) 0; }
+dl.setup-list { margin: var(--sp-2) 0 0; display: grid; }
+.setup-row { display: grid; grid-template-columns: minmax(140px, 220px) 1fr auto; align-items: center; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: 1px solid var(--outline-variant); }
+.setup-row:last-child { border-bottom: 0; }
+.setup-row dt { font-size: 13px; font-weight: 600; color: var(--on-surface-variant, #5d6275); }
+.setup-row dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 599px) { .setup-row { grid-template-columns: 1fr auto; } .setup-row dt { grid-column: 1 / -1; margin-bottom: -6px; } }
+/* Trip debrief. */
+.debrief-list { display: grid; gap: var(--sp-4); margin-top: var(--sp-3); }
+@media (min-width: 900px) { .debrief-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.debrief-entry { padding: var(--sp-4); border-radius: 12px; background: var(--surface, #f6f7fa); }
+.debrief-entry header { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.debrief-entry dl { margin: 0; display: grid; gap: var(--sp-3); }
+.debrief-entry dt { font-size: 13px; font-weight: 600; color: var(--on-surface-variant, #5d6275); }
+.debrief-entry dd { margin: 2px 0 0; white-space: pre-wrap; }
+.dlg textarea { width: 100%; }
+/* Profile set-up: the bottom bar lines up with the form on wider screens. */
+@media (min-width: 600px) { .builder-bar { margin: 0; border-radius: 14px; box-shadow: 0 -2px 12px rgba(20, 24, 40, .08), var(--el-1); } }
+/* Profile topics in parts: one question at a time, with room to breathe. */
+.stages { display: grid; gap: var(--sp-3); scroll-margin-top: 90px; }
+.stage-progress { display: flex; gap: 6px; }
+.stage-progress span { flex: 1; height: 4px; border-radius: 4px; background: var(--surface-variant, #eceef3); }
+.stage-progress span.done { background: #f7a8cf; }
+.stage-progress span.on { background: #EA2088; }
+.stage-count { margin: 0; font: 600 12px var(--font-head); letter-spacing: .08em; text-transform: uppercase; color: #c91a73; }
+.stage { display: grid; gap: var(--sp-3); }
+.stage-title { margin: 0; font: 600 22px/1.3 var(--font-head); color: var(--on-surface); }
+.stage-body { display: grid; gap: var(--sp-4); margin-top: var(--sp-2); }
+.stage-body .radios { gap: var(--sp-3); }
+.stage-body .radio { padding: var(--sp-4) var(--sp-5); font-size: 16px; line-height: 1.4; }
+.stage-nav { display: flex; justify-content: space-between; align-items: center; margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--outline-variant); }
+.builder-card { padding: var(--sp-6); }
+@media (max-width: 599px) { .builder-card { padding: var(--sp-4); } }
+.form-stack { gap: var(--sp-5); }
+.ask-label { font-size: 17px; font-weight: 600; margin-bottom: 2px; }
+/* Certificate expiry: the course name above, then the date, the checkbox and any note, never overlapping. */
+.expiries { padding: var(--sp-4); border-radius: 12px; display: grid; gap: var(--sp-3); }
+.expiry.row { display: grid; grid-template-columns: 1fr; gap: var(--sp-2); padding: var(--sp-3) 0; border-top: 1px solid var(--outline-variant); }
+.expiry.row > span:first-child { font-weight: 600; font-size: 14px; }
+.expiry.row > input[type=date], .expiry.row > label.check, .expiry.row > .tag { justify-self: start; }
+@media (min-width: 600px) { .expiry.row { grid-template-columns: minmax(150px, auto) auto 1fr; align-items: center; column-gap: var(--sp-4); } .expiry.row > span:first-child { grid-column: 1 / -1; } }

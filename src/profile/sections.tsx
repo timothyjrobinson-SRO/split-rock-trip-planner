@@ -23,6 +23,7 @@ import { PaddlerSurvey } from '../components/PaddlerSurvey';
 import { Lending, MyVehicles } from '../components/Vehicles';
 import { TextField } from '../components/m3';
 import { Connections, MyTents, TripHistory } from './extras';
+import { Stages, type Stage } from './Stages';
 
 export type SetProfile = (part: Partial<Profile>) => void;
 type FormProps = { id: string; p: Profile; set: SetProfile };
@@ -89,69 +90,60 @@ function ContactForm({ p, set }: FormProps) {
 function PaddlingForm({ p, set }: FormProps) {
   const crafts = p.crafts || [];
   const usesCanoe = crafts.includes('Canoe') || crafts.includes('Solo Canoe');
-  return (
-    <div className="form-stack">
-      <Ask label="What do you paddle?" help="Choose all that apply.">
-        <div className="chips">
-          {CRAFTS.map((c) => <button type="button" key={c} aria-pressed={crafts.includes(c)} className={'chip filter' + (crafts.includes(c) ? ' on' : '')} onClick={() => set({ crafts: toggle(crafts, c) })}>{crafts.includes(c) && '✓ '}{c}</button>)}
-        </div>
-      </Ask>
-      {crafts.map((c: Craft) => (
-        <div key={c} className="subcard">
-          <h3 className="form-sub">{c}</h3>
-          <Ask label="Your skill">
-            <Radios options={SKILL_OPTIONS} value={p.craftSkill?.[c]} onChange={(v) => set({ craftSkill: { ...(p.craftSkill || {}), [c]: v } })} />
+  const stages: Stage[] = [{
+    key: 'crafts', title: 'What do you paddle?', help: 'Choose all that apply.',
+    body: <div className="chips">{CRAFTS.map((c) => <button type="button" key={c} aria-pressed={crafts.includes(c)} className={'chip filter' + (crafts.includes(c) ? ' on' : '')} onClick={() => set({ crafts: toggle(crafts, c) })}>{crafts.includes(c) && '✓ '}{c}</button>)}</div>,
+  }];
+  for (const c of crafts as Craft[]) {
+    stages.push({ key: 'skill:' + c, title: `${c}: your skill`, body: <Radios options={SKILL_OPTIONS} value={p.craftSkill?.[c]} onChange={(v) => set({ craftSkill: { ...(p.craftSkill || {}), [c]: v } })} /> });
+    stages.push({
+      key: 'trips:' + c, title: `${c}: your trip experience`,
+      body: <>
+        <Radios options={TRIP_OPTIONS} value={p.tripExp?.[c]} onChange={(v) => set({ tripExp: { ...(p.tripExp || {}), [c]: v } })} />
+        {c === 'Canoe' && hasBackcountry(p.tripExp?.Canoe) && (
+          <Ask label="Tandem canoe trips" help="Choose all that apply.">
+            <div className="chips">{TANDEM_EXP.map((t) => <button type="button" key={t} aria-pressed={!!p.tandemExp?.includes(t)} className={'chip filter' + (p.tandemExp?.includes(t) ? ' on' : '')} onClick={() => set({ tandemExp: toggle(p.tandemExp, t) })}>{p.tandemExp?.includes(t) && '✓ '}{t}</button>)}</div>
           </Ask>
-          <Ask label="Your trip experience">
-            <Radios options={TRIP_OPTIONS} value={p.tripExp?.[c]} onChange={(v) => set({ tripExp: { ...(p.tripExp || {}), [c]: v } })} />
-          </Ask>
-          {c === 'Canoe' && hasBackcountry(p.tripExp?.Canoe) && (
-            <Ask label="Tandem canoe trips" help="Choose all that apply.">
-              <div className="chips">{TANDEM_EXP.map((t) => <button type="button" key={t} aria-pressed={!!p.tandemExp?.includes(t)} className={'chip filter' + (p.tandemExp?.includes(t) ? ' on' : '')} onClick={() => set({ tandemExp: toggle(p.tandemExp, t) })}>{p.tandemExp?.includes(t) && '✓ '}{t}</button>)}</div>
-            </Ask>
-          )}
-        </div>
-      ))}
-      {crafts.some((c) => p.craftSkill?.[c] === EXPERT) && (
-        <TextField label="Your formal training" required multiline value={p.expertTraining} onSave={(expertTraining) => set({ expertTraining })}
-          supporting="Needed for Expert. Courses, certifications, guiding or professional experience, with dates." />
-      )}
-      {(usesCanoe || !crafts.length) && (
-        <Ask label="Which side do you mostly paddle on?" help="Used to pair paddlers in tandem canoes.">
-          <Choice value={p.side ? `${p.side} side` : ''} options={SIDE_OPTIONS} onChange={(v) => set({ side: v ? v.replace(' side', '') : '' })} />
-        </Ask>
-      )}
-    </div>
-  );
+        )}
+      </>,
+    });
+  }
+  if (crafts.some((c) => p.craftSkill?.[c] === EXPERT)) stages.push({
+    key: 'expert', title: 'Your formal training', help: 'Needed for Expert. Courses, certifications, guiding or professional experience, with dates.',
+    body: <TextField label="Your formal training" required multiline value={p.expertTraining} onSave={(expertTraining) => set({ expertTraining })} />,
+  });
+  if (usesCanoe || !crafts.length) stages.push({
+    key: 'side', title: 'Which side do you mostly paddle on?', help: 'Used to pair paddlers in tandem canoes.',
+    body: <Choice value={p.side ? `${p.side} side` : ''} options={SIDE_OPTIONS} onChange={(v) => set({ side: v ? v.replace(' side', '') : '' })} />,
+  });
+  return <Stages stages={stages} />;
 }
 
 function TrainingForm({ p, set }: FormProps) {
-  return (
-    <div className="form-stack">
-      <p className="ask-help">For each course, give its expiry date. Past dates are fine: expired training still shows, marked "Expired".</p>
-      <Ask label="Can you swim?">
-        <YesNo value={p.swim} onChange={(swim) => set({ swim })} />
-        {p.swim === 'yes' && (
-          <div className="follow">
-            <Ask label="Any formal swim training?"><YesNo value={p.swimTraining} onChange={(swimTraining) => set({ swimTraining })} /></Ask>
-            {p.swimTraining === 'yes' && <CertPicker groups={[{ group: '', items: SWIM_CERTS }]} value={p.swimCerts} onChange={(swimCerts) => set({ swimCerts })} />}
-          </div>
-        )}
-      </Ask>
-      <Ask label="Any formal canoe or tripping training?">
-        <YesNo value={p.canoeTraining} onChange={(canoeTraining) => set({ canoeTraining })} />
-        {p.canoeTraining === 'yes' && <div className="follow"><CertPicker groups={CANOE_COURSES} value={p.canoeCerts} onChange={(canoeCerts) => set({ canoeCerts })} searchable /></div>}
-      </Ask>
-      <Ask label="Any rescue training?">
-        <YesNo value={p.rescueTraining} onChange={(rescueTraining) => set({ rescueTraining })} />
-        {p.rescueTraining === 'yes' && <div className="follow"><CertPicker groups={[{ group: '', items: RESCUE_CERTS }]} value={p.rescueCerts} onChange={(rescueCerts) => set({ rescueCerts })} /></div>}
-      </Ask>
-      <Ask label="Any first-aid training?">
-        <YesNo value={p.firstAidTraining} onChange={(firstAidTraining) => set({ firstAidTraining })} />
-        {p.firstAidTraining === 'yes' && <div className="follow"><CertPicker groups={[{ group: '', items: FIRST_AID_CERTS }]} value={p.firstAidCerts} onChange={(firstAidCerts) => set({ firstAidCerts })} /></div>}
-      </Ask>
-    </div>
-  );
+  const stages: Stage[] = [
+    { key: 'swim', title: 'Can you swim?', body: <>
+      <YesNo value={p.swim} onChange={(swim) => set({ swim })} />
+      {p.swim === 'yes' && (
+        <div className="follow">
+          <Ask label="Any formal swim training?"><YesNo value={p.swimTraining} onChange={(swimTraining) => set({ swimTraining })} /></Ask>
+          {p.swimTraining === 'yes' && <CertPicker groups={[{ group: '', items: SWIM_CERTS }]} value={p.swimCerts} onChange={(swimCerts) => set({ swimCerts })} />}
+        </div>
+      )}
+    </> },
+    { key: 'canoe', title: 'Any formal canoe or tripping training?', help: 'For each course, give its expiry date. Expired training still shows, marked "Expired".', body: <>
+      <YesNo value={p.canoeTraining} onChange={(canoeTraining) => set({ canoeTraining })} />
+      {p.canoeTraining === 'yes' && <div className="follow"><CertPicker groups={CANOE_COURSES} value={p.canoeCerts} onChange={(canoeCerts) => set({ canoeCerts })} searchable /></div>}
+    </> },
+    { key: 'rescue', title: 'Any rescue training?', body: <>
+      <YesNo value={p.rescueTraining} onChange={(rescueTraining) => set({ rescueTraining })} />
+      {p.rescueTraining === 'yes' && <div className="follow"><CertPicker groups={[{ group: '', items: RESCUE_CERTS }]} value={p.rescueCerts} onChange={(rescueCerts) => set({ rescueCerts })} /></div>}
+    </> },
+    { key: 'firstaid', title: 'Any first-aid training?', body: <>
+      <YesNo value={p.firstAidTraining} onChange={(firstAidTraining) => set({ firstAidTraining })} />
+      {p.firstAidTraining === 'yes' && <div className="follow"><CertPicker groups={[{ group: '', items: FIRST_AID_CERTS }]} value={p.firstAidCerts} onChange={(firstAidCerts) => set({ firstAidCerts })} /></div>}
+    </> },
+  ];
+  return <Stages stages={stages} />;
 }
 
 function HealthForm({ p, set }: FormProps) {

@@ -206,7 +206,7 @@ export function Loader({ label = 'Loading' }: { label?: string }) {
 }
 
 /** Wording for the credit pop-up. It must stay true for this app. */
-export const CREDIT_TEXT = "This tool was designed by SRO and used Anthropic's Claude to code it.";
+export const CREDIT_TEXT = "This tool was designed by SRO using Anthropic's Claude to code it.";
 
 /** "How was this made?" credit, standard on every public Split Rock tool. */
 export function Credit({ text }: { text: string }) {

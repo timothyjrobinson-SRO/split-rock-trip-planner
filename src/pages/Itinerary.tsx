@@ -20,7 +20,8 @@ import { Section } from '../components/ui';
 import { Comments } from '../components/Comments';
 import { Timeline } from '../components/Timeline';
 import { PlanNotes, SkillsReview, WhoComing } from './Plan';
-import { DebriefPage, SafetyPage } from './Logistics';
+import { DebriefPage, SafetyPage, TripDebrief } from './Logistics';
+import { SetupCard } from './TripSetup';
 import { StageChecklist } from '../components/Tasks';
 import { useIsLeader } from './Dashboard';
 
@@ -47,18 +48,19 @@ const shuttleChoice = (s: Setup) => (s.shuttle === 'no' ? 'No' : s.shuttle === '
 const PICKUP_LABEL: Record<string, string> = { driver: "at the driver's house", location: 'at a pick-up spot', carpool: 'at a carpool spot' };
 
 // ======================================================================= PRE-TRIP
+/**
+ * Pre-Trip (v0.40): two ways in. The trip set-up form (a step-by-step pop-up) and everyone's own
+ * travel answers fill the page; every answer also shows here as text with a pencil to change it.
+ * Holds what used to be the Travel tab: set-up, drivers and passengers, schedule, travel, stops.
+ */
 export function PreTripPage() {
-  const { tripId } = useItin();
   return (
     <div className="stack">
       <WelcomePrompt />
-      <Timeline phases={['pre']} title="Pre-trip timeline" addPhase="pre" intro="Built from the Travel tab, reservations and rides. Add anything else that applies." />
-      <ProposedDates />
+      <SetupCard />
+      <Timeline phases={['pre']} title="Pre-trip timeline" addPhase="pre" intro="Built from the trip set-up, everyone's travel answers, reservations and rides. Add anything else that applies." />
       <StillToDo match={/dates|crew|Pre-Trip|getting there|boats/i} />
-      <section className="card pointer-card">
-        <div><strong>Rides, shuttle and trip set-up</strong><span className="muted small"> Put-in, shuttle, places to stay, meet-up, carpools and stops</span></div>
-        <button className="tonal" onClick={() => go(`trip/${tripId}/travel`)}>Open Travel</button>
-      </section>
+      <PreTrip />
       <StageChecklist stage="pre" title="Pre-trip checklist" />
       <PlanNotes keys={['prep', 'resources']} />
       <WhoComing />
@@ -68,16 +70,8 @@ export function PreTripPage() {
   );
 }
 
-/** Trip plan › Travel (v0.28): trip set-up, getting there and getting home. */
-export function TravelPage() {
-  return (
-    <div className="stack">
-      <PreTrip />
-      <h2 className="page-section">Getting home</h2>
-      <GettingHome />
-    </div>
-  );
-}
+/** The old Travel tab's address now opens Pre-Trip (App.tsx MOVED); kept for old imports. */
+export const TravelPage = PreTripPage;
 
 function PreTrip() {
   const it = useItin();
@@ -100,95 +94,6 @@ function PreTrip() {
       <PlanSummary plan={plan} />
       <TravelSchedule />
 
-      <Section collapsible thread={['pretrip-setup', 'Pre-Trip · Trip set-up']} icon="🧭" title="Trip set-up" defaultOpen={isPlanner} summary={<span className="muted">Put-in, shuttle, take-out, stays and meeting place · Planner: {plannerId ? nameOf(plannerId) : 'not chosen'}</span>}>
-        <label className="row small plannerpick">
-          Planner
-          <PersonSelect value={plannerId} people={people} placeholder="Choose the Planner" onChange={(v) => store.patch('meta', 'trip', { plannerId: v })} />
-        </label>
-        <p className="muted small">
-          {isPlanner
-            ? 'You are the Planner. Your answers set the plan for everyone who joins. Leave anything blank that you want the group to fill in.'
-            : `Questions marked Planner are set by ${plannerId ? nameOf(plannerId) : 'the Planner'}. If one is still blank, anyone can fill it in. Everything can be changed later.`}
-        </p>
-
-        <Q pq label="Where is the put-in?" by={by('putIn')}>
-          <PlaceField value={setup.putIn} presets={presets} onChange={(putIn) => setSetup({ putIn })} />
-        </Q>
-
-        <Q pq label="Is a shuttle required?" by={by('shuttle')} hint="Needed when the take-out is somewhere other than the put-in.">
-          <Choice value={shuttleChoice(setup)} options={SHUTTLE_CHOICES} onChange={(v) => setSetup(v === 'No' ? { shuttle: 'no' } : v === 'Yes, but Self Shuttle' ? { shuttle: 'yes', selfShuttle: 'yes' } : v ? { shuttle: 'yes', selfShuttle: 'no' } : { shuttle: '', selfShuttle: '' })} />
-        </Q>
-        {setup.shuttle === 'yes' && setup.selfShuttle === 'no' && (
-          <div className="indent">
-            <Q label="Shuttle location" by={by('outfitter')} hint="Where you meet the shuttle. This becomes the drivers' destination.">
-              <PlaceField value={setup.outfitter?.meet} presets={presets} onChange={(meet) => setSetup({ outfitter: { ...setup.outfitter, meet } })} />
-            </Q>
-            <Q label="Meet time"><Field type="datetime-local" value={setup.outfitter?.dateTime} onSave={(v) => setSetup({ outfitter: { ...setup.outfitter, dateTime: v } })} /></Q>
-            <Q label="Will one of your own vehicles be used for the shuttle?">
-              <YesNo value={setup.shuttleOwnVehicle} onChange={(shuttleOwnVehicle) => setSetup({ shuttleOwnVehicle })} />
-              {setup.shuttleOwnVehicle === 'yes' && (plan.cars.length ? (
-                <div className="chips">{plan.cars.map((c) => <button key={c.driverId} className={'chip' + (setup.shuttleOwnDriver === c.driverId ? ' on' : '')} onClick={() => setSetup({ shuttleOwnDriver: c.driverId })}>{carName(c, travel, nameOf)}</button>)}</div>
-              ) : <p className="muted small">Pick the vehicle once drivers have answered.</p>)}
-            </Q>
-            <details className="small">
-              <summary>Shuttle company details (optional)</summary>
-              <div className="grid2 tight">
-                <Q label="Shuttle company"><Field value={setup.outfitter?.name} onSave={(v) => setSetup({ outfitter: { ...setup.outfitter, name: v } })} /></Q>
-                <Q label="Contact (phone or email)"><Field value={setup.outfitter?.contact} onSave={(v) => setSetup({ outfitter: { ...setup.outfitter, contact: v } })} /></Q>
-              </div>
-              {!setup.outfitter?.name && river.outfitters.length > 0 && (
-                <div className="hint">Shuttle services for the {river.name}:<ul>{river.outfitters.map((o) => <li key={o.name}>{o.url ? <a href={o.url} target="_blank" rel="noreferrer">{o.name}</a> : o.name}{o.detail ? `: ${o.detail}` : ''}</li>)}</ul></div>
-              )}
-              <p className="muted">Add the shuttle booking and its cost under Reservations so it goes into Costs.</p>
-            </details>
-          </div>
-        )}
-        {setup.shuttle === 'yes' && setup.selfShuttle === 'yes' && (
-          <div className="indent">
-            <Q label="Where is the take-out?" by={by('takeOut')}>
-              <PlaceField value={setup.takeOut} presets={presets} onChange={(takeOut) => setSetup({ takeOut })} />
-            </Q>
-            {plan.cars.length ? (
-              <>
-                <Q label="How many vehicles need to be left at the take-out?" by={by('shuttleDriverIds')} hint="Pick the vehicles that stay at the take-out.">
-                  <div className="chips">{plan.cars.map((c) => <button key={c.driverId} className={'chip' + (setup.shuttleDriverIds?.includes(c.driverId) ? ' on' : '')} onClick={() => setSetup({ shuttleDriverIds: toggle(setup.shuttleDriverIds, c.driverId) })}>{carName(c, travel, nameOf)}</button>)}</div>
-                  <p className="muted small">{setup.shuttleDriverIds?.length || 0} vehicle(s) left at the take-out.</p>
-                </Q>
-                <Q label="Which vehicle will be facilitating the shuttle drop off?" by={by('dropOffDriver')} hint="It drives the drivers back to the put-in.">
-                  <div className="chips">{plan.cars.filter((c) => !setup.shuttleDriverIds?.includes(c.driverId)).map((c) => <button key={c.driverId} className={'chip' + (setup.dropOffDriver === c.driverId ? ' on' : '')} onClick={() => setSetup({ dropOffDriver: c.driverId })}>{carName(c, travel, nameOf)}</button>)}</div>
-                </Q>
-              </>
-            ) : <p className="muted small">The vehicle questions open once paddlers say they're driving.</p>}
-            <Q label="Self Shuttle length (time)" by={by('shuttleLength')}><Field value={setup.shuttleLength} placeholder="e.g. 1 h 15 min each way" onSave={(shuttleLength) => setSetup({ shuttleLength })} /></Q>
-          </div>
-        )}
-
-        <Q pq label="Will accommodations be required before the put-in?" by={by('accom')}>
-          <YesNo value={setup.accom} onChange={(accom) => setSetup({ accom })} />
-        </Q>
-        {setup.accom === 'yes' && (
-          <div className="indent">
-            {accoms.length ? <ul className="info small">{accoms.map((r) => <li key={r.id}>🛏 {r.what || 'Accommodation'}{r.where ? `, ${r.where}` : ''}{r.start ? ` · ${r.start}` : ''}{r.file ? ' · 📎 confirmation' : ''}</li>)}</ul> : <p className="muted small">No accommodation reservation yet.</p>}
-            {addAccom ? (
-              <div className="resvcard">
-                <ReservationForm value={store.get('reservation', addAccom) || { id: addAccom, kind: 'Accommodation' }} people={people} onChange={(r) => store.put('reservation', addAccom, r)} />
-                <button className="small primary" onClick={() => setAddAccom('')}>Done</button>
-              </div>
-            ) : <button className="small" onClick={() => { const id = uid(); store.put('reservation', id, { id, kind: 'Accommodation', paidBy: me }); setAddAccom(id); }}>+ Add the accommodation reservation (upload the confirmation)</button>}
-            <p className="muted small">Saved with the other Reservations for this Trip in Trip Details. The cost goes into Costs.</p>
-          </div>
-        )}
-
-        <Q pq label="Is the group meeting up somewhere before the put-in?" by={by('meet')} hint="A meeting place lets cars converge and convoy in. Without one, everyone drives to the first stop above.">
-          <YesNo value={setup.meet} onChange={(meet) => setSetup({ meet })} />
-        </Q>
-        {setup.meet === 'yes' && (
-          <div className="indent">
-            <Q label="Meeting place" by={by('meetPlace')}><PlaceField value={setup.meetPlace} onChange={(meetPlace) => setSetup({ meetPlace })} /></Q>
-            <Q label="Meeting date and time" by={by('meetDateTime')}><Field type="datetime-local" value={setup.meetDateTime} onSave={(meetDateTime) => setSetup({ meetDateTime })} /></Q>
-          </div>
-        )}
-      </Section>
 
       <section className="card">
         <div className="row spread wrap">
@@ -293,7 +198,7 @@ function PlanSummary({ plan }: { plan: Plan }) {
         <h2>Pre-trip plan</h2>
         <button className="small" onClick={async () => { await navigator.clipboard?.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800); }}>{copied ? 'Copied' : 'Copy plan as text'}</button>
       </div>
-      {!plan.destination && <p className="muted">Answer the trip set-up questions below to build the plan.</p>}
+      {!plan.destination && <p className="muted">Go through the trip set-up above to build the plan.</p>}
       {self && <p className="tag selfshuttle">🔁 Self Shuttle: {(setup.shuttleDriverIds?.length || 0) + (setup.dropOffDriver ? 1 : 0) || '?'} car(s){setup.shuttleLength ? ` · ${setup.shuttleLength}` : ''}</p>}
       {plan.warnings.map((w) => <div key={w} className="banner">⚠ {w}</div>)}
 
@@ -584,6 +489,7 @@ export function PostTripPage() {
   const takeOutName = places[places.length - 1]?.name;
   return (
     <div className="stack">
+      <Timeline phases={['post']} title="Going home" addPhase="post" intro="Built from the trip set-up, the last day on the river and everyone's return trip answers." />
       <section className="card">
         <h2>Take Out</h2>
         <dl className="facts">
@@ -591,13 +497,14 @@ export function PostTripPage() {
           <dt>ETA off the river</dt><dd>{last.offRiverTime || <span className="muted">Set it on the last day under On the River › Advanced</span>}</dd>
           {last.shuttleWhere && <><dt>Shuttle pick-up</dt><dd>{last.shuttleWhere}{last.shuttleTime ? `, ${last.shuttleTime}` : ''}</dd></>}
         </dl>
-        <p className="muted small">Shuttle back, rides home and places to stay on the way home are on the <button className="linkish" onClick={() => go(`trip/${tripId}/travel`)}>Travel tab</button>.</p>
       </section>
+      <GettingHome />
       <DebriefPage />
       <section className="card pointer-card">
         <div><strong>Trip report</strong><span className="muted small"> Write up the trip with photos and share it</span></div>
         <button className="tonal" onClick={() => go(`trip/${tripId}/report`)}>Open the trip report</button>
       </section>
+      <TripDebrief />
     </div>
   );
 }

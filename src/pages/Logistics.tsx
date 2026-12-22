@@ -8,6 +8,9 @@ import { go } from '../lib/useHash';
 import { bookedCosts, computeBalances, type Receipt } from './Costs';
 import { useRiverDays } from './Route';
 import { Comments } from '../components/Comments';
+import { Avatar } from '../components/Avatar';
+import { Dialog } from '../components/m3';
+import { useState } from 'react';
 
 /** Logistics › Safety on the River (moved from the Itinerary in v0.16). */
 export function SafetyPage() {
@@ -48,6 +51,49 @@ const POST_TRIP_ADVICE = [
 ];
 const DEBRIEF_QS = ['What went well?', 'What would you change next time?', 'Notes for the next trip on this river (water level, campsites, portages)'];
 
+/**
+ * Trip debrief (v0.40): each paddler adds their reflections in a pop-up, and everyone's are
+ * posted here for the whole crew. Sits at the bottom of Post-Trip.
+ */
+export function TripDebrief() {
+  const { store, people, me } = useTripCtx();
+  const [open, setOpen] = useState(false);
+  const mine = store.get<Record<string, string>>('debrief', me || 'anon') || {};
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const all = people.map((p) => ({ p: p as { id: string; name: string; photo?: string }, a: store.get<Record<string, string>>('debrief', p.id) || {} })).filter((x) => DEBRIEF_QS.some((q) => x.a[q]));
+  const has = DEBRIEF_QS.some((q) => mine[q]);
+  const start = () => { setDraft({ ...mine }); setOpen(true); };
+  const save = () => { if (me) store.put('debrief', me, { ...mine, ...draft, at: new Date().toISOString() }); setOpen(false); };
+  return (
+    <section className="card debrief-card" id="debrief">
+      <div className="row spread wrap">
+        <h2>Trip debrief</h2>
+        {me ? <button className={has ? 'tonal' : 'filled'} onClick={start}>{has ? 'Edit my reflections' : 'Add my reflections'}</button> : <span className="muted small">Pick your name under "I am…" at the top to add yours.</span>}
+      </div>
+      <p className="muted small">Everyone's reflections on the trip, shared with the whole crew.</p>
+      {!all.length && <p className="muted">No reflections yet.</p>}
+      <div className="debrief-list">
+        {all.map(({ p, a }) => (
+          <article key={p.id} className="debrief-entry">
+            <header><Avatar name={p.name} photo={p.photo} size={36} /><strong>{p.name}</strong>{p.id === me && <span className="tag ok">You</span>}</header>
+            <dl>{DEBRIEF_QS.filter((q) => a[q]).map((q) => <div key={q}><dt>{q}</dt><dd>{a[q]}</dd></div>)}</dl>
+          </article>
+        ))}
+      </div>
+      <Comments thread="debrief" label="Trip debrief" />
+      <Dialog open={open} onClose={() => setOpen(false)} title="My reflections" supporting="Shared with everyone on the trip." actionLabel="Post" action={save} wide>
+        <div className="mealform">
+          {DEBRIEF_QS.map((q) => (
+            <label key={q} className="field"><span className="field-label">{q}</span>
+              <textarea rows={3} value={draft[q] || ''} onChange={(e) => setDraft((d) => ({ ...d, [q]: e.target.value }))} />
+            </label>
+          ))}
+        </div>
+      </Dialog>
+    </section>
+  );
+}
+
 /** Logistics › Post-Trip Debrief and Checklist (v0.16): the post-trip questions, gear to return, settling up and the checklist. */
 export function DebriefPage() {
   const { store, people, nameOf, tripId, me, meta } = useTripCtx();
@@ -62,18 +108,7 @@ export function DebriefPage() {
   return (
     <div className="stack">
       <section className="card">
-        <h2>Post-Trip Debrief</h2>
-        {DEBRIEF_QS.map((q) => (
-          <Q key={q} label={q}><Field value={answers[q]} placeholder="Your answer" onSave={(v) => store.put('debrief', me || 'anon', { ...answers, [q]: v })} /></Q>
-        ))}
-        {!me && <p className="muted small">Pick your name under "I am…" at the top so your answers are saved as yours.</p>}
-        {all.length > 0 && (
-          <details>
-            <summary className="small">Everyone's answers ({all.length})</summary>
-            {all.map(({ p, a }) => <div key={p.id} className="small"><strong>{p.name}</strong><ul>{DEBRIEF_QS.filter((q) => a[q]).map((q) => <li key={q}>{q} {a[q]}</li>)}</ul></div>)}
-          </details>
-        )}
-        <Q label="Post-trip meal or Pie Stop (optional)" by={by('postMeal')}><PlaceField value={setup.postMeal} onChange={(postMeal) => setSetup({ postMeal })} /></Q>
+        <h2>Gear clean-up and return</h2>
         <Q label="Do you have a post-trip plan for gear clean-up and return?" by={by('gearPlan')}><YesNo value={setup.gearPlan} onChange={(gearPlan) => setSetup({ gearPlan })} /></Q>
         {setup.gearPlan === 'yes' && <div className="indent"><Q label="The plan"><Field value={setup.gearPlanText} placeholder="e.g. dry tents at Jacob's Monday, barrels back to Bill" onSave={(gearPlanText) => setSetup({ gearPlanText })} /></Q></div>}
         {setup.gearPlan === 'no' && (
@@ -82,10 +117,9 @@ export function DebriefPage() {
             <ul className="info">{POST_TRIP_ADVICE.map((a) => <li key={a.title}><strong>{a.title}</strong><div className="small">{a.body}</div></li>)}</ul>
           </div>
         )}
-        <Comments thread="debrief" label="Post-trip debrief" />
       </section>
 
-      <StageChecklist stage="post" title="✅ Post-Trip Checklist" />
+      <StageChecklist stage="post" title="Post-trip checklist" />
 
       <section className="card">
         <h3>🎒 Gear to return</h3>

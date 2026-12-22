@@ -8,12 +8,17 @@ import { useEffect, useRef, useState } from 'react';
 import { missingCore, type Profile } from '../lib/profile';
 import { LinearProgress } from '../components/m3';
 import { REQUIRED, type SetProfile } from './sections';
+import { StageCtx, type StageHandle } from './Stages';
 
 export function ProfileBuilder({ id, p, set, startAt = 0, onFinish }: { id: string; p: Profile; set: SetProfile; startAt?: number; onFinish: () => void }) {
   const [step, setStep] = useState(Math.min(startAt, REQUIRED.length));
   const [nudge, setNudge] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const latest = useRef(p);
+  // A topic split into parts (Stages) takes the set-up's Back and Next until its last part.
+  const stage = useRef<StageHandle | null>(null);
+  const [, bump] = useState(0);
+  const stageCtx = useRef({ register: (h: StageHandle | null) => { const had = stage.current?.label(); stage.current = h; if (h?.label() !== had) bump((x) => x + 1); } }).current;
   latest.current = p;
   const review = step >= REQUIRED.length;
   const topic = REQUIRED[step];
@@ -27,6 +32,7 @@ export function ProfileBuilder({ id, p, set, startAt = 0, onFinish }: { id: stri
   }, [step]);
 
   const next = (force = false) => {
+    if (!force && stage.current?.next()) return;
     (document.activeElement as HTMLElement | null)?.blur(); // save the field being typed in
     setTimeout(() => {
       if (!force && topic && topic.missing!(latest.current).length) { setNudge(true); return; }
@@ -66,7 +72,7 @@ export function ProfileBuilder({ id, p, set, startAt = 0, onFinish }: { id: stri
               <button type="button" className="text-btn" onClick={() => next(true)}>Continue anyway</button>
             </div>
           )}
-          <topic.Form id={id} p={p} set={set} />
+          <StageCtx.Provider value={stageCtx}><topic.Form key={topic.id} id={id} p={p} set={set} /></StageCtx.Provider>
         </section>
       )}
 
@@ -90,7 +96,7 @@ export function ProfileBuilder({ id, p, set, startAt = 0, onFinish }: { id: stri
       )}
 
       <div className="builder-bar">
-        {step > 0 ? <button type="button" className="text-btn" onClick={() => setStep(step - 1)}>Back</button> : <button type="button" className="text-btn" onClick={onFinish}>Finish later</button>}
+        {step > 0 || stage.current ? <button type="button" className="text-btn" onClick={() => { if (stage.current?.back()) return; if (step > 0) setStep(step - 1); }}>Back</button> : <button type="button" className="text-btn" onClick={onFinish}>Finish later</button>}
         <span className="bar-status" aria-live="polite">{totalLeft ? `${totalLeft} answer${totalLeft === 1 ? '' : 's'} left` : '✓ All required answers done'}</span>
         {review
           ? <button type="button" className="filled" onClick={onFinish}>{totalLeft ? 'Save and finish later' : 'Done'}</button>

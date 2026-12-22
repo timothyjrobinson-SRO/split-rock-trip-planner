@@ -5,6 +5,18 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.40.0',
+    date: '2026-12-22',
+    notes: [
+      'Trip plan rebuilt: the trip set-up is a step-by-step form in a pop-up (with branching for paid and self shuttles, places to stay and meeting up). Its answers fill the pre-trip and going-home timelines and show on Pre-Trip as text with a pencil on each.',
+      'The Travel tab is gone: set-up, drivers and passengers, the travel schedule, everyone\'s travel and stops are on Pre-Trip; the ride home and shuttle back are on Post-Trip.',
+      'Post-Trip starts with the going-home timeline and ends with the Trip debrief: each paddler adds reflections in a pop-up, and everyone\'s are posted for the crew.',
+      'Every time picker now steps in 15 minutes.',
+      'Profile: Paddling and Swimming, rescue and first aid go one question at a time with Next; cleaner spacing; profile topics open wider; certificate dates no longer overlap.',
+      'New "How was this made?" wording.',
+    ],
+  },
+  {
     version: '0.39.0',
     date: '2026-12-22',
     notes: [

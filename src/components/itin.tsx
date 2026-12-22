@@ -1,3 +1,4 @@
+import { QuarterDateTime, QuarterTime } from './TimePick';
 import { useEffect, useState } from 'react';
 import { geocode, hasCoords, placeUrl, type Place } from '../lib/places';
 import type { YN } from '../lib/itinerary';
@@ -127,6 +128,17 @@ export function Field({ value, onSave, placeholder, type = 'text', className, va
   const [editing, setEditing] = useState(false);
   useEffect(() => setV(value == null ? '' : String(value)), [value]);
   const saved = value == null ? '' : String(value);
+  // Times and dates with times use 15-minute pickers, saved as soon as they change.
+  if (type === 'time' || type === 'datetime-local') {
+    const pick = type === 'time'
+      ? <QuarterTime className={className} value={saved} autoFocus={editing} onChange={(nv) => { setEditing(false); if (nv !== saved) onSave(nv); }} />
+      : <QuarterDateTime className={className} value={saved} autoFocus={editing} onChange={(nv) => { if (nv !== saved) onSave(nv); }} />;
+    return (
+      <ViewOrEdit empty={!saved} editing={editing} setEditing={setEditing} label={placeholder} display={showValue(saved, type)}>
+        {type === 'datetime-local' && editing ? <span className="qdt-wrap">{pick}<button type="button" className="text-btn small" onClick={() => setEditing(false)}>Done</button></span> : pick}
+      </ViewOrEdit>
+    );
+  }
   const input = (
     <input className={className + (err ? ' invalid' : '')} type={type} value={v} placeholder={placeholder} aria-invalid={!!err} autoFocus={editing}
       onChange={(e) => { setV(e.target.value); if (err && validate && !validate(e.target.value)) setErr(null); }}

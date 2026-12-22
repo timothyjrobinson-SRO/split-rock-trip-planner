@@ -55,6 +55,8 @@ export type Setup = {
   postAccomPlace?: Place;
   postMeal?: Place;
   answeredBy?: Record<string, string>;
+  /** The trip set-up form was finished (v0.40). */
+  setupDone?: boolean;
 };
 
 /** A borrowed trailer (v0.16): whose, and whether it's picked up in advance or on the way. */

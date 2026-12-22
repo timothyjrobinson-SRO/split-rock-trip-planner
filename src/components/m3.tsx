@@ -15,8 +15,10 @@ let openDialogs = 0;
  * section, adding a record. Phones get a full-screen dialog with a close button and one action
  * in the top bar; bigger screens get a centred dialog with its actions at the bottom.
  */
-export function Dialog({ open, onClose, title, children, action, actionLabel = 'Done', supporting, wide }: {
+export function Dialog({ open, onClose, title, children, action, actionLabel = 'Done', supporting, wide, footer }: {
   open: boolean; onClose: () => void; title: ReactNode; children: ReactNode;
+  /** Own buttons in place of the standard ones (step-by-step forms). */
+  footer?: ReactNode;
   /** The confirming action. Defaults to closing (everything saves as you go). */
   action?: () => void; actionLabel?: string; supporting?: ReactNode; wide?: boolean;
 }) {
@@ -60,14 +62,16 @@ export function Dialog({ open, onClose, title, children, action, actionLabel = '
         <header className="dlg-head">
           <button type="button" className="icon-btn dlg-close" aria-label="Close" onClick={onClose}>✕</button>
           <h2 id={titleId}>{title}</h2>
-          <button type="button" className="text-btn dlg-action-top" onClick={confirm}>{actionLabel}</button>
+          {!footer && <button type="button" className="text-btn dlg-action-top" onClick={confirm}>{actionLabel}</button>}
         </header>
         {supporting && <p className="dlg-supporting">{supporting}</p>}
         <div className="dlg-body">{children}</div>
-        <footer className="dlg-foot">
-          {action && <button type="button" className="text-btn" onClick={onClose}>Cancel</button>}
-          <button type="button" className="filled" onClick={confirm}>{actionLabel}</button>
-        </footer>
+        {footer ? <footer className="dlg-foot">{footer}</footer> : (
+          <footer className="dlg-foot">
+            {action && <button type="button" className="text-btn" onClick={onClose}>Cancel</button>}
+            <button type="button" className="filled" onClick={confirm}>{actionLabel}</button>
+          </footer>
+        )}
       </div>
     </div>,
     document.body,

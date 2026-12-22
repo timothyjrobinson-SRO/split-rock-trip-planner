@@ -1,3 +1,4 @@
+import { QuarterTime } from '../components/TimePick';
 import { useEffect, useMemo, useState } from 'react';
 import { stretchBetween, type Stretch } from '../lib/obstacles';
 import { Field } from '../components/itin';
@@ -245,13 +246,13 @@ export function RouteDays({ onRiver }: { onRiver?: boolean }) {
                           {putIns.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
                         </select></label>
                       ) : <span>Put In: <strong>{places[0]?.name}</strong></span>}
-                      <label>Time <input type="time" value={d.meetTime || ''} onChange={(e) => setDay(0, { meetTime: e.target.value })} /></label>
+                      <label>Time <QuarterTime value={d.meetTime} onChange={(v) => setDay(0, { meetTime: v })} /></label>
                     </div>
                   ) : (
                     <div className="row wrap small dayextra">
                       <label>Shuttle Meeting Location <input value={d.shuttleWhere || ''} placeholder="Address or place name" onChange={(e) => setShuttle({ shuttleWhere: e.target.value })} /></label>
                       {d.shuttleWhere && <a href={placeUrl({ text: d.shuttleWhere })} target="_blank" rel="noreferrer">🗺 Map</a>}
-                      <label>Meet Time <input type="time" value={d.shuttleTime || ''} onChange={(e) => setShuttle({ shuttleTime: e.target.value })} /></label>
+                      <label>Meet Time <QuarterTime value={d.shuttleTime} onChange={(v) => setShuttle({ shuttleTime: v })} /></label>
                       <label>Shuttle length <input className="short" value={d.shuttleLength || ''} placeholder="e.g. 1 h 15 min" onChange={(e) => setDay(0, { shuttleLength: e.target.value })} /></label>
                     </div>
                   )}
@@ -276,15 +277,15 @@ export function RouteDays({ onRiver }: { onRiver?: boolean }) {
                           {takeOuts.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
                         </select></label>
                       ) : <span>Take Out: <strong>{places[places.length - 1]?.name}</strong></span>}
-                      <label>ETA off the river <input type="time" value={d.offRiverTime || ''} onChange={(e) => setDay(d.i, { offRiverTime: e.target.value })} /></label>
+                      <label>ETA off the river <QuarterTime value={d.offRiverTime} onChange={(v) => setDay(d.i, { offRiverTime: v })} /></label>
                     </div>
                   ) : (
                     <div className="row wrap small dayextra">
                       <label>Shuttle Meeting Location <input value={d.shuttleWhere || ''} placeholder="Address or place name" onChange={(e) => setDay(d.i, { shuttleWhere: e.target.value })} /></label>
                       {d.shuttleWhere && <a href={placeUrl({ text: d.shuttleWhere })} target="_blank" rel="noreferrer">🗺 Map</a>}
-                      <label>Meet Time <input type="time" value={d.shuttleTime || ''} onChange={(e) => setDay(d.i, { shuttleTime: e.target.value })} /></label>
+                      <label>Meet Time <QuarterTime value={d.shuttleTime} onChange={(v) => setDay(d.i, { shuttleTime: v })} /></label>
                       <label>Shuttle length <input className="short" value={d.shuttleLength || ''} placeholder="e.g. 1 h 15 min" onChange={(e) => setDay(d.i, { shuttleLength: e.target.value })} /></label>
-                      <label>ETA off the river <input type="time" value={d.offRiverTime || ''} onChange={(e) => setDay(d.i, { offRiverTime: e.target.value })} /></label>
+                      <label>ETA off the river <QuarterTime value={d.offRiverTime} onChange={(v) => setDay(d.i, { offRiverTime: v })} /></label>
                     </div>
                   )}
                 </div>
@@ -336,7 +337,7 @@ function TravelDay({ id, n, pickup, dropoff, home }: { id: string; n: number; pi
         {home ? (
           <label>Take Out <input value={t.meet ?? (dropoff ? places[places.length - 1]?.name : '') ?? ''} placeholder="Where the trip ends" onChange={(e) => set({ meet: e.target.value })} /></label>
         ) : <label>Meeting Place <input value={t.meet || ''} placeholder="Where the group meets" onChange={(e) => set({ meet: e.target.value })} /></label>}
-        <label>{home ? 'ETA' : 'Time'} <input type="time" value={t.time || ''} onChange={(e) => set({ time: e.target.value })} /></label>
+        <label>{home ? 'ETA' : 'Time'} <QuarterTime value={t.time} onChange={(v) => set({ time: v })} /></label>
       </div>
       {pickup && <PickupAndCarpool />}
       {showRental && pickup && <p className="small">🛶 Rental pick-up: {rental!.booked === 'yes' ? `${rental!.company || 'outfitter'}${rental!.pickup ? `, ${rental!.pickup}` : ''}${rental!.pickupTime ? `, ${new Date(rental!.pickupTime).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}` : ''}` : 'still to book'}</p>}

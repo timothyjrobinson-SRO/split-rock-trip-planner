@@ -45,7 +45,7 @@ export default function MyItinerary() {
           <dd>{tent ? (mates.length ? `Sharing with ${mates.join(', ')}` : 'On your own') : <span className="muted">Not set yet</span>}</dd>
         </dl>
         <div className="row wrap">
-          <button className="text-btn" onClick={() => go(`trip/${tripId}/travel`)}>Change my travel answers</button>
+          <button className="text-btn" onClick={() => go(`trip/${tripId}/pretrip`)}>Change my travel answers</button>
           <button className="text-btn" onClick={() => go(`trip/${tripId}/itinerary`)}>Everyone's itinerary</button>
         </div>
       </section>

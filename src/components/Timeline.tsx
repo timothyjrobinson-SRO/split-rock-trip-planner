@@ -1,3 +1,4 @@
+import { QuarterTime } from './TimePick';
 import { Fragment, useState, type ReactNode } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { useItin } from '../lib/useItin';
@@ -90,35 +91,35 @@ export function useTimeline(): TEvent[] {
     push({ phase: 'pre', date: c.iso, time: t.time, sort: sortTime(t.time) || '00:00', icon: '🚗', title: c.label, text: [t.meet && `Meet at ${t.meet}`, t.notes].filter(Boolean).join('. '), tab: 'route' });
   });
   for (const r of resv.filter((x) => x.kind === 'Accommodation' && (!x.start || !start || x.start < start))) {
-    push({ phase: 'pre', date: r.start, sort: '21:00', icon: '🛏', title: `Stay: ${r.what || 'accommodation'}`, text: [r.where, r.number && `Booking ${r.number}`].filter(Boolean).join(' · '), tab: 'travel' });
+    push({ phase: 'pre', date: r.start, sort: '21:00', icon: '🛏', title: `Stay: ${r.what || 'accommodation'}`, text: [r.where, r.number && `Booking ${r.number}`].filter(Boolean).join(' · '), tab: 'pretrip' });
   }
-  if (setup.accom === 'yes' && setup.accomPlace?.text && !resv.some((r) => r.kind === 'Accommodation')) push({ phase: 'pre', icon: '🛏', sort: '21:00', date: start ? isoDay(new Date(new Date(start + 'T12:00:00').getTime() - 86400000)) : undefined, title: `Stay the night before: ${setup.accomType || 'accommodation'}`, text: setup.accomPlace.text, tab: 'travel' });
+  if (setup.accom === 'yes' && setup.accomPlace?.text && !resv.some((r) => r.kind === 'Accommodation')) push({ phase: 'pre', icon: '🛏', sort: '21:00', date: start ? isoDay(new Date(new Date(start + 'T12:00:00').getTime() - 86400000)) : undefined, title: `Stay the night before: ${setup.accomType || 'accommodation'}`, text: setup.accomPlace.text, tab: 'pretrip' });
   for (const c of plan.cars) {
     const pick = c.passengers.map((p) => nameOf(p.id).split(' ')[0]);
     push({
       who: [c.driverId, ...c.passengers.map((p) => p.id)],
       phase: 'pre', date: c.leaveAt ? isoDay(c.leaveAt) : start, time: c.leaveAt ? fmtTime(c.leaveAt) : undefined, sort: c.leaveAt ? hhmm(c.leaveAt) : '05:00', icon: '🚗',
       title: `${nameOf(c.driverId)} leaves${c.start?.text ? ` from ${c.start.text}` : ''}`,
-      text: [pick.length ? `Picking up ${pick.join(', ')}` : 'No passengers', c.km ? `${Math.round(c.km)} km` : ''].filter(Boolean).join(' · '), tab: 'travel',
+      text: [pick.length ? `Picking up ${pick.join(', ')}` : 'No passengers', c.km ? `${Math.round(c.km)} km` : ''].filter(Boolean).join(' · '), tab: 'pretrip',
     });
   }
   for (const id of people.map((p) => p.id)) {
     const t = travel[id];
     if (t?.pickupTime && !plan.cars.some((c) => c.driverId === id)) {
       const car = plan.cars.find((c) => c.passengers.some((p) => p.id === id));
-      if (car) push({ who: [id, car.driverId], phase: 'pre', date: start, time: t.pickupTime, sort: sortTime(t.pickupTime), icon: '👋', title: `${nameOf(id)} picked up by ${nameOf(car.driverId).split(' ')[0]}`, tab: 'travel' });
+      if (car) push({ who: [id, car.driverId], phase: 'pre', date: start, time: t.pickupTime, sort: sortTime(t.pickupTime), icon: '👋', title: `${nameOf(id)} picked up by ${nameOf(car.driverId).split(' ')[0]}`, tab: 'pretrip' });
     }
   }
   const meet = fromLocal(setup.meetDateTime);
-  if (setup.meet === 'yes' || setup.meetPlace?.text) push({ phase: 'pre', date: meet ? isoDay(meet) : start, time: meet ? fmtTime(meet) : undefined, sort: meet ? hhmm(meet) : '06:00', icon: '📍', title: 'Group meets up', text: setup.meetPlace?.text, tab: 'travel' });
+  if (setup.meet === 'yes' || setup.meetPlace?.text) push({ phase: 'pre', date: meet ? isoDay(meet) : start, time: meet ? fmtTime(meet) : undefined, sort: meet ? hhmm(meet) : '06:00', icon: '📍', title: 'Group meets up', text: setup.meetPlace?.text, tab: 'pretrip' });
   if (setup.shuttle === 'yes' && setup.selfShuttle === 'yes') {
-    push({ phase: 'pre', date: start, sort: '07:00', icon: '🚐', title: 'Self shuttle: leave vehicles at the take-out', text: [setup.takeOut?.text, setup.shuttleDriverIds?.length ? `Vehicles: ${setup.shuttleDriverIds.map((x) => nameOf(x).split(' ')[0]).join(', ')}` : '', setup.dropOffDriver ? `${nameOf(setup.dropOffDriver).split(' ')[0]} drives the drivers back` : '', setup.shuttleLength].filter(Boolean).join(' · '), tab: 'travel' });
+    push({ phase: 'pre', date: start, sort: '07:00', icon: '🚐', title: 'Self shuttle: leave vehicles at the take-out', text: [setup.takeOut?.text, setup.shuttleDriverIds?.length ? `Vehicles: ${setup.shuttleDriverIds.map((x) => nameOf(x).split(' ')[0]).join(', ')}` : '', setup.dropOffDriver ? `${nameOf(setup.dropOffDriver).split(' ')[0]} drives the drivers back` : '', setup.shuttleLength].filter(Boolean).join(' · '), tab: 'pretrip' });
   } else if (setup.shuttle === 'yes') {
     const at = fromLocal(setup.outfitter?.dateTime);
-    push({ phase: 'pre', date: at ? isoDay(at) : start, time: at ? fmtTime(at) : undefined, sort: at ? hhmm(at) : '07:00', icon: '🚐', title: `Paid shuttle${setup.outfitter?.name ? ` with ${setup.outfitter.name}` : ''}`, text: [setup.outfitter?.meet?.text && `Meet at ${setup.outfitter.meet.text}`, setup.outfitter?.contact].filter(Boolean).join(' · '), tab: 'travel' });
+    push({ phase: 'pre', date: at ? isoDay(at) : start, time: at ? fmtTime(at) : undefined, sort: at ? hhmm(at) : '07:00', icon: '🚐', title: `Paid shuttle${setup.outfitter?.name ? ` with ${setup.outfitter.name}` : ''}`, text: [setup.outfitter?.meet?.text && `Meet at ${setup.outfitter.meet.text}`, setup.outfitter?.contact].filter(Boolean).join(' · '), tab: 'pretrip' });
   }
   const d0 = store.get<RiverDay>('riverDay', '0') || {};
-  push({ phase: 'pre', date: start, time: d0.meetTime || setup.launchTime, sort: sortTime(d0.meetTime || setup.launchTime) || '09:00', icon: '🛶', title: 'On the water at the put-in', text: setup.putIn?.text || days[0]?.from?.name, tab: 'travel', warn: !setup.putIn?.text && !days[0]?.from?.name });
+  push({ phase: 'pre', date: start, time: d0.meetTime || setup.launchTime, sort: sortTime(d0.meetTime || setup.launchTime) || '09:00', icon: '🛶', title: 'On the water at the put-in', text: setup.putIn?.text || days[0]?.from?.name, tab: 'pretrip', warn: !setup.putIn?.text && !days[0]?.from?.name });
 
   // ---- On the river
   riverDates.forEach((c, i) => {
@@ -131,11 +132,12 @@ export function useTimeline(): TEvent[] {
   // ---- Coming home
   const last = store.get<RiverDay>('riverDay', String(meta.days - 1)) || {};
   push({ phase: 'post', date: lastRiver, time: last.offRiverTime, sort: sortTime(last.offRiverTime) || '15:00', icon: '🏁', title: 'Off the river at the take-out', text: (setup.shuttle === 'yes' ? setup.takeOut?.text : setup.putIn?.text) || '', tab: 'posttrip' });
-  if (last.shuttleWhere) push({ phase: 'post', date: lastRiver, time: last.shuttleTime, sort: sortTime(last.shuttleTime) || '16:00', icon: '🚐', title: 'Shuttle pick-up', text: last.shuttleWhere, tab: 'travel' });
+  if (last.shuttleWhere) push({ phase: 'post', date: lastRiver, time: last.shuttleTime, sort: sortTime(last.shuttleTime) || '16:00', icon: '🚐', title: 'Shuttle pick-up', text: last.shuttleWhere, tab: 'posttrip' });
   if (setup.postMeal?.text) push({ phase: 'post', date: lastRiver, sort: '18:00', icon: '🍔', title: 'Meal on the way home', text: setup.postMeal.text, tab: 'posttrip' });
   for (const r of resv.filter((x) => x.kind === 'Accommodation' && start && x.start && x.start >= start)) {
-    push({ phase: 'post', date: r.start, sort: '21:00', icon: '🛏', title: `Stay: ${r.what || 'accommodation'}`, text: [r.where, r.number && `Booking ${r.number}`].filter(Boolean).join(' · '), tab: 'travel' });
+    push({ phase: 'post', date: r.start, sort: '21:00', icon: '🛏', title: `Stay: ${r.what || 'accommodation'}`, text: [r.where, r.number && `Booking ${r.number}`].filter(Boolean).join(' · '), tab: 'posttrip' });
   }
+  if (setup.postAccom === 'yes' && setup.postAccomPlace?.text && !resv.some((x) => x.kind === 'Accommodation' && start && x.start && x.start >= start)) push({ phase: 'post', date: lastRiver, sort: '21:00', icon: '🛏', title: 'Stay on the way home', text: setup.postAccomPlace.text, tab: 'posttrip' });
   cal.forEach((c, k) => {
     if (c.kind !== 'home') return;
     const t = store.get<TravelDayPlan>('travelDay', `after-${k - tb - meta.days}`) || {};
@@ -143,8 +145,8 @@ export function useTimeline(): TEvent[] {
   });
   const post: Record<string, PostTravel> = Object.fromEntries(people.map((p) => [p.id, store.get<PostTravel>('postTravel', p.id) || {}]));
   const home = buildReturn(plan, travel, post, people);
-  for (const c of home.cars) push({ who: [c.driverId, ...c.passengers.map((p) => p.id)], phase: 'post', date: cal[cal.length - 1]?.iso, sort: '19:00', icon: '🏠', title: `${nameOf(c.driverId)} drives home`, text: [c.passengers.length ? `With ${c.passengers.map((p) => nameOf(p.id).split(' ')[0]).join(', ')}` : '', c.home?.text && `to ${c.home.text}`].filter(Boolean).join(' '), tab: 'travel' });
-  push({ phase: 'post', date: cal[cal.length - 1]?.iso, sort: '23:00', icon: '💵', title: 'Settle costs and fill in the debrief', tab: 'debrief' });
+  for (const c of home.cars) push({ who: [c.driverId, ...c.passengers.map((p) => p.id)], phase: 'post', date: cal[cal.length - 1]?.iso, sort: '19:00', icon: '🏠', title: `${nameOf(c.driverId)} drives home`, text: [c.passengers.length ? `With ${c.passengers.map((p) => nameOf(p.id).split(' ')[0]).join(', ')}` : '', c.home?.text && `to ${c.home.text}`].filter(Boolean).join(' '), tab: 'posttrip' });
+  push({ phase: 'post', date: cal[cal.length - 1]?.iso, sort: '23:00', icon: '💵', title: 'Settle costs and fill in the debrief', tab: 'posttrip' });
 
   // ---- Added by the crew
   for (const c of store.list<Custom>('tlEvent')) push({ key: 'c:' + c.id, phase: c.phase, date: c.date, time: c.time, sort: sortTime(c.time) || '12:00', icon: '📌', title: c.title, text: c.text, custom: c });
@@ -236,7 +238,7 @@ function EventDialog({ ev, phase, onClose }: { ev: TEvent | 'new' | null; phase:
         <TextField label="What" value={draft.title} onSave={(title) => setDraft((d) => ({ ...d, title }))} supporting="For example: Pick up the rental canoes" />
         <div className="grid2">
           <label className="field"><span className="field-label">Date</span><input type="date" value={draft.date || ''} onChange={(e) => setDraft((d) => ({ ...d, date: e.target.value }))} /></label>
-          <label className="field"><span className="field-label">Time</span><input type="time" value={draft.time || ''} onChange={(e) => setDraft((d) => ({ ...d, time: e.target.value }))} /></label>
+          <label className="field"><span className="field-label">Time</span><QuarterTime value={draft.time} onChange={(v) => setDraft((d) => ({ ...d, time: v }))} /></label>
         </div>
         <label className="field"><span className="field-label">Part of the trip</span>
           <select value={draft.phase} onChange={(e) => setDraft((d) => ({ ...d, phase: e.target.value as Phase }))}>{PHASES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
