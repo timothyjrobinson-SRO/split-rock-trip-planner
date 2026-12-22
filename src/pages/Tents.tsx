@@ -129,6 +129,13 @@ export default function Tents() {
         <h2>⛺ Tent Arrangements</h2>
         {hammocks.length > 0 && <p className="small">🪢 Hammocking: {hammocks.map((h) => h.name).join(', ')}. They don't need a tent spot.</p>}
         <p className="muted">{meta.tents === 'individual' ? 'This trip is set up for individual tents: everyone brings their own. You can still share below.' : 'Add your tent and how many it sleeps, then fill the spots. Anyone who needs their own tent (from their profile) gets one automatically.'}</p>
+        {unplaced.length > 0 && (
+          <div className="needspot">
+            <h3>Still need a spot</h3>
+            <ul>{unplaced.map((p) => <li key={p.id}><Avatar name={p.name} photo={(p as { photo?: string }).photo} size={28} /> {p.name}</li>)}</ul>
+          </div>
+        )}
+        {tents.length > 0 && !unplaced.length && <p className="ok">Everyone has a spot.</p>}
         <div className="row"><button className="filled" onClick={() => { setOwner(me || ''); setTname(''); setCap(2); setAdding(true); }}>Add a tent</button></div>
         <Dialog open={adding} onClose={() => setAdding(false)} title="Add a tent" actionLabel="Add tent" action={addTent}>
           <div className="boatform">
@@ -149,8 +156,6 @@ export default function Tents() {
             {!owner && <p className="muted small">Choose whose tent it is to add it.</p>}
           </div>
         </Dialog>
-        {unplaced.length > 0 && <p className="small">Still need a spot: {unplaced.map((p) => p.name).join(', ')}</p>}
-        {tents.length > 0 && !unplaced.length && <p className="small ok">Everyone has a spot. 🎉</p>}
         <Comments thread="tents" label="Tent arrangements" />
       </section>
       <div className="tentgrid">

@@ -1,7 +1,7 @@
 import { LeaderTools } from '../components/LeaderTools';
 import { PersonButton } from '../components/PersonCard';
 import { Avatar } from '../components/Avatar';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { ROLES } from '../data/profile';
 import { Editable } from '../components/ui';
 import { useTrip } from '../lib/store';
@@ -12,7 +12,6 @@ import { go } from '../lib/useHash';
 import { addPaddler, removePaddler, startProfileFor, syncHeadcount } from '../lib/crew';
 import { inviteMailto, type Invite } from '../lib/newTrip';
 import { calendarRange, tripCalendar } from '../lib/calendar';
-import { StageChecklist } from '../components/Tasks';
 import { Comments } from '../components/Comments';
 
 /**
@@ -22,7 +21,7 @@ import { Comments } from '../components/Comments';
 function GroupDetails({ list, profOf }: { list: P[]; profOf: (p: P) => Profile | undefined }) {
   return (
     <details className="card groupdetails">
-      <summary><strong>Group Details</strong> <span className="muted small">emergency contacts and shared medical information</span></summary>
+      <summary><strong>Emergency details</strong> <span className="muted small">emergency contacts and shared medical information</span></summary>
       <div className="tblwrap">
         <table className="tbl">
           <thead><tr><th>Paddler</th><th>Emergency contact</th><th>Phone</th><th>Email</th><th>Medical</th><th>Epi-pen</th><th>Diet</th></tr></thead>
@@ -50,7 +49,6 @@ function GroupDetails({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
         </table>
       </div>
       <p className="muted small">Shared only with this trip's crew. Paddlers update their own details on their profile.</p>
-      <StageChecklist stage="pre" compact />
     </details>
   );
 }
@@ -96,8 +94,8 @@ export default function Roster() {
 
   return (
     <div className="stack">
-      <LeaderTools />
       <PaddlerTable list={list} profOf={profOf} />
+      <LeaderTools />
       <InvitesCard />
       <GroupDetails list={list} profOf={profOf} />
       <details className="card addpaddlers">
@@ -137,9 +135,6 @@ export default function Roster() {
             <dt>Can't swim</dt><dd>{names(list.filter((p) => profOf(p)?.swim === 'no')) || '\u2014'}</dd>
             <dt>Stern experience</dt><dd>{list.filter((p) => { const x = profOf(p); return x && (x.tandemExp?.some((t) => /Stern|stern/.test(t)) || positionPrefs(x).stern === 'Prefer'); }).map(withCerts).join(', ') || '\u2014'}</dd>
             <dt>Bow experience</dt><dd>{list.filter((p) => { const x = profOf(p); return x && (x.tandemExp?.some((t) => /Bow/.test(t)) || positionPrefs(x).bow === 'Prefer'); }).map(withCerts).join(', ') || '\u2014'}</dd>
-            {ROLES.map((r) => (
-              <Fragment key={r.id}><dt>{r.icon} {r.label}</dt><dd>{list.filter((p) => profOf(p)?.roles?.includes(r.id)).map(withCerts).join(', ') || '\u2014'}</dd></Fragment>
-            ))}
           </dl>
           <p className="muted small">From the profiles of {profiles.length} of {list.length} people. People added by name only don't show here.</p>
         </section>

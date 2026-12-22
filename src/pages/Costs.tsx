@@ -101,7 +101,8 @@ export default function Costs() {
   return (
     <div className="stack">
       <section className="card">
-        <h2>Trip costs: {money(total)}</h2>
+        <h2>Trip costs</h2>
+        <div className="costtotal"><span className="muted small">Current total</span><strong>{money(total)}</strong></div>
         <p className="muted">{people.length ? `${money(total / people.length)} per person if split evenly.` : 'Add people on the Crew tab.'} {byCat.map(([c, v]) => `${c} ${money(v)}`).join(' · ')}</p>
         <table className="tbl">
           <thead><tr><th>Person</th><th>Paid</th><th>Share</th><th>Balance</th></tr></thead>

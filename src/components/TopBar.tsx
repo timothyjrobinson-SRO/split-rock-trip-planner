@@ -19,7 +19,7 @@ export function TopBar() {
   const { meta, store, tripId, people, me, setMe } = useTripCtx();
   const online = useOnline();
   const [toast, setToast] = useState('');
-  const status = store.status === 'local' ? 'This device' : !online ? 'Offline: changes saved, will sync' : store.status === 'online' ? 'Live' : store.status === 'syncing' ? 'Syncing…' : 'Offline';
+  const status = store.status === 'local' ? 'Saved on this device' : !online ? 'Offline: will sync' : store.status === 'online' ? 'Data synced' : store.status === 'syncing' ? 'Data syncing…' : 'Offline: will sync';
   const mine = people.find((p) => p.id === me) as { id: string; name: string; photo?: string } | undefined;
   const flash = (t: string) => { setToast(t); setTimeout(() => setToast(''), 2400); };
   const share = async () => {
@@ -42,8 +42,8 @@ export function TopBar() {
       </button>
       <div className="title">
         <strong>{meta.name}</strong>
-        <small className={'sync ' + (online ? store.status : 'offline')}>{status}</small>
       </div>
+      <span className={'syncstate ' + (online ? store.status : 'offline')} role="status" aria-live="polite"><span className="syncdot" aria-hidden="true" />{status}</span>
       <NotificationBell />
       <Menu
         label={mine ? `You are ${mine.name}. Change who you are` : 'Who are you on this trip?'}

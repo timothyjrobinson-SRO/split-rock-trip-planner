@@ -123,17 +123,6 @@ export default function TripInfoPage() {
   const editing = INFO_SECTIONS.find((s) => s.id === open);
   return (
     <div className="stack infopage">
-      <header className="info-hero card">
-        <div>
-          <p className="overline">Trip info</p>
-          <h2>{info.river || meta.name}</h2>
-          <p className="info-sub">
-            {[info.region, dates, riverDays ? `${riverDays} day${riverDays === 1 ? '' : 's'} on the water` : '', info.distance ? `${info.distance.replace(/\s*km$/i, '')} km` : '', info.difficulty].filter(Boolean).join(' · ') || 'Add the river, the route and the details the crew needs.'}
-          </p>
-        </div>
-        <span className="info-count" title="Sections filled in">{filled}/{INFO_SECTIONS.length}</span>
-      </header>
-
       <TripDatesCard />
 
       <div className="info-grid">
@@ -232,6 +221,16 @@ function TripDatesCard() {
         <h3><span className="info-ic" aria-hidden="true">📅</span>Trip dates</h3>
         <button className="icon-btn edit-ic" aria-label="Edit the trip dates" title="Edit" onClick={() => setOpen(true)}><EditIcon /></button>
       </div>
+      {start && (() => {
+        const water = meta.days || 1, travel = (meta.travelBefore || 0) + (meta.travelAfter || 0);
+        return (
+          <ul className="daytotals" aria-label="Trip length">
+            <li><strong>{water + travel}</strong><span>days in all</span></li>
+            <li><strong>{water}</strong><span>on the water</span></li>
+            <li><strong>{travel}</strong><span>travelling</span></li>
+          </ul>
+        );
+      })()}
       {start ? (
         <dl className="info-dl">
           <dt>On the water</dt><dd>{longDate(start)}{(meta.days || 1) > 1 ? ` to ${longDate(end)}` : ''} ({meta.days || 1} day{(meta.days || 1) === 1 ? '' : 's'})</dd>

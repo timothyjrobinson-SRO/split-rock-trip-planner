@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.36.0',
+    date: '2026-12-22',
+    notes: [
+      '"Data syncing…" and "Data synced" now show beside the bell instead of "Live" under the trip name. Pages no longer shift sideways when switching tabs.',
+      'Trip Info: the first summary card is gone, and Trip dates shows the total days, days on the water and days travelling.',
+      'Crew and Skills: Leaders and access sits under the roster, Group Details is now Emergency details (without the to-do list), and the role rows are gone from Crew safety and skills.',
+      'Boats and seats: an intro card, then each boat in its own grey card, a Needs a ride card, the boat list, then repairs. Boat bags are now 20–30 L.',
+      'Tents: the list of who still needs a spot sits above Add a tent. Costs: "Trip costs" title with the current total above the per-person split.',
+    ],
+  },
+  {
     version: '0.35.0',
     date: '2026-12-22',
     notes: [

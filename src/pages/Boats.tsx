@@ -134,38 +134,34 @@ export default function Boats() {
   return (
     <div className="stack">
       <section className="card">
-        <div className="row spread wrap">
-          <h2>🛶 Boat plan</h2>
-          <span className="muted small">{plan.boats.length} boat{plan.boats.length === 1 ? '' : 's'} · {seated} of {seatsTotal} seats filled · {people.length} paddlers</span>
-        </div>
-        <More label="How seating works"><p className="muted small">Each paddler's seat comes from their answers below and the bow/stern preference in their profile. Every boat is drawn to the same scale from its real length and width. Each paddler sits in their seat with the paddle on the side they like. Change a seat with the pickers under the boat, and plan where the barrels, packs and dog go with "Plan the packing".</p></More>
-        <div className="boats scaled">
-          {plan.boats.map((b) => <BoatDiagram key={b.ownerId} boat={b} />)}
-          {!plan.boats.length && <p className="muted">No boats yet. Use "Add a boat" below.</p>}
-        </div>
-        {plan.needsRide.length > 0 && (
-          <div className="needsride">
-            <strong>Needs a ride</strong>
-            <div className="chips">{plan.needsRide.map((n) => <span key={n.id} className="chip nr">{nameOf(n.id)}{n.why ? ` (${n.why})` : ''}</span>)}</div>
-            {seatsTotal - seated > 0 && <p className="muted small">There {seatsTotal - seated === 1 ? 'is 1 open seat' : `are ${seatsTotal - seated} open seats`}. Pick a name in an open seat to place someone.</p>}
-            {seatsTotal - seated < plan.needsRide.length && <p className="warn small">Not enough seats: {plan.needsRide.length - Math.max(0, seatsTotal - seated)} more paddler(s) need a boat. Consider renting (see the River tab for outfitters).</p>}
-          </div>
-        )}
+        <h2>Boats and seats</h2>
+        <p className="muted small">{plan.boats.length} boat{plan.boats.length === 1 ? '' : 's'} · {seated} of {seatsTotal} seats filled · {people.length} paddlers</p>
+        <More label="How seating works"><p className="muted small">Each paddler's seat comes from the boat owners and the bow/stern preference in each profile. Change a seat with the pencil beside Stern or Bow under a boat, and tap the numbered spaces in a canoe to say what's packed where.</p></More>
         {plan.elsewhere.length > 0 && <p className="small">Paddling with someone not listed: {plan.elsewhere.map((e) => `${nameOf(e.id)} (${e.text})`).join(', ')}</p>}
         <Lendable />
-        {plan.unanswered.length > 0 && <p className="muted small">Haven't answered the boat questions yet: {plan.unanswered.map((id) => nameOf(id)).join(', ')}</p>}
         <Comments thread="boats" label="Boat plan" />
       </section>
 
-      {repairs.length > 0 && (
-        <section className="card">
-          <h2>🔧 Repairs before the trip</h2>
-          {repairs.map((r) => <RepairRow key={r.id} who={r.who} repair={r} />)}
-          <p className="muted small">Each repair is on the to-do list of whoever is doing it, and shows as a reminder at the top of the app for them as the finish-by date gets close.</p>
+      {plan.boats.map((b) => <BoatDiagram key={b.ownerId} boat={b} />)}
+
+      {plan.needsRide.length > 0 && (
+        <section className="card needsride-card">
+          <h2>Needs a ride</h2>
+          <ul className="nobot">{plan.needsRide.map((n) => <li key={n.id}><span>{nameOf(n.id)}</span>{n.why && <span className="muted small">{n.why}</span>}</li>)}</ul>
+          {seatsTotal - seated > 0 && <p className="muted small">There {seatsTotal - seated === 1 ? 'is 1 open seat' : `are ${seatsTotal - seated} open seats`}. Use the pencil beside an open seat to place someone.</p>}
+          {seatsTotal - seated < plan.needsRide.length && <p className="warn small">Not enough seats: {plan.needsRide.length - Math.max(0, seatsTotal - seated)} more paddler(s) need a boat. Consider renting or borrowing one.</p>}
         </section>
       )}
 
       <BoatsList />
+
+      {repairs.length > 0 && (
+        <section className="card">
+          <h2>Repairs before the trip</h2>
+          {repairs.map((r) => <RepairRow key={r.id} who={r.who} repair={r} />)}
+          <p className="muted small">Each repair is on the to-do list of whoever is doing it, and shows as a reminder at the top of the app for them as the finish-by date gets close.</p>
+        </section>
+      )}
     </div>
   );
 }
@@ -213,7 +209,7 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
   const title = boatName(nameOf, boat);
   const photoOf = (id?: string) => (people.find((x) => x.id === id) as { photo?: string } | undefined)?.photo;
   return (
-    <div className="boatcard">
+    <section className="card boatcard">
       <div className="boatcard-head">
         <h3 className="boatcard-title">{title}</h3>
         <span className="muted small">{shape.measured ? `${Math.round(shape.L)} × ${Math.round(shape.W)} cm` : 'Typical size (no specs for this model yet)'} · {LAYOUTS[shape.layout].label}</span>
@@ -250,7 +246,7 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
       {boat.full.length > 0 && <div className="warn small">Also asked to paddle here (boat full): {boat.full.map((id) => nameOf(id)).join(', ')}</div>}
       {!canoe && editLoad && <LoadEditor L={shape.L} W={shape.W} layout={shape.layout} load={loadNow} dogNames={dogNames} onChange={(l) => store.put('boatLoad', boat.ownerId, { ...l, by: me })} />}
       <Comments thread={'boat:' + boat.ownerId} label={title} />
-    </div>
+    </section>
   );
 }
 
@@ -529,7 +525,7 @@ function PackSpaces({ ownerId, solo }: { ownerId: string; solo: boolean }) {
     store.put('packZones', ownerId, { labels: next, merged: m });
     setOpen(null);
   };
-  const kindName = (k: 'bag' | 'large') => (k === 'bag' ? 'Boat bag (20 L)' : 'Large pack');
+  const kindName = (k: 'bag' | 'large') => (k === 'bag' ? 'Boat bag (20–30 L)' : 'Large pack');
   return (
     <div className="packspaces" ref={box}>
       <CanyonTop solo={solo} labels={labels} merged={merged} onZone={pick} callouts={wide} pxWidth={pxWidth} />
@@ -543,7 +539,7 @@ function PackSpaces({ ownerId, solo }: { ownerId: string; solo: boolean }) {
           </li>
         ))}
       </ol>}
-      <p className="muted small pz-keyline"><span className="pz-key bag" /> 20 L boat bags &nbsp; <span className="pz-key large" /> 60 L barrels or 70–115 L dry bags. Tap a space to say what goes there.</p>
+      <p className="muted small pz-keyline"><span className="pz-key bag" /> 20–30 L boat bags &nbsp; <span className="pz-key large" /> 60 L barrels or 70–115 L dry bags. Tap a space to say what goes there.</p>
       <Dialog open={open != null} onClose={() => setOpen(null)} title={zone?.merged && merge ? `Spaces ${zone.name}` : `Space ${open}`} supporting={zone ? ZONE_KIND_LABEL[zone.kind] : ''} actionLabel="Save" action={() => save(text)}>
         {zone && (
           <div className="mealform">
