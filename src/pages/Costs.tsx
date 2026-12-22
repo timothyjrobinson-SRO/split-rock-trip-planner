@@ -23,6 +23,10 @@ export function bookedCosts(store: { list: <T>(k: string) => (T & { id: string }
     out.push({ id: 'resv-' + r.id, auto: true, desc: `Reservation: ${r.what || r.kind || r.number || 'booking'}`, amount: Number(r.cost), paidBy: r.paidBy || plannerId || ids[0] || '', enteredBy: '', date: r.start || '', category: cat(r.kind), split: ids });
   }
   const rental = store.get<{ need?: string; booked?: string; cost?: number; company?: string; paidBy?: string }>('itin', 'rental');
+  // The shuttle's cost from the Pre-Trip shuttle card (v0.43).
+  const sh = store.get<{ shuttle?: string; shuttleCost?: string; shuttlePaidBy?: string; outfitter?: { name?: string } }>('itin', 'setup');
+  const shCost = Number(String(sh?.shuttleCost || '').replace(/[$,]/g, ''));
+  if (sh?.shuttle === 'yes' && shCost > 0) out.push({ id: 'shuttle', auto: true, desc: `Shuttle${sh.outfitter?.name ? `: ${sh.outfitter.name}` : ''}`, amount: shCost, paidBy: sh.shuttlePaidBy || plannerId || ids[0] || '', enteredBy: '', date: '', category: 'Shuttle', split: ids });
   if (rental?.need === 'yes' && rental.booked === 'yes' && Number(rental.cost) > 0) out.push({ id: 'rental', auto: true, desc: `Canoe rental${rental.company ? `: ${rental.company}` : ''}`, amount: Number(rental.cost), paidBy: rental.paidBy || plannerId || ids[0] || '', enteredBy: '', date: '', category: 'Rentals', split: ids });
   return out;
 }

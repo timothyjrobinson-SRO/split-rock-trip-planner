@@ -1475,3 +1475,42 @@ dl.setup-list { margin: var(--sp-2) 0 0; display: grid; }
 /* The drag grip sits in the margin to the left of each item's icon. */
 .timeline .tl-day > ol { padding-left: 26px; }
 .tl-item > .tl-grip { position: absolute; left: -28px; top: 4px; }
+
+/* ---------- v0.43 ---------- */
+/* No coloured stripes down the left of cards. */
+.card.here, .card.sheet, .progress.todo, .progress.done, .card.medical, .nextstep, .plancta, .prompts, .card.pantry, .card.pantry.libations, .card.decision, .day.travelday, .card.stilltodo, .card.mine, .travel.mine { border-left: 0; border-left-width: 0; }
+/* Start page trip cards (v0.43): the photo fills the top, then a big title. */
+.home .tripcard { display: flex; flex-direction: column; }
+.home .tc-open { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; flex: 1; height: 100%; }
+.home .tc-cover { width: 100%; flex: none; margin: 0; }
+.home .tc-cover img { width: 100%; height: 100%; object-fit: cover; }
+.home .tc-text { padding: var(--sp-4) var(--sp-12) var(--sp-5) var(--sp-5); gap: var(--sp-1); }
+.home .tc-text strong { font: 700 clamp(26px, 2.4vw, 34px)/1.15 var(--font-head); }
+.home .mytrips .dc-head { margin-bottom: var(--sp-5); }
+/* Top bar in brand blue (v0.43): white text and icons, the logo in a white circle. */
+.topbar, .topbar.app-bar { background: #0F1253 !important; color: #fff; border-bottom: 0; box-shadow: 0 1px 0 rgba(255, 255, 255, .06), 0 2px 10px rgba(8, 10, 40, .25); }
+.topbar .title strong, .topbar .title-link, .topbar .title-link strong { color: #fff; }
+.topbar button.home, .topbar .icon-btn, .topbar .text-btn, .topbar > button { color: #fff; }
+.topbar button.home:hover:not(:disabled), .topbar .icon-btn:hover:not(:disabled), .topbar .text-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
+.topbar .icon-btn:focus-visible, .topbar button:focus-visible { outline: 2px solid #ff8ac6; outline-offset: 2px; }
+.topbar .brandlogo { width: 34px; height: 34px; padding: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .5); object-fit: contain; }
+.topbar .syncstate { color: rgba(255, 255, 255, .8); }
+.topbar .syncstate.local .syncdot { background: #c5c9d8; }
+.topbar .syncstate.online .syncdot { background: #5fd38d; }
+.topbar .bell-badge { box-shadow: 0 0 0 2px #0F1253; }
+.topbar .me-btn .avatar { box-shadow: 0 0 0 2px #fff; }
+.topbar .me-btn.unknown { background: #fff; color: #0F1253; }
+.topbar .muted, .topbar small { color: rgba(255, 255, 255, .75); }
+/* Live conditions on Trip Info. */
+.cond-grid { display: grid; gap: var(--sp-4); align-items: start; }
+@media (min-width: 900px) { .cond-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cond-grid .dash-card { margin: 0; }
+.shuttle-extra { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); } .shuttle-extra .field { display: grid; gap: 4px; } .shuttle-card h2 { margin-top: 0; }
+/* Shopping list: meal count and a ? with the meals. */
+.shop-count { margin-left: var(--sp-2); font-size: 13px; color: var(--on-surface-variant, #5d6275); white-space: nowrap; }
+.infotip { position: relative; display: inline-flex; margin-left: 6px; vertical-align: middle; }
+.infotip-btn { display: inline-grid; place-items: center; width: 20px; height: 20px; min-height: 20px; padding: 0; border-radius: 50%; border: 1.5px solid #c91a73; background: #fff; color: #c91a73; font: 700 12px/1 var(--font-head); cursor: pointer; }
+.infotip-pop { display: none; position: absolute; z-index: 30; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); min-width: 200px; max-width: 280px; padding: var(--sp-3); border-radius: 10px; background: #1d1f2b; color: #fff; font-size: 13px; line-height: 1.4; box-shadow: 0 8px 22px rgba(0, 0, 0, .2); text-align: left; white-space: normal; }
+.infotip-pop ul { margin: 4px 0 0; padding-left: 18px; }
+.infotip:hover .infotip-pop, .infotip:focus-within .infotip-pop, .infotip.open .infotip-pop { display: block; }
+.info-grid { grid-auto-flow: row dense; }

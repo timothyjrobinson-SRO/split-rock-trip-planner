@@ -1,3 +1,4 @@
+import { FireCard, WaterCard, WeatherCard } from './Dashboard';
 import { Fragment, useState } from 'react';
 import { useItin } from '../lib/useItin';
 import { Field } from '../components/itin';
@@ -125,11 +126,18 @@ export default function TripInfoPage() {
     <div className="stack infopage">
       <TripDatesCard />
 
+      {/* Live conditions (v0.43, moved from Trip Home). */}
+      <div className="cond-grid">
+        <WeatherCard />
+        <WaterCard />
+        <FireCard />
+      </div>
+
       <div className="info-grid">
-        {INFO_SECTIONS.filter((s) => s.id !== 'access').map((s) => {
+        {INFO_SECTIONS.filter((s) => s.id !== 'access' && s.id !== 'services').map((s) => {
           const has = sectionFilled(info, s);
           return (
-            <section key={s.id} className={'card info-card' + (s.wide ? ' wide' : '') + (has ? '' : ' empty')} id={'info-' + s.id}>
+            <section key={s.id} className={'card info-card' + (s.wide || s.id === 'maps' ? ' wide' : '') + (has ? '' : ' empty')} id={'info-' + s.id}>
               <div className="info-head">
                 <h3><span className="info-ic" aria-hidden="true">{s.icon}</span>{s.title}</h3>
                 {has && <button className="icon-btn edit-ic" aria-label={`Edit ${s.title}`} title="Edit" onClick={() => setOpen(s.id)}><EditIcon /></button>}

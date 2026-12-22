@@ -48,9 +48,6 @@ const WIDGETS: { id: WId; title: string; col: 'main' | 'side'; El: () => ReactNo
   { id: 'todo', title: 'Group to do list', col: 'main', El: TodoCard },
   { id: 'recent', title: 'Recent updates', col: 'main', El: RecentUpdates },
   { id: 'crew', title: 'Crew', col: 'side', El: CrewWidget },
-  { id: 'weather', title: 'Weather', col: 'side', El: WeatherCard },
-  { id: 'fire', title: 'Fire danger', col: 'side', El: FireCard },
-  { id: 'water', title: 'Water level', col: 'side', El: WaterCard },
   { id: 'glance', title: 'At a glance', col: 'side', El: AtAGlance },
 ];
 type Layout = { order: WId[]; hidden: WId[]; min: WId[] };
@@ -646,7 +643,7 @@ function SideCard({ title, to, children, className = '' }: { title: string; to?:
  * reaches the trip it says when it will; then it shows each trip day as the forecast covers it,
  * refreshing every few hours, through the trip itself.
  */
-function WeatherCard() {
+export function WeatherCard() {
   const { tripId, meta } = useTripCtx();
   const pt = usePoint();
   const wx = useLive<Day[]>(`wx:${pt[0].toFixed(2)},${pt[1].toFixed(2)}`, () => fetchWeather(pt), [pt[0], pt[1]]);
@@ -692,7 +689,7 @@ function WeatherCard() {
   );
 }
 
-function FireCard() {
+export function FireCard() {
   const { store, tripId } = useTripCtx();
   const pt = usePoint();
   const fire = useLive<Fire>(`fire:${pt[0].toFixed(2)},${pt[1].toFixed(2)}`, () => fetchFire(pt), [pt[0], pt[1]]);
@@ -717,7 +714,7 @@ function FireCard() {
   );
 }
 
-function WaterCard() {
+export function WaterCard() {
   const { river, tripId } = useTripCtx();
   const { info } = useTripInfo();
   const st = (info.gaugeId || river.gauge.stationId || '').trim();

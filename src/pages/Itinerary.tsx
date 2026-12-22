@@ -21,7 +21,7 @@ import { Comments } from '../components/Comments';
 import { Timeline } from '../components/Timeline';
 import { PlanNotes, SkillsReview, WhoComing } from './Plan';
 import { DebriefPage, SafetyPage, TripDebrief } from './Logistics';
-import { SetupCard } from './TripSetup';
+import { SetupCard, ShuttleCard } from './TripSetup';
 import { StageChecklist } from '../components/Tasks';
 import { useIsLeader } from './Dashboard';
 
@@ -58,6 +58,7 @@ export function PreTripPage() {
     <div className="stack">
       <WelcomePrompt />
       <SetupCard />
+      <ShuttleCard />
       <Timeline phases={['pre']} title="Pre-trip timeline" addPhase="pre" intro="Built from the trip set-up, everyone's travel answers, reservations and rides. Add anything else that applies." />
       <StillToDo match={/dates|crew|Pre-Trip|getting there|boats/i} />
       <PreTrip />
@@ -250,9 +251,6 @@ function PlanSummary({ plan }: { plan: Plan }) {
       ) : (
         setup.shuttleKind === 'relocate' ? <p className="small">Vehicle shuttle{o.name ? ` by ${o.name}` : ''}: they move the vehicles to the take-out{setup.takeOut?.text ? ` (${setup.takeOut.text})` : ''} while the group paddles.</p> : <p className="small">Paid shuttle{o.name ? ` with ${o.name}` : ''}{o.meet?.text ? ` at ${o.meet.text}` : ''}{o.dateTime ? `, ${fmtTime(new Date(o.dateTime))}` : ''}.{setup.shuttleOwnVehicle === 'yes' && setup.shuttleOwnDriver ? ` Using ${nameOf(setup.shuttleOwnDriver)}'s vehicle.` : ''}</p>
       )}
-      <label className="field shuttle-notes"><span className="field-label">Shuttle name and details</span>
-        <Field value={setup.shuttleNotes} placeholder="e.g. Valley Ventures, call the day before; keys left with the driver" onSave={(shuttleNotes) => setSetup({ shuttleNotes })} />
-      </label>
       <Comments thread="pretrip-plan" label="Pre-trip plan" />
     </section>
   );

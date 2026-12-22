@@ -133,6 +133,17 @@ export function buildShopping(meals: Meal[], recipes: Recipe[], servings: number
   return { items: [...map.values()].sort((a, b) => a.name.localeCompare(b.name)), gear };
 }
 
+/** A small ? that shows details on hover, focus or tap (v0.43). */
+function InfoTip({ label, children }: { label: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className={'infotip' + (open ? ' open' : '')} onMouseLeave={() => setOpen(false)}>
+      <button type="button" className="infotip-btn" aria-label={label} aria-expanded={open} onClick={() => setOpen(!open)} onBlur={() => setOpen(false)}>?</button>
+      <span className="infotip-pop" role="tooltip">{children}</span>
+    </span>
+  );
+}
+
 export default function Menu() {
   const { store, meta, people, nameOf } = useTripCtx();
   const recipes = useRecipes();
@@ -318,8 +329,7 @@ function Shopping({ shop, servings, dayName }: { shop: ReturnType<typeof buildSh
                     return (
                       <tr key={g.title + r.key} className={state.packed ? 'done' : ''}>
                         <td>
-                          <span className="shop-name">{r.name}{r.staple && sort !== 'az' && <span className="tag">staple</span>}{e && <button className="ghost small" aria-label={`Remove ${r.name}`} onClick={() => store.remove('shopExtra', e.id)}>{'✕'}</button>}</span>
-                          {forMeals && <div className="muted small shop-for">{sort === 'meal' ? 'Also for' : 'For'}: {forMeals}</div>}
+                          <span className="shop-name">{r.name}{r.meals.length > 0 && <span className="shop-count">{r.meals.length} meal{r.meals.length === 1 ? '' : 's'}</span>}{r.meals.length > 0 && <InfoTip label={`Meals for ${r.name}`}><strong>{sort === 'meal' && forMeals !== r.meals.map((m) => m.label).join('; ') ? 'Also for' : 'For'}</strong><ul>{(forMeals || r.meals.map((m) => m.label).join('; ')).split('; ').map((m) => <li key={m}>{m}</li>)}</ul></InfoTip>}{r.staple && sort !== 'az' && <span className="tag">staple</span>}{e && <button className="ghost small" aria-label={`Remove ${r.name}`} onClick={() => store.remove('shopExtra', e.id)}>{'✕'}</button>}</span>
                           {e && <div className="muted small">Added by hand</div>}
                           {r.note && <div className="muted small">{r.note}</div>}
                         </td>

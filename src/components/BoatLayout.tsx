@@ -321,7 +321,7 @@ export function CanyonTop({ solo, label, labels, merged, onZone, callouts, pxWid
         const by = c.top ? topRow : botRow;
         return (
           <g key={'c' + c.z.n} className={'pz-call pz-' + c.z.kind} onClick={() => onZone?.(c.z.n)}>
-            <path className="pz-lead" d={`M${px(c.ax)},${py(c.ay)} L${bx},${c.top ? by + r + 2 : by - r - 2}`} style={{ strokeWidth: 1.1 / scale }} />
+            <path className="pz-lead" d={`M${px(c.ax)},${py(c.ay)} L${c.left + c.w / 2},${c.top ? by + r + 2 : by - r - 2}`} style={{ strokeWidth: 1.1 / scale }} />
             <circle className="pz-dot" cx={px(c.ax)} cy={py(c.ay)} r={2.6} />
             <g className={'pz-num pz-' + c.z.kind}>
               <rect x={bx - bw / 2} y={by - r} width={bw} height={r * 2} rx={r} style={{ strokeWidth: 1.2 / scale }} />

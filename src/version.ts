@@ -5,6 +5,19 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.43.0',
+    date: '2026-12-22',
+    notes: [
+      'The top bar is now brand blue, with the logo in a white circle.',
+      'Start page trip cards: the photo fills the top and the trip name is twice as big.',
+      'New trips start with an empty menu.',
+      'Shopping list: each item says how many meals it is for, with a ? that shows which meals.',
+      'Trip Info: the weather, water level and fire danger cards moved here from Trip Home; Outfitters and services removed; cards pair up with no gaps.',
+      'Pre-Trip: a Shuttle card where leaders set the shuttle, its notes and its cost (the cost goes into Costs).',
+      'Canoe label lines run to the middle of each label. No more coloured stripes on the left of cards.',
+    ],
+  },
+  {
     version: '0.42.0',
     date: '2026-12-22',
     notes: [

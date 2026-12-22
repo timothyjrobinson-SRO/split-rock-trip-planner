@@ -244,7 +244,10 @@ export function starterRecords(opts: { days: number; dayTrip: boolean; shuttle: 
   const B = ['bacon-eggs-hash', 'pancakes-sausage'];
   const S = ['birria-tacos', 'pasta', 'indian-curry', 'chili'];
   const D = ['smores-bannock', 'cheesecake'];
-  const meal = (day: number, slot: string, recipeId: string, title = '') => recs.push({ kind: 'meal', id: `${day}-${slot}`, data: { day, slot, recipeId, title, cooks: [] } });
+  // A new trip's menu starts empty (v0.43): the crew plans its own meals. Only the meals that fall
+  // on the road (breakfast before the put-in, supper after the take-out) are marked as such.
+  const meal = (_day: number, _slot: string, _recipeId: string, _title = '') => undefined;
+  void B; void S; void D;
   if (opts.dayTrip) meal(0, 'Lunch', 'wraps-lunch', 'DIY');
   else {
     const last = opts.days - 1;

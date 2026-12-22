@@ -226,3 +226,60 @@ export function SetupCard() {
     </section>
   );
 }
+
+/**
+ * Pre-Trip › Shuttle (v0.43): the shuttle at a glance. Trip leaders change the kind of shuttle and
+ * its details (the same answers as the set-up form), and add notes and the cost, which goes into
+ * Costs and is split with everyone.
+ */
+export function ShuttleCard() {
+  const { setup, setSetup, plannerId, people, nameOf } = useItin();
+  const leader = useIsLeader();
+  const canEdit = leader || !plannerId;
+  const [one, setOne] = useState<StepId | null>(null);
+  const sv = shuttleValue(setup);
+  const o = setup.outfitter || {};
+  const detail = sv.startsWith('Paid') ? [o.name, o.meet?.text && `Meet at ${o.meet.text}`, when(o.dateTime), o.contact].filter(Boolean).join(' · ')
+    : sv.startsWith('Vehicle') ? [o.name, setup.takeOut?.text && `Vehicles moved to ${setup.takeOut.text}`, o.contact].filter(Boolean).join(' · ')
+    : sv === 'Self shuttle' ? [setup.takeOut?.text && `Take-out: ${setup.takeOut.text}`, setup.shuttleDriverIds?.length ? `Left at the take-out: ${setup.shuttleDriverIds.map((x) => nameOf(x).split(' ')[0]).join(', ')}` : '', setup.dropOffDriver ? `${nameOf(setup.dropOffDriver).split(' ')[0]} drives the drivers back` : '', setup.shuttleLength].filter(Boolean).join(' · ')
+    : '';
+  return (
+    <section className="card shuttle-card">
+      <h2>Shuttle</h2>
+      <dl className="setup-list">
+        <div className={'setup-row' + (canEdit ? '' : ' ro')}>
+          <dt>Kind</dt><dd className={sv ? '' : 'muted'}>{sv || 'Not decided yet'}</dd>
+          {canEdit && <button type="button" className="icon-btn sm" aria-label="Change the shuttle" title="Change" onClick={() => setOne('shuttle')}><EditIcon /></button>}
+        </div>
+        {sv && sv !== 'No shuttle' && (
+          <div className={'setup-row' + (canEdit ? '' : ' ro')}>
+            <dt>Details</dt><dd className={detail ? '' : 'muted'}>{detail || 'Not filled in yet'}</dd>
+            {canEdit && <button type="button" className="icon-btn sm" aria-label="Change the shuttle details" title="Change" onClick={() => setOne(sv.startsWith('Paid') ? 'paid' : sv.startsWith('Vehicle') ? 'relocate' : 'self')}><EditIcon /></button>}
+          </div>
+        )}
+      </dl>
+      {sv && sv !== 'No shuttle' && (
+        <div className="shuttle-extra">
+          <label className="field"><span className="field-label">Notes</span>
+            {canEdit ? <Field value={setup.shuttleNotes} placeholder="e.g. keys in the lockbox, call the day before" onSave={(shuttleNotes) => setSetup({ shuttleNotes })} /> : <span className={setup.shuttleNotes ? '' : 'muted'}>{setup.shuttleNotes || 'None'}</span>}
+          </label>
+          <div className="grid2">
+            <label className="field"><span className="field-label">Cost</span>
+              {canEdit ? <Field value={setup.shuttleCost} placeholder="e.g. 450" onSave={(v) => setSetup({ shuttleCost: v.replace(/[^0-9.]/g, '') })} /> : <span>{setup.shuttleCost ? `$${setup.shuttleCost}` : 'Not set'}</span>}
+            </label>
+            <label className="field"><span className="field-label">Paid by</span>
+              {canEdit ? (
+                <select value={setup.shuttlePaidBy || plannerId || ''} onChange={(e) => setSetup({ shuttlePaidBy: e.target.value })}>
+                  <option value="">Choose…</option>
+                  {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              ) : <span>{nameOf(setup.shuttlePaidBy || plannerId) || 'Not set'}</span>}
+            </label>
+          </div>
+          {Number(setup.shuttleCost) > 0 && <p className="muted small">The cost is in Trip Details › Costs, split with everyone.</p>}
+        </div>
+      )}
+      {one && <EditOne step={one} onClose={() => setOne(null)} />}
+    </section>
+  );
+}

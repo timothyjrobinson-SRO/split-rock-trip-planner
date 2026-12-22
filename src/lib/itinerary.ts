@@ -61,6 +61,9 @@ export type Setup = {
   setupDone?: boolean;
   /** Free text about the shuttle: its name, contact and other details (v0.41). */
   shuttleNotes?: string;
+  /** Shuttle cost and who paid it (v0.43); it goes into Costs. */
+  shuttleCost?: string;
+  shuttlePaidBy?: string;
 };
 
 /** A borrowed trailer (v0.16): whose, and whether it's picked up in advance or on the way. */
