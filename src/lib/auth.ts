@@ -11,6 +11,7 @@
  * config.js. Demo mode (no Sheet) works without accounts.
  */
 import { useSyncExternalStore } from 'react';
+import { registerPhoto } from '../components/Avatar';
 import { GOOGLE_CLIENT_ID, authOn, callSheet, rememberTrip, knownTrips, sessionCode } from './store';
 import { myProfileId, newProfileId, profileKey, profileStore, setMyProfileId, type Profile } from './profile';
 
@@ -27,6 +28,7 @@ let cached: Account | null | undefined;
 export function account(): Account | null {
   if (cached === undefined) {
     try { cached = sessionCode() ? JSON.parse(localStorage.getItem(ACCOUNT_KEY) || 'null') : null; } catch { cached = null; }
+    if (cached) registerPhoto(cached.name, cached.picture);
   }
   return cached ?? null;
 }
@@ -35,6 +37,7 @@ function setAccount(a: Account | null, session?: string) {
   if (a) localStorage.setItem(ACCOUNT_KEY, JSON.stringify(a));
   else { localStorage.removeItem(ACCOUNT_KEY); localStorage.removeItem('srtp:session'); }
   cached = a;
+  if (a) registerPhoto(a.name, a.picture);
   emit();
 }
 export function useAccount(): Account | null {

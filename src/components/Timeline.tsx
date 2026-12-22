@@ -38,6 +38,8 @@ export type TEvent = {
 };
 type Custom = { phase: Phase; date?: string; time?: string; title: string; text?: string };
 
+const TAB_NAMES: Record<string, string> = { travel: 'Travel', pretrip: 'Pre-Trip', onriver: 'On the River', posttrip: 'Post-Trip', route: 'Route Planner', reservations: 'Reservations', debrief: 'Post-Trip' };
+
 export const PHASES: { id: Phase; label: string }[] = [
   { id: 'plan', label: 'Planning' },
   { id: 'pre', label: 'Getting there' },
@@ -88,35 +90,35 @@ export function useTimeline(): TEvent[] {
     push({ phase: 'pre', date: c.iso, time: t.time, sort: sortTime(t.time) || '00:00', icon: '🚗', title: c.label, text: [t.meet && `Meet at ${t.meet}`, t.notes].filter(Boolean).join('. '), tab: 'route' });
   });
   for (const r of resv.filter((x) => x.kind === 'Accommodation' && (!x.start || !start || x.start < start))) {
-    push({ phase: 'pre', date: r.start, sort: '21:00', icon: '🛏', title: `Stay: ${r.what || 'accommodation'}`, text: [r.where, r.number && `Booking ${r.number}`].filter(Boolean).join(' · '), tab: 'pretrip' });
+    push({ phase: 'pre', date: r.start, sort: '21:00', icon: '🛏', title: `Stay: ${r.what || 'accommodation'}`, text: [r.where, r.number && `Booking ${r.number}`].filter(Boolean).join(' · '), tab: 'travel' });
   }
-  if (setup.accom === 'yes' && setup.accomPlace?.text && !resv.some((r) => r.kind === 'Accommodation')) push({ phase: 'pre', icon: '🛏', sort: '21:00', date: start ? isoDay(new Date(new Date(start + 'T12:00:00').getTime() - 86400000)) : undefined, title: `Stay the night before: ${setup.accomType || 'accommodation'}`, text: setup.accomPlace.text, tab: 'pretrip' });
+  if (setup.accom === 'yes' && setup.accomPlace?.text && !resv.some((r) => r.kind === 'Accommodation')) push({ phase: 'pre', icon: '🛏', sort: '21:00', date: start ? isoDay(new Date(new Date(start + 'T12:00:00').getTime() - 86400000)) : undefined, title: `Stay the night before: ${setup.accomType || 'accommodation'}`, text: setup.accomPlace.text, tab: 'travel' });
   for (const c of plan.cars) {
     const pick = c.passengers.map((p) => nameOf(p.id).split(' ')[0]);
     push({
       who: [c.driverId, ...c.passengers.map((p) => p.id)],
       phase: 'pre', date: c.leaveAt ? isoDay(c.leaveAt) : start, time: c.leaveAt ? fmtTime(c.leaveAt) : undefined, sort: c.leaveAt ? hhmm(c.leaveAt) : '05:00', icon: '🚗',
       title: `${nameOf(c.driverId)} leaves${c.start?.text ? ` from ${c.start.text}` : ''}`,
-      text: [pick.length ? `Picking up ${pick.join(', ')}` : 'No passengers', c.km ? `${Math.round(c.km)} km` : ''].filter(Boolean).join(' · '), tab: 'pretrip',
+      text: [pick.length ? `Picking up ${pick.join(', ')}` : 'No passengers', c.km ? `${Math.round(c.km)} km` : ''].filter(Boolean).join(' · '), tab: 'travel',
     });
   }
   for (const id of people.map((p) => p.id)) {
     const t = travel[id];
     if (t?.pickupTime && !plan.cars.some((c) => c.driverId === id)) {
       const car = plan.cars.find((c) => c.passengers.some((p) => p.id === id));
-      if (car) push({ who: [id, car.driverId], phase: 'pre', date: start, time: t.pickupTime, sort: sortTime(t.pickupTime), icon: '👋', title: `${nameOf(id)} picked up by ${nameOf(car.driverId).split(' ')[0]}`, tab: 'pretrip' });
+      if (car) push({ who: [id, car.driverId], phase: 'pre', date: start, time: t.pickupTime, sort: sortTime(t.pickupTime), icon: '👋', title: `${nameOf(id)} picked up by ${nameOf(car.driverId).split(' ')[0]}`, tab: 'travel' });
     }
   }
   const meet = fromLocal(setup.meetDateTime);
-  if (setup.meet === 'yes' || setup.meetPlace?.text) push({ phase: 'pre', date: meet ? isoDay(meet) : start, time: meet ? fmtTime(meet) : undefined, sort: meet ? hhmm(meet) : '06:00', icon: '📍', title: 'Group meets up', text: setup.meetPlace?.text, tab: 'pretrip' });
+  if (setup.meet === 'yes' || setup.meetPlace?.text) push({ phase: 'pre', date: meet ? isoDay(meet) : start, time: meet ? fmtTime(meet) : undefined, sort: meet ? hhmm(meet) : '06:00', icon: '📍', title: 'Group meets up', text: setup.meetPlace?.text, tab: 'travel' });
   if (setup.shuttle === 'yes' && setup.selfShuttle === 'yes') {
-    push({ phase: 'pre', date: start, sort: '07:00', icon: '🚐', title: 'Self shuttle: leave vehicles at the take-out', text: [setup.takeOut?.text, setup.shuttleDriverIds?.length ? `Vehicles: ${setup.shuttleDriverIds.map((x) => nameOf(x).split(' ')[0]).join(', ')}` : '', setup.dropOffDriver ? `${nameOf(setup.dropOffDriver).split(' ')[0]} drives the drivers back` : '', setup.shuttleLength].filter(Boolean).join(' · '), tab: 'pretrip' });
+    push({ phase: 'pre', date: start, sort: '07:00', icon: '🚐', title: 'Self shuttle: leave vehicles at the take-out', text: [setup.takeOut?.text, setup.shuttleDriverIds?.length ? `Vehicles: ${setup.shuttleDriverIds.map((x) => nameOf(x).split(' ')[0]).join(', ')}` : '', setup.dropOffDriver ? `${nameOf(setup.dropOffDriver).split(' ')[0]} drives the drivers back` : '', setup.shuttleLength].filter(Boolean).join(' · '), tab: 'travel' });
   } else if (setup.shuttle === 'yes') {
     const at = fromLocal(setup.outfitter?.dateTime);
-    push({ phase: 'pre', date: at ? isoDay(at) : start, time: at ? fmtTime(at) : undefined, sort: at ? hhmm(at) : '07:00', icon: '🚐', title: `Paid shuttle${setup.outfitter?.name ? ` with ${setup.outfitter.name}` : ''}`, text: [setup.outfitter?.meet?.text && `Meet at ${setup.outfitter.meet.text}`, setup.outfitter?.contact].filter(Boolean).join(' · '), tab: 'pretrip' });
+    push({ phase: 'pre', date: at ? isoDay(at) : start, time: at ? fmtTime(at) : undefined, sort: at ? hhmm(at) : '07:00', icon: '🚐', title: `Paid shuttle${setup.outfitter?.name ? ` with ${setup.outfitter.name}` : ''}`, text: [setup.outfitter?.meet?.text && `Meet at ${setup.outfitter.meet.text}`, setup.outfitter?.contact].filter(Boolean).join(' · '), tab: 'travel' });
   }
   const d0 = store.get<RiverDay>('riverDay', '0') || {};
-  push({ phase: 'pre', date: start, time: d0.meetTime || setup.launchTime, sort: sortTime(d0.meetTime || setup.launchTime) || '09:00', icon: '🛶', title: 'On the water at the put-in', text: setup.putIn?.text || days[0]?.from?.name, tab: 'pretrip', warn: !setup.putIn?.text && !days[0]?.from?.name });
+  push({ phase: 'pre', date: start, time: d0.meetTime || setup.launchTime, sort: sortTime(d0.meetTime || setup.launchTime) || '09:00', icon: '🛶', title: 'On the water at the put-in', text: setup.putIn?.text || days[0]?.from?.name, tab: 'travel', warn: !setup.putIn?.text && !days[0]?.from?.name });
 
   // ---- On the river
   riverDates.forEach((c, i) => {
@@ -129,10 +131,10 @@ export function useTimeline(): TEvent[] {
   // ---- Coming home
   const last = store.get<RiverDay>('riverDay', String(meta.days - 1)) || {};
   push({ phase: 'post', date: lastRiver, time: last.offRiverTime, sort: sortTime(last.offRiverTime) || '15:00', icon: '🏁', title: 'Off the river at the take-out', text: (setup.shuttle === 'yes' ? setup.takeOut?.text : setup.putIn?.text) || '', tab: 'posttrip' });
-  if (last.shuttleWhere) push({ phase: 'post', date: lastRiver, time: last.shuttleTime, sort: sortTime(last.shuttleTime) || '16:00', icon: '🚐', title: 'Shuttle pick-up', text: last.shuttleWhere, tab: 'posttrip' });
+  if (last.shuttleWhere) push({ phase: 'post', date: lastRiver, time: last.shuttleTime, sort: sortTime(last.shuttleTime) || '16:00', icon: '🚐', title: 'Shuttle pick-up', text: last.shuttleWhere, tab: 'travel' });
   if (setup.postMeal?.text) push({ phase: 'post', date: lastRiver, sort: '18:00', icon: '🍔', title: 'Meal on the way home', text: setup.postMeal.text, tab: 'posttrip' });
   for (const r of resv.filter((x) => x.kind === 'Accommodation' && start && x.start && x.start >= start)) {
-    push({ phase: 'post', date: r.start, sort: '21:00', icon: '🛏', title: `Stay: ${r.what || 'accommodation'}`, text: [r.where, r.number && `Booking ${r.number}`].filter(Boolean).join(' · '), tab: 'posttrip' });
+    push({ phase: 'post', date: r.start, sort: '21:00', icon: '🛏', title: `Stay: ${r.what || 'accommodation'}`, text: [r.where, r.number && `Booking ${r.number}`].filter(Boolean).join(' · '), tab: 'travel' });
   }
   cal.forEach((c, k) => {
     if (c.kind !== 'home') return;
@@ -141,7 +143,7 @@ export function useTimeline(): TEvent[] {
   });
   const post: Record<string, PostTravel> = Object.fromEntries(people.map((p) => [p.id, store.get<PostTravel>('postTravel', p.id) || {}]));
   const home = buildReturn(plan, travel, post, people);
-  for (const c of home.cars) push({ who: [c.driverId, ...c.passengers.map((p) => p.id)], phase: 'post', date: cal[cal.length - 1]?.iso, sort: '19:00', icon: '🏠', title: `${nameOf(c.driverId)} drives home`, text: [c.passengers.length ? `With ${c.passengers.map((p) => nameOf(p.id).split(' ')[0]).join(', ')}` : '', c.home?.text && `to ${c.home.text}`].filter(Boolean).join(' '), tab: 'posttrip' });
+  for (const c of home.cars) push({ who: [c.driverId, ...c.passengers.map((p) => p.id)], phase: 'post', date: cal[cal.length - 1]?.iso, sort: '19:00', icon: '🏠', title: `${nameOf(c.driverId)} drives home`, text: [c.passengers.length ? `With ${c.passengers.map((p) => nameOf(p.id).split(' ')[0]).join(', ')}` : '', c.home?.text && `to ${c.home.text}`].filter(Boolean).join(' '), tab: 'travel' });
   push({ phase: 'post', date: cal[cal.length - 1]?.iso, sort: '23:00', icon: '💵', title: 'Settle costs and fill in the debrief', tab: 'debrief' });
 
   // ---- Added by the crew
@@ -165,6 +167,7 @@ const dayHead = (iso: string) => {
 
 export function Timeline({ phases, title, intro, addPhase, editRiver, empty, person }: { phases: Phase[]; title?: string; intro?: ReactNode; addPhase?: Phase; editRiver?: boolean; empty?: string; person?: string }) {
   const { tripId } = useTripCtx();
+  const here = location.hash.split('?')[0].split('/')[3] || '';
   const all = useTimeline().filter((e) => !person || !e.who || e.who.includes(person));
   const [editing, setEditing] = useState<TEvent | 'new' | null>(null);
   const [riverEdit, setRiverEdit] = useState<number | null>(null);
@@ -194,7 +197,7 @@ export function Timeline({ phases, title, intro, addPhase, editRiver, empty, per
                               <span className="spacer" />
                               {e.custom && <button className="icon-btn edit-ic" aria-label={`Edit ${e.title}`} onClick={() => setEditing(e)}><EditIcon /></button>}
                               {editRiver && e.riverDay != null && <button className="icon-btn edit-ic" aria-label={`Edit day ${e.riverDay + 1}`} onClick={() => setRiverEdit(e.riverDay!)}><EditIcon /></button>}
-                              {!e.custom && e.tab && !(editRiver && e.riverDay != null) && <button className="text-btn tl-open" onClick={() => go(`trip/${tripId}/${e.tab}`)}>Open</button>}
+                              {!e.custom && e.tab && e.tab !== here && !(editRiver && e.riverDay != null) && <button className="text-btn tl-open" onClick={() => go(`trip/${tripId}/${e.tab}`)}>{TAB_NAMES[e.tab] ? `Edit on ${TAB_NAMES[e.tab]}` : 'Open'}</button>}
                             </div>
                             {e.text && <RichText text={e.text} className="tl-text" />}
                           </div>

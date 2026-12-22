@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { CANYON_TOP } from '../data/canyonTop';
 import { ITEMS, LAYOUTS, LOADOUTS, halfWidthAt, packZone, type BoatLoad, type ItemKind, type LayoutKind, type LoadItem } from '../data/loadout';
 
 /** Every boat is drawn on the same 600 cm wide canvas, so boats compare at the same scale. */
@@ -161,5 +162,20 @@ export function LoadEditor({ L, W, layout, load, onChange, dogNames }: { L: numb
         })}
       </ol>
     </div>
+  );
+}
+
+/**
+ * The boat plan's drawing (v0.29): the Esquif Canyon line drawing from the Split Rock canoe
+ * diagrams, with no paddlers. Solo boats are drawn as an Esquif Pocket Canyon, scaled from the
+ * published sizes: 14 ft 6 in x 34.5 in against the Canyon's 16 ft 5 in x 35 in.
+ */
+export function CanyonTop({ solo, label }: { solo?: boolean; label?: string }) {
+  const sx = solo ? 442 / 500 : 1;
+  const sy = solo ? 34.5 / 35 : 1;
+  return (
+    <svg className="canyontop" viewBox="70 444 860 152" role="img" aria-label={label || (solo ? 'Overhead drawing of a Pocket Canyon canoe' : 'Overhead drawing of a Canyon canoe')}>
+      <g transform={`translate(500 520) scale(${sx} ${sy}) translate(-500 -520)`} dangerouslySetInnerHTML={{ __html: CANYON_TOP }} />
+    </svg>
   );
 }

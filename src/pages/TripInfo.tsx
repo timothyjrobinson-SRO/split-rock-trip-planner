@@ -8,6 +8,7 @@ import { tripCalendar, calendarRange } from '../lib/calendar';
 import { Comments } from '../components/Comments';
 import { RichText } from '../components/RichText';
 import { Dialog, TextField } from '../components/m3';
+import { CalendarList } from './PlanTrip';
 
 /**
  * Trip Info (v0.23): everything about the river and route, typed in by the crew.
@@ -133,6 +134,8 @@ export default function TripInfoPage() {
         <span className="info-count" title="Sections filled in">{filled}/{INFO_SECTIONS.length}</span>
       </header>
 
+      <TripDatesCard />
+
       <div className="info-grid">
         {INFO_SECTIONS.map((s) => {
           const has = sectionFilled(info, s);
@@ -200,5 +203,66 @@ function TripEmergencyPlan() {
         {crew.some((p) => p.medsReminder) && <><dt>Daily medication</dt><dd>{crew.filter((p) => p.medsReminder).map((p) => p.name).join(', ')}</dd></>}
       </dl>
     </div>
+  );
+}
+
+const isoAdd = (iso: string, n: number) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const longDate = (iso?: string) => iso ? new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : '';
+
+/**
+ * Trip dates (v0.29): the first and last day on the water, plus travel days, in one place.
+ * Everything that works from the dates (route planner, menu days, timelines, calendar) follows.
+ */
+function TripDatesCard() {
+  const { meta, store, river } = useTripCtx();
+  const [open, setOpen] = useState(false);
+  const set = (p: Partial<typeof meta>) => store.patch('meta', 'trip', p);
+  const start = meta.startDate || '';
+  const end = start ? isoAdd(start, Math.max(1, meta.days || 1) - 1) : '';
+  const setRange = (s: string, e: string) => {
+    if (!s) return set({ startDate: '' });
+    const days = e && e >= s ? Math.round((new Date(e + 'T12:00:00').getTime() - new Date(s + 'T12:00:00').getTime()) / 86400000) + 1 : meta.days || 1;
+    set({ startDate: s, days: Math.min(30, Math.max(1, days)) });
+  };
+  const cal = tripCalendar(meta);
+  const route = river.routes.find((r) => r.id === meta.routeId)?.name;
+  return (
+    <section className="card info-card wide dates-card" id="info-dates">
+      <div className="info-head">
+        <h3><span className="info-ic" aria-hidden="true">📅</span>Trip dates</h3>
+        <button className="icon-btn edit-ic" aria-label="Edit the trip dates" title="Edit" onClick={() => setOpen(true)}><EditIcon /></button>
+      </div>
+      {start ? (
+        <dl className="info-dl">
+          <dt>On the water</dt><dd>{longDate(start)}{(meta.days || 1) > 1 ? ` to ${longDate(end)}` : ''} ({meta.days || 1} day{(meta.days || 1) === 1 ? '' : 's'})</dd>
+          {(meta.travelBefore || meta.travelAfter) ? <><dt>Travel</dt><dd>{meta.travelBefore || 0} day{meta.travelBefore === 1 ? '' : 's'} before, {meta.travelAfter || 0} after</dd></> : null}
+          <dt>Whole trip</dt><dd>{calendarRange(cal)}</dd>
+          {route && <><dt>Route</dt><dd>{route}</dd></>}
+        </dl>
+      ) : (
+        <div className="info-empty">
+          <p className="muted">Set the dates and the route planner, menu, timelines and calendar fill in from them.</p>
+          <button className="tonal" onClick={() => setOpen(true)}>Set the trip dates</button>
+        </div>
+      )}
+      <Dialog open={open} onClose={() => setOpen(false)} title="Trip dates" supporting="The days on the water, plus any days spent driving there and back." wide>
+        <div className="mealform">
+          <div className="grid2">
+            <label className="field"><span className="field-label">First day on the water</span><input type="date" value={start} onChange={(e) => setRange(e.target.value, end && end >= e.target.value ? end : e.target.value)} /></label>
+            <label className="field"><span className="field-label">Last day on the water</span><input type="date" value={end} min={start || undefined} disabled={!start} onChange={(e) => setRange(start, e.target.value)} /></label>
+          </div>
+          <div className="grid2">
+            <label className="field"><span className="field-label">Travel days before</span><input type="number" min={0} max={7} value={meta.travelBefore ?? 0} onChange={(e) => set({ travelBefore: Math.max(0, Math.min(7, +e.target.value)) })} /></label>
+            <label className="field"><span className="field-label">Travel days after</span><input type="number" min={0} max={7} value={meta.travelAfter ?? 0} onChange={(e) => set({ travelAfter: Math.max(0, Math.min(7, +e.target.value)) })} /></label>
+          </div>
+          {river.routes.length > 1 && (
+            <label className="field"><span className="field-label">Route</span>
+              <select value={meta.routeId} onChange={(e) => set({ routeId: e.target.value })}>{river.routes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
+            </label>
+          )}
+          {start && <><p className="field-label">Trip calendar</p><CalendarList days={cal} /></>}
+        </div>
+      </Dialog>
+    </section>
   );
 }

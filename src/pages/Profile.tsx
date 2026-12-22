@@ -83,7 +83,7 @@ function Shell({ children, title, wizard }: { children: React.ReactNode; title: 
         <div className="title"><strong>{title}</strong></div>
         <button type="button" className="text-btn" onClick={() => go('')}>All trips</button>
       </header>
-      <main className="page narrow">
+      <main className={wizard ? "page narrow" : "page wide"}>
         {back && myProfileId() && (
           <div className="banner join">
             <span>Your answers save as you go. When you're ready, head back to the trip to join it.</span>

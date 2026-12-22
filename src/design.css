@@ -1044,3 +1044,64 @@ button, input, select, textarea, option { font-family: var(--font-body); }
 .crew-list .person-btn { justify-content: flex-start; }
 /* v0.28.1: trip photos on My trips cards run to the card's top and sides. */
 .tc-cover { margin: 0; border-radius: 0; }
+.canyontop { display: block; width: 100%; height: auto; margin: var(--sp-2) 0; }
+
+/* ---------- v0.29: SRO pills ----------
+   Pills are fully rounded, like the other Split Rock apps: pink tint for roles and labels,
+   soft colour for status. Chips you can tap are rounded the same way. */
+.tag, .pill { border-radius: 999px; padding: 2px 10px; min-height: 22px; font: 600 12px/16px var(--font-body); letter-spacing: .2px; background: #f1f2f6; color: #5d6275; }
+.tag.primary, .pill.primary { background: #fdf0f6; color: #c91a73; }
+.tag.ok, .pill.ok { background: #e7f5ec; color: #1d7a45; }
+.tag.warn, .pill.warn { background: #fff3e0; color: #9a5800; }
+.tag.bad, .pill.bad, .tag.danger { background: #fdecea; color: #b3261e; }
+.chip { border-radius: 999px; }
+.chip.static, .chip.static.on { display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border: 0; background: #fdf0f6; color: #c91a73; font: 600 13px/18px var(--font-body); cursor: default; }
+.chip.static.expired { background: #f1f2f6; color: #5d6275; }
+.subtabs button { border-radius: 999px !important; }
+
+/* ---------- v0.29: page titles, headings, wide pages ---------- */
+.page-head { max-width: 960px; width: 100%; margin: 0 auto; padding: var(--sp-6) var(--margin) 0; }
+.page-head h1 { margin: 0; font: 600 clamp(26px, 4vw, 34px)/1.2 var(--font-head); color: var(--on-surface); }
+.page-head + .subtabs { padding-top: var(--sp-3); }
+@media (min-width: 840px) { .page-head + .subtabs { max-width: 960px; margin: 0 auto; padding-left: var(--margin); padding-right: var(--margin); } }
+.page-head.wide, .page.wide { max-width: 960px; }
+@media (min-width: 1200px) { .page.wide, .page-head.wide { max-width: 80vw; } }
+@media (min-width: 1400px) {
+  .page.wide .dash-grid { grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); }
+  .page.wide .dash-main { display: block; column-count: 2; column-gap: var(--sp-4); }
+  .page.wide .dash-main > .widget { break-inside: avoid; margin-bottom: var(--sp-4); }
+  .page.wide .prof-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* One heading scale everywhere: H2 for a card's title, H3 for a part of a card, H4 for a small group. */
+.page h2, .card > h2, .dc-head h2, .info-head h3.h2 { font: 500 22px/28px var(--font-head); letter-spacing: 0; color: var(--on-surface); }
+.page .card h3, .page h3 { font: 500 18px/24px var(--font-head); letter-spacing: 0; }
+.page h4 { font: 600 15px/20px var(--font-head); letter-spacing: 0; }
+.page .card > h2:first-child, .page .card > .row:first-child h2 { margin-top: 0; }
+.page-section { font: 600 22px/28px var(--font-head); text-transform: none; letter-spacing: 0; color: var(--on-surface); }
+.paddlertable td:last-child { white-space: nowrap; }
+.noprof { white-space: nowrap; display: inline-block; }
+
+/* ---------- v0.29: gear ---------- */
+.gearpage .stack { display: grid; gap: var(--sp-3); }
+.gearpage details.card.sec { margin: 0; }
+@media (min-width: 720px) {
+  .gearlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-8); }
+  .gearlist li { padding: var(--sp-2) 0; }
+}
+.gearlist li { gap: var(--sp-3); }
+.gearlist .gname { flex: 1 1 auto; }
+.seg3 { flex: none; }
+.seg3 button { min-height: 32px; }
+.mk-btn { width: 100%; min-height: 32px; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; border-radius: var(--sh-s); }
+.mk-btn:hover:not(:disabled) { background: var(--primary-container); }
+.decisiongrid td.onbehalf { font-style: italic; }
+.decisiongrid sup { color: var(--primary-hover); font-weight: 700; }
+.dates-card .info-dl dd { font-weight: 500; }
+.dc-head h2 { white-space: normal; overflow: visible; text-overflow: clip; min-width: 0; }
+.dc-head .text-btn, .dc-head .tag { white-space: nowrap; flex: none; }
+/* Page title and sub-tabs line up with the page they sit above. */
+.tab-menu .page-head, .tab-gear .page-head, .tab-roster .page-head, .tab-map .page-head, .tab-costs .page-head, .tab-boats .page-head,
+.tab-menu .page-head + .subtabs, .tab-gear .page-head + .subtabs, .tab-roster .page-head + .subtabs, .tab-map .page-head + .subtabs, .tab-costs .page-head + .subtabs, .tab-boats .page-head + .subtabs { max-width: 1240px; }
+@media (min-width: 1200px) { .shell.tab-home .page-head { max-width: 80vw; } }
+.paddlertable .noprof { background: none; padding: 0; border: 0; min-height: 0; color: var(--on-surface-variant); }
+.rsvp { border-radius: 999px !important; padding: 2px 10px !important; font: 600 12px/16px var(--font-body) !important; }

@@ -1,3 +1,5 @@
+import { profileStore } from './profile';
+import { registerPhoto } from '../components/Avatar';
 import { createContext, useContext, useEffect, useMemo } from 'react';
 import { riverById, type River, type Route } from '../data/rivers';
 import { getStore, useTrip, type TripStore } from './store';
@@ -55,6 +57,11 @@ export function TripProvider({ tripId, children }: { tripId: string; children: R
   }, [river, riverStore]);
 
   const people = store.list<Person>('person').sort((a, b) => a.name.localeCompare(b.name));
+  for (const pr of profileStore().list<{ name?: string; photo?: string }>('profile')) registerPhoto(pr.name, pr.photo);
+  // Make every crew member's photo (their own, or their profile's) available to avatars by name.
+  for (const p of people as (Person & { photo?: string; profileId?: string })[]) {
+    registerPhoto(p.name, p.photo || (p.profileId ? profileStore().get<{ photo?: string }>('profile', p.profileId)?.photo : undefined));
+  }
   const me = store.me;
   const value = useMemo<Ctx>(
     () => ({

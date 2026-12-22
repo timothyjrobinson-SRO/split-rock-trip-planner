@@ -1,6 +1,6 @@
 import { Avatar } from '../components/Avatar';
 import { boatSummary, boatTitle, catalogOf, kindOf, okForTrip, tripKind } from '../components/Fleet';
-import { BoatLayout, LoadEditor } from '../components/BoatLayout';
+import { BoatLayout, CanyonTop, LoadEditor } from '../components/BoatLayout';
 import { ITEMS, LAYOUTS, LOADOUTS, type BoatLoad, type LayoutKind } from '../data/loadout';
 import { CANOES } from '../data/canoes';
 import { colourHex } from '../components/BoatSchematic';
@@ -217,7 +217,9 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
         <strong className="small">{boatName(nameOf, boat)}</strong>
         <span className="muted small">{shape.measured ? `${Math.round(shape.L)} × ${Math.round(shape.W)} cm` : 'Typical size (no specs for this model yet)'} · {LAYOUTS[shape.layout].label}</span>
       </div>
-      <BoatLayout L={shape.L} W={shape.W} layout={shape.layout} colour={tint} paddlers={paddlers} load={loadNow} />
+      {shape.layout === 'kayak'
+        ? <BoatLayout L={shape.L} W={shape.W} layout={shape.layout} colour={tint} paddlers={[]} load={loadNow} />
+        : <CanyonTop solo={seats.length === 1} />}
       <div className="seatpick">
         {[...seats].reverse().map((s) => (
           <label key={s}>
@@ -438,7 +440,7 @@ function LoadoutModels() {
         return (
           <div key={m.id} className="boatcard">
             <strong>{m.name}</strong> <span className="muted small">drawn on {sz.boat}</span>
-            <BoatLayout L={sz.L} W={sz.W} layout={m.layout} paddlers={paddlers} load={load} />
+            <BoatLayout L={sz.L} W={sz.W} layout={m.layout} paddlers={[]} load={load} />
             <p className="small">{m.note}</p>
             <ol className="zones small">{LAYOUTS[m.layout].zones.map((z) => <li key={z.id}><strong>{z.label}:</strong> {(m.zones[z.id] || []).map((k) => ITEMS[k].label).join(', ') || 'empty'}</li>)}</ol>
           </div>

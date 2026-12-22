@@ -266,8 +266,8 @@ export default function Gear() {
   return (
     <div className={'stack gearpage' + (editing ? ' gear-editing' : '')}>
       <div className="segmented">
-        <button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>Gear list</button>
-        <button className={view === 'mine' ? 'active' : ''} onClick={() => setView('mine')}>My gear (borrow and lend)</button>
+        <button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>Shared gear list</button>
+        <button className={view === 'mine' ? 'active' : ''} onClick={() => setView('mine')}>Personal gear</button>
         <button className={view === 'borrow' ? 'active' : ''} onClick={() => setView('borrow')}>Borrow / lend {unmatched > 0 && <span className="badge">{unmatched}</span>}</button>
       </div>
 
@@ -309,32 +309,29 @@ export default function Gear() {
       )}
 
       {view === 'mine' && me && (
-      <div>
-        <h2 className="grouphead">Group gear</h2>
-        <p className="muted small">One list in sections. Tick what you're bringing; each paddler's own checklist comes from it.</p>
+      <div className="stack">
+        <p className="muted small">Mark what you have, what you need to borrow and what you can lend. Tap a section to open it.</p>
         <BoatsSection />
         {sections.map((cat) => {
           const items = gear.filter((g) => g.group === 'communal' && (g.category === cat || (cat === 'Dog Gear' && g.category === 'Dogs')));
           return (
-            <section className="card" key={cat}>
-              <h3>{cat === 'Dog Gear' && dogs.length === 1 ? `${dogs[0].name}'s Gear` : cat}</h3>
+            <Section collapsible key={cat} icon={GEAR_ICONS[cat] || '📦'} title={cat === 'Dog Gear' && dogs.length === 1 ? `${dogs[0].name}'s gear` : cat} summary={countLabel(items.length)}>
               {cat === 'Camp Gear' && <TentsLine />}
               {cat === 'Emergency Gear' && <p className="muted small">Bring more than one first aid kit on a group trip.</p>}
               {renderItems(items, 'communal')}
               <AddGear group="communal" category={cat} count={gear.length} />
-            </section>
+            </Section>
           );
         })}
-        <h2 className="grouphead">Personal gear</h2>
-        <p className="muted small">Everyone needs their own. Tick when you have it; ask to borrow if not.</p>
-        <section className="card personalgear">
+        <Section collapsible icon="🎒" title="Everyone brings their own" summary={countLabel(gear.filter((g) => g.group === 'personal').length)} className="personalgear">
+          <p className="muted small">Everyone needs their own. Tick when you have it; ask to borrow if not.</p>
           {personalCats.map((cat) => {
             const items = gear.filter((g) => g.group === 'personal' && g.category === cat);
             if (!items.length) return null;
             return <div key={cat}><h4>{cat}</h4>{renderItems(items, 'personal')}</div>;
           })}
           <AddGear group="personal" category="Personal items" count={gear.length} />
-        </section>
+        </Section>
       </div>
       )}
 

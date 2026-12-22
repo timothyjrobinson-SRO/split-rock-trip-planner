@@ -98,6 +98,7 @@ export default function Roster() {
     <div className="stack">
       <LeaderTools />
       <PaddlerTable list={list} profOf={profOf} />
+      <InvitesCard />
       <GroupDetails list={list} profOf={profOf} />
       <details className="card addpaddlers">
         <summary><strong>Add or invite paddlers</strong></summary>
@@ -123,7 +124,6 @@ export default function Roster() {
           <input placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
           <button onClick={add}>Add</button>
         </div>
-        <InvitesCard />
       </details>
 
       {profiles.length > 0 && (
@@ -236,7 +236,7 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
   };
   return (
     <section className="card">
-      <h2>Paddlers ({crew.length})</h2>
+      <h2>Roster ({crew.length})</h2>
       <div className="gridscroll">
         <table className="paddlertable">
           <thead><tr><th>Paddler</th><th>Coming?</th><th>Important Details</th><th /></tr></thead>
@@ -250,7 +250,7 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
                   <td><span className={'rsvp ' + st}>{RS_LABEL[st]}</span></td>
                   <td className="small">{d.length ? d.map((x) => <div key={x}>{x}</div>) : <span className="muted">None</span>}</td>
                   <td className="row">
-                    {p.profileId ? <button className="text-btn small" onClick={() => go(`profile/${p.profileId}`)}>See profile</button> : <span className="muted small">No profile yet</span>}
+                    {p.profileId ? <button className="text-btn small" onClick={() => go(`profile/${p.profileId}`)}>See profile</button> : <span className="muted small noprof">No profile yet</span>}
                     {planner && st === 'no' && <RemoveButton name={p.name} onRemove={() => removePaddler(store, p.id)} />}
                   </td>
                 </tr>
@@ -292,7 +292,7 @@ function InvitesCard() {
   };
   return (
     <section className="card">
-      <h3>Invitations</h3>
+      <h2>Invitations</h2>
       {invites.length ? (
         <ul className="small">
           {invites.map((i) => <li key={i.personId}>{nameOf(i.personId) || i.email}{i.email ? ` (${i.email})` : ''}: {i.status === 'joined' ? <span className="ok">joined</span> : <span className="warn">invited, not joined yet</span>}</li>)}

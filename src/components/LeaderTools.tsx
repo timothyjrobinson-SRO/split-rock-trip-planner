@@ -29,7 +29,6 @@ export function LeaderTools() {
   return (
     <>
       <Requests members={members.filter((m) => m.role === 'pending')} decide={crew.decide} />
-      <InviteLinks />
       <Leaders members={members.filter((m) => m.role === 'leader' || m.role === 'member')} me={crew.me} setRole={crew.setRole} />
     </>
   );

@@ -1,4 +1,6 @@
 import { MyRoles } from '../components/MyRoles';
+import { useIsLeader } from './Dashboard';
+import { Dialog } from '../components/m3';
 import { MyToDo } from '../components/Tasks';
 import { WelcomePrompt } from '../components/Welcome';
 import { useState } from 'react';
@@ -61,32 +63,6 @@ export default function Deckplate() {
           onClick={() => go('profile')}
         />
       </section>
-      <Section title="Trip basics" icon="📅" thread={['basics', 'Trip basics']}>
-        <dl className="facts">
-          <dt>Dates</dt><dd>{meta.startDate ? new Date(meta.startDate + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : 'Not set yet'} · {meta.days} day{meta.days === 1 ? '' : 's'} on the water</dd>
-          <dt>Route</dt><dd>{river.routes.find((r) => r.id === meta.routeId)?.name || 'Not chosen'}</dd>
-          {(meta.travelBefore || meta.travelAfter) ? <><dt>Travel</dt><dd>{meta.travelBefore || 0} day{meta.travelBefore === 1 ? '' : 's'} before, {meta.travelAfter || 0} after</dd></> : null}
-          {meta.tripType && <><dt>Type</dt><dd>{meta.paddling || 'Whitewater'} · {meta.tripType}{meta.draft ? ' · draft plan' : ''}</dd></>}
-        </dl>
-        <More label={meta.startDate ? 'Change dates or route' : 'Set the dates'}>
-          <div className="form">
-            <div className="row">
-              <label>First river day<input type="date" value={meta.startDate} onChange={(e) => set({ startDate: e.target.value })} /></label>
-              <label>Days on the water<input type="number" min={1} max={21} value={meta.days} onChange={(e) => set({ days: +e.target.value })} /></label>
-            </div>
-            <div className="row">
-              <label>Travel days before<input type="number" min={0} max={7} value={meta.travelBefore ?? 0} onChange={(e) => set({ travelBefore: Math.max(0, +e.target.value) })} /></label>
-              <label>Travel days after<input type="number" min={0} max={7} value={meta.travelAfter ?? 0} onChange={(e) => set({ travelAfter: Math.max(0, +e.target.value) })} /></label>
-            </div>
-            <label>Route
-              <select value={meta.routeId} onChange={(e) => set({ routeId: e.target.value })}>{river.routes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
-            </label>
-          </div>
-        </More>
-        <More label="Trip calendar" hint={meta.startDate ? undefined : '(fills in once dates are set)'}>
-          <CalendarList days={tripCalendar(meta)} />
-        </More>
-      </Section>
     </div>
   );
 }
@@ -104,9 +80,55 @@ export type Decision = {
   /** In the Group Decisions chart (false for planner-only tasks). */
   group: boolean;
   detail: (pid: string) => React.ReactNode;
+  /** Leaders can record someone's answer for them (v0.29), e.g. after asking in person. */
+  record?: (pid: string, v: 'yes' | 'maybe' | 'no', by: string) => void;
+  /** Who recorded this answer for the person, if it wasn't them. */
+  recordedBy?: (pid: string) => string | undefined;
+  /** A decision a leader added; leaders can remove it. */
+  custom?: string;
 };
 
+/** A decision a trip leader added (v0.29). */
+export type CustomDecision = { title: string; ask: string; open: boolean; by: string; created: string; votes: Record<string, { v: 'yes' | 'maybe' | 'no'; by?: string; at: string }> };
+
 const SYM: Record<Mark, string> = { yes: '✓', done: '✓', maybe: '?', no: '✗', '': '' };
+
+/** Leaders: add a Yes / Maybe / No question for the whole crew. */
+function AddDecision() {
+  const { store, me } = useTripCtx();
+  const [open, setOpen] = useState(false);
+  const [ask, setAsk] = useState('');
+  const [title, setTitle] = useState('');
+  const save = () => {
+    if (!ask.trim()) return;
+    store.add<CustomDecision>('customDecision', { ask: ask.trim(), title: title.trim() || ask.trim().replace(/\?$/, '').slice(0, 40), open: true, by: me, created: new Date().toISOString(), votes: {} });
+    setAsk(''); setTitle(''); setOpen(false);
+  };
+  return (
+    <>
+      <button className="tonal small" onClick={() => setOpen(true)}>+ Add a decision</button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Add a trip decision" supporting="Everyone answers Yes, Maybe or No. It shows on each paddler's My Decisions until they answer." actionLabel="Add" action={save}>
+        <div className="mealform">
+          <label className="field"><span className="field-label">Question</span><input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="For example: Do you want to run the Natch rapids?" autoFocus /></label>
+          <label className="field"><span className="field-label">Short name for the group chart (optional)</span><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="For example: Run the Natch" maxLength={40} /></label>
+        </div>
+      </Dialog>
+    </>
+  );
+}
+
+/** Leaders: record someone's answer for them, after asking in person or by phone. */
+function RecordFor({ d, p, onClose }: { d: Decision; p: Crew; onClose: () => void }) {
+  const { me } = useTripCtx();
+  return (
+    <Dialog open onClose={onClose} title={`${p.name.split(' ')[0]}: ${d.title}`} supporting={`Record ${p.name.split(' ')[0]}'s answer for them, for example after asking in person or by phone. It shows as recorded by you.`}>
+      <p><strong>{d.ask}</strong></p>
+      <div className="row wrap">
+        {(['yes', 'maybe', 'no'] as const).map((v) => <button key={v} className={'small' + (d.mark(p.id) === v ? ' primary' : '')} onClick={() => { d.record!(p.id, v, me); onClose(); }}>{v === 'yes' ? 'Yes' : v === 'maybe' ? 'Maybe' : 'No'}</button>)}
+      </div>
+    </Dialog>
+  );
+}
 
 /** The open decisions for this trip. A decision drops off once everyone has answered (or it's settled). */
 export function useDecisions(): { decisions: Decision[]; crew: Crew[] } {
@@ -121,7 +143,28 @@ export function useDecisions(): { decisions: Decision[]; crew: Crew[] } {
   if (!everyone(rsvpOf)) out.push({
     id: 'rsvp', icon: '🙋', title: 'Confirmed Paddler', ask: 'Are you coming on this trip?', mark: rsvpOf, group: true,
     detail: (pid) => <RsvpButtons pid={pid} />,
+    record: (pid, v, by) => store.patch('person', pid, { rsvp: v, committed: v === 'yes', rsvpBy: by }),
+    recordedBy: (pid) => (crew.find((x) => x.id === pid) as { rsvpBy?: string } | undefined)?.rsvpBy,
   });
+
+  // Decisions the trip leaders added: one Yes / Maybe / No question each.
+  for (const c of store.list<CustomDecision>('customDecision').filter((x) => x.open).sort((a, b) => a.created.localeCompare(b.created))) {
+    const markOf = (pid: string): Mark => c.votes?.[pid]?.v || '';
+    const setVote = (pid: string, v: 'yes' | 'maybe' | 'no', by?: string) => {
+      const cur = store.get<CustomDecision>('customDecision', c.id) || c;
+      store.patch('customDecision', c.id, { votes: { ...(cur.votes || {}), [pid]: { v, by: by && by !== pid ? by : undefined, at: new Date().toISOString() } } });
+    };
+    out.push({
+      id: 'c:' + c.id, icon: '❓', title: c.title, ask: c.ask, mark: markOf, group: true, custom: c.id,
+      detail: (pid) => (
+        <div className="row wrap">
+          {(['yes', 'maybe', 'no'] as const).map((v) => <button key={v} className={'small' + (markOf(pid) === v ? ' primary' : '')} onClick={() => setVote(pid, v)}>{v === 'yes' ? 'Yes' : v === 'maybe' ? 'Maybe' : 'No'}</button>)}
+        </div>
+      ),
+      record: (pid, v, by) => setVote(pid, v, by),
+      recordedBy: (pid) => c.votes?.[pid]?.by,
+    });
+  }
 
   const poll = store.get<DatePoll>('poll', 'dates');
   if (poll && !poll.confirmed && poll.ranges.length) {
@@ -154,9 +197,10 @@ function TripDecisions() {
   // Tents: a check once you have a spot; drops off when everyone does.
   const decisions = raw.map((d) => (d.id === 'tents' ? { ...d, mark: (pid: string): Mark => (placed.has(pid) ? 'done' : '') } : d)).filter((d) => d.id !== 'tents' || crew.some((p) => !placed.has(p.id)));
   const [tab, setTab] = useState<'mine' | 'group'>('mine');
+  const leader = useIsLeader();
   return (
     <section className="card decisions">
-      <h2>🧭 Trip Decisions</h2>
+      <div className="dc-head"><h2>Trip decisions</h2><span className="spacer" />{leader && <AddDecision />}</div>
       <div className="segtabs" role="tablist">
         <button role="tab" className={tab === 'mine' ? 'active' : ''} onClick={() => setTab('mine')}>My Decisions</button>
         <button role="tab" className={tab === 'group' ? 'active' : ''} onClick={() => setTab('group')}>Group Decisions</button>
@@ -194,8 +238,10 @@ function MyDecisions({ decisions }: { decisions: Decision[] }) {
 }
 
 function GroupDecisions({ decisions, crew }: { decisions: Decision[]; crew: Crew[] }) {
-  const { store, me, meta, tripId } = useTripCtx();
-  const planner = !!me && me === meta.plannerId;
+  const { store, me, meta, tripId, nameOf } = useTripCtx();
+  const leader = useIsLeader();
+  const planner = (!!me && me === meta.plannerId) || leader;
+  const [rec, setRec] = useState<{ d: Decision; p: Crew } | null>(null);
   const list = decisions.filter((d) => d.group);
   const [nudged, setNudged] = useState('');
   if (!list.length) return <p className="muted">No open group decisions. Each one drops off once every paddler has answered.</p>;
@@ -226,13 +272,26 @@ function GroupDecisions({ decisions, crew }: { decisions: Decision[]; crew: Crew
           {list.map((d) => (
             <tr key={d.id}>
               <th scope="row">{d.icon} {d.title}</th>
-              {crew.map((p) => { const m = d.mark(p.id); return <td key={p.id} className={'mk ' + (m || 'none')} aria-label={`${p.name}: ${m || 'not answered'}`}>{SYM[m]}</td>; })}
-              <td><button className="small" onClick={() => nudge(d)} disabled={crew.every((p) => d.mark(p.id))}>{nudged === d.id ? '🔔 Nudged' : '🔔 Nudge'}</button></td>
+              {crew.map((p) => {
+                const m = d.mark(p.id);
+                const by = d.recordedBy?.(p.id);
+                const label = `${p.name}: ${m || 'not answered'}${by && by !== p.id ? `, recorded by ${nameOf(by)}` : ''}`;
+                return (
+                  <td key={p.id} className={'mk ' + (m || 'none') + (by && by !== p.id ? ' onbehalf' : '')} title={label}>
+                    {leader && d.record ? <button className="mk-btn" aria-label={`${label}. Record an answer for ${p.name}`} onClick={() => setRec({ d, p })}>{SYM[m] || '·'}{by && by !== p.id && <sup>*</sup>}</button> : <>{SYM[m]}{by && by !== p.id && <sup>*</sup>}</>}
+                  </td>
+                );
+              })}
+              <td className="row nowrap">
+                <button className="small" onClick={() => nudge(d)} disabled={crew.every((p) => d.mark(p.id))}>{nudged === d.id ? '🔔 Nudged' : '🔔 Nudge'}</button>
+                {leader && d.custom && <button className="text-btn small" onClick={() => store.patch('customDecision', d.custom!, { open: false })}>Close</button>}
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="muted small">✓ answered · ? maybe · ✗ no · blank: not yet. Nudge adds a reminder to the My Decisions of everyone who hasn't answered.{planner ? ' Email is for the planner only.' : ''}</p>
+      <p className="muted small">✓ answered · ? maybe · ✗ no · blank: not yet · * recorded by a leader for them. Nudge adds a reminder to the My Decisions of everyone who hasn't answered.{leader ? ' Leaders: tap anyone\'s answer to record it for them, for example after asking in person.' : ''}{planner ? ' Email is for leaders only.' : ''}</p>
+      {rec && <RecordFor d={rec.d} p={rec.p} onClose={() => setRec(null)} />}
     </div>
   );
 }

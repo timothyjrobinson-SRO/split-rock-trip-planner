@@ -67,13 +67,6 @@ export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string;
         </div>
       </header>
 
-      <div className="prof-stats" role="list">
-        <Stat n={(p.trips || []).length} label="Trips" />
-        <Stat n={(p.fleet || []).length} label="Boats" />
-        <Stat n={certs} label="Certificates" />
-        <Stat n={(p.connections || []).length} label="Connections" />
-      </div>
-
       {editable && (left > 0 ? (
         <section className="card callout">
           <h2>Finish setting up</h2>

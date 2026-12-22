@@ -72,7 +72,6 @@ export function PreTripPage() {
 export function TravelPage() {
   return (
     <div className="stack">
-      <h2 className="page-section">Getting there</h2>
       <PreTrip />
       <h2 className="page-section">Getting home</h2>
       <GettingHome />
@@ -441,27 +440,31 @@ export function personalItinerary(id: string, plan: Plan, travel: Record<string,
 }
 
 /** Save Pre-Trip Itinerary (v0.16): saves the settings, the master driving itinerary, and each paddler's own itinerary on their profile. */
+/**
+ * Keeps the master driving itinerary and each paddler's own itinerary up to date by itself
+ * (v0.29: no Save button). It writes only when something changed, a moment after the last edit,
+ * and copies your own itinerary to your profile.
+ */
 function SavePreTrip() {
   const { store, plan, travel, people, nameOf, setup, me, meta, tripId } = useItin();
-  const saved = store.get<{ at: string; by?: string }>('itin', 'preSaved');
-  const save = () => {
-    const at = new Date().toISOString();
-    const ps = profileStore();
-    const per: Record<string, string> = {};
-    for (const p of people) {
-      per[p.id] = personalItinerary(p.id, plan, travel, nameOf);
-      const pid = store.get<{ profileId?: string }>('person', p.id)?.profileId;
-      const prof = pid ? ps.get<Profile>('profile', pid) : undefined;
-      if (prof && pid) ps.put('profile', pid, { ...prof, itineraries: { ...(prof.itineraries || {}), [tripId]: { trip: meta.name, text: per[p.id], at } } });
-    }
-    store.put('itin', 'preSaved', { at, by: me, master: planText(plan, setup, nameOf), perPaddler: per, setup });
-  };
-  return (
-    <section className="card savebar">
-      <span className="small muted">{saved ? `Saved ${fmtTime(new Date(saved.at))}${saved.by ? ` by ${nameOf(saved.by)}` : ''}. Each paddler's own itinerary is on their profile and Deckplate.` : 'Save the plan to make the master driving itinerary and an itinerary for each paddler.'}</span>
-      <button className="primary" onClick={save}>💾 Save Pre-Trip Itinerary</button>
-    </section>
-  );
+  const per: Record<string, string> = {};
+  for (const p of people) per[p.id] = personalItinerary(p.id, plan, travel, nameOf);
+  const master = planText(plan, setup, nameOf);
+  const sig = JSON.stringify([master, per]);
+  useEffect(() => {
+    const saved = store.get<{ master?: string; perPaddler?: Record<string, string> }>('itin', 'preSaved');
+    if (saved && JSON.stringify([saved.master, saved.perPaddler]) === sig) return;
+    const t = setTimeout(() => {
+      const at = new Date().toISOString();
+      store.put('itin', 'preSaved', { at, by: me, master, perPaddler: per, setup });
+      const myPid = me ? store.get<{ profileId?: string }>('person', me)?.profileId : undefined;
+      const ps = profileStore();
+      const prof = myPid ? ps.get<Profile>('profile', myPid) : undefined;
+      if (prof && myPid && prof.itineraries?.[tripId]?.text !== per[me]) ps.put('profile', myPid, { ...prof, itineraries: { ...(prof.itineraries || {}), [tripId]: { trip: meta.name, text: per[me], at } } });
+    }, 2500);
+    return () => clearTimeout(t);
+  }, [sig]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
 }
 
 // ---------------------------------------------------------------- gear and pie stops

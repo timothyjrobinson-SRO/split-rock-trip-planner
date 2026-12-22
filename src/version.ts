@@ -5,6 +5,20 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.29.0',
+    date: '2026-12-22',
+    notes: [
+      'Trip Home and profiles use 80% of a wide screen, with more cards side by side. Each main tab has a page title under the tab bar, and headings are one consistent size scale with larger card titles.',
+      'Pills match the other Split Rock apps. Google profile photos show everywhere a person\'s circle appears. The critical-info icon in the top bar is gone, and pages open scrolled to the top.',
+      'Trip dates (first and last day on the water, travel days and route) are set on Trip Details › Trip Info, and the route planner, menu and timelines follow them. The Trip basics card on My details is gone.',
+      'Itineraries now update themselves as answers change; there is no save button. Timeline links say where they go and don\'t show when you are already there.',
+      'Crew: the Paddlers card is now Roster, with Invitations under it. The invite-link card and the Notes tab are gone.',
+      'Gear: Shared gear list and Personal gear; every section folds and starts closed; items sit in two columns with their options beside them.',
+      'Boats: the boat plan uses the Split Rock Canyon drawing with no paddlers, and solo boats are drawn as a Pocket Canyon at its real size.',
+      'Trip decisions: leaders can add Yes, Maybe or No questions, close them, and record someone\'s answer for them after asking in person (marked with *).',
+    ],
+  },
+  {
     version: '0.28.1',
     date: '2026-12-22',
     notes: ['On the first page, each trip card\'s photo now runs right to the top and sides of the card.'],

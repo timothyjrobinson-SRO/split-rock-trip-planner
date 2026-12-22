@@ -324,7 +324,7 @@ function ProgressTiles() {
 // ---------- Announcements ----------
 
 function Announcements() {
-  const { store, me, nameOf } = useTripCtx();
+  const { store, me, nameOf, people } = useTripCtx();
   const leader = useIsLeader();
   const posts = store.list<Post>('post').sort((a, b) => (Number(!!b.pinned) - Number(!!a.pinned)) || b.created.localeCompare(a.created));
   const [all, setAll] = useState(false);
@@ -349,7 +349,7 @@ function Announcements() {
               {editing === p.id ? <Composer post={p} onDone={() => setEditing(null)} /> : (
                 <>
                   <header className="post-head">
-                    <Avatar name={p.authorName || nameOf(p.author)} size={36} />
+                    <Avatar name={p.authorName || nameOf(p.author)} photo={(people.find((x) => x.id === p.author) as { photo?: string } | undefined)?.photo} size={36} />
                     <div className="post-who">
                       <strong>{p.authorName || nameOf(p.author)}</strong>
                       <span className="small muted">{ago(p.created)}{p.edited ? ' · edited' : ''}{p.pinned ? ' · 📌 Pinned' : ''}</span>
@@ -527,7 +527,6 @@ const KINDS: Record<string, { what: string; tab: string; icon: string }> = {
   receipt: { what: 'added a cost', tab: 'costs', icon: '💵' },
   payment: { what: 'recorded a payment', tab: 'costs', icon: '💵' },
   tent: { what: 'changed the tents', tab: 'tents', icon: '⛺' },
-  note: { what: 'wrote a note', tab: 'notes', icon: '📝' },
   info: { what: 'updated the trip info', tab: 'overview', icon: '🏞' },
   itin: { what: 'changed the itinerary', tab: 'itinerary', icon: '🧭' },
   riverDay: { what: 'changed the route plan', tab: 'route', icon: '〰' },
@@ -702,14 +701,12 @@ function AtAGlance() {
   const receipts = store.list<Receipt>('receipt');
   const total = receipts.reduce((a, r) => a + (Number(r.amount) || 0), 0);
   const myShare = receipts.reduce((a, r) => a + (r.split?.includes(me) ? (Number(r.amount) || 0) / Math.max(1, r.split.length) : 0), 0);
-  const notes = store.list('note').length;
   const committed = (people as { committed?: boolean }[]).filter((p) => p.committed !== false).length;
   const money = (n: number) => n.toLocaleString(undefined, { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
   const rows: { label: string; value: string; to: string }[] = [
     { label: 'Crew', value: `${committed} committed${people.length > committed ? `, ${people.length - committed} maybe` : ''}`, to: 'roster' },
     { label: 'Route', value: [info.putIn, info.takeOut].filter(Boolean).join(' → ') || 'Not set', to: 'route' },
     { label: 'Costs so far', value: total ? `${money(total)}${me && myShare ? ` · your share ${money(myShare)}` : ''}` : 'None yet', to: 'costs' },
-    { label: 'Notes', value: notes ? `${notes} note${notes === 1 ? '' : 's'}` : 'None yet', to: 'notes' },
   ];
   return (
     <SideCard title="At a glance">

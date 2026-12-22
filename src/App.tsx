@@ -48,7 +48,6 @@ function Splash() {
 import Menu from './pages/Menu';
 import Gear from './pages/Gear';
 import Costs from './pages/Costs';
-import Notes from './pages/Notes';
 import Report from './pages/Report';
 import Roster from './pages/Roster';
 import { TopBar } from './components/TopBar';
@@ -79,14 +78,13 @@ export const TABS = [
   { id: 'menu', label: 'Menu', icon: '🍳', el: Menu },
   { id: 'gear', label: 'Gear', icon: '🎒', el: Gear },
   { id: 'costs', label: 'Costs', icon: '💵', el: Costs },
-  { id: 'notes', label: 'Notes', icon: '📝', el: Notes },
   { id: 'report', label: 'Trip report', icon: '📖', el: Report },
 ];
 
 export const GROUPS = [
   { id: 'home', label: 'Home', icon: '', pages: ['home'] },
   { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate', 'decisions'] },
-  { id: 'details', label: 'Trip Details', icon: '🏞', pages: ['overview', 'roster', 'route', 'reservations', 'boats', 'tents', 'map', 'costs', 'notes'] },
+  { id: 'details', label: 'Trip Details', icon: '🏞', pages: ['overview', 'roster', 'route', 'reservations', 'boats', 'tents', 'map', 'costs'] },
   { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['travel', 'pretrip', 'onriver', 'posttrip', 'itinerary', 'myitinerary', 'report'] },
   { id: 'menu', label: 'Menu', icon: '🍳', pages: ['menu'] },
   { id: 'gear', label: 'Gear', icon: '🎒', pages: ['gear'] },
@@ -94,8 +92,10 @@ export const GROUPS = [
 
 /** Pages that belong to a group but don't get their own subtab. */
 const HIDDEN_SUBTABS = ['decisions', 'report'];
+/** Pages that use most of a wide screen (80%), so more fits at once. */
+const WIDE_PAGES = ['home'];
 /** Pages that moved (v0.28): old links land on their new home. */
-const MOVED: Record<string, string> = { conditions: 'overview', plan: 'pretrip', safety: 'onriver', debrief: 'posttrip' };
+const MOVED: Record<string, string> = { conditions: 'overview', plan: 'pretrip', safety: 'onriver', debrief: 'posttrip', notes: 'home' };
 
 /** Day trips get their own (lighter) planner. Placeholder until it's built. */
 function FindTrips() {
@@ -193,6 +193,8 @@ function TripShell({ tab }: { tab: string }) {
       rememberTrip({ id: ctx.tripId, name: ctx.meta.name, river: ctx.river.name, dates: ctx.meta.startDate, cover: ctx.meta.cover });
   }, [ctx.meta.name, ctx.meta.startDate, ctx.tripId, ctx.river.name, ctx.meta.cover]);
   const Page = T.el;
+  // Land at the top of each page, so its title is in view.
+  useEffect(() => { window.scrollTo(0, 0); }, [T.id]);
   return (
     <div className={'shell tab-' + T.id}>
       <TopBar />
@@ -203,6 +205,11 @@ function TripShell({ tab }: { tab: string }) {
           </button>
         ))}
       </nav>
+      {G && G.id !== 'home' && (
+        <header className={'page-head' + (WIDE_PAGES.includes(T.id) ? ' wide' : '')}>
+          <h1>{G.label}</h1>
+        </header>
+      )}
       {G && G.pages.filter((x) => !HIDDEN_SUBTABS.includes(x)).length > 1 && (
         <nav className="subtabs">
           {G.pages.filter((x) => !HIDDEN_SUBTABS.includes(x)).map((id) => { const t = TABS.find((x) => x.id === id)!; return (
@@ -210,7 +217,7 @@ function TripShell({ tab }: { tab: string }) {
           ); })}
         </nav>
       )}
-      <main className="page">
+      <main className={'page' + (WIDE_PAGES.includes(T.id) ? ' wide' : '')}>
         {/* Reminders and the join prompt live on My Deckplate (and Crew), not on every page. */}
         <JoinBanner visible={T.id === 'deckplate' || T.id === 'roster'} />
         {T.id === 'deckplate' && <><RepairNudge /><MedsPrompt /><FleetReminder where="trip" /></>}

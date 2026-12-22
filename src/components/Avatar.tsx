@@ -2,8 +2,19 @@ import { useRef, useState } from 'react';
 import { shrinkImage } from '../lib/store';
 import { safeUrl, imgUrl } from '../lib/safe';
 
+/**
+ * Photos known for people by name (v0.29): Google account photos and profile photos. Any avatar
+ * shown without a photo looks here first, so the same face appears everywhere.
+ */
+const known = new Map<string, string>();
+const key = (n?: string) => (n || '').trim().toLowerCase();
+export function registerPhoto(name?: string, photo?: string) {
+  if (name && photo && key(name)) known.set(key(name), photo);
+}
+
 /** A paddler's photo, or their initials on a coloured circle if there's no photo. */
 export function Avatar({ name, photo, size = 32 }: { name?: string; photo?: string; size?: number }) {
+  photo = photo || known.get(key(name));
   const initials = (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
   const hue = [...(name || '')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   return photo
