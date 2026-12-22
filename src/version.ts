@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.35.0',
+    date: '2026-12-22',
+    notes: [
+      'Every tab except Home now uses the same content width as Trip Details.',
+      'Tents: "Add a tent" opens a form for the tent name, whose it is and how many it sleeps. Tent cards show plain names, with one pencil to edit the whole card.',
+      'Boats: "Paddlers without a boat" is now a plain list showing whose boat each person is in.',
+    ],
+  },
+  {
     version: '0.34.0',
     date: '2026-12-22',
     notes: [

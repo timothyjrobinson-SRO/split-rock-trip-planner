@@ -3,6 +3,7 @@ import { useTripCtx } from '../lib/trip';
 import { Comments } from '../components/Comments';
 import { Avatar } from '../components/Avatar';
 import { EditIcon } from '../components/ui';
+import { Dialog } from '../components/m3';
 
 export type Tent = { id: string; ownerId: string; capacity: number; occupants: string[]; name?: string };
 
@@ -33,26 +34,65 @@ export function TentIcon({ size = 40 }: { size?: number }) {
   );
 }
 
-/** One spot in a tent: the name as text, with a pencil to change who sleeps there. */
-function TentSpot({ who, label, onPick }: { who?: string; label: string; onPick: (id: string) => void }) {
-  const { people, nameOf } = useTripCtx();
+/** One tent: names shown as text, with a single pencil that turns the whole card into fields. */
+function TentCard({ t, assign }: { t: Tent; assign: (t: Tent, spot: number, who: string) => void }) {
+  const { store, people, me, nameOf } = useTripCtx();
   const [edit, setEdit] = useState(false);
-  const photo = (people.find((p) => p.id === who) as { photo?: string } | undefined)?.photo;
+  const photo = (id?: string) => (people.find((p) => p.id === id) as { photo?: string } | undefined)?.photo;
+  const title = t.name?.trim() || `${nameOf(t.ownerId)}'s tent`;
   return (
-    <li className="seatline">
-      {edit ? (
-        <select autoFocus aria-label={label} value={who || ''} onChange={(e) => { onPick(e.target.value); setEdit(false); }} onBlur={() => setEdit(false)} onKeyDown={(e) => { if (e.key === 'Escape') setEdit(false); }}>
-          <option value="">Open spot</option>
-          {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
+    <section className={'card tentcard' + (edit ? ' editing' : '')}>
+      <div className="tentcard-head">
+        <TentIcon />
+        <div className="grow">
+          <h3>{title}</h3>
+          <span className="muted small">{t.name?.trim() ? `${nameOf(t.ownerId)}'s · ` : ''}{t.occupants.length} of {t.capacity} spots filled</span>
+        </div>
+        {!edit && <button type="button" className="icon-btn sm" aria-label={`Edit ${title}`} title="Edit" onClick={() => setEdit(true)}><EditIcon /></button>}
+      </div>
+      {!edit ? (
+        <ul className="tentnames">
+          {Array.from({ length: t.capacity }, (_, i) => {
+            const who = t.occupants[i];
+            return (
+              <li key={i}>
+                {who ? <Avatar name={nameOf(who)} photo={photo(who)} size={28} /> : <span className="spot-empty" aria-hidden="true" />}
+                <span className={who ? '' : 'muted'}>{who ? nameOf(who) : 'Open spot'}</span>
+              </li>
+            );
+          })}
+        </ul>
       ) : (
-        <>
-          {who ? <Avatar name={nameOf(who)} photo={photo} size={28} /> : <span className="spot-empty" aria-hidden="true" />}
-          <span className={who ? 'seatwho' : 'seatwho muted'}>{who ? nameOf(who) : 'Open spot'}</span>
-          <button type="button" className="icon-btn sm" aria-label={`Change ${label.toLowerCase()}`} title="Change" onClick={() => setEdit(true)}><EditIcon /></button>
-        </>
+        <div className="tentedit">
+          <label className="field"><span className="field-label">Tent name</span>
+            <input value={t.name || ''} placeholder={`${nameOf(t.ownerId)}'s tent`} maxLength={60} onChange={(e) => store.patch('tent', t.id, { name: e.target.value })} />
+          </label>
+          <div className="form-row">
+            <label className="field grow"><span className="field-label">Whose tent</span>
+              <select value={t.ownerId} onChange={(e) => store.patch('tent', t.id, { ownerId: e.target.value })}>
+                {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </label>
+            <label className="field"><span className="field-label">Sleeps</span>
+              <input className="tiny" type="number" min={1} max={8} value={t.capacity} onChange={(e) => { const c = Math.max(1, Math.min(8, +e.target.value || 1)); store.patch('tent', t.id, { capacity: c, occupants: t.occupants.slice(0, c) }); }} />
+            </label>
+          </div>
+          {Array.from({ length: t.capacity }, (_, i) => (
+            <label key={i} className="field"><span className="field-label">Spot {i + 1}</span>
+              <select value={t.occupants[i] || ''} onChange={(e) => assign(t, i, e.target.value)}>
+                <option value="">Open spot</option>
+                {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </label>
+          ))}
+          <div className="row spread wrap">
+            <button type="button" className="text-btn danger" onClick={() => store.remove('tent', t.id)}>Remove tent</button>
+            <button type="button" className="filled" onClick={() => setEdit(false)}>Done</button>
+          </div>
+        </div>
       )}
-    </li>
+      {!edit && me && !t.occupants.includes(me) && t.occupants.length < t.capacity && <button className="text-btn small" onClick={() => assign(t, t.occupants.length, me)}>Put me here</button>}
+    </section>
   );
 }
 
@@ -60,7 +100,9 @@ function TentSpot({ who, label, onPick }: { who?: string; label: string; onPick:
 export default function Tents() {
   const { store, people, me, meta, nameOf } = useTripCtx();
   const tents = useOwnTents();
+  const [adding, setAdding] = useState(false);
   const [owner, setOwner] = useState(me || '');
+  const [tname, setTname] = useState('');
   const [cap, setCap] = useState(2);
   const placed = new Set(tents.flatMap((t) => t.occupants));
   // Hammockers (Welcome, v0.17) don't need a tent spot.
@@ -77,7 +119,9 @@ export default function Tents() {
   const addTent = () => {
     if (!owner) return;
     tents.filter((x) => x.occupants.includes(owner)).forEach((x) => store.patch('tent', x.id, { occupants: x.occupants.filter((o) => o !== owner) }));
-    store.add('tent', { ownerId: owner, capacity: cap, occupants: [owner] });
+    store.add('tent', { ownerId: owner, capacity: cap, occupants: [owner], ...(tname.trim() ? { name: tname.trim() } : {}) });
+    setAdding(false);
+    setTname('');
   };
   return (
     <div className="stack">
@@ -85,40 +129,32 @@ export default function Tents() {
         <h2>⛺ Tent Arrangements</h2>
         {hammocks.length > 0 && <p className="small">🪢 Hammocking: {hammocks.map((h) => h.name).join(', ')}. They don't need a tent spot.</p>}
         <p className="muted">{meta.tents === 'individual' ? 'This trip is set up for individual tents: everyone brings their own. You can still share below.' : 'Add your tent and how many it sleeps, then fill the spots. Anyone who needs their own tent (from their profile) gets one automatically.'}</p>
-        <div className="row wrap">
-          <select value={owner} onChange={(e) => setOwner(e.target.value)} aria-label="Whose tent">
-            <option value="">Whose tent?</option>
-            {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
-          <label className="small">sleeps <input className="tiny" type="number" min={1} max={8} value={cap} onChange={(e) => setCap(Math.max(1, Math.min(8, +e.target.value || 1)))} /></label>
-          <button className="primary small" disabled={!owner} onClick={addTent}>+ Add tent</button>
-        </div>
+        <div className="row"><button className="filled" onClick={() => { setOwner(me || ''); setTname(''); setCap(2); setAdding(true); }}>Add a tent</button></div>
+        <Dialog open={adding} onClose={() => setAdding(false)} title="Add a tent" actionLabel="Add tent" action={addTent}>
+          <div className="boatform">
+            <label className="field"><span className="field-label">Tent name</span>
+              <input value={tname} onChange={(e) => setTname(e.target.value)} placeholder="e.g. MSR Hubba Hubba (optional)" maxLength={60} autoFocus />
+            </label>
+            <div className="form-row">
+              <label className="field grow"><span className="field-label">Whose tent</span>
+                <select value={owner} onChange={(e) => setOwner(e.target.value)}>
+                  <option value="">Choose…</option>
+                  {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </label>
+              <label className="field"><span className="field-label">Sleeps</span>
+                <input className="tiny" type="number" min={1} max={8} value={cap} onChange={(e) => setCap(Math.max(1, Math.min(8, +e.target.value || 1)))} />
+              </label>
+            </div>
+            {!owner && <p className="muted small">Choose whose tent it is to add it.</p>}
+          </div>
+        </Dialog>
         {unplaced.length > 0 && <p className="small">Still need a spot: {unplaced.map((p) => p.name).join(', ')}</p>}
         {tents.length > 0 && !unplaced.length && <p className="small ok">Everyone has a spot. 🎉</p>}
         <Comments thread="tents" label="Tent arrangements" />
       </section>
       <div className="tentgrid">
-        {tents.map((t) => {
-          return (
-            <section className="card tentcard" key={t.id}>
-              <div className="tentcard-head">
-                <TentIcon />
-                <div>
-                  <h3>{nameOf(t.ownerId)}'s tent</h3>
-                  <span className="muted small">{t.occupants.length} of {t.capacity} spots filled</span>
-                </div>
-              </div>
-              <ul className="tentspots">
-                {Array.from({ length: t.capacity }, (_, i) => <TentSpot key={i} who={t.occupants[i]} label={`Spot ${i + 1}`} onPick={(id) => assign(t, i, id)} />)}
-              </ul>
-              <div className="row wrap small">
-                <label>Sleeps <input className="tiny" type="number" min={1} max={8} value={t.capacity} onChange={(e) => { const c = Math.max(1, Math.min(8, +e.target.value || 1)); store.patch('tent', t.id, { capacity: c, occupants: t.occupants.slice(0, c) }); }} /></label>
-                {me && !t.occupants.includes(me) && t.occupants.length < t.capacity && <button className="small" onClick={() => assign(t, t.occupants.length, me)}>Put me here</button>}
-                <button className="ghost small" onClick={() => store.remove('tent', t.id)}>Remove tent</button>
-              </div>
-            </section>
-          );
-        })}
+        {tents.map((t) => <TentCard key={t.id} t={t} assign={assign} />)}
       </div>
       {!tents.length && <p className="muted">No tents yet.</p>}
     </div>

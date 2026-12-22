@@ -426,7 +426,12 @@ function BoatsList() {
       {free.length > 0 && owners.length > 0 && (
         <>
           <h3 className="page-section">Paddlers without a boat</h3>
-          {free.map((p) => <RideRow key={p.id} id={p.id} mine={p.id === me} />)}
+          <ul className="nobot">
+            {free.map((p) => {
+              const b = plan.boats.find((x) => Object.values(x.seats).includes(p.id));
+              return <li key={p.id}><span>{nameOf(p.id)}{p.id === me ? ' (you)' : ''}</span><span className="muted small">{b ? `In ${boatName(nameOf, b)}` : 'No seat yet'}</span></li>;
+            })}
+          </ul>
         </>
       )}
       <BoatDialog draft={draft} setDraft={setDraft} />
@@ -434,26 +439,6 @@ function BoatsList() {
         <p>{del ? nameOf(del) : ''}'s boat comes off the boat plan, along with its repairs.</p>
       </Dialog>
     </section>
-  );
-}
-
-/** Someone without a boat: do they already have a seat, and in whose boat? */
-function RideRow({ id, mine }: { id: string; mine?: boolean }) {
-  const { ans, setAns, nameOf, plan } = useBoats();
-  const a = ans[id] || {};
-  const otherBoats = plan.boats.filter((b) => b.ownerId !== id && seatsOf(b.type).length > 1);
-  const set = (p: Partial<BoatAnswers>) => setAns(id, { bringing: 'no', ...p });
-  return (
-    <div className="riderow">
-      <strong>{nameOf(id)}{mine ? ' (you)' : ''}</strong>
-      <select aria-label={`${nameOf(id)}'s seat`} value={a.hasSpace === 'no' ? 'none' : a.hasSpace === 'yes' ? a.withPerson || '' : ''} onChange={(e) => { const v = e.target.value; set(v === 'none' ? { hasSpace: 'no', withPerson: undefined } : v ? { hasSpace: 'yes', withPerson: v } : { hasSpace: undefined, withPerson: undefined }); }}>
-        <option value="">Not answered</option>
-        <option value="none">Needs a seat</option>
-        {otherBoats.map((b) => <option key={b.ownerId} value={b.ownerId}>In {boatName(nameOf, b)}</option>)}
-        <option value="other">In someone else's boat</option>
-      </select>
-      {a.hasSpace === 'yes' && a.withPerson === 'other' && <Field value={a.withText} placeholder="Whose boat?" onSave={(withText) => set({ withText })} />}
-    </div>
   );
 }
 

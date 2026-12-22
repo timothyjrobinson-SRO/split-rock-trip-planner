@@ -1148,7 +1148,7 @@ div.home { max-width: 960px; }
 span.chip { display: inline-flex; align-items: center; justify-content: center; line-height: 1.2; }
 
 /* Boat plan (v0.31): bigger cards, more room between boats, names as text with a pencil. */
-@media (min-width: 1200px) { .tab-boats .page, .tab-boats .page-head { max-width: min(80vw, 1500px); } }
+/* (v0.35: boats uses the shared tab width) */
 .boats.scaled { display: grid; gap: var(--sp-6); }
 .boatcard { padding: var(--sp-4) var(--sp-5) var(--sp-3); border-radius: 14px; background: var(--surface-card, #fff); }
 .boatcard-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px var(--sp-4); margin-bottom: var(--sp-2); }
@@ -1275,3 +1275,19 @@ div.home { padding-top: 0; }
 .home-hero-title { white-space: nowrap; font-size: clamp(42px, 8.4vw, 104px); }
 @media (min-width: 1920px) { div.home, .home-hero-in { max-width: 50vw; } }
 @media (max-width: 599px) { .home-hero-in { padding-left: 28px; padding-right: 28px; } }
+/* v0.35: every tab except Home uses the same content width as Trip Details. */
+.shell:not(.tab-home) .page:not(.narrow), .shell:not(.tab-home) .page-head { max-width: 1240px; }
+@media (min-width: 840px) { .shell:not(.tab-home) .page-head + .subtabs { max-width: 1240px; } }
+/* Tent cards (v0.35): text by default, one pencil for the whole card. */
+.tentcard-head .grow { flex: 1; min-width: 0; }
+ul.tentnames { list-style: none; margin: 0 0 var(--sp-2); padding: 0; display: grid; gap: var(--sp-2); }
+ul.tentnames li { display: flex; align-items: center; gap: var(--sp-2); min-height: 32px; font-size: 15px; }
+.tentedit { display: grid; gap: var(--sp-3); }
+.tentedit .form-row { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.tentedit .field { display: grid; gap: 4px; }
+.tentedit .grow { flex: 1 1 160px; }
+/* Paddlers without a boat: a plain list. */
+ul.nobot { list-style: none; margin: 0; padding: 0; }
+ul.nobot li { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: 1px solid var(--outline-variant); }
+.tentgrid { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.tentedit input.tiny { width: 80px; }
