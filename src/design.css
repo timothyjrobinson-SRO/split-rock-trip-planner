@@ -1320,3 +1320,18 @@ html { scrollbar-gutter: stable; }
 .needspot li { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: 15px; }
 .costtotal { display: grid; gap: 2px; margin: var(--sp-2) 0 var(--sp-1); }
 .costtotal strong { font: 700 clamp(30px, 5vw, 40px)/1.1 var(--font-head); color: var(--on-surface); }
+
+/* ---------- v0.37 ---------- */
+/* Start page: 15% space each side on monitors; three trip cards across. */
+@media (min-width: 1200px) { div.home, .home-hero-in { max-width: 70vw; } }
+@media (min-width: 1920px) { div.home, .home-hero-in { max-width: 70vw; } }
+@media (min-width: 900px) { .home .tripcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.home .tc-text strong { font-size: 17px; }
+/* Costs: the current total in brand pink. */
+.costtotal strong { color: #EA2088; }
+/* Roster: actions cell stays a normal table cell so row lines join up. */
+.paddlertable td.pt-actions { white-space: nowrap; }
+/* Fields never sit tight against the text around them. */
+.card :is(.row, .form-row):has(> :is(input, select, textarea)) { margin-block: var(--sp-3); }
+.card :is(input, select, textarea) + :is(p, .muted, small, .ask-help) { margin-top: var(--sp-3); }
+.card :is(p, .muted) + :is(input, select, textarea) { margin-top: var(--sp-2); }

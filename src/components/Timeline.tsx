@@ -44,7 +44,7 @@ export const PHASES: { id: Phase; label: string }[] = [
   { id: 'plan', label: 'Planning' },
   { id: 'pre', label: 'Getting there' },
   { id: 'river', label: 'On the river' },
-  { id: 'post', label: 'Coming home' },
+  { id: 'post', label: 'Going home' },
 ];
 
 const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;

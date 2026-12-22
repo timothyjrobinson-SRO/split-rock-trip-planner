@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.37.0',
+    date: '2026-12-22',
+    notes: [
+      'The browser tab now reads "SRO Trip Planner". New "How was this made?" wording.',
+      'Start page: 15% space each side on monitors and three trip cards across.',
+      'Trip Home shows Whitewater or Flatwater above the trip name, from the question asked when the trip is set up.',
+      'Route Planner moved to Trip plan. The timeline says "Going home".',
+      'Costs total is in brand pink, the roster row lines join up, and text fields get more room around them.',
+    ],
+  },
+  {
     version: '0.36.0',
     date: '2026-12-22',
     notes: [

@@ -237,7 +237,7 @@ function Hero() {
         {up.fileInput}
       </div>
       <div className="hero-body">
-        <p className="overline">{[info.river, info.region].filter(Boolean).join(' · ') || 'Trip home'}</p>
+        <p className="overline">{meta.paddling === 'Flat Water' ? 'Flatwater' : 'Whitewater'}</p>
         <h1 className="hero-name">{meta.name}</h1>
         <p className="hero-dates">{calendarRange(cal) || 'Dates to be decided'}</p>
         <div className="hero-meta">

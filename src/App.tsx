@@ -84,8 +84,8 @@ export const TABS = [
 export const GROUPS = [
   { id: 'home', label: 'Home', icon: '', pages: ['home'] },
   { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate', 'decisions'] },
-  { id: 'details', label: 'Trip Details', icon: '🏞', pages: ['overview', 'roster', 'route', 'reservations', 'boats', 'tents', 'map', 'costs'] },
-  { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['travel', 'pretrip', 'onriver', 'posttrip', 'itinerary', 'myitinerary', 'report'] },
+  { id: 'details', label: 'Trip Details', icon: '🏞', pages: ['overview', 'roster', 'reservations', 'boats', 'tents', 'map', 'costs'] },
+  { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['travel', 'pretrip', 'route', 'onriver', 'posttrip', 'itinerary', 'myitinerary', 'report'] },
   { id: 'menu', label: 'Menu', icon: '🍳', pages: ['menu'] },
   { id: 'gear', label: 'Gear', icon: '🎒', pages: ['gear'] },
 ];

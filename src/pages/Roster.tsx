@@ -244,9 +244,11 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
                   <td><span className="row"><PersonButton person={p as P & { photo?: string }} />{p.id === me && <span className="tag ok">You</span>}</span></td>
                   <td><span className={'rsvp ' + st}>{RS_LABEL[st]}</span></td>
                   <td className="small">{d.length ? d.map((x) => <div key={x}>{x}</div>) : <span className="muted">None</span>}</td>
-                  <td className="row">
-                    {p.profileId ? <button className="text-btn small" onClick={() => go(`profile/${p.profileId}`)}>See profile</button> : <span className="muted small noprof">No profile yet</span>}
-                    {planner && st === 'no' && <RemoveButton name={p.name} onRemove={() => removePaddler(store, p.id)} />}
+                  <td className="pt-actions">
+                    <span className="row">
+                      {p.profileId ? <button className="text-btn small" onClick={() => go(`profile/${p.profileId}`)}>See profile</button> : <span className="muted small noprof">No profile yet</span>}
+                      {planner && st === 'no' && <RemoveButton name={p.name} onRemove={() => removePaddler(store, p.id)} />}
+                    </span>
                   </td>
                 </tr>
               );
