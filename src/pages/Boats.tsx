@@ -1,6 +1,7 @@
 import { Avatar } from '../components/Avatar';
 import { boatSummary, boatTitle, catalogOf, kindOf, okForTrip, tripKind } from '../components/Fleet';
-import { BoatLayout, CanyonTop, LoadEditor } from '../components/BoatLayout';
+import { BoatLayout, CanyonTop, LoadEditor, PACK_ZONES, ZONE_KIND_LABEL } from '../components/BoatLayout';
+import { Dialog } from '../components/m3';
 import { ITEMS, LAYOUTS, LOADOUTS, type BoatLoad, type LayoutKind } from '../data/loadout';
 import { CANOES } from '../data/canoes';
 import { colourHex } from '../components/BoatSchematic';
@@ -219,7 +220,7 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
       </div>
       {shape.layout === 'kayak'
         ? <BoatLayout L={shape.L} W={shape.W} layout={shape.layout} colour={tint} paddlers={[]} load={loadNow} />
-        : <CanyonTop solo={seats.length === 1} />}
+        : <PackSpaces ownerId={boat.ownerId} solo={seats.length === 1} />}
       <div className="seatpick">
         {[...seats].reverse().map((s) => (
           <label key={s}>
@@ -447,5 +448,55 @@ function LoadoutModels() {
         );
       })}
     </section>
+  );
+}
+
+/** Pack spaces for one boat (v0.30): tap a numbered space to say what goes there. */
+type PackLabels = { labels: Record<number, string> };
+const SUGGEST = {
+  bag: ['First aid kit', 'Repair kit', 'Throw bag and pin kit', 'Lunch', 'Rain gear', 'Water and snacks', 'Camera and phone'],
+  large: ['Food barrel', 'Kitchen barrel', 'Group gear barrel', 'Tent and sleeping bags', 'Personal dry bag', 'Clothing dry bag', 'Water filter and fuel'],
+};
+function PackSpaces({ ownerId, solo }: { ownerId: string; solo: boolean }) {
+  const { store } = useTripCtx();
+  const rec = store.get<PackLabels>('packZones', ownerId) || { labels: {} };
+  const labels = rec.labels || {};
+  const [open, setOpen] = useState<number | null>(null);
+  const [text, setText] = useState('');
+  const zone = PACK_ZONES.find((z) => z.n === open);
+  const pick = (n: number) => { setOpen(n); setText(labels[n] || ''); };
+  const save = (v: string) => {
+    const cur = store.get<PackLabels>('packZones', ownerId)?.labels || {};
+    const next = { ...cur, [open!]: v.trim() };
+    if (!v.trim()) delete next[open!];
+    store.put('packZones', ownerId, { labels: next });
+    setOpen(null);
+  };
+  return (
+    <div className="packspaces">
+      <CanyonTop solo={solo} labels={labels} onZone={pick} />
+      <ol className="pz-legend">
+        {PACK_ZONES.map((z) => (
+          <li key={z.n}>
+            <button className={'pz-row pz-' + z.kind} onClick={() => pick(z.n)}>
+              <span className="pz-badge">{z.n}</span>
+              <span className="pz-what">{labels[z.n] || <span className="muted">{z.kind === 'bag' ? 'Boat bag (20 L)' : 'Large pack'}: tap to label</span>}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <p className="muted small"><span className="pz-key bag" /> 20 L boat bags &nbsp; <span className="pz-key large" /> 60 L barrels or 70–115 L dry bags. Tap a space to say what goes there.</p>
+      <Dialog open={open != null} onClose={() => setOpen(null)} title={`Space ${open}`} supporting={zone ? ZONE_KIND_LABEL[zone.kind] : ''} actionLabel="Save" action={() => save(text)}>
+        {zone && (
+          <div className="mealform">
+            <label className="field"><span className="field-label">What goes here</span>
+              <input value={text} onChange={(e) => setText(e.target.value)} placeholder={zone.kind === 'bag' ? 'For example: First aid kit' : 'For example: Food barrel'} maxLength={40} autoFocus onKeyDown={(e) => { if (e.key === 'Enter') save(text); }} />
+            </label>
+            <div className="chips">{SUGGEST[zone.kind].map((x) => <button key={x} type="button" className={'chip' + (text === x ? ' on' : '')} onClick={() => setText(x)}>{x}</button>)}</div>
+            {labels[zone.n] && <button type="button" className="text-btn danger" onClick={() => save('')}>Clear this space</button>}
+          </div>
+        )}
+      </Dialog>
+    </div>
   );
 }

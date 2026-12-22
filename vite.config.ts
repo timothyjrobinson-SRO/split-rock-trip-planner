@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     mode === 'single' ? viteSingleFile() : VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'logo-192.png', 'logo-512.png'],
+      includeAssets: ['favicon-32.png', 'favicon-64.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'],
       manifest: {
         name: 'Split Rock Outdoors Trip Planner',
         short_name: 'Trip Planner',
@@ -21,7 +21,7 @@ export default defineConfig(({ mode }) => ({
         background_color: '#ffffff',
         display: 'standalone',
         start_url: '.',
-        icons: [{ src: 'logo-192.png', sizes: '192x192', type: 'image/png' }, { src: 'logo-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }],
+        icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
       },
       workbox: {
         navigateFallback: 'index.html',

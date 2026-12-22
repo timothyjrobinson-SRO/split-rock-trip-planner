@@ -1105,3 +1105,34 @@ button, input, select, textarea, option { font-family: var(--font-body); }
 @media (min-width: 1200px) { .shell.tab-home .page-head { max-width: 80vw; } }
 .paddlertable .noprof { background: none; padding: 0; border: 0; min-height: 0; color: var(--on-surface-variant); }
 .rsvp { border-radius: 999px !important; padding: 2px 10px !important; font: 600 12px/16px var(--font-body) !important; }
+
+/* ---------- v0.30: pack spaces in the boat plan ---------- */
+.pz { cursor: pointer; outline: none; }
+.pz rect { stroke-width: 1.6; transition: fill .15s, stroke-width .15s; }
+.pz-bag rect { fill: rgba(15, 18, 83, .12); stroke: #0F1253; stroke-dasharray: 4 3; }
+.pz-large rect { fill: rgba(234, 32, 136, .12); stroke: #EA2088; stroke-dasharray: 5 3; }
+.pz.filled.pz-bag rect { fill: rgba(15, 18, 83, .26); stroke-dasharray: none; }
+.pz.filled.pz-large rect { fill: rgba(234, 32, 136, .26); stroke-dasharray: none; }
+.pz:hover rect, .pz:focus-visible rect { stroke-width: 3; }
+.pz-bag:hover rect, .pz-bag:focus-visible rect { fill: rgba(15, 18, 83, .3); }
+.pz-large:hover rect, .pz-large:focus-visible rect { fill: rgba(234, 32, 136, .32); }
+.pz-text { font: 600 10.5px var(--font-body); fill: #1d1f2b; pointer-events: none; }
+.pz-num { pointer-events: none; }
+.pz-num circle { stroke: #fff; stroke-width: 1.5; }
+.pz-num.pz-bag circle { fill: #0F1253; }
+.pz-num.pz-large circle { fill: #EA2088; }
+.pz-num text { font: 700 10px var(--font-head); fill: #fff; pointer-events: none; }
+.pz-legend { list-style: none; margin: var(--sp-2) 0 var(--sp-1); padding: 0; display: grid; gap: 2px var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.pz-row { display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-height: 36px; padding: 2px var(--sp-2); border: 0; border-radius: var(--sh-s); background: transparent; text-align: left; font: inherit; font-size: 14px; color: var(--on-surface); cursor: pointer; }
+.pz-row:hover:not(:disabled) { background: var(--surface); }
+.pz-badge { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font: 700 12px var(--font-head); flex: none; }
+.pz-row.pz-bag .pz-badge { background: #0F1253; }
+.pz-row.pz-large .pz-badge { background: #EA2088; }
+.pz-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pz-key { display: inline-block; width: 14px; height: 10px; border-radius: 3px; vertical-align: middle; margin-right: 4px; }
+.pz-key.bag { background: rgba(15, 18, 83, .26); border: 1.5px solid #0F1253; }
+.pz-key.large { background: rgba(234, 32, 136, .26); border: 1.5px solid #EA2088; }
+.packspaces { text-align: left; }
+.pz-legend li { text-align: left; }
+.pz-row { justify-content: flex-start; }
+@media (max-width: 599px) { .pz-legend { grid-template-columns: 1fr; gap: 0; } .pz-row { min-height: 40px; } }

@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.30.0',
+    date: '2026-12-22',
+    notes: [
+      'Boat plan: each canoe shows seven numbered pack spaces: three slim ones for 20 L boat bags and four large ones for 60 L barrels or 70 to 115 L dry bags. Tap a space (or its line in the list below) to say what goes there.',
+      'New site and app icon: the pink paddle.',
+    ],
+  },
+  {
     version: '0.29.0',
     date: '2026-12-22',
     notes: [

@@ -166,16 +166,71 @@ export function LoadEditor({ L, W, layout, load, onChange, dogNames }: { L: numb
 }
 
 /**
+ * Where packs go in a whitewater tandem (v0.30): three slim spaces for 20 L boat bags (behind the
+ * stern seat's thwart, ahead of the bow paddler's knees, and behind the bow seat) and four large
+ * spaces either side of the yoke for 60 L barrels or 70 to 115 L dry bags. Numbered left to right.
+ */
+export const PACK_ZONES: { n: number; kind: 'bag' | 'large'; x: number; y: number; w: number; h: number }[] = [
+  { n: 1, kind: 'bag', x: 369, y: 468, w: 24, h: 104 },
+  { n: 2, kind: 'large', x: 398, y: 461, w: 85, h: 56 },
+  { n: 3, kind: 'large', x: 398, y: 523, w: 85, h: 56 },
+  { n: 4, kind: 'large', x: 517, y: 461, w: 74, h: 56 },
+  { n: 5, kind: 'large', x: 517, y: 523, w: 74, h: 56 },
+  { n: 6, kind: 'bag', x: 597, y: 467, w: 22, h: 106 },
+  { n: 7, kind: 'bag', x: 715, y: 473, w: 26, h: 94 },
+];
+export const ZONE_KIND_LABEL = { bag: '20 L boat bag', large: 'Large: 60 L barrel or 70–115 L dry bag' };
+
+/**
  * The boat plan's drawing (v0.29): the Esquif Canyon line drawing from the Split Rock canoe
  * diagrams, with no paddlers. Solo boats are drawn as an Esquif Pocket Canyon, scaled from the
  * published sizes: 14 ft 6 in x 34.5 in against the Canyon's 16 ft 5 in x 35 in.
+ * With `labels`/`onZone`, the pack spaces are shaded and numbered; tap one to say what goes there.
  */
-export function CanyonTop({ solo, label }: { solo?: boolean; label?: string }) {
+export function CanyonTop({ solo, label, labels, onZone }: { solo?: boolean; label?: string; labels?: Record<number, string>; onZone?: (n: number) => void }) {
   const sx = solo ? 442 / 500 : 1;
   const sy = solo ? 34.5 / 35 : 1;
+  const cid = useId().replace(/:/g, '');
+  const short = (t: string, n: number) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
   return (
     <svg className="canyontop" viewBox="70 444 860 152" role="img" aria-label={label || (solo ? 'Overhead drawing of a Pocket Canyon canoe' : 'Overhead drawing of a Canyon canoe')}>
-      <g transform={`translate(500 520) scale(${sx} ${sy}) translate(-500 -520)`} dangerouslySetInnerHTML={{ __html: CANYON_TOP }} />
+      <g transform={`translate(500 520) scale(${sx} ${sy}) translate(-500 -520)`}>
+        <g dangerouslySetInnerHTML={{ __html: CANYON_TOP }} />
+        {labels && (
+          <>
+            <defs>
+              <clipPath id={'hull' + cid}><path d="M112,520 C205,468 340,457 500,457 C660,457 795,468 888,520 C795,572 660,583 500,583 C340,583 205,572 112,520 Z" /></clipPath>
+            </defs>
+            <g clipPath={`url(#hull${cid})`}>
+              {PACK_ZONES.map((z) => {
+                const text = labels[z.n] || '';
+                const cx = z.x + z.w / 2, cy = z.y + z.h / 2;
+                return (
+                  <g key={z.n} className={'pz pz-' + z.kind + (text ? ' filled' : '')} role="button" tabIndex={0}
+                    aria-label={`Space ${z.n}, ${ZONE_KIND_LABEL[z.kind]}: ${text || 'empty'}. Tap to label it.`}
+                    onClick={() => onZone?.(z.n)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onZone?.(z.n); } }}>
+                    <rect x={z.x} y={z.y} width={z.w} height={z.h} rx={z.kind === 'bag' ? 9 : 10} />
+                    {text && (z.kind === 'large'
+                      ? <text x={cx} y={cy + 9} textAnchor="middle" className="pz-text">{short(text, 13)}</text>
+                      : <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" transform={`rotate(-90 ${cx} ${cy})`} className="pz-text">{short(text, 11)}</text>)}
+                  </g>
+                );
+              })}
+            </g>
+            {PACK_ZONES.map((z) => {
+              const bx = z.kind === 'bag' ? z.x + z.w / 2 : z.x + 12;
+              const by = z.kind === 'bag' ? z.y + 11 : z.y + (labels[z.n] ? 13 : z.h / 2);
+              const bxx = z.kind === 'large' && !labels[z.n] ? z.x + z.w / 2 : bx;
+              return (
+                <g key={'n' + z.n} className={'pz-num pz-' + z.kind} aria-hidden="true" onClick={() => onZone?.(z.n)}>
+                  <circle cx={bxx} cy={by} r={8.5} />
+                  <text x={bxx} y={by} textAnchor="middle" dominantBaseline="central">{z.n}</text>
+                </g>
+              );
+            })}
+          </>
+        )}
+      </g>
     </svg>
   );
 }
