@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.39.0',
+    date: '2026-12-22',
+    notes: [
+      'Start page: "Split Rock Outdoors" in Lato, and the new line "Collaboratively plan your backcountry canoe trips with your crew."',
+      'Trip decisions (with the date vote) moved to Trip plan.',
+      'Each boat card shows the owner on the left and the make and model on the right, with a pencil to rename it. The size line is gone.',
+    ],
+  },
+  {
     version: '0.38.0',
     date: '2026-12-22',
     notes: [

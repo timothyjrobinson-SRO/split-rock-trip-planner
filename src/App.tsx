@@ -8,7 +8,7 @@ import { go, useHash } from './lib/useHash';
 import { isShared, rememberTrip } from './lib/store';
 import TripInfoPage from './pages/TripInfo';
 import Dashboard from './pages/Dashboard';
-import Deckplate from './pages/Deckplate';
+import Deckplate, { DecisionsPage } from './pages/Deckplate';
 import { Reservations } from './components/TripExtras';
 import Tents from './pages/Tents';
 import { Review } from './components/Review';
@@ -65,8 +65,8 @@ export const TABS = [
   { id: 'route', label: 'Route Planner', icon: '〰', el: RoutePage },
   { id: 'reservations', label: 'Reservations', icon: '📋', el: Reservations },
   { id: 'boats', label: 'Boats and seats', icon: '🛶', el: Boats },
-  // Trip Decisions now live on My Deckplate; the old link opens it.
-  { id: 'decisions', label: 'Trip Decisions', icon: '🧭', el: Deckplate },
+  // Trip Decisions live in Trip plan (v0.39).
+  { id: 'decisions', label: 'Trip decisions', icon: '🧭', el: DecisionsPage },
   { id: 'tents', label: 'Tent Arrangements', icon: '⛺', el: Tents },
   { id: 'map', label: 'Map', icon: '🗺', el: MapPage },
   { id: 'travel', label: 'Travel', icon: '', el: TravelPage },
@@ -83,15 +83,15 @@ export const TABS = [
 
 export const GROUPS = [
   { id: 'home', label: 'Home', icon: '', pages: ['home'] },
-  { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate', 'decisions'] },
+  { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate'] },
   { id: 'details', label: 'Trip Details', icon: '🏞', pages: ['overview', 'roster', 'reservations', 'boats', 'tents', 'map', 'costs'] },
-  { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['travel', 'pretrip', 'route', 'onriver', 'posttrip', 'itinerary', 'myitinerary', 'report'] },
+  { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['travel', 'pretrip', 'decisions', 'route', 'onriver', 'posttrip', 'itinerary', 'myitinerary', 'report'] },
   { id: 'menu', label: 'Menu', icon: '🍳', pages: ['menu'] },
   { id: 'gear', label: 'Gear', icon: '🎒', pages: ['gear'] },
 ];
 
 /** Pages that belong to a group but don't get their own subtab. */
-const HIDDEN_SUBTABS = ['decisions', 'report'];
+const HIDDEN_SUBTABS = ['report'];
 /** Pages that use most of a wide screen (80%), so more fits at once. */
 const WIDE_PAGES = ['home'];
 /** Pages that moved (v0.28): old links land on their new home. */

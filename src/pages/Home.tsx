@@ -92,7 +92,7 @@ export default function Home() {
           <div className="home-hero-copy">
             <p className="home-hero-kicker">Split Rock Outdoors</p>
             <h1 className="home-hero-title">Trip Planner</h1>
-            <p className="home-hero-sub">Plan whitewater trips with your crew: who's coming, boats, food, gear and the river.</p>
+            <p className="home-hero-sub">Collaboratively plan your backcountry canoe trips with your crew.</p>
             <div className="home-hero-ctas">
               <button className="hero-cta" onClick={() => go('plan-trip')}>Start a trip</button>
               <button className="hero-ghost" onClick={() => go('join')}>Join a trip</button>

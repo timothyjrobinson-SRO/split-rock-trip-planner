@@ -48,7 +48,6 @@ export default function Deckplate() {
       <WelcomePrompt big />
       <MyRoles />
       <ProposedDates />
-      <TripDecisions />
       <MyToDo />
       <section className="card pointer-card">
         <div><strong>My itinerary</strong><span className="muted small"> Your own rides there and back, and the trip day by day</span></div>
@@ -188,6 +187,11 @@ export function useDecisions(): { decisions: Decision[]; crew: Crew[] } {
 
   if (meta.tents === 'shared') out.push({ id: 'tents', icon: '⛺', title: 'Tent Discussion', ask: 'Find a spot in a tent', mark: () => '', group: true, detail: () => <TentDecision /> });
   return { decisions: out, crew };
+}
+
+/** Trip decisions on their own page in Trip plan (v0.39). */
+export function DecisionsPage() {
+  return <div className="stack"><ProposedDates /><TripDecisions /></div>;
 }
 
 function TripDecisions() {

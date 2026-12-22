@@ -231,14 +231,30 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
   const paddlers = seats.filter((s) => boat.seats[s]).map((s) => ({ seat: s, name: nameOf(boat.seats[s]).split(' ')[0], side: prefs(boat.seats[s]!).side }));
   const items = Object.values(loadNow.zones).flat().length;
   const [editSeat, setEditSeat] = useState<Seat | null>(null);
+  const { putBoat } = useBoats();
+  const rec = boatRecs.find((r) => r.key === boat.key);
+  const [renaming, setRenaming] = useState(false);
+  const [newName, setNewName] = useState('');
+  const saveName = () => { if (rec) putBoat(rec, { model: newName.trim() || undefined }); setRenaming(false); };
   const canoe = shape.layout !== 'kayak';
   const title = boatName(nameOf, boat);
   const photoOf = (id?: string) => (people.find((x) => x.id === id) as { photo?: string } | undefined)?.photo;
   return (
     <section className="card boatcard">
       <div className="boatcard-head">
-        <h3 className="boatcard-title">{title}</h3>
-        <span className="muted small">{shape.measured ? `${Math.round(shape.L)} × ${Math.round(shape.W)} cm` : 'Typical size (no specs for this model yet)'} · {LAYOUTS[shape.layout].label}</span>
+        <h3 className="boatcard-title">{nameOf(boat.ownerId)}</h3>
+        {renaming ? (
+          <span className="boatcard-rename">
+            <input autoFocus aria-label="Make and model" value={newName} maxLength={80} placeholder="Make and model" onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveName(); if (e.key === 'Escape') setRenaming(false); }} />
+            <button type="button" className="filled small" onClick={saveName}>Save</button>
+            <button type="button" className="text-btn small" onClick={() => setRenaming(false)}>Cancel</button>
+          </span>
+        ) : (
+          <span className="boatcard-model">
+            <span>{rec?.a.model || boat.type}</span>
+            {rec && <button type="button" className="icon-btn sm" aria-label="Rename this boat" title="Rename" onClick={() => { setNewName(rec.a.model || ''); setRenaming(true); }}><EditIcon /></button>}
+          </span>
+        )}
       </div>
       {canoe
         ? <PackSpaces ownerId={boat.key} solo={seats.length === 1} />

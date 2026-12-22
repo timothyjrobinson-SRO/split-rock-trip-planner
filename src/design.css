@@ -1347,3 +1347,13 @@ html { scrollbar-gutter: stable; }
 /* Canoe cards are ordinary white cards again. */
 .card.boatcard { background: var(--surface-card, #fff); box-shadow: var(--el-1); }
 .nobot li.noseat span:first-child { font-weight: 600; }
+
+/* ---------- v0.39 ---------- */
+.home-hero-kicker, .home-hero-brand { font-family: Lato, 'Open Sans', sans-serif; }
+.home-hero-kicker { font-weight: 900; }
+.home-hero-brand { font-weight: 700; }
+/* Boat card header: owner on the left, make and model (with rename) on the right. */
+.boatcard-head { align-items: center; }
+.boatcard-model { display: inline-flex; align-items: center; gap: var(--sp-1); font: 500 15px var(--font-body); color: var(--on-surface); }
+.boatcard-rename { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.boatcard-rename input { width: 240px; max-width: 60vw; }
