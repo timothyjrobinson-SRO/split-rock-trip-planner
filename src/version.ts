@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.31.0',
+    date: '2026-12-22',
+    notes: [
+      'Announcements you haven\'t seen yet get a pink NEW pill that pulses three times. It goes away once you leave Trip Home.',
+      'Boat plan: bigger boat cards with more space between them, and comments on each boat. Paddler names show as text with a pencil to change them.',
+      'Pack spaces: labels sit beside the boat with lines to their space, large spaces next to each other can be merged into one, and boat-bag spaces are blue. Seat ends now tuck under the gunwales.',
+      'Removed the old load-out models section.',
+      'New browser tab icon (the P), and the start page is as wide as My details.',
+    ],
+  },
+  {
     version: '0.30.0',
     date: '2026-12-22',
     notes: [

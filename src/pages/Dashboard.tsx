@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTripCtx, type Meta } from '../lib/trip';
 import { tripCalendar, calendarRange } from '../lib/calendar';
 import { go } from '../lib/useHash';
@@ -323,10 +323,38 @@ function ProgressTiles() {
 
 // ---------- Announcements ----------
 
+/**
+ * Which announcements are new to this person (v0.31). Kept per device. An announcement counts as
+ * new until they leave Trip Home (or close the page) after it first showed up for them.
+ */
+function useNewPosts(tripId: string, ids: string[], skip: (id: string) => boolean) {
+  const key = 'srtp:seenPosts:' + tripId;
+  const read = (): string[] => { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; } };
+  const fresh = useRef<Set<string>>(new Set());
+  const all = useRef<string[]>([]);
+  const seen = useRef<Set<string> | null>(null);
+  if (!seen.current) seen.current = new Set(read());
+  for (const id of ids) if (!seen.current.has(id) && !skip(id)) fresh.current.add(id);
+  all.current = ids;
+  useEffect(() => {
+    const mark = () => {
+      try {
+        const next = new Set([...read(), ...all.current]);
+        localStorage.setItem(key, JSON.stringify([...next].slice(-300)));
+      } catch { /* storage unavailable: NEW shows again next visit */ }
+    };
+    window.addEventListener('pagehide', mark);
+    return () => { window.removeEventListener('pagehide', mark); mark(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return fresh.current;
+}
+
 function Announcements() {
-  const { store, me, nameOf, people } = useTripCtx();
+  const { store, me, nameOf, people, tripId } = useTripCtx();
   const leader = useIsLeader();
   const posts = store.list<Post>('post').sort((a, b) => (Number(!!b.pinned) - Number(!!a.pinned)) || b.created.localeCompare(a.created));
+  const fresh = useNewPosts(tripId, posts.map((p) => p.id), (id) => posts.find((p) => p.id === id)?.author === me);
   const [all, setAll] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [del, setDel] = useState<string | null>(null);
@@ -351,7 +379,7 @@ function Announcements() {
                   <header className="post-head">
                     <Avatar name={p.authorName || nameOf(p.author)} photo={(people.find((x) => x.id === p.author) as { photo?: string } | undefined)?.photo} size={36} />
                     <div className="post-who">
-                      <strong>{p.authorName || nameOf(p.author)}</strong>
+                      <strong>{p.authorName || nameOf(p.author)}{fresh.has(p.id) && <span className="new-pill">NEW</span>}</strong>
                       <span className="small muted">{ago(p.created)}{p.edited ? ' · edited' : ''}{p.pinned ? ' · 📌 Pinned' : ''}</span>
                     </div>
                     {(leader || mine) && (

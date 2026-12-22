@@ -1,8 +1,9 @@
 import { Avatar } from '../components/Avatar';
 import { boatSummary, boatTitle, catalogOf, kindOf, okForTrip, tripKind } from '../components/Fleet';
-import { BoatLayout, CanyonTop, LoadEditor, PACK_ZONES, ZONE_KIND_LABEL } from '../components/BoatLayout';
+import { BoatLayout, CanyonTop, LoadEditor, MERGE_PAIRS, ZONE_KIND_LABEL, useWide, zonesWith } from '../components/BoatLayout';
+import { EditIcon } from '../components/ui';
 import { Dialog } from '../components/m3';
-import { ITEMS, LAYOUTS, LOADOUTS, type BoatLoad, type LayoutKind } from '../data/loadout';
+import { LAYOUTS, type BoatLoad, type LayoutKind } from '../data/loadout';
 import { CANOES } from '../data/canoes';
 import { colourHex } from '../components/BoatSchematic';
 import type { FleetBoat } from '../lib/profile';
@@ -163,8 +164,6 @@ export default function Boats() {
         </section>
       )}
 
-      <LoadoutModels />
-
       <section className="card">
         <h2>Boat questions</h2>
         <p className="muted small">Each paddler answers for themselves. Tap a name to open it.</p>
@@ -212,32 +211,48 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
   const sides = seats.map((s) => prefs(boat.seats[s] || '').side).filter((x) => x === 'Left' || x === 'Right');
   const paddlers = seats.filter((s) => boat.seats[s]).map((s) => ({ seat: s, name: nameOf(boat.seats[s]).split(' ')[0], side: prefs(boat.seats[s]!).side }));
   const items = Object.values(loadNow.zones).flat().length;
+  const [editSeat, setEditSeat] = useState<Seat | null>(null);
+  const canoe = shape.layout !== 'kayak';
+  const title = boatName(nameOf, boat);
+  const photoOf = (id?: string) => (people.find((x) => x.id === id) as { photo?: string } | undefined)?.photo;
   return (
     <div className="boatcard">
-      <div className="row spread wrap">
-        <strong className="small">{boatName(nameOf, boat)}</strong>
+      <div className="boatcard-head">
+        <h3 className="boatcard-title">{title}</h3>
         <span className="muted small">{shape.measured ? `${Math.round(shape.L)} × ${Math.round(shape.W)} cm` : 'Typical size (no specs for this model yet)'} · {LAYOUTS[shape.layout].label}</span>
       </div>
-      {shape.layout === 'kayak'
-        ? <BoatLayout L={shape.L} W={shape.W} layout={shape.layout} colour={tint} paddlers={[]} load={loadNow} />
-        : <PackSpaces ownerId={boat.ownerId} solo={seats.length === 1} />}
-      <div className="seatpick">
-        {[...seats].reverse().map((s) => (
-          <label key={s}>
-            {boat.seats[s] && <Avatar name={nameOf(boat.seats[s])} photo={(people.find((x) => x.id === boat.seats[s]) as { photo?: string } | undefined)?.photo} size={22} />}
-            <span>{s === 'solo' ? (boat.type === 'Kayak' ? 'Cockpit' : 'Solo seat') : s === 'bow' ? 'Bow' : 'Stern'}</span>
-            <select value={boat.seats[s] || ''} onChange={(e) => setSeat(s, e.target.value)}>
-              <option value="">Open seat</option>
-              {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-          </label>
-        ))}
-        {seats.length === 2 && boat.seats.bow && boat.seats.stern && <button className="ghost small" onClick={swap}>⇄ Swap bow and stern</button>}
-        <button className="small" onClick={() => setEditLoad(!editLoad)}>{editLoad ? 'Done packing' : items ? `Packing (${items})` : '+ Plan the packing'}</button>
+      {canoe
+        ? <PackSpaces ownerId={boat.ownerId} solo={seats.length === 1} />
+        : <BoatLayout L={shape.L} W={shape.W} layout={shape.layout} colour={tint} paddlers={[]} load={loadNow} />}
+      <div className="seatlines">
+        {[...seats].reverse().map((s) => {
+          const who = boat.seats[s];
+          const seatName = s === 'solo' ? (boat.type === 'Kayak' ? 'Cockpit' : 'Solo seat') : s === 'bow' ? 'Bow' : 'Stern';
+          return (
+            <div key={s} className="seatline">
+              <span className="seatlbl">{seatName}</span>
+              {editSeat === s ? (
+                <select autoFocus aria-label={`${seatName} paddler`} value={who || ''} onChange={(e) => { setSeat(s, e.target.value); setEditSeat(null); }} onBlur={() => setEditSeat(null)} onKeyDown={(e) => { if (e.key === 'Escape') setEditSeat(null); }}>
+                  <option value="">Open seat</option>
+                  {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              ) : (
+                <>
+                  {who && <Avatar name={nameOf(who)} photo={photoOf(who)} size={26} />}
+                  <span className={who ? 'seatwho' : 'seatwho muted'}>{who ? nameOf(who) : 'Open seat'}</span>
+                  <button type="button" className="icon-btn sm" aria-label={`Change the ${seatName.toLowerCase()} paddler`} title="Change" onClick={() => setEditSeat(s)}><EditIcon /></button>
+                </>
+              )}
+            </div>
+          );
+        })}
+        {seats.length === 2 && boat.seats.bow && boat.seats.stern && <button className="text-btn small" onClick={swap}>⇄ Swap bow and stern</button>}
+        {!canoe && <button className="small" onClick={() => setEditLoad(!editLoad)}>{editLoad ? 'Done packing' : items ? `Packing (${items})` : '+ Plan the packing'}</button>}
       </div>
       {sides.length === 2 && sides[0] === sides[1] && <div className="warn small">Both paddlers prefer {sides[0].toLowerCase()} side. One will need to switch.</div>}
       {boat.full.length > 0 && <div className="warn small">Also asked to paddle here (boat full): {boat.full.map((id) => nameOf(id)).join(', ')}</div>}
-      {editLoad && <LoadEditor L={shape.L} W={shape.W} layout={shape.layout} load={loadNow} dogNames={dogNames} onChange={(l) => store.put('boatLoad', boat.ownerId, { ...l, by: me })} />}
+      {!canoe && editLoad && <LoadEditor L={shape.L} W={shape.W} layout={shape.layout} load={loadNow} dogNames={dogNames} onChange={(l) => store.put('boatLoad', boat.ownerId, { ...l, by: me })} />}
+      <Comments thread={'boat:' + boat.ownerId} label={title} />
     </div>
   );
 }
@@ -418,81 +433,75 @@ function Lendable() {
   );
 }
 
-/** The example load-outs, drawn on typical boats, as a starting point for packing plans. */
-function LoadoutModels() {
-  const [open, setOpen] = useState(false);
-  const sample: Record<LayoutKind, { L: number; W: number; boat: string }> = {
-    tandem: { L: 488, W: 89, boat: 'a 16 ft tandem' },
-    soloInTandem: { L: 442, W: 87.6, boat: 'a Pocket Canyon (14 ft 6 in)' },
-    solo: { L: 411, W: 74, boat: 'a 13 ft 6 in solo whitewater canoe' },
-    kayak: { L: 300, W: 70, boat: 'a kayak' },
-  };
-  return (
-    <section className="card">
-      <div className="row spread wrap">
-        <h2>📦 Load-out models</h2>
-        <button className="small" onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Show the models'}</button>
-      </div>
-      <p className="muted small">Starting points for packing a boat. Pick one under any boat above ("Plan the packing"), then add, move or remove items. A space turns red when what's in it is longer than the space.</p>
-      {open && LOADOUTS.map((m) => {
-        const sz = sample[m.layout];
-        const load: BoatLoad = { layout: m.layout, template: m.id, zones: Object.fromEntries(Object.entries(m.zones).map(([z, ks]) => [z, ks.map((kind) => ({ kind, ...(kind === 'dog' ? { label: 'Dog' } : {}) }))])) };
-        const paddlers = m.layout === 'tandem' ? [{ seat: 'stern' as const, name: 'Stern', side: 'Right' }, { seat: 'bow' as const, name: 'Bow', side: 'Left' }] : [{ seat: 'solo' as const, name: 'Paddler', side: 'Right' }];
-        return (
-          <div key={m.id} className="boatcard">
-            <strong>{m.name}</strong> <span className="muted small">drawn on {sz.boat}</span>
-            <BoatLayout L={sz.L} W={sz.W} layout={m.layout} paddlers={[]} load={load} />
-            <p className="small">{m.note}</p>
-            <ol className="zones small">{LAYOUTS[m.layout].zones.map((z) => <li key={z.id}><strong>{z.label}:</strong> {(m.zones[z.id] || []).map((k) => ITEMS[k].label).join(', ') || 'empty'}</li>)}</ol>
-          </div>
-        );
-      })}
-    </section>
-  );
-}
-
 /** Pack spaces for one boat (v0.30): tap a numbered space to say what goes there. */
-type PackLabels = { labels: Record<number, string> };
+type PackLabels = { labels: Record<number, string>; merged?: number[] };
 const SUGGEST = {
   bag: ['First aid kit', 'Repair kit', 'Throw bag and pin kit', 'Lunch', 'Rain gear', 'Water and snacks', 'Camera and phone'],
   large: ['Food barrel', 'Kitchen barrel', 'Group gear barrel', 'Tent and sleeping bags', 'Personal dry bag', 'Clothing dry bag', 'Water filter and fuel'],
 };
 function PackSpaces({ ownerId, solo }: { ownerId: string; solo: boolean }) {
   const { store } = useTripCtx();
+  const wide = useWide();
   const rec = store.get<PackLabels>('packZones', ownerId) || { labels: {} };
   const labels = rec.labels || {};
+  const merged = rec.merged || [];
+  const zones = zonesWith(merged);
   const [open, setOpen] = useState<number | null>(null);
   const [text, setText] = useState('');
-  const zone = PACK_ZONES.find((z) => z.n === open);
-  const pick = (n: number) => { setOpen(n); setText(labels[n] || ''); };
+  const [merge, setMerge] = useState(false);
+  const zone = zones.find((z) => z.n === open);
+  const partner = open != null ? MERGE_PAIRS[open] : undefined;
+  const pick = (n: number) => {
+    // A tap on either half of a merged pair opens the pair (kept under its first number).
+    const lead = MERGE_PAIRS[n] && merged.includes(Math.min(n, MERGE_PAIRS[n])) ? Math.min(n, MERGE_PAIRS[n]) : n;
+    setOpen(lead);
+    setText(labels[lead] || '');
+    setMerge(merged.includes(lead));
+  };
   const save = (v: string) => {
-    const cur = store.get<PackLabels>('packZones', ownerId)?.labels || {};
-    const next = { ...cur, [open!]: v.trim() };
-    if (!v.trim()) delete next[open!];
-    store.put('packZones', ownerId, { labels: next });
+    if (open == null) return;
+    const cur = store.get<PackLabels>('packZones', ownerId) || { labels: {} };
+    const next = { ...(cur.labels || {}) };
+    let m = [...(cur.merged || [])];
+    let key = open;
+    if (partner != null) {
+      const lead = Math.min(open, partner);
+      if (merge && !m.includes(lead)) { m.push(lead); key = lead; }
+      if (!merge && m.includes(lead)) m = m.filter((x) => x !== lead);
+      if (merge) key = lead;
+    }
+    if (v.trim()) next[key] = v.trim(); else delete next[key];
+    store.put('packZones', ownerId, { labels: next, merged: m });
     setOpen(null);
   };
+  const kindName = (k: 'bag' | 'large') => (k === 'bag' ? 'Boat bag (20 L)' : 'Large pack');
   return (
     <div className="packspaces">
-      <CanyonTop solo={solo} labels={labels} onZone={pick} />
+      <CanyonTop solo={solo} labels={labels} merged={merged} onZone={pick} callouts={wide} />
       <ol className="pz-legend">
-        {PACK_ZONES.map((z) => (
+        {zones.map((z) => (
           <li key={z.n}>
             <button className={'pz-row pz-' + z.kind} onClick={() => pick(z.n)}>
-              <span className="pz-badge">{z.n}</span>
-              <span className="pz-what">{labels[z.n] || <span className="muted">{z.kind === 'bag' ? 'Boat bag (20 L)' : 'Large pack'}: tap to label</span>}</span>
+              <span className={'pz-badge' + (z.merged ? ' two' : '')}>{z.name}</span>
+              <span className="pz-what">{labels[z.n] || <span className="muted">{z.merged ? 'Merged large space' : kindName(z.kind)}: tap to label</span>}</span>
             </button>
           </li>
         ))}
       </ol>
-      <p className="muted small"><span className="pz-key bag" /> 20 L boat bags &nbsp; <span className="pz-key large" /> 60 L barrels or 70–115 L dry bags. Tap a space to say what goes there.</p>
-      <Dialog open={open != null} onClose={() => setOpen(null)} title={`Space ${open}`} supporting={zone ? ZONE_KIND_LABEL[zone.kind] : ''} actionLabel="Save" action={() => save(text)}>
+      <p className="muted small pz-keyline"><span className="pz-key bag" /> 20 L boat bags &nbsp; <span className="pz-key large" /> 60 L barrels or 70–115 L dry bags. Tap a space to say what goes there.</p>
+      <Dialog open={open != null} onClose={() => setOpen(null)} title={zone?.merged && merge ? `Spaces ${zone.name}` : `Space ${open}`} supporting={zone ? ZONE_KIND_LABEL[zone.kind] : ''} actionLabel="Save" action={() => save(text)}>
         {zone && (
           <div className="mealform">
             <label className="field"><span className="field-label">What goes here</span>
               <input value={text} onChange={(e) => setText(e.target.value)} placeholder={zone.kind === 'bag' ? 'For example: First aid kit' : 'For example: Food barrel'} maxLength={40} autoFocus onKeyDown={(e) => { if (e.key === 'Enter') save(text); }} />
             </label>
             <div className="chips">{SUGGEST[zone.kind].map((x) => <button key={x} type="button" className={'chip' + (text === x ? ' on' : '')} onClick={() => setText(x)}>{x}</button>)}</div>
+            {partner != null && (
+              <label className="check">
+                <input type="checkbox" checked={merge} onChange={(e) => { setMerge(e.target.checked); if (e.target.checked && !text && labels[partner]) setText(labels[partner]); }} />
+                <span>Merge with #{zone.merged ? MERGE_PAIRS[zone.n] : partner} <span className="muted small">(one big item across both spaces)</span></span>
+              </label>
+            )}
             {labels[zone.n] && <button type="button" className="text-btn danger" onClick={() => save('')}>Clear this space</button>}
           </div>
         )}

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { CANYON_TOP } from '../data/canyonTop';
 import { ITEMS, LAYOUTS, LOADOUTS, halfWidthAt, packZone, type BoatLoad, type ItemKind, type LayoutKind, type LoadItem } from '../data/loadout';
 
@@ -181,19 +181,93 @@ export const PACK_ZONES: { n: number; kind: 'bag' | 'large'; x: number; y: numbe
 ];
 export const ZONE_KIND_LABEL = { bag: '20 L boat bag', large: 'Large: 60 L barrel or 70–115 L dry bag' };
 
+/** Large spaces next to each other on the same side of the yoke can be merged into one (v0.31). */
+export const MERGE_PAIRS: Record<number, number> = { 2: 3, 3: 2, 4: 5, 5: 4 };
+export type Zone = { n: number; name: string; kind: 'bag' | 'large'; x: number; y: number; w: number; h: number; merged?: boolean };
+/** The spaces as drawn, with merged pairs joined. A merged pair is known by its first number. */
+export function zonesWith(merged: number[] = []): Zone[] {
+  const out: Zone[] = [];
+  for (const z of PACK_ZONES) {
+    const lead = Math.min(z.n, MERGE_PAIRS[z.n] ?? z.n);
+    if (MERGE_PAIRS[z.n] && merged.includes(lead)) {
+      if (z.n !== lead) continue;
+      const o = PACK_ZONES.find((q) => q.n === MERGE_PAIRS[z.n])!;
+      out.push({ ...z, name: `${z.n}–${o.n}`, y: z.y, h: o.y + o.h - z.y, merged: true });
+    } else out.push({ ...z, name: String(z.n) });
+  }
+  return out;
+}
+
+/** True on screens wide enough for labels with lines beside the drawing. */
+export function useWide(q = '(min-width: 700px)') {
+  const get = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(q).matches;
+  const [wide, setWide] = useState(get);
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const m = window.matchMedia(q);
+    const on = () => setWide(m.matches);
+    m.addEventListener?.('change', on);
+    return () => m.removeEventListener?.('change', on);
+  }, [q]);
+  return wide;
+}
+
+const TOP_ROW = new Set([1, 2, 4, 6]);
+type Callout = { z: Zone; text: string; top: boolean; ax: number; ay: number; left: number; w: number };
+/** Place the labels in a row above and a row below the boat, in the same order as their spaces. */
+function layoutCallouts(zones: Zone[], labels: Record<number, string>): Callout[] {
+  const out: Callout[] = [];
+  for (const top of [true, false]) {
+    const row = zones
+      .filter((z) => labels[z.n])
+      .filter((z) => (z.merged ? (z.n === 2) === top : TOP_ROW.has(z.n) === top))
+      .map((z) => {
+        const text = labels[z.n].length > 26 ? labels[z.n].slice(0, 25) + '…' : labels[z.n];
+        const w = 24 + text.length * 7.1 + (z.name.length > 1 ? 10 : 0);
+        const ax = z.x + z.w / 2;
+        return { z, text, top, ax, ay: top ? z.y + 7 : z.y + z.h - 7, w, left: ax - 10 };
+      })
+      .sort((a, b) => a.ax - b.ax);
+    const GAP = 14, MIN = 76, MAX = 924;
+    for (let i = 0; i < row.length; i++) row[i].left = Math.max(row[i].left, i ? row[i - 1].left + row[i - 1].w + GAP : MIN);
+    for (let i = row.length - 1; i >= 0; i--) row[i].left = Math.min(row[i].left, (i < row.length - 1 ? row[i + 1].left - GAP : MAX) - row[i].w);
+    for (let i = 0; i < row.length; i++) row[i].left = Math.max(row[i].left, MIN);
+    out.push(...row);
+  }
+  return out;
+}
+
 /**
  * The boat plan's drawing (v0.29): the Esquif Canyon line drawing from the Split Rock canoe
  * diagrams, with no paddlers. Solo boats are drawn as an Esquif Pocket Canyon, scaled from the
  * published sizes: 14 ft 6 in x 34.5 in against the Canyon's 16 ft 5 in x 35 in.
  * With `labels`/`onZone`, the pack spaces are shaded and numbered; tap one to say what goes there.
+ * With `callouts`, labelled spaces are named in rows above and below the boat, joined by lines.
  */
-export function CanyonTop({ solo, label, labels, onZone }: { solo?: boolean; label?: string; labels?: Record<number, string>; onZone?: (n: number) => void }) {
+export function CanyonTop({ solo, label, labels, merged, onZone, callouts }: { solo?: boolean; label?: string; labels?: Record<number, string>; merged?: number[]; onZone?: (n: number) => void; callouts?: boolean }) {
   const sx = solo ? 442 / 500 : 1;
   const sy = solo ? 34.5 / 35 : 1;
   const cid = useId().replace(/:/g, '');
-  const short = (t: string, n: number) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
+  const zones = zonesWith(merged);
+  const calls = labels && callouts ? layoutCallouts(zones, labels) : [];
+  // Map a point drawn on the unscaled boat to where it lands on a scaled (solo) boat.
+  const px = (x: number) => 500 + (x - 500) * sx;
+  const py = (y: number) => 520 + (y - 520) * sy;
+  // Room above and below the boat only for the rows that have labels.
+  const top = calls.some((c) => c.top), bottom = calls.some((c) => !c.top);
+  const y0 = top ? 396 : 444, y1 = bottom ? 644 : 596;
+  const view = `70 ${y0} 860 ${y1 - y0}`;
+  const badge = (z: Zone, cx: number, cy: number, r = 8.5) => {
+    const w = z.name.length > 1 ? 30 : r * 2;
+    return (
+      <>
+        <rect x={cx - w / 2} y={cy - r} width={w} height={r * 2} rx={r} />
+        <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central">{z.name}</text>
+      </>
+    );
+  };
   return (
-    <svg className="canyontop" viewBox="70 444 860 152" role="img" aria-label={label || (solo ? 'Overhead drawing of a Pocket Canyon canoe' : 'Overhead drawing of a Canyon canoe')}>
+    <svg className={'canyontop' + (calls.length ? ' tall' : '')} viewBox={view} role="img" aria-label={label || (solo ? 'Overhead drawing of a Pocket Canyon canoe' : 'Overhead drawing of a Canyon canoe')}>
       <g transform={`translate(500 520) scale(${sx} ${sy}) translate(-500 -520)`}>
         <g dangerouslySetInnerHTML={{ __html: CANYON_TOP }} />
         {labels && (
@@ -202,35 +276,37 @@ export function CanyonTop({ solo, label, labels, onZone }: { solo?: boolean; lab
               <clipPath id={'hull' + cid}><path d="M112,520 C205,468 340,457 500,457 C660,457 795,468 888,520 C795,572 660,583 500,583 C340,583 205,572 112,520 Z" /></clipPath>
             </defs>
             <g clipPath={`url(#hull${cid})`}>
-              {PACK_ZONES.map((z) => {
+              {zones.map((z) => {
                 const text = labels[z.n] || '';
-                const cx = z.x + z.w / 2, cy = z.y + z.h / 2;
                 return (
                   <g key={z.n} className={'pz pz-' + z.kind + (text ? ' filled' : '')} role="button" tabIndex={0}
-                    aria-label={`Space ${z.n}, ${ZONE_KIND_LABEL[z.kind]}: ${text || 'empty'}. Tap to label it.`}
+                    aria-label={`Space ${z.name}, ${ZONE_KIND_LABEL[z.kind]}: ${text || 'empty'}. Tap to label it.`}
                     onClick={() => onZone?.(z.n)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onZone?.(z.n); } }}>
                     <rect x={z.x} y={z.y} width={z.w} height={z.h} rx={z.kind === 'bag' ? 9 : 10} />
-                    {text && (z.kind === 'large'
-                      ? <text x={cx} y={cy + 9} textAnchor="middle" className="pz-text">{short(text, 13)}</text>
-                      : <text x={cx} y={cy} textAnchor="middle" dominantBaseline="central" transform={`rotate(-90 ${cx} ${cy})`} className="pz-text">{short(text, 11)}</text>)}
                   </g>
                 );
               })}
             </g>
-            {PACK_ZONES.map((z) => {
-              const bx = z.kind === 'bag' ? z.x + z.w / 2 : z.x + 12;
-              const by = z.kind === 'bag' ? z.y + 11 : z.y + (labels[z.n] ? 13 : z.h / 2);
-              const bxx = z.kind === 'large' && !labels[z.n] ? z.x + z.w / 2 : bx;
-              return (
-                <g key={'n' + z.n} className={'pz-num pz-' + z.kind} aria-hidden="true" onClick={() => onZone?.(z.n)}>
-                  <circle cx={bxx} cy={by} r={8.5} />
-                  <text x={bxx} y={by} textAnchor="middle" dominantBaseline="central">{z.n}</text>
-                </g>
-              );
-            })}
+            {zones.map((z) => (
+              <g key={'n' + z.n} className={'pz-num pz-' + z.kind} aria-hidden="true">
+                {badge(z, z.x + z.w / 2, z.kind === 'bag' ? z.y + 13 : z.y + z.h / 2)}
+              </g>
+            ))}
           </>
         )}
       </g>
+      {calls.map((c) => {
+        const bx = c.left + 10 + (c.z.name.length > 1 ? 5 : 0);
+        const by = c.top ? 414 : 626;
+        return (
+          <g key={'c' + c.z.n} className={'pz-call pz-' + c.z.kind} onClick={() => onZone?.(c.z.n)}>
+            <path className="pz-lead" d={`M${px(c.ax)},${py(c.ay)} L${bx},${c.top ? by + 10 : by - 10}`} />
+            <circle className="pz-dot" cx={px(c.ax)} cy={py(c.ay)} r={2.6} />
+            <g className={'pz-num pz-' + c.z.kind}>{badge(c.z, bx, by)}</g>
+            <text className="pz-calltext" x={bx + (c.z.name.length > 1 ? 20 : 13)} y={by} dominantBaseline="central">{c.text}</text>
+          </g>
+        );
+      })}
     </svg>
   );
 }
