@@ -19,6 +19,9 @@ import type { RentalRec } from './Decisions';
 import { Section } from '../components/ui';
 import { Comments } from '../components/Comments';
 import { Timeline } from '../components/Timeline';
+import { PlanNotes, SkillsReview, WhoComing } from './Plan';
+import { DebriefPage, SafetyPage } from './Logistics';
+import { StageChecklist } from '../components/Tasks';
 import { useIsLeader } from './Dashboard';
 
 /** The steps from "Finish your trip plan" that belong on this page, still to do (v0.16: embedded, not a separate card). */
@@ -45,14 +48,34 @@ const PICKUP_LABEL: Record<string, string> = { driver: "at the driver's house", 
 
 // ======================================================================= PRE-TRIP
 export function PreTripPage() {
+  const { tripId } = useItin();
   return (
     <div className="stack">
       <WelcomePrompt />
-      <Timeline phases={['pre']} title="Pre-trip timeline" addPhase="pre" intro="Built from the answers further down this page, reservations and rides. Add anything else that applies." />
+      <Timeline phases={['pre']} title="Pre-trip timeline" addPhase="pre" intro="Built from the Travel tab, reservations and rides. Add anything else that applies." />
       <ProposedDates />
       <StillToDo match={/dates|crew|Pre-Trip|getting there|boats/i} />
+      <section className="card pointer-card">
+        <div><strong>Rides, shuttle and trip set-up</strong><span className="muted small"> Put-in, shuttle, places to stay, meet-up, carpools and stops</span></div>
+        <button className="tonal" onClick={() => go(`trip/${tripId}/travel`)}>Open Travel</button>
+      </section>
+      <StageChecklist stage="pre" title="Pre-trip checklist" />
+      <PlanNotes keys={['prep', 'resources']} />
+      <WhoComing />
+      <SkillsReview />
       <ReservationCard />
+    </div>
+  );
+}
+
+/** Trip plan › Travel (v0.28): trip set-up, getting there and getting home. */
+export function TravelPage() {
+  return (
+    <div className="stack">
+      <h2 className="page-section">Getting there</h2>
       <PreTrip />
+      <h2 className="page-section">Getting home</h2>
+      <GettingHome />
     </div>
   );
 }
@@ -536,6 +559,8 @@ export function OnRiverPage() {
   return (
     <div className="stack">
       <Timeline phases={['river']} title="On the river" addPhase="river" editRiver intro="Each day on the water. Tap the pencil to give a day its title and plans." empty="Set the trip dates and number of days first." />
+      <PlanNotes keys={['route']} />
+      <SafetyPage />
       <details className="card advanced-route">
         <summary><span><strong>Advanced: route, campsites and map</strong><span className="muted small"> Distances, put-in and take-out times, late arrivals and early departures</span></span></summary>
         <StillToDo match={/each day on the water/i} />
@@ -548,6 +573,33 @@ export function OnRiverPage() {
 
 // ======================================================================= POST-TRIP
 export function PostTripPage() {
+  const it = useItin();
+  const { setup, store, river, meta, tripId } = it;
+  const { places } = useRiverPlaces();
+  const last = store.get<RiverDay>('riverDay', String(meta.days - 1)) || {};
+  const takeOut: Place = (setup.shuttle === 'yes' ? setup.takeOut : setup.putIn) || river.accessPoints.takeOut;
+  const takeOutName = places[places.length - 1]?.name;
+  return (
+    <div className="stack">
+      <section className="card">
+        <h2>Take Out</h2>
+        <dl className="facts">
+          <dt>Where</dt><dd>{takeOutName || takeOut.text} <a href={placeUrl(takeOut)} target="_blank" rel="noreferrer">Map</a></dd>
+          <dt>ETA off the river</dt><dd>{last.offRiverTime || <span className="muted">Set it on the last day under On the River › Advanced</span>}</dd>
+          {last.shuttleWhere && <><dt>Shuttle pick-up</dt><dd>{last.shuttleWhere}{last.shuttleTime ? `, ${last.shuttleTime}` : ''}</dd></>}
+        </dl>
+        <p className="muted small">Shuttle back, rides home and places to stay on the way home are on the <button className="linkish" onClick={() => go(`trip/${tripId}/travel`)}>Travel tab</button>.</p>
+      </section>
+      <DebriefPage />
+      <section className="card pointer-card">
+        <div><strong>Trip report</strong><span className="muted small"> Write up the trip with photos and share it</span></div>
+        <button className="tonal" onClick={() => go(`trip/${tripId}/report`)}>Open the trip report</button>
+      </section>
+    </div>
+  );
+}
+
+function GettingHome() {
   const it = useItin();
   const { setup, setSetup, plan, nameOf, store, people, travel, me, river, meta } = it;
   const { places } = useRiverPlaces();
@@ -567,14 +619,10 @@ export function PostTripPage() {
   const rentalStop: Place | undefined = hasRental && rental?.returnHow === 'outfitter' && (rental.returnAt || rental.dropoff) ? { text: rental.returnAt || rental.dropoff || '' } : undefined;
 
   return (
-    <div className="stack">
-      <section className="card">
-        <h2>Take Out</h2>
-        <dl className="facts">
-          <dt>Where</dt><dd>{takeOutName || takeOut.text} <a href={placeUrl(takeOut)} target="_blank" rel="noreferrer">🗺 Map</a></dd>
-          <dt>ETA off the river</dt><dd>{last.offRiverTime || <span className="muted">Set it on the last day in the Route Planner</span>}</dd>
-          {last.shuttleWhere && <><dt>Shuttle pick-up</dt><dd>{last.shuttleWhere}{last.shuttleTime ? `, ${last.shuttleTime}` : ''}</dd></>}
-        </dl>
+    <>
+      {hasRental && (
+        <section className="card">
+          <h3>Rental boats</h3>
         {hasRental && <button className="small" onClick={() => setShowRental(!showRental)}>🛶 Return Rentals</button>}
         {hasRental && (showRental || rental?.returnHow) && (
           <div className="indent">
@@ -587,8 +635,8 @@ export function PostTripPage() {
             </Q>
           </div>
         )}
-      </section>
-
+        </section>
+      )}
       <section className="card">
         <h3>🚐 Shuttle</h3>
         <Choice value={returnShuttle} options={['Paid shuttle', 'Self Shuttle', 'No shuttle']} onChange={(v) => setSetup({ returnShuttle: v } as Partial<Setup>)} />
@@ -649,9 +697,9 @@ export function PostTripPage() {
           </div>
         )}
       </section>
-      <p className="muted small">Gear return, settling costs and the post-trip questions are in Logistics › Post-Trip Debrief and Checklist.</p>
-    </div>
+    </>
   );
 }
+
 
 export default PreTripPage;

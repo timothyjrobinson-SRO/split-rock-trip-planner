@@ -14,10 +14,9 @@ import Tents from './pages/Tents';
 import { Review } from './components/Review';
 import Critical from './pages/Critical';
 import MapPage from './pages/MapPage';
-import Plan from './pages/Plan';
-import { OnRiverPage, PostTripPage, PreTripPage } from './pages/Itinerary';
+import { OnRiverPage, PostTripPage, PreTripPage, TravelPage } from './pages/Itinerary';
+import MyItinerary from './pages/MyItinerary';
 import TripItinerary from './pages/FullItinerary';
-import { DebriefPage, SafetyPage } from './pages/Logistics';
 import { TodoPage } from './components/TodoPage';
 import RoutePage from './pages/Route';
 import Boats, { RepairNudge } from './pages/Boats';
@@ -71,13 +70,12 @@ export const TABS = [
   { id: 'decisions', label: 'Trip Decisions', icon: '🧭', el: Deckplate },
   { id: 'tents', label: 'Tent Arrangements', icon: '⛺', el: Tents },
   { id: 'map', label: 'Map', icon: '🗺', el: MapPage },
+  { id: 'travel', label: 'Travel', icon: '', el: TravelPage },
   { id: 'itinerary', label: 'Full itinerary', icon: '🧭', el: TripItinerary },
+  { id: 'myitinerary', label: 'My itinerary', icon: '', el: MyItinerary },
   { id: 'pretrip', label: 'Pre-Trip', icon: '🚗', el: PreTripPage },
   { id: 'onriver', label: 'On the River', icon: '🛶', el: OnRiverPage },
   { id: 'posttrip', label: 'Post-Trip', icon: '🏠', el: PostTripPage },
-  { id: 'plan', label: 'Checklists', icon: '✅', el: Plan },
-  { id: 'safety', label: 'Safety on the River', icon: '🛟', el: SafetyPage },
-  { id: 'debrief', label: 'Post-Trip Debrief', icon: '🗒', el: DebriefPage },
   { id: 'menu', label: 'Menu', icon: '🍳', el: Menu },
   { id: 'gear', label: 'Gear', icon: '🎒', el: Gear },
   { id: 'costs', label: 'Costs', icon: '💵', el: Costs },
@@ -88,15 +86,16 @@ export const TABS = [
 export const GROUPS = [
   { id: 'home', label: 'Home', icon: '', pages: ['home'] },
   { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate', 'decisions'] },
-  { id: 'details', label: 'Trip Details', icon: '🏞', pages: ['overview', 'roster', 'route', 'reservations', 'boats', 'tents', 'map'] },
-  { id: 'itinerary', label: 'Itinerary', icon: '🧭', pages: ['pretrip', 'onriver', 'posttrip', 'itinerary'] },
+  { id: 'details', label: 'Trip Details', icon: '🏞', pages: ['overview', 'roster', 'route', 'reservations', 'boats', 'tents', 'map', 'costs', 'notes'] },
+  { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['travel', 'pretrip', 'onriver', 'posttrip', 'itinerary', 'myitinerary', 'report'] },
   { id: 'menu', label: 'Menu', icon: '🍳', pages: ['menu'] },
   { id: 'gear', label: 'Gear', icon: '🎒', pages: ['gear'] },
-  { id: 'logistics', label: 'Logistics', icon: '💵', pages: ['plan', 'safety', 'debrief', 'costs', 'notes', 'report'] },
 ];
 
 /** Pages that belong to a group but don't get their own subtab. */
-const HIDDEN_SUBTABS = ['decisions'];
+const HIDDEN_SUBTABS = ['decisions', 'report'];
+/** Pages that moved (v0.28): old links land on their new home. */
+const MOVED: Record<string, string> = { conditions: 'overview', plan: 'pretrip', safety: 'onriver', debrief: 'posttrip' };
 
 /** Day trips get their own (lighter) planner. Placeholder until it's built. */
 function FindTrips() {
@@ -187,7 +186,7 @@ function TripShell({ tab }: { tab: string }) {
   const ctx = useTripCtx();
   useTrackSeen();
   // The Levels and weather tab was removed in v0.17.1; its old links open River Details.
-  const T = TABS.find((t) => t.id === (tab === 'conditions' ? 'overview' : tab)) || TABS[0];
+  const T = TABS.find((t) => t.id === (MOVED[tab] || tab)) || TABS[0];
   const G = GROUPS.find((g) => g.pages.includes(T.id));
   useEffect(() => {
     if (ctx.meta.name && ctx.meta.name !== 'Loading trip…')

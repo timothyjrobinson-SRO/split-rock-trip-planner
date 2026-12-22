@@ -37,7 +37,7 @@ function MyItinerary({ prof }: { prof?: Profile }) {
 }
 
 export default function Deckplate() {
-  const { meta, store, river } = useTripCtx();
+  const { meta, store, river, tripId } = useTripCtx();
   const set = (p: Partial<Meta>) => store.patch<Meta>('meta', 'trip', p);
   const pid = myProfileId();
   const prof = pid ? profileStore().get<Profile>('profile', pid) : undefined;
@@ -48,7 +48,10 @@ export default function Deckplate() {
       <ProposedDates />
       <TripDecisions />
       <MyToDo />
-      <MyItinerary prof={prof} />
+      <section className="card pointer-card">
+        <div><strong>My itinerary</strong><span className="muted small"> Your own rides there and back, and the trip day by day</span></div>
+        <button className="tonal" onClick={() => go(`trip/${tripId}/myitinerary`)}>Open</button>
+      </section>
       <section className="card list-card">
         <ListItem
           icon={prof ? <Avatar name={prof.name} photo={prof.photo} size={40} /> : '🪪'}

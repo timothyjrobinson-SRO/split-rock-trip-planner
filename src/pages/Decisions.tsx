@@ -120,7 +120,7 @@ function DogDecision() {
       <div className="row wrap">
         <button className="small" onClick={() => answer(true)}>Yes</button>
         <button className="small" onClick={() => answer(false)}>No</button>
-        <button className="linkish small" onClick={() => go(`trip/${tripId}/plan`)}>Dog planning on the Prep checklist</button>
+        <button className="linkish small" onClick={() => go(`trip/${tripId}/pretrip`)}>Dog planning on the Prep checklist</button>
       </div>
     </section>
   );

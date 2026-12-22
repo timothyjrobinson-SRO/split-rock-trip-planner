@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.28.0',
+    date: '2026-12-22',
+    notes: [
+      'Trip Home: a new Crew card, and Customize this page lets each person show, hide and reorder the cards. Each card also minimizes from its header. These choices only affect you.',
+      'Announcements no longer have comments.',
+      'Itinerary is now Trip plan, with a new Travel tab holding trip set-up, getting there (rides, shuttle, places to stay, meet-up, stops) and getting home (shuttle back, rental boats, rides home).',
+      'New My itinerary tab: your own rides there and back, your tent, and a timeline with only what applies to you.',
+      'Logistics is gone. Its checklists, Prep notes, children and dogs, and the whitewater skills review are on Pre-Trip. Safety, the on-river checklist and Route notes are on On the River. The debrief, gear returns, settling up and post-trip checklist are on Post-Trip, with a link to the trip report. Costs and Notes are under Trip Details.',
+    ],
+  },
+  {
     version: '0.27.0',
     date: '2026-12-22',
     notes: [

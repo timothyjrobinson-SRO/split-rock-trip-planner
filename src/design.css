@@ -1005,3 +1005,40 @@ button, input, select, textarea, option { font-family: var(--font-body); }
 .lead-names { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
 .acct-btn { display: inline-flex; align-items: center; gap: var(--sp-2); }
 @media (max-width: 599px) { .invite-make { flex-direction: column; align-items: stretch; } .invite-make select { width: 100%; } }
+
+/* ---------- v0.28: Trip Home cards each person can arrange ---------- */
+.dash-tools { display: flex; justify-content: flex-end; margin: calc(-1 * var(--sp-2)) 0 calc(-1 * var(--sp-2)); }
+.widget.min .dash-card > :not(.dc-head) { display: none; }
+.widget.min .dash-card .dc-head { margin-bottom: 0; }
+.widget.min .dash-card { padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
+.w-toggle { width: 36px; height: 36px; min-height: 36px; color: var(--on-surface-variant); flex: none; }
+.dc-head { flex-wrap: nowrap; }
+.dc-head h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.progcard .dash-progress { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.progcard .prog-overall { grid-column: 1 / -1; display: grid; gap: var(--sp-1); }
+.progcard .prog-tile { background: var(--surface); border-radius: var(--sh-m); box-shadow: none; padding: var(--sp-3); flex-direction: row; align-items: center; }
+.progcard .prog-tile:hover:not(:disabled) { background: color-mix(in srgb, var(--on-surface) 6%, var(--surface)); transform: none; box-shadow: none; }
+.progcard .ring { width: 48px; height: 48px; }
+.cust-group { margin-bottom: var(--sp-3); }
+.cust-group .overline { margin: 0 0 var(--sp-1); color: var(--on-surface-variant); }
+.cust-list { list-style: none; margin: 0; padding: 0; }
+.cust-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 48px; border-bottom: 1px solid var(--outline-variant); }
+.cust-list li.off label { color: var(--on-surface-variant); }
+.cust-move { display: inline-flex; }
+.cust-move .icon-btn { width: 40px; height: 40px; min-height: 40px; }
+.crew-counts { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-bottom: var(--sp-2); }
+.crew-list { list-style: none; margin: 0 calc(-1 * var(--sp-2)); padding: 0; }
+.crew-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.crew-list .person-btn { flex: 1; min-width: 0; }
+.cw-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cw-st { flex: none; padding-right: var(--sp-2); color: var(--on-surface-variant); }
+.cw-st.yes { color: var(--ok); font-weight: 600; }
+.cw-st.no { text-decoration: line-through; }
+.pointer-card { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; }
+.pointer-card > div { flex: 1; min-width: 200px; }
+.page-section { margin: var(--sp-4) 0 0; font: 500 13px/16px var(--font-body); letter-spacing: .6px; text-transform: uppercase; color: var(--primary-hover); }
+.page-section:first-child { margin-top: 0; }
+.myitin h2 { margin: var(--sp-1) 0 var(--sp-3); font: 600 24px/1.2 var(--font-head); }
+.myitin .overline { margin: 0; color: var(--primary-hover); }
+.myitin .button { margin-top: var(--sp-2); }
+.crew-list .person-btn { justify-content: flex-start; }

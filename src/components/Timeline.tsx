@@ -33,6 +33,8 @@ export type TEvent = {
   custom?: Custom & { id: string };
   /** A river day; title and text are typed in on On the River. */
   riverDay?: number;
+  /** Only these people (person ids); everyone when missing. Used for My itinerary. */
+  who?: string[];
 };
 type Custom = { phase: Phase; date?: string; time?: string; title: string; text?: string };
 
@@ -92,6 +94,7 @@ export function useTimeline(): TEvent[] {
   for (const c of plan.cars) {
     const pick = c.passengers.map((p) => nameOf(p.id).split(' ')[0]);
     push({
+      who: [c.driverId, ...c.passengers.map((p) => p.id)],
       phase: 'pre', date: c.leaveAt ? isoDay(c.leaveAt) : start, time: c.leaveAt ? fmtTime(c.leaveAt) : undefined, sort: c.leaveAt ? hhmm(c.leaveAt) : '05:00', icon: '🚗',
       title: `${nameOf(c.driverId)} leaves${c.start?.text ? ` from ${c.start.text}` : ''}`,
       text: [pick.length ? `Picking up ${pick.join(', ')}` : 'No passengers', c.km ? `${Math.round(c.km)} km` : ''].filter(Boolean).join(' · '), tab: 'pretrip',
@@ -101,7 +104,7 @@ export function useTimeline(): TEvent[] {
     const t = travel[id];
     if (t?.pickupTime && !plan.cars.some((c) => c.driverId === id)) {
       const car = plan.cars.find((c) => c.passengers.some((p) => p.id === id));
-      if (car) push({ phase: 'pre', date: start, time: t.pickupTime, sort: sortTime(t.pickupTime), icon: '👋', title: `${nameOf(id)} picked up by ${nameOf(car.driverId).split(' ')[0]}`, tab: 'pretrip' });
+      if (car) push({ who: [id, car.driverId], phase: 'pre', date: start, time: t.pickupTime, sort: sortTime(t.pickupTime), icon: '👋', title: `${nameOf(id)} picked up by ${nameOf(car.driverId).split(' ')[0]}`, tab: 'pretrip' });
     }
   }
   const meet = fromLocal(setup.meetDateTime);
@@ -138,7 +141,7 @@ export function useTimeline(): TEvent[] {
   });
   const post: Record<string, PostTravel> = Object.fromEntries(people.map((p) => [p.id, store.get<PostTravel>('postTravel', p.id) || {}]));
   const home = buildReturn(plan, travel, post, people);
-  for (const c of home.cars) push({ phase: 'post', date: cal[cal.length - 1]?.iso, sort: '19:00', icon: '🏠', title: `${nameOf(c.driverId)} drives home`, text: [c.passengers.length ? `With ${c.passengers.map((p) => nameOf(p.id).split(' ')[0]).join(', ')}` : '', c.home?.text && `to ${c.home.text}`].filter(Boolean).join(' '), tab: 'posttrip' });
+  for (const c of home.cars) push({ who: [c.driverId, ...c.passengers.map((p) => p.id)], phase: 'post', date: cal[cal.length - 1]?.iso, sort: '19:00', icon: '🏠', title: `${nameOf(c.driverId)} drives home`, text: [c.passengers.length ? `With ${c.passengers.map((p) => nameOf(p.id).split(' ')[0]).join(', ')}` : '', c.home?.text && `to ${c.home.text}`].filter(Boolean).join(' '), tab: 'posttrip' });
   push({ phase: 'post', date: cal[cal.length - 1]?.iso, sort: '23:00', icon: '💵', title: 'Settle costs and fill in the debrief', tab: 'debrief' });
 
   // ---- Added by the crew
@@ -160,9 +163,9 @@ const dayHead = (iso: string) => {
   return isNaN(+d) ? iso : d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 };
 
-export function Timeline({ phases, title, intro, addPhase, editRiver, empty }: { phases: Phase[]; title?: string; intro?: ReactNode; addPhase?: Phase; editRiver?: boolean; empty?: string }) {
+export function Timeline({ phases, title, intro, addPhase, editRiver, empty, person }: { phases: Phase[]; title?: string; intro?: ReactNode; addPhase?: Phase; editRiver?: boolean; empty?: string; person?: string }) {
   const { tripId } = useTripCtx();
-  const all = useTimeline();
+  const all = useTimeline().filter((e) => !person || !e.who || e.who.includes(person));
   const [editing, setEditing] = useState<TEvent | 'new' | null>(null);
   const [riverEdit, setRiverEdit] = useState<number | null>(null);
   const multi = phases.length > 1;

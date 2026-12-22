@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTripCtx, type Meta } from '../lib/trip';
 import { tripCalendar, calendarRange } from '../lib/calendar';
 import { go } from '../lib/useHash';
@@ -9,7 +9,7 @@ import { hasCoords } from '../lib/places';
 import { tripTasks, assignees, complete, isDone, setDone, type GroupTask } from '../lib/tasks';
 import { Avatar } from '../components/Avatar';
 import { RichText } from '../components/RichText';
-import { Comments } from '../components/Comments';
+import { PersonButton } from '../components/PersonCard';
 import { Dialog, Menu } from '../components/m3';
 import { EditIcon, Loader } from '../components/ui';
 import { ImageIcon, useImageUpload } from '../components/ImagePicker';
@@ -41,25 +41,151 @@ export function useIsLeader() {
   return !!me && (me === meta.plannerId || /lead|planner|organi[sz]er/i.test(p?.role || ''));
 }
 
+type WId = 'announce' | 'progress' | 'todo' | 'crew' | 'recent' | 'weather' | 'fire' | 'water' | 'glance';
+const WIDGETS: { id: WId; title: string; col: 'main' | 'side'; El: () => ReactNode }[] = [
+  { id: 'announce', title: 'Announcements', col: 'main', El: Announcements },
+  { id: 'progress', title: 'Planning progress', col: 'main', El: ProgressTiles },
+  { id: 'todo', title: 'Group to do list', col: 'main', El: TodoCard },
+  { id: 'recent', title: 'Recent updates', col: 'main', El: RecentUpdates },
+  { id: 'crew', title: 'Crew', col: 'side', El: CrewWidget },
+  { id: 'weather', title: 'Weather', col: 'side', El: WeatherCard },
+  { id: 'fire', title: 'Fire danger', col: 'side', El: FireCard },
+  { id: 'water', title: 'Water level', col: 'side', El: WaterCard },
+  { id: 'glance', title: 'At a glance', col: 'side', El: AtAGlance },
+];
+type Layout = { order: WId[]; hidden: WId[]; min: WId[] };
+const LAYOUT_KEY = 'srtp:homeLayout';
+/** Each person's own Trip Home arrangement, kept on their device and used for every trip. */
+function loadLayout(): Layout {
+  let l: Partial<Layout> = {};
+  try { l = JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}'); } catch { /* fresh */ }
+  const ids = WIDGETS.map((w) => w.id);
+  const order = [...(l.order || []).filter((x) => ids.includes(x)), ...ids.filter((x) => !(l.order || []).includes(x))];
+  return { order, hidden: (l.hidden || []).filter((x) => ids.includes(x)), min: (l.min || []).filter((x) => ids.includes(x)) };
+}
+function useLayout() {
+  const [layout, setLayout] = useState<Layout>(loadLayout);
+  const save = (l: Layout) => { setLayout(l); try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(l)); } catch { /* full */ } };
+  return { layout, save };
+}
+
+const WidgetCtx = createContext<{ min: boolean; toggle: () => void; title: string } | null>(null);
+/** The minimize button in a widget's header. */
+function WToggle() {
+  const w = useContext(WidgetCtx);
+  if (!w) return null;
+  return (
+    <button className="icon-btn w-toggle" aria-expanded={!w.min} aria-label={`${w.min ? 'Expand' : 'Minimize'} ${w.title}`} title={w.min ? 'Expand' : 'Minimize'} onClick={w.toggle}>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d={w.min ? 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z' : 'M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z'} /></svg>
+    </button>
+  );
+}
+
+function useWide() {
+  const q = '(min-width: 960px)';
+  const [wide, setWide] = useState(() => matchMedia(q).matches);
+  useEffect(() => { const m = matchMedia(q); const f = () => setWide(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
+  return wide;
+}
+
 export default function Dashboard() {
+  const { layout, save } = useLayout();
+  const [edit, setEdit] = useState(false);
+  const wide = useWide();
+  const visible = layout.order.filter((id) => !layout.hidden.includes(id)).map((id) => WIDGETS.find((w) => w.id === id)!);
+  const render = (w: (typeof WIDGETS)[number]) => {
+    const min = layout.min.includes(w.id);
+    const toggle = () => save({ ...layout, min: min ? layout.min.filter((x) => x !== w.id) : [...layout.min, w.id] });
+    return (
+      <WidgetCtx.Provider key={w.id} value={{ min, toggle, title: w.title }}>
+        <div className={'widget' + (min ? ' min' : '')} data-widget={w.id}><w.El /></div>
+      </WidgetCtx.Provider>
+    );
+  };
   return (
     <div className="dash">
       <Hero />
-      <Announcements />
-      <ProgressTiles />
-      <div className="dash-grid">
-        <div className="dash-main">
-          <TodoCard />
-          <RecentUpdates />
+      <div className="dash-tools"><button className="text-btn small" onClick={() => setEdit(true)}>Customize this page</button></div>
+      {wide ? (
+        <div className="dash-grid">
+          <div className="dash-main">{visible.filter((w) => w.col === 'main').map(render)}</div>
+          <aside className="dash-side">{visible.filter((w) => w.col === 'side').map(render)}</aside>
         </div>
-        <aside className="dash-side">
-          <WeatherCard />
-          <FireCard />
-          <WaterCard />
-          <AtAGlance />
-        </aside>
-      </div>
+      ) : <div className="dash-main">{visible.map(render)}</div>}
+      <Customize open={edit} onClose={() => setEdit(false)} layout={layout} save={save} wide={wide} />
     </div>
+  );
+}
+
+function Customize({ open, onClose, layout, save, wide }: { open: boolean; onClose: () => void; layout: Layout; save: (l: Layout) => void; wide: boolean }) {
+  const move = (id: WId, d: -1 | 1) => {
+    const o = [...layout.order];
+    const col = WIDGETS.find((w) => w.id === id)!.col;
+    // On a wide screen, swap with the next card in the same column; on a phone, with the next card.
+    const peers = o.filter((x) => !wide || WIDGETS.find((w) => w.id === x)!.col === col);
+    const i = peers.indexOf(id);
+    const other = peers[i + d];
+    if (!other) return;
+    const a = o.indexOf(id), b = o.indexOf(other);
+    [o[a], o[b]] = [o[b], o[a]];
+    save({ ...layout, order: o });
+  };
+  const show = (id: WId, on: boolean) => save({ ...layout, hidden: on ? layout.hidden.filter((x) => x !== id) : [...layout.hidden, id] });
+  const groups = wide ? (['main', 'side'] as const).map((c) => ({ c, ids: layout.order.filter((id) => WIDGETS.find((w) => w.id === id)!.col === c) })) : [{ c: 'all' as const, ids: layout.order }];
+  return (
+    <Dialog open={open} onClose={onClose} title="Customize Trip Home" supporting="Show, hide and reorder the cards. This only changes Trip Home for you, on this device, for all your trips.">
+      {groups.map((g) => (
+        <div key={g.c} className="cust-group">
+          {wide && <p className="overline">{g.c === 'main' ? 'Main column' : 'Side column'}</p>}
+          <ul className="cust-list">
+            {g.ids.map((id, i) => {
+              const w = WIDGETS.find((x) => x.id === id)!;
+              const on = !layout.hidden.includes(id);
+              return (
+                <li key={id} className={on ? '' : 'off'}>
+                  <label className="check"><input type="checkbox" checked={on} onChange={(e) => show(id, e.target.checked)} /> {w.title}</label>
+                  <span className="cust-move">
+                    <button className="icon-btn" disabled={i === 0} aria-label={`Move ${w.title} up`} onClick={() => move(id, -1)}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z" /></svg></button>
+                    <button className="icon-btn" disabled={i === g.ids.length - 1} aria-label={`Move ${w.title} down`} onClick={() => move(id, 1)}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" /></svg></button>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+      <button className="text-btn" onClick={() => save({ order: WIDGETS.map((w) => w.id), hidden: [], min: [] })}>Reset to the standard layout</button>
+    </Dialog>
+  );
+}
+
+// ---------- Crew ----------
+type CrewP = { id: string; name: string; photo?: string; rsvp?: 'yes' | 'maybe' | 'no'; committed?: boolean; placeholder?: boolean; role?: string; email?: string; phone?: string; profileId?: string };
+function CrewWidget() {
+  const { people, meta, tripId, store } = useTripCtx();
+  const [all, setAll] = useState(false);
+  const invites = store.list<{ personId: string; status: string }>('invite');
+  const crew = (people as CrewP[]).filter((p) => !p.placeholder);
+  const st = (p: CrewP) => p.rsvp || (p.id === meta.plannerId ? 'yes' : invites.some((i) => i.personId === p.id && i.status === 'pending') ? 'invited' : 'none');
+  const LABEL: Record<string, string> = { yes: 'Coming', maybe: 'Maybe', no: 'Not coming', invited: 'Invited', none: 'No reply' };
+  const rank: Record<string, number> = { yes: 0, maybe: 1, invited: 2, none: 3, no: 4 };
+  const sorted = [...crew].sort((a, b) => rank[st(a)] - rank[st(b)] || a.name.localeCompare(b.name));
+  const counts = crew.reduce((m, p) => { const s = st(p); m[s] = (m[s] || 0) + 1; return m; }, {} as Record<string, number>);
+  const shown = all ? sorted : sorted.slice(0, 8);
+  return (
+    <section className="card dash-card side crewwidget">
+      <div className="dc-head"><h2>Crew</h2><span className="tag">{crew.length}</span><span className="spacer" /><button className="text-btn" onClick={() => go(page(tripId, 'roster'))}>Crew page</button><WToggle /></div>
+      <div className="crew-counts">{(['yes', 'maybe', 'invited', 'none', 'no'] as const).filter((k) => counts[k]).map((k) => <span key={k} className={'tag ' + (k === 'yes' ? 'ok' : k === 'no' ? 'bad' : '')}>{counts[k]} {LABEL[k].toLowerCase()}</span>)}</div>
+      <ul className="crew-list">
+        {shown.map((p) => (
+          <li key={p.id}>
+            <PersonButton person={p} size={32}><span className="cw-name">{p.name}</span></PersonButton>
+            <span className={'small cw-st ' + st(p)}>{LABEL[st(p)]}</span>
+          </li>
+        ))}
+      </ul>
+      {sorted.length > 8 && <button className="text-btn" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${sorted.length}`}</button>}
+    </section>
   );
 }
 
@@ -176,19 +302,21 @@ function ProgressTiles() {
   const tiles = useProgress();
   const overall = Math.round(tiles.reduce((a, t) => a + t.pct, 0) / tiles.length);
   return (
-    <section className="dash-progress" aria-label="Planning progress">
-      <div className="prog-overall card">
-        <p className="overline">Planning progress</p>
+    <section className="card dash-card progcard" aria-label="Planning progress">
+      <div className="dc-head"><h2>Planning progress</h2><span className="spacer" /><WToggle /></div>
+      <div className="dash-progress">
+      <div className="prog-overall">
         <p className="prog-big">{overall}<span>%</span></p>
         <div className="lin-prog" role="progressbar" aria-valuenow={overall} aria-valuemin={0} aria-valuemax={100} aria-label="Overall planning progress"><span style={{ width: overall + '%' }} /></div>
         <p className="small muted">{overall >= 100 ? 'Everything is ready.' : overall >= 70 ? 'Nearly there.' : overall >= 30 ? 'Coming along.' : 'Just getting started.'}</p>
       </div>
       {tiles.map((t) => (
-        <button key={t.id} className="prog-tile card" onClick={() => go(t.to)}>
+        <button key={t.id} className="prog-tile" onClick={() => go(t.to)}>
           <Ring pct={t.pct} />
           <span className="pt-text"><strong>{t.label}</strong><span className="small muted">{t.detail}</span></span>
         </button>
       ))}
+      </div>
     </section>
   );
 }
@@ -208,6 +336,8 @@ function Announcements() {
       <div className="dc-head">
         <h2>Announcements</h2>
         {posts.length > 0 && <span className="tag">{posts.length}</span>}
+        <span className="spacer" />
+        <WToggle />
       </div>
       {leader && <Composer key="new" onDone={() => undefined} />}
       {!posts.length && <p className="muted empty-note">{leader ? 'Post news, plans and reminders for the crew. Paste a picture straight into the box.' : 'No announcements yet. Trip leaders post news and reminders here.'}</p>}
@@ -235,7 +365,6 @@ function Announcements() {
                   {p.title && <h3 className="post-title">{p.title}</h3>}
                   <RichText text={p.body} />
                   <Gallery images={p.images || []} />
-                  <Comments thread={'post:' + p.id} label={p.title || 'Announcement'} />
                 </>
               )}
             </li>
@@ -357,6 +486,7 @@ function TodoCard() {
         <span className="tag">{open.length} open</span>
         <span className="spacer" />
         <button className="text-btn" onClick={() => go(page(tripId, 'pretrip'))}>All tasks</button>
+        <WToggle />
       </div>
       {shown.length ? (
         <ul className="todo">
@@ -443,7 +573,7 @@ function RecentUpdates() {
   };
   return (
     <section className="card dash-card">
-      <div className="dc-head"><h2>Recent updates</h2></div>
+      <div className="dc-head"><h2>Recent updates</h2><span className="spacer" /><WToggle /></div>
       {!items.length ? <p className="muted empty-note">Changes the crew makes will show up here.</p> : (
         <ol className="feed">
           {items.slice(0, n).map(({ rec, count }) => (
@@ -477,6 +607,7 @@ function SideCard({ title, to, children, className = '' }: { title: string; to?:
         <h2>{title}</h2>
         <span className="spacer" />
         {to && <button className="text-btn" onClick={() => go(to)}>Details</button>}
+        <WToggle />
       </div>
       {children}
     </section>

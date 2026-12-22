@@ -88,7 +88,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
     <div className="modal-back" role="dialog" aria-modal="true">
       <div className="modal card welcome">
         <div className="row spread"><h2>Welcome to {meta.name}</h2><button className="ghost small" onClick={onClose} aria-label="Close">✕</button></div>
-        <p className="muted small">A few questions so the group can plan rides, boats and the way home. Answers are filled in from your profile where we can, and you can change them later on the Itinerary.</p>
+        <p className="muted small">A few questions so the group can plan rides, boats and the way home. Answers are filled in from your profile where we can, and you can change them later on Trip plan › Travel.</p>
         <div className="segmented small">{steps.map((s, i) => <button key={s} className={step === i ? 'active' : ''} onClick={() => setStep(i)}>{i + 1}. {s}</button>)}</div>
 
         {step === 0 && (

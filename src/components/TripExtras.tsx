@@ -79,7 +79,7 @@ export function Reservations() {
     <div className="stack">
       <section className="card">
         <h2>📋 Reservations for this Trip</h2>
-        <p className="muted small">Every trip-related reservation in one place: campsites, permits, accommodation, travel and rentals. Keep it simple: the type, a number, the dates, site numbers, the cost and the confirmation. Costs go into Logistics › Costs automatically.</p>
+        <p className="muted small">Every trip-related reservation in one place: campsites, permits, accommodation, travel and rentals. Keep it simple: the type, a number, the dates, site numbers, the cost and the confirmation. Costs go into Trip Details › Costs automatically.</p>
         {conflicts.length > 0 && <p className="warn small">Looks like you may have a conflict here. Please ensure all reservation details are correct. <span className="muted">({conflicts.join('; ')})</span></p>}
         {!list.length && <p className="muted">No reservations yet.</p>}
         {list.map((r, i) => (
@@ -126,7 +126,7 @@ export function RentalCard({ phase }: { phase: 'pickup' | 'dropoff' }) {
     <section className="card">
       <h3>🛶 {phase === 'pickup' ? 'Pick up the rental canoes' : 'Return the rental canoes'}</h3>
       <p>{r.boats ? `${r.boats} boat${r.boats === 1 ? '' : 's'}` : 'Rental boats'}{r.company ? ` from ${r.company}` : ''}{place ? `: ${phase === 'pickup' ? 'pick up at' : 'drop off at'} ${place}` : ''}{time ? `, ${when(time)}` : ''}. {mapLink(place)}</p>
-      {phase === 'pickup' && r.cost != null && <p className="muted small">Rental cost: ${r.cost}. It's in the shared costs on Logistics.</p>}
+      {phase === 'pickup' && r.cost != null && <p className="muted small">Rental cost: ${r.cost}. It's in the shared costs (Trip Details › Costs).</p>}
     </section>
   );
 }

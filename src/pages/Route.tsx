@@ -352,7 +352,7 @@ function PickupAndCarpool() {
   return (
     <details className="pickups small">
       <summary><strong>Pick up and Carpool</strong> <span className="muted">({plan.cars.length} car{plan.cars.length === 1 ? '' : 's'})</span></summary>
-      {!plan.cars.length && <p className="muted">No drivers yet. Paddlers answer the travel questions on the Itinerary's Pre-Trip page.</p>}
+      {!plan.cars.length && <p className="muted">No drivers yet. Paddlers answer the travel questions on Trip plan › Travel.</p>}
       <ul className="info">
         {plan.cars.map((c) => (
           <li key={c.driverId}>

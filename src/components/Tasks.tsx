@@ -101,7 +101,7 @@ export function MyToDo() {
           ))}
         </ul>
       ) : <p className="muted small">Nothing on your list right now.</p>}
-      <button className="linkish small" onClick={() => go(`trip/${tripId}/plan`)}>All trip checklists</button>
+      <button className="linkish small" onClick={() => go(`trip/${tripId}/pretrip`)}>All trip checklists</button>
     </section>
   );
 }
