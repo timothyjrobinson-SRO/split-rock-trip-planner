@@ -146,6 +146,7 @@ export function SetupWizard({ open, onClose }: { open: boolean; onClose: () => v
   return (
     <Dialog open onClose={() => { (document.activeElement as HTMLElement | null)?.blur(); onClose(); }} title="Trip set-up" wide footer={footer}>
       <div className="wiz-progress" aria-hidden="true"><span style={{ width: `${Math.round(((i + 1) / steps.length) * 100)}%` }} /></div>
+      {i === 0 && <p className="wiz-note">You can answer everything here, or close this and fill things in later with the pencils on the Pre-Trip page. Both save the same answers, so use whichever is easier. Skip anything you don't know yet.</p>}
       <div className="wiz-step" key={step}>
         <h3 className="wiz-title">{title}</h3>
         {body}
@@ -216,6 +217,7 @@ export function SetupCard() {
         <div className="setup-start">
           {canEdit ? <>
             <p>Answer a few questions about the put-in, shuttle, places to stay and meeting up. The pre-trip and post-trip timelines fill in from your answers.</p>
+            <p className="muted small">Prefer to fill things in as you go? Every answer can also be added or changed right on this page with its pencil. It's the same result either way.</p>
             <button className="filled" onClick={() => { setN((x) => x + 1); setOpen(true); }}>Set up the trip</button>
           </> : <p className="muted">The trip leaders set up the put-in, shuttle, places to stay and meeting up. Their answers show here.</p>}
         </div>

@@ -1616,3 +1616,5 @@ html, body { overflow-x: clip; }
 .subtabs, .sectabs { overscroll-behavior-x: none; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; max-width: 100%; }
 .stack-s { display: grid; gap: var(--sp-3); }
 .shuttle-card .setup-list + .shuttle-extra { border-top: 1px solid var(--outline-variant); }
+.wiz-note { margin: 0 0 var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: 12px; background: #fdf0f6; color: #1d1f2b; font-size: 14px; line-height: 20px; }
+.safety-launch { margin: 0 0 var(--sp-3); }

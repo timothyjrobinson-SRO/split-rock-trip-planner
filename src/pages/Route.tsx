@@ -1,4 +1,4 @@
-import { QuarterTime } from '../components/TimePick';
+import { QuarterTime, timeLabel } from '../components/TimePick';
 import { useEffect, useMemo, useState } from 'react';
 import { stretchBetween, type Stretch } from '../lib/obstacles';
 import { Field } from '../components/itin';
@@ -136,6 +136,7 @@ export function RouteDays({ onRiver }: { onRiver?: boolean }) {
   const { store, meta, tripId, river, me, nameOf } = useTripCtx();
   const { days, places } = useRiverDays(4);
   const atCamp = useAtCamp();
+  const launchTime = (store.get<Setup>('itin', 'setup') || {}).launchTime;
   const [prompt, setPrompt] = useState<null | { summary: string; undo: () => void }>(null);
   const change = store.get<RouteChange>('itin', 'routeChange');
   const stretch = useRouteStretch();
@@ -246,7 +247,7 @@ export function RouteDays({ onRiver }: { onRiver?: boolean }) {
                           {putIns.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
                         </select></label>
                       ) : <span>Put In: <strong>{places[0]?.name}</strong></span>}
-                      <label>Time <QuarterTime value={d.meetTime} onChange={(v) => setDay(0, { meetTime: v })} /></label>
+                      <span>Launch: <strong>{launchTime ? timeLabel(launchTime) : 'set in Trip set-up'}</strong></span>
                     </div>
                   ) : (
                     <div className="row wrap small dayextra">

@@ -1,3 +1,4 @@
+import { timeLabel } from '../components/TimePick';
 import { Field, PlaceField, Q, YesNo } from '../components/itin';
 import { PersonSelect, dayLabel, money } from '../components/ui';
 import { StageChecklist } from '../components/Tasks';
@@ -28,7 +29,7 @@ export function SafetyPage() {
     <div className="stack">
       <section className="card">
         <h2>Safety on the River</h2>
-        <Q pq label="Launch time on day 1" by={by('launchTime')}><Field type="time" value={setup.launchTime} onSave={(launchTime) => setSetup({ launchTime })} /></Q>
+        <p className="small safety-launch"><strong>Launch time on day 1:</strong> {setup.launchTime ? timeLabel(setup.launchTime) : <span className="muted">not set yet</span>} <span className="muted">(set in Trip set-up on the Pre-Trip page)</span></p>
         <Q pq label="Who carries the satellite messenger (inReach)?" by={by('satDevice')}><PersonSelect value={setup.satDevice} people={people} placeholder="Choose" onChange={(satDevice) => setSetup({ satDevice })} /></Q>
         <Q pq label="Home contact (has the float plan)" by={by('homeContact')}><Field value={setup.homeContact} placeholder="Name and phone" onSave={(homeContact) => setSetup({ homeContact })} /></Q>
         <Q pq label="Call for help if we haven't checked in by" by={by('overdue')}><Field type="datetime-local" value={setup.overdue} onSave={(overdue) => setSetup({ overdue })} /></Q>

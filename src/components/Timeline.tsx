@@ -127,7 +127,7 @@ export function useTimeline(): TEvent[] {
     push({ key: 'shuttle', phase: 'pre', date: at ? isoDay(at) : start, time: at ? fmtTime(at) : undefined, sort: at ? hhmm(at) : '07:00', icon: '🚐', title: `Paid shuttle${setup.outfitter?.name ? ` with ${setup.outfitter.name}` : ''}`, text: [setup.outfitter?.meet?.text && `Meet at ${setup.outfitter.meet.text}`, setup.outfitter?.contact].filter(Boolean).join(' · '), tab: 'pretrip' });
   }
   const d0 = store.get<RiverDay>('riverDay', '0') || {};
-  push({ key: 'launch', phase: 'pre', date: start, time: d0.meetTime || setup.launchTime, sort: sortTime(d0.meetTime || setup.launchTime) || '09:00', icon: '🛶', title: 'On the water at the put-in', text: setup.putIn?.text || days[0]?.from?.name, tab: 'pretrip', warn: !setup.putIn?.text && !days[0]?.from?.name });
+  push({ key: 'launch', phase: 'pre', date: start, time: setup.launchTime, sort: sortTime(setup.launchTime) || '09:00', icon: '🛶', title: 'On the water at the put-in', text: setup.putIn?.text || days[0]?.from?.name, tab: 'pretrip', warn: !setup.putIn?.text && !days[0]?.from?.name });
 
   // ---- On the river
   riverDates.forEach((c, i) => {

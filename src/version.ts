@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.50.0',
+    date: '2026-12-23',
+    notes: [
+      'Launch time is only asked in Trip set-up. Safety on the River and the route planner show it, and the timeline always uses it.',
+      'Trip set-up says you can answer in the form or later with the pencils on the Pre-Trip page, with the same result.',
+    ],
+  },
+  {
     version: '0.49.0',
     date: '2026-12-23',
     notes: [
