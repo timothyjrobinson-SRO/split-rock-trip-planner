@@ -1707,3 +1707,14 @@ html, body { overflow-x: clip; }
 .shop-note p { margin: 0; }
 .shop-note p + p { margin-top: 4px; }
 @media (max-width: 480px) { .install-long { display: none; } .install-btn { margin-right: var(--sp-2); padding: 0 var(--sp-3); } }
+
+/* v0.58.1 */
+.todo-head h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.todo-sub { display: flex; align-items: center; gap: var(--sp-3); margin: calc(-1 * var(--sp-2)) 0 var(--sp-3); }
+.widget.collapsed .todo-sub { display: none; }
+/* Trip Home header: tighter between the title and the days-to-go row, and under the paddlers. */
+.dash-hero { padding-bottom: var(--sp-4); }
+.dash-hero .hero-name { margin: var(--sp-2) 0 var(--sp-1); }
+.dash-hero .hero-dates { margin: 0 0 var(--sp-3); }
+@media (min-width: 840px) { .dash-hero .hero-body { padding: var(--sp-5) var(--sp-6) var(--sp-3) var(--sp-4); } }
+@media (max-width: 420px) { .topbar .syncstate { font-size: 0; gap: 0; } .topbar .syncstate .syncdot { margin: 0; } }

@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.58.1',
+    date: '2026-12-23',
+    notes: ['Trip Home: the Group to do list title is on one line with the count and "All tasks" underneath; less space between the trip title and the days-to-go row, and under the paddlers. On narrow phones the sync status shows just its dot.'],
+  },
+  {
     version: '0.58.0',
     date: '2026-12-23',
     notes: [

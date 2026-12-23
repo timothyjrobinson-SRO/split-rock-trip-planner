@@ -533,12 +533,14 @@ function TodoCard() {
   const canTick = (t: GroupTask) => t.who === 'group' || assignees(t, people).includes(me);
   return (
     <section className="card dash-card">
-      <div className="dc-head">
+      <div className="dc-head todo-head">
         <h2>Group to do list</h2>
-        <span className="tag">{open.length} open</span>
         <span className="spacer" />
-        <button className="text-btn" onClick={() => go(page(tripId, 'pretrip'))}>All tasks</button>
         <WToggle />
+      </div>
+      <div className="todo-sub">
+        <span className="tag">{open.length} open</span>
+        <button className="text-btn small" onClick={() => go(page(tripId, 'pretrip'))}>All tasks</button>
       </div>
       {shown.length ? (
         <ul className="todo">
