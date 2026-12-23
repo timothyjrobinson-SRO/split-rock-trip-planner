@@ -1642,9 +1642,20 @@ html, body { overflow-x: clip; }
 @media (min-width: 960px) {
   .dash-hero { position: relative; isolation: isolate; }
   .dash-hero .hero-bg { display: block; position: absolute; z-index: -1; top: -40px; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); overflow: hidden; pointer-events: none; }
-  .dash-hero .hero-bg > div { position: absolute; inset: -60px; background-size: cover; background-position: center; filter: blur(36px) saturate(1.1); opacity: .8; }
+  .dash-hero .hero-bg > div { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(14px) saturate(1.1); opacity: .8; }
   .dash-hero .hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255, 255, 255, .45), rgba(244, 244, 248, .7)); }
 }
 .kd-checks { gap: var(--sp-5); }
 .kd-block { margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: 1px solid var(--outline-variant); }
 .kd-block h3 { margin: 0; }
+/* Trip Home widget titles get a black-and-white icon (v0.53). */
+.widget .dc-head h2::before { font-family: 'Noto Emoji', sans-serif; font-variant-emoji: text; font-weight: 400; margin-right: .45em; color: #1d1f2b; }
+.widget[data-widget="announce"] .dc-head h2::before { content: '📣'; }
+.widget[data-widget="progress"] .dc-head h2::before { content: '📈'; }
+.widget[data-widget="todo"] .dc-head h2::before { content: '✅'; }
+.widget[data-widget="recent"] .dc-head h2::before { content: '🕑'; }
+.widget[data-widget="crew"] .dc-head h2::before { content: '👥'; }
+.widget[data-widget="weather"] .dc-head h2::before { content: '⛅'; }
+.widget[data-widget="water"] .dc-head h2::before { content: '🌊'; }
+.widget[data-widget="fire"] .dc-head h2::before { content: '🔥'; }
+.widget[data-widget="glance"] .dc-head h2::before { content: '👀'; }

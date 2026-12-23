@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.53.0',
+    date: '2026-12-23',
+    notes: ['Trip Home: black-and-white icons on the widget titles, and less blur on the photo behind the header.'],
+  },
+  {
     version: '0.52.0',
     date: '2026-12-23',
     notes: [
