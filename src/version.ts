@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.58.3',
+    date: '2026-12-23',
+    notes: ['Roster on phones: answers are labelled ("Confirmed for the trip", "Important details") and an empty "None" is left out. The main tab bar no longer lets the page show through behind it.'],
+  },
+  {
     version: '0.58.2',
     date: '2026-12-23',
     notes: ['Fixed: someone invited by email showed up twice on the roster after joining (their real entry and an email-only one). Joining now uses the invited entry, and any leftover email-only entry is folded in automatically. Leaders can also remove a pending email-only invite from the roster.'],
