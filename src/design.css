@@ -1690,3 +1690,10 @@ html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .ts-arrow { animation: none; } }
 .dlg .route-map-pick > summary { color: #c91a73; font-weight: 600; cursor: pointer; }
 .route-bar .row { gap: var(--sp-3); margin-top: var(--sp-2); }
+
+/* v0.57.1: more room around the trip title on Trip Home. */
+.dash-hero { padding-top: var(--sp-6); padding-bottom: var(--sp-8); }
+.dash-hero .hero-body { padding: var(--sp-4) var(--sp-2); }
+.dash-hero .hero-name { margin: var(--sp-2) 0 var(--sp-3); }
+.dash-hero .hero-dates { margin: 0 0 var(--sp-5); }
+@media (min-width: 840px) { .dash-hero .hero-body { padding: var(--sp-6) var(--sp-6) var(--sp-6) var(--sp-4); } }
