@@ -25,7 +25,7 @@ export function PaddlerSurvey({ p, set, ro }: { p: Profile; set: (x: Partial<Pro
         <button className={done < SURVEY_QS.length && !ro ? 'primary' : ''} onClick={() => setOpen(true)}>{ro ? 'See answers' : done ? (done < SURVEY_QS.length ? 'Continue the survey' : 'See or change my answers') : 'Start the survey'}</button>
       ) : (
         <>
-          <div className="segmented">
+          <div className="sectabs" role="tablist" aria-label="Survey sections">
             {PADDLER_SURVEY.map((x, i) => {
               const qs = x.qs.filter((q) => !isOptionalQ(q));
               const n = qs.filter((q) => answered(a, q)).length;

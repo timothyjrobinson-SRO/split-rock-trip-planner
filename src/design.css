@@ -1659,3 +1659,13 @@ html, body { overflow-x: clip; }
 .widget[data-widget="water"] .dc-head h2::before { content: '🌊'; }
 .widget[data-widget="fire"] .dc-head h2::before { content: '🔥'; }
 .widget[data-widget="glance"] .dc-head h2::before { content: '👀'; }
+
+/* ---------- v0.55 ---------- */
+/* Every sub-menu uses the same tab look: a pink baseline, and the current tab outlined up, over and down, open to the content below. */
+.sectabs { display: flex; align-items: flex-end; gap: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-top: var(--sp-2); margin-bottom: var(--sp-3); border-bottom: 0 !important; background: linear-gradient(to top, #EA2088 2px, transparent 2px); }
+.sectabs::-webkit-scrollbar { display: none; }
+.sectabs button { flex: 0 0 auto; min-height: 44px; margin: 0 2px; padding: 0 var(--sp-4); border: 2px solid transparent !important; border-bottom: 0 !important; border-radius: 12px 12px 0 0 !important; background: transparent !important; color: var(--on-surface-variant); font: 600 14px/20px var(--font-body); white-space: nowrap; box-shadow: none; }
+.sectabs button::after { display: none !important; }
+.sectabs button:hover:not(.active) { color: var(--on-surface); background: color-mix(in srgb, #EA2088 6%, transparent) !important; }
+.sectabs button.active, .sectabs button.active:hover { border-color: #EA2088 !important; background: var(--surface, #f4f4f8) !important; color: #EA2088 !important; }
+.dlg .sectabs button.active, .card .sectabs button.active { background: #fff !important; }
