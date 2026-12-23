@@ -15,12 +15,21 @@ export function ScrollTabs({ as = 'div', className = '', wrapClass = '', childre
     const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
     setEdges((e) => (e.left === left && e.right === right ? e : { left, right }));
   };
+  // Bring the current tab into view only when it changes (opening a page or picking a tab),
+  // never on other re-renders, so sliding the row by hand or with the arrows stays put.
+  const lastActive = useRef('');
   useLayoutEffect(() => {
     const el = ref.current;
     const active = el?.querySelector<HTMLElement>('.active');
-    if (el && active && el.scrollWidth > el.clientWidth) {
-      const r = active.offsetLeft - el.clientWidth / 2 + active.offsetWidth / 2;
-      el.scrollLeft = Math.max(0, r);
+    const key = active ? active.textContent || '' : '';
+    if (el && active && key !== lastActive.current) {
+      lastActive.current = key;
+      if (el.scrollWidth > el.clientWidth) {
+        const prev = el.style.scrollBehavior;
+        el.style.scrollBehavior = 'auto';
+        el.scrollLeft = Math.max(0, active.offsetLeft - el.clientWidth / 2 + active.offsetWidth / 2);
+        el.style.scrollBehavior = prev;
+      }
     }
     measure();
   });
