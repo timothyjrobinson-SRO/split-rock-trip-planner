@@ -6,7 +6,7 @@ import { FIRE_CLASSES, FIRE_COLORS, ago, fetchFire, useLive, type Fire } from '.
 import { WMO, fetchGauge, fetchWeather, type Day } from './Conditions';
 import { useItin } from '../lib/useItin';
 import { hasCoords } from '../lib/places';
-import { tripTasks, assignees, complete, isDone, setDone, type GroupTask } from '../lib/tasks';
+import { tripTasks, assignees, complete, isDone, setDone, visibleTo, type GroupTask } from '../lib/tasks';
 import { Avatar } from '../components/Avatar';
 import { RichText } from '../components/RichText';
 import { PersonButton } from '../components/PersonCard';
@@ -110,7 +110,7 @@ export default function Dashboard() {
   return (
     <div className="dash">
       <Hero />
-      <div className="dash-tools"><button className="text-btn small" onClick={() => setEdit(true)}>Customize this page</button></div>
+      <div className="dash-tools"><h2 className="dash-subtitle">Trip dashboard</h2><span className="spacer" /><button className="text-btn small" onClick={() => setEdit(true)}>Customize this page</button></div>
       {wide ? (
         <div className="dash-grid">
           <div className="dash-main">{visible.filter((w) => w.col === 'main').map(render)}</div>
@@ -217,6 +217,17 @@ function countdown(meta: Meta) {
   return { text: 'Trip finished', tone: 'muted' };
 }
 
+/** "Sunday, July 11 to Tuesday, July 20, 2027" (v0.52): full month names and the year. */
+function longRange(cal: ReturnType<typeof tripCalendar>) {
+  const isos = cal.map((d) => d.iso).filter((x): x is string => !!x);
+  if (!isos.length) return '';
+  const d = (iso: string) => new Date(iso + 'T12:00:00');
+  const a = d(isos[0]), b = d(isos[isos.length - 1]);
+  const f = (x: Date, year: boolean) => x.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', ...(year ? { year: 'numeric' } : {}) });
+  if (isos.length === 1) return f(a, true);
+  return `${f(a, a.getFullYear() !== b.getFullYear())} to ${f(b, true)}`;
+}
+
 function Hero() {
   const { meta, store, tripId, people } = useTripCtx();
   const { info } = useTripInfo();
@@ -231,6 +242,8 @@ function Hero() {
   const src = cover && broken !== cover ? imgUrl(cover) : '';
   return (
     <section className={'dash-hero' + (src ? ' has-cover' : '') + (up.over ? ' dragover' : '')} {...(leader ? up.handlers : {})} tabIndex={leader ? 0 : undefined} aria-label="Trip summary">
+      {/* Wide screens (v0.52): a soft, blurred copy of the trip photo behind the whole header. */}
+      {src && <div className="hero-bg" aria-hidden="true"><div style={{ backgroundImage: `url("${src}")` }} /></div>}
       <div className="hero-cover">
         {src ? <img src={src} alt="" onError={() => setBroken(cover || '')} /> : (
           <div className="cover-empty">
@@ -250,7 +263,7 @@ function Hero() {
       <div className="hero-body">
         <p className="overline">{meta.paddling === 'Flat Water' ? 'Flatwater' : 'Whitewater'}</p>
         <h1 className="hero-name">{meta.name}</h1>
-        <p className="hero-dates">{calendarRange(cal) || 'Dates to be decided'}</p>
+        <p className="hero-dates">{longRange(cal) || calendarRange(cal) || 'Dates to be decided'}</p>
         <div className="hero-meta">
           {cd.big ? (
             <div className={'countdown ' + cd.tone}><strong>{cd.big}</strong><span>{cd.unit}</span></div>
@@ -505,7 +518,7 @@ function Gallery({ images }: { images: string[] }) {
 function TodoCard() {
   const { store, people, nameOf, me, tripId } = useTripCtx();
   const [text, setText] = useState('');
-  const tasks = tripTasks(store, people, nameOf).filter((t) => t.stage === 'pre');
+  const tasks = tripTasks(store, people, nameOf).filter((t) => t.stage === 'pre' && visibleTo(t, me));
   const open = tasks.filter((t) => !complete(store, t, people));
   const mineFirst = [...open].sort((a, b) => Number(assignees(b, people).includes(me)) - Number(assignees(a, people).includes(me)));
   const shown = mineFirst.slice(0, 7);

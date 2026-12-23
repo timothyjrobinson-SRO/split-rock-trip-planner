@@ -62,16 +62,17 @@ export function WhoComing() {
   );
 }
 
-/** Dogs (v0.44): one card. Turning it on adds dog gear and prep tasks; the notes sit in the same card. */
+/**
+ * Children and dogs (v0.52): one card with a tick box each. Ticking one adds its notes, gear and
+ * tasks; the tasks go to whoever is bringing the child or dog (or whoever ticked the box) and
+ * vanish from every list while the box is unticked.
+ */
 export function DogsCard() {
-  const { store, meta } = useTripCtx();
-  const c = CONDITIONAL_SECTIONS.find((x) => x.when === 'dogs')!;
-  const on = meta.dogs === 'yes';
-  const body = store.get<{ body: string }>('section', c.key)?.body || '';
-  const [editing, setEditing] = useState(false);
+  const { store, meta, me } = useTripCtx();
   const tasks = store.list<Task>('task');
-  const toggle = (v: boolean) => {
-    store.patch('meta', 'trip', { dogs: v ? 'yes' : 'no' });
+  const [editing, setEditing] = useState<string | null>(null);
+  const toggle = (c: (typeof CONDITIONAL_SECTIONS)[number], v: boolean) => {
+    store.patch('meta', 'trip', { [c.when]: v ? 'yes' : 'no', ...(v && me ? { [c.when + 'By']: me } : {}) });
     if (!v) return;
     if (!store.get('section', c.key)) store.put('section', c.key, { body: c.body });
     const gear = store.list<{ name: string }>('gear');
@@ -80,15 +81,29 @@ export function DogsCard() {
   };
   return (
     <section className="card dogs-card">
-      <div className="row spread wrap">
-        <h2>Dogs</h2>
-        {on && <button className="ghost small" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Edit notes'}</button>}
+      <h2>Children and dogs</h2>
+      <div className="row wrap kd-checks">
+        {CONDITIONAL_SECTIONS.map((c) => (
+          <label key={c.key} className="check"><input type="checkbox" checked={meta[c.when] === 'yes'} onChange={(e) => toggle(c, e.target.checked)} /> {c.when === 'children' ? 'Children (under 18) are coming' : 'Dogs are coming'}</label>
+        ))}
       </div>
-      <label className="check"><input type="checkbox" checked={on} onChange={(e) => toggle(e.target.checked)} /> Dogs are coming on this trip</label>
-      {on && (editing
-        ? <Editable multiline value={body} placeholder={c.hint} onSave={(v) => store.put('section', c.key, { body: v })} />
-        : body ? <p className="prewrap"><Linkify text={body} /></p> : <p className="muted">{c.hint}</p>)}
-      {on && <Comments thread={`checklist:${c.key}`} label="Dogs" />}
+      <p className="muted small">Their tasks go only to the person bringing the child or dog. Untick a box and its tasks disappear.</p>
+      {CONDITIONAL_SECTIONS.filter((c) => meta[c.when] === 'yes').map((c) => {
+        const body = store.get<{ body: string }>('section', c.key)?.body || '';
+        const label = c.when === 'children' ? 'Children' : 'Dogs';
+        return (
+          <div key={c.key} className="kd-block">
+            <div className="row spread wrap">
+              <h3>{label}</h3>
+              <button className="ghost small" onClick={() => setEditing(editing === c.key ? null : c.key)}>{editing === c.key ? 'Done' : 'Edit notes'}</button>
+            </div>
+            {editing === c.key
+              ? <Editable multiline value={body} placeholder={c.hint} onSave={(v) => store.put('section', c.key, { body: v })} />
+              : body ? <p className="prewrap"><Linkify text={body} /></p> : <p className="muted">{c.hint}</p>}
+            <Comments thread={`checklist:${c.key}`} label={label} />
+          </div>
+        );
+      })}
     </section>
   );
 }

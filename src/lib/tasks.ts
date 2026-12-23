@@ -6,6 +6,7 @@
  */
 import type { TripStore } from './store';
 import type { Setup, Travel } from './itinerary';
+import { CONDITIONAL_SECTIONS } from '../data/template';
 
 export type Stage = 'pre' | 'river' | 'post';
 export const STAGES: { id: Stage; label: string; icon: string }[] = [
@@ -16,12 +17,30 @@ export const STAGES: { id: Stage; label: string; icon: string }[] = [
 
 /** Stored task ('task' records; older ones have only text, assignee and done). */
 export type StoredTask = { text: string; assignee?: string; done: boolean; order: number; stage?: Stage; everyone?: boolean };
-export type GroupTask = { id: string; text: string; stage: Stage; who: 'all' | 'group' | string[]; auto?: boolean; detail?: string; order: number };
+export type GroupTask = { id: string; text: string; stage: Stage; who: 'all' | 'group' | string[]; auto?: boolean; detail?: string; order: number;
+  /** Only for the people in `who` (children and dogs, v0.52): left off everyone else's lists. */
+  personal?: boolean };
+/** Whether a task shows on this person's lists: personal tasks only for the people they're for. */
+export const visibleTo = (t: GroupTask, me?: string) => !t.personal || (!!me && Array.isArray(t.who) && t.who.includes(me));
 
 export const POST_TASKS = ['Tell the home contact we are off the river safely', 'Retrieve shuttle vehicles', 'Return rentals and borrowed gear', 'Dry and clean tents, tarps and barrels', 'Enter final receipts and settle costs', 'Upload campsite photos and rapid notes'];
 
 export function tripTasks(store: TripStore, people: { id: string; name: string }[], nameOf: (id?: string) => string): GroupTask[] {
-  const stored: GroupTask[] = store.list<StoredTask>('task').map((t) => ({ id: t.id, text: t.text, stage: t.stage || 'pre', who: t.everyone ? 'all' : t.assignee ? [t.assignee] : 'group', order: t.order ?? 0 }));
+  // Children and dogs (v0.52): their tasks only exist while the box is ticked, and they belong to
+  // whoever is bringing the child or dog (or whoever ticked the box), not to the group.
+  const meta = store.get<{ children?: string; dogs?: string; childrenBy?: string; dogsBy?: string }>('meta', 'trip') || {};
+  const kidTexts = CONDITIONAL_SECTIONS.find((c) => c.when === 'children')!.tasks;
+  const dogTexts = CONDITIONAL_SECTIONS.find((c) => c.when === 'dogs')!.tasks;
+  const guardians = [...new Set(store.list<{ guardian?: string }>('child').map((c) => c.guardian).filter((g): g is string => !!g))];
+  const dogOwners = [...new Set(store.list<{ owner?: string }>('dog').map((d) => d.owner).filter((g): g is string => !!g))];
+  const kidWho = guardians.length ? guardians : meta.childrenBy ? [meta.childrenBy] : [];
+  const dogWho = dogOwners.length ? dogOwners : meta.dogsBy ? [meta.dogsBy] : [];
+  const stored: GroupTask[] = store.list<StoredTask>('task').flatMap((t): GroupTask[] => {
+    const base: GroupTask = { id: t.id, text: t.text, stage: t.stage || 'pre', who: t.everyone ? 'all' : t.assignee ? [t.assignee] : 'group', order: t.order ?? 0 };
+    if (kidTexts.includes(t.text)) return meta.children === 'yes' ? [{ ...base, who: t.assignee ? [t.assignee] : kidWho, personal: true }] : [];
+    if (dogTexts.includes(t.text)) return meta.dogs === 'yes' ? [{ ...base, who: t.assignee ? [t.assignee] : dogWho, personal: true }] : [];
+    return [base];
+  });
   const auto: GroupTask[] = [{ id: 'auto:emergency', text: 'Confirm Emergency Contact Details', detail: 'Check your emergency contact on your profile is current.', stage: 'pre', who: 'all', auto: true, order: -10 }];
   const unwelcomed = people.filter((p) => !store.get<Travel>('travel', p.id)?.welcomed).map((p) => p.id);
   if (unwelcomed.length) auto.push({ id: 'auto:welcome', text: 'Answer the Welcome to the Trip questions (travel, boat, return trip)', stage: 'pre', who: unwelcomed, auto: true, order: -9 });
@@ -37,9 +56,7 @@ export function tripTasks(store: TripStore, people: { id: string; name: string }
   const menu = store.get<{ resp?: string; person?: string; done?: boolean }>('itin', 'menuSurvey');
   if (menu?.done && menu.resp === 'one' && menu.person) auto.push({ id: 'auto:menu', text: 'Plan, shop and pack the whole menu', detail: 'You are doing the food for this trip (Menu).', stage: 'pre', who: [menu.person], auto: true, order: -6 });
   // Children (note 118): the adult responsible packs the children's medication.
-  const guardians = [...new Set(store.list<{ guardian?: string }>('child').map((c) => c.guardian).filter((g): g is string => !!g))];
-  if (guardians.length) auto.push({ id: 'auto:kidsmeds', text: "Ensure you have children's medication (Tylenol, Benadryl, etc.)", detail: 'Doses by weight. Pack it with the first aid kit.', stage: 'pre', who: guardians, auto: true, order: -5 });
-  else if (store.list('child').length) auto.push({ id: 'auto:kidsmeds', text: "Ensure you have children's medication (Tylenol, Benadryl, etc.)", detail: 'Doses by weight. Pack it with the first aid kit.', stage: 'pre', who: 'group', auto: true, order: -5 });
+  if (meta.children === 'yes' && kidWho.length) auto.push({ id: 'auto:kidsmeds', text: "Ensure you have children's medication (Tylenol, Benadryl, etc.)", detail: 'Doses by weight. Pack it with the first aid kit.', stage: 'pre', who: kidWho, auto: true, personal: true, order: -5 });
   // Meal planners (note 113): one task each, listing the meals they plan, prep and buy.
   if (!(menu?.resp === 'one')) {
     const mine = new Map<string, string[]>();
@@ -60,7 +77,7 @@ export function tripTasks(store: TripStore, people: { id: string; name: string }
       auto.push({ id: `auto:repair:${b.id}:${r.id}`, text: `Repair ${whose}: ${r.text}`, detail: r.by ? `Finish by ${r.by}` : undefined, stage: 'pre', who: [doer], auto: true, order: -4 });
     }
   }
-  for (const d of store.list<{ name?: string; owner?: string }>('dog')) if (d.owner) auto.push({ id: `auto:dogfood:${d.id}`, text: `Pack ${d.name || 'your dog'}'s food`, stage: 'pre', who: [d.owner], auto: true, order: -5 });
+  if (meta.dogs === 'yes') for (const d of store.list<{ name?: string; owner?: string }>('dog')) if (d.owner) auto.push({ id: `auto:dogfood:${d.id}`, text: `Pack ${d.name || 'your dog'}'s food`, stage: 'pre', who: [d.owner], auto: true, personal: true, order: -5 });
   const post: GroupTask[] = POST_TASKS.map((t, i) => ({ id: `post:${t}`, text: t, stage: 'post', who: 'group', order: 100 + i }));
   return [...auto, ...stored, ...post.filter((p) => !stored.some((x) => x.text === p.text))].sort((a, b) => a.order - b.order);
 }

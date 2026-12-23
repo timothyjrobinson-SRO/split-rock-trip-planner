@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useTripCtx } from '../lib/trip';
-import { STAGES, assignees, complete, isDone, setDone, tripTasks, waitingOn, type GroupTask, type Stage } from '../lib/tasks';
+import { STAGES, assignees, complete, isDone, setDone, tripTasks, visibleTo, waitingOn, type GroupTask, type Stage } from '../lib/tasks';
 import { go } from '../lib/useHash';
 import { Dialog } from './m3';
 
 export function useTasks() {
   const ctx = useTripCtx();
-  const { store, people, nameOf } = ctx;
-  const tasks = tripTasks(store, people, nameOf);
+  const { store, people, nameOf, me } = ctx;
+  const tasks = tripTasks(store, people, nameOf).filter((t) => visibleTo(t, me));
   return { ...ctx, tasks };
 }
 

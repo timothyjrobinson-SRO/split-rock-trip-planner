@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.52.0',
+    date: '2026-12-23',
+    notes: [
+      'Trip Home: a "Trip dashboard" heading above the widgets; on wide screens a soft, blurred copy of the trip photo fills the header; dates use full month names and the year.',
+      'Pre-trip: one Children and dogs card with a tick box each. Their tasks only exist while the box is ticked, and they go only to the person bringing the child or dog (or whoever ticked it), not the whole group.',
+    ],
+  },
+  {
     version: '0.51.0',
     date: '2026-12-23',
     notes: [
