@@ -8,7 +8,7 @@ import { Avatar } from '../components/Avatar';
 import { useState } from 'react';
 import { ROLES } from '../data/profile';
 import { Editable } from '../components/ui';
-import { useTrip } from '../lib/store';
+import { callSheet, isShared, useTrip } from '../lib/store';
 import { decodeProfile, holds, importProfileIntoTrip, myProfileId, positionPrefs, profileStore, skillSummary, trainingList, isExpired, type CertEntry, type Profile } from '../lib/profile';
 import { FIRST_AID_CERTS, RESCUE_CERTS, SWIM_CERTS } from '../data/profileQuestions';
 import { useTripCtx, type Person } from '../lib/trip';
@@ -233,14 +233,31 @@ function InviteDialog({ open, onClose, leader }: { open: boolean; onClose: () =>
   const emails = pending.map((i) => i.email).filter(Boolean) as string[];
   const trip = { id: tripId, name: meta.name, river: river.name, dates: calendarRange(tripCalendar(meta)), from: nameOf(meta.plannerId) };
   const ok = /.+@.+\..+/.test(email.trim());
-  const inviteEmail = () => {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const inviteEmail = async () => {
     const e = email.trim();
-    if (!ok) return;
+    if (!ok || busy) return;
+    setErr('');
+    // Sent by the Sheet's script when sign-in is on (v0.54); otherwise the mail app opens.
+    if (authOn && isShared) {
+      setBusy(true);
+      try {
+        await callSheet({ action: 'sendInvite', trip: tripId, email: e, dates: trip.dates });
+      } catch (x) {
+        setBusy(false);
+        const m = String((x as Error).message || x);
+        setErr(/Unknown action/i.test(m) ? 'The invitation could not be sent: the Sheet\'s script needs updating (Code.gs). You can still send it from your own email below.' : m);
+        return;
+      }
+      setBusy(false);
+    } else {
+      location.href = inviteMailto(trip, [e]);
+    }
     if (!invites.some((i) => i.email?.toLowerCase() === e.toLowerCase())) {
       const personId = store.add('person', { name: e.split('@')[0], email: e, committed: false, invited: true });
       store.put('invite', personId, { personId, name: '', email: e, status: 'pending', created: new Date().toISOString() });
     }
-    location.href = inviteMailto(trip, [e]);
     setSent(e);
     setEmail('');
   };
@@ -258,10 +275,12 @@ function InviteDialog({ open, onClose, leader }: { open: boolean; onClose: () =>
         <label className="field"><span className="field-label">Their email</span>
           <span className="row invite-row">
             <input type="email" autoFocus placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && inviteEmail()} />
-            <button className="filled" onClick={inviteEmail} disabled={!ok}>Invite</button>
+            <button className="filled" onClick={inviteEmail} disabled={!ok || busy}>{busy ? 'Sending…' : 'Invite'}</button>
           </span>
         </label>
-        <p className="muted small">They're added to the roster as invited, and your mail app opens with the invitation ready to send.{sent ? ` Invitation for ${sent} opened in your mail app.` : ''}</p>
+        {sent && !err && <p className="ok small">Invitation sent to {sent}.</p>}
+        {err && <p className="warn small">{err}</p>}
+        <p className="muted small">{authOn && isShared ? 'The app emails them a link to join, and adds them to the roster as invited.' : 'They\'re added to the roster as invited, and your mail app opens with the invitation ready to send.'}{' '}<a href={inviteMailto(trip, email.trim() ? [email.trim()] : [])}>Send it from my own email instead</a></p>
         {connections.length > 0 && (
           <label className="field"><span className="field-label">Or one of your connections</span>
             <select value="" onChange={(e) => e.target.value && inviteConnection(e.target.value)}>

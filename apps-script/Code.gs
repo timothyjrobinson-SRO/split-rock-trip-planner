@@ -193,7 +193,7 @@ function doPost(e) {
     if (body.action === 'push') return json_(push_(String(body.trip || ''), body.rows || [], body.keys || {}, body));
     if (body.action === 'upload') return json_(upload_(body));
     if (body.action === 'pull') return json_(pull_(String(body.trip || ''), String(body.since || ''), String(body.ids || ''), body.own || '', body));
-    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_ };
+    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_ };
     if (acts[body.action]) return json_(acts[body.action](body));
     if (body.action === 'emailStatus') return json_(emailStatus_(body));
     if (body.action === 'emailCode') return json_(emailCode_(body));
@@ -1049,6 +1049,47 @@ function makeInvite_(b) {
   var expires = new Date(Date.now() + days * 86400000).toISOString();
   put_(INVITES, INVITE_HEADERS, { trip_id: trip, fingerprint: hash_(t, 'invite'), created_by: a.name, created_at: new Date().toISOString(), expires: expires, uses: '0', revoked: '' });
   return { ok: true, token: t, expires: expires, invites: invitesOut_(trip) };
+}
+/**
+ * Email an invitation from the app (v0.54). Anyone on the trip can invite; a leader's invitation
+ * carries a link that lets the person straight in, anyone else's asks a leader to approve.
+ * Limited to 25 invitations per trip per day so the app can't be used to send spam.
+ */
+function sendInvite_(b) {
+  var trip = String(b.trip || '');
+  checkTrip_(trip);
+  var a = needAccount_(b);
+  var list = members_(trip);
+  var me = memberOf_(list, a.sub);
+  if (managed_(list) && (!me || ['leader', 'editor', 'member'].indexOf(me.role) < 0)) throw new Error('Only people on this trip can invite others');
+  var to = String(b.email || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(to) || to.length > 200) throw new Error('That email address doesn\'t look right');
+  if (MailApp.getRemainingDailyQuota() < 3) throw new Error('The app has reached its email limit for today. Try again tomorrow.');
+  var cache = CacheService.getScriptCache();
+  var k = 'inv' + hash_(trip, 'invday').slice(0, 16) + new Date().toISOString().slice(0, 10);
+  var sent = Number(cache.get(k) || 0);
+  if (sent >= 25) throw new Error('This trip has sent 25 invitations today. Try again tomorrow.');
+  rateLimit_(2);
+  var tm = tripMeta_(trip);
+  var link = APP_URL + '#/trip/' + encodeURIComponent(trip) + '/home';
+  var direct = me && me.role === 'leader';
+  if (direct) {
+    var t = newToken_();
+    put_(INVITES, INVITE_HEADERS, { trip_id: trip, fingerprint: hash_(t, 'invite'), created_by: a.name, created_at: new Date().toISOString(), expires: new Date(Date.now() + 30 * 86400000).toISOString(), uses: '0', revoked: '' });
+    link += '?invite=' + t;
+  }
+  var from = esc_(a.name || 'A fellow paddler');
+  var name = esc_(tm.name || 'a trip');
+  var dates = b.dates ? ' (' + esc_(String(b.dates).slice(0, 80)) + ')' : '';
+  var html = '<p style="font-size:18px;margin:0 0 8px"><strong>' + from + '</strong> invited you to join <strong>' + name + '</strong>' + dates + '.</p>'
+    + '<p style="margin:0 0 16px">The crew plans the trip together on the Split Rock Outdoors Trip planner: travel, boats, tents, meals and gear.</p>'
+    + '<p style="margin:16px 0"><a href="' + link + '" style="display:inline-block;background:#EA2088;color:#fff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600">Join the trip</a></p>'
+    + '<p style="margin:0;color:#5f5f6e;font-size:13px">' + (direct ? 'Sign in with Google and you\'re on the trip. The link works for 30 days.' : 'Sign in with Google and ask to join. A trip leader approves it.') + ' If you have a paddler profile already, your details are added for you; if not, you\'ll be asked to make one.</p>';
+  var mail = { to: to, subject: (a.name || 'A fellow paddler') + ' invited you to ' + (tm.name || 'a trip'), htmlBody: wrapEmail_(html, 'You get this because ' + (a.name || 'someone') + ' invited you to a trip on the Split Rock Trip Planner.'), name: 'Split Rock Trip Planner' };
+  if (EMAIL_RE.test(a.email || '')) mail.replyTo = a.email;
+  MailApp.sendEmail(mail);
+  cache.put(k, String(sent + 1), 26 * 3600);
+  return { ok: true, direct: !!direct };
 }
 function invitesOut_(trip) {
   var now = new Date().toISOString();

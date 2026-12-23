@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.54.0',
+    date: '2026-12-23',
+    notes: ['Invitations are now emailed by the app itself (from the Sheet\'s script) instead of opening your mail app. A trip leader\'s invitation lets the person straight in; anyone else\'s asks a leader to approve. "Send it from my own email instead" is still there. Needs the updated Apps Script.'],
+  },
+  {
     version: '0.53.0',
     date: '2026-12-23',
     notes: ['Trip Home: black-and-white icons on the widget titles, and less blur on the photo behind the header.'],
