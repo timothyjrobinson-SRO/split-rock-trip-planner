@@ -193,7 +193,7 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
                   <td className="pt-actions">
                     <span className="row">
                       {p.profileId ? <button className="text-btn small" onClick={() => go(`profile/${p.profileId}`)}>See profile</button> : <span className="muted small noprof">No profile yet</span>}
-                      {planner && st === 'no' && <RemoveButton name={p.name} onRemove={() => removePaddler(store, p.id)} />}
+                      {(planner || leader) && (st === 'no' || (!p.profileId && st === 'pending')) && <RemoveButton name={p.name} onRemove={() => { removePaddler(store, p.id); if (store.get('invite', p.id)) store.remove('invite', p.id); }} />}
                     </span>
                   </td>
                 </tr>

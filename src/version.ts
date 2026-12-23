@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.58.2',
+    date: '2026-12-23',
+    notes: ['Fixed: someone invited by email showed up twice on the roster after joining (their real entry and an email-only one). Joining now uses the invited entry, and any leftover email-only entry is folded in automatically. Leaders can also remove a pending email-only invite from the roster.'],
+  },
+  {
     version: '0.58.1',
     date: '2026-12-23',
     notes: ['Trip Home: the Group to do list title is on one line with the count and "All tasks" underneath; less space between the trip title and the days-to-go row, and under the paddlers. On narrow phones the sync status shows just its dot.'],

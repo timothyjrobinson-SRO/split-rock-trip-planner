@@ -1,4 +1,4 @@
-import { profileStore } from './profile';
+import { mergeInvitedPlaceholders, profileStore } from './profile';
 import { registerPhoto } from '../components/Avatar';
 import { createContext, useContext, useEffect, useMemo } from 'react';
 import { customRiver, riverById, type River, type Route } from '../data/rivers';
@@ -63,6 +63,16 @@ export function TripProvider({ tripId, children }: { tripId: string; children: R
       }
     }
   }, [meta.riverId, store.version]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Invited by email, then joined: fold the leftover email-only entry into the real one (v0.58.2).
+  useEffect(() => {
+    const ps = profileStore();
+    for (const x of store.list<{ id: string; profileId?: string; email?: string }>('person')) {
+      if (!x.profileId) continue;
+      const email = x.email || ps.get<{ email?: string }>('profile', x.profileId)?.email;
+      mergeInvitedPlaceholders(store, x.id, email);
+    }
+  }, [store.version]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     riverStore.seed([

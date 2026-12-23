@@ -341,8 +341,29 @@ export function summary(p: Profile) {
  * Adds (or refreshes) a person in a trip from their profile: contact details, skills summary,
  * and "Have it" ticks on the trip gear list for gear they own. Also records the trip in their history.
  */
+/**
+ * Invited by email, then joined (v0.58.2): the email-only "invited" entry and the person's real entry
+ * are one person. Folds the email-only entries into `personId` and marks their invitation joined.
+ */
+export function mergeInvitedPlaceholders(store: TripStore, personId: string, email?: string) {
+  const e = (email || '').trim().toLowerCase();
+  if (!e) return;
+  for (const x of store.list<any>('person')) {
+    if (x.id === personId || x.profileId || (x.email || '').trim().toLowerCase() !== e) continue;
+    const inv = store.get<any>('invite', x.id);
+    if (inv) {
+      if (!store.get('invite', personId)) store.put('invite', personId, { ...inv, personId, status: 'joined', joinedAt: new Date().toISOString() });
+      store.remove('invite', x.id);
+    }
+    store.remove('person', x.id);
+  }
+}
+
 export function importProfileIntoTrip(store: TripStore, profileId: string, p: Profile, trip: { id: string; name: string; river: string; dates?: string }, opts: { invited?: boolean } = {}) {
-  const existing = store.list<any>('person').find((x) => x.profileId === profileId);
+  const email = (p.email || '').trim().toLowerCase();
+  // Their own entry, or the email-only entry made when they were invited by email.
+  const existing = store.list<any>('person').find((x) => x.profileId === profileId)
+    || (email ? store.list<any>('person').find((x) => !x.profileId && (x.email || '').trim().toLowerCase() === email) : undefined);
   const personId = existing?.id || uid();
   store.put('person', personId, {
     ...(existing || {}),
@@ -373,7 +394,9 @@ export function importProfileIntoTrip(store: TripStore, profileId: string, p: Pr
     committed: opts.invited ? existing?.committed ?? false : existing?.invited ? true : existing?.committed ?? true,
     invited: !!opts.invited,
     profileId,
+    ...(email ? { email } : {}),
   });
+  mergeInvitedPlaceholders(store, personId, email);
   // Epi-pen: add one to the first aid gear for each paddler who needs it.
   const epiId = `epi-${personId}`;
   if (p.epi === 'yes') store.put('gear', epiId, { name: `Epi-Pen for ${p.name} (${p.epiAllergy || 'allergy'})`, group: 'communal', category: 'Emergency Gear', notes: 'First aid: keep with the first aid kit. Everyone should know where it is and how to use it.', why: `from a profile: ${p.name.split(' ')[0]}'s profile says they need an epi-pen`, order: -1, ...(store.get<{ removed?: boolean }>('gear', epiId)?.removed ? { removed: true } : {}) });
