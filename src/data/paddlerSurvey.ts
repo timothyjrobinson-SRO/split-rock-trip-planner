@@ -1,6 +1,6 @@
 /**
  * "What kind of paddler are you?" (v0.17): the Paddler Type Survey on the profile.
- * 14 optional questions in 4 sections, from the Split Rock handbook ("Allocating roles"),
+ * 13 questions in 4 sections, plus an optional note at the end (v0.47), from the Split Rock handbook ("Allocating roles"),
  * the Goal-sharing discussion guide and the Tripping labour discussion.
  * Self-description only: no scores. Answers can be saved part-way.
  */
@@ -9,7 +9,7 @@ export type SurveyQ =
   | { id: string; n: number; kind: 'single'; label: string; options: string[] }
   | { id: string; n: number; kind: 'sliders'; label: string; pairs: [string, string][] }
   | { id: string; n: number; kind: 'grid'; label: string; answers: string[]; rows: { name: string; hint?: string }[] }
-  | { id: string; n: number; kind: 'text'; label: string; placeholder?: string; maxWords?: number };
+  | { id: string; n: number; kind: 'text'; label: string; placeholder?: string; maxWords?: number; optional?: boolean };
 
 export type SurveySection = { title: string; minutes: number; qs: SurveyQ[] };
 
@@ -60,12 +60,16 @@ export const PADDLER_SURVEY: SurveySection[] = [
       { id: 'wired', n: 11, kind: 'sliders', label: "How you're wired", pairs: [['I recharge with alone time', 'I recharge around people'], ['I like to take the lead', "I'm happy to follow"], ['I like everything planned', 'I go with the flow'], ['I speak up right away', 'I need time to think first'], ['Quiet listener by the fire', 'Storyteller and song-starter']] },
       { id: 'hardTimes', n: 12, kind: 'multi', max: 2, label: 'When things get hard (bad weather, a long portage, a swim), I usually... (choose up to 2)', options: ['Get practical and start fixing things', 'Lift the mood with humour', 'Check in on how others are doing', 'Go quiet and push through', 'Look to someone else to make the call'] },
       { id: 'hardFor', n: 13, kind: 'multi', exclusive: 'None of these', label: 'Anything that makes a trip hard for you?', options: ['Cold or wet for days', 'Long portages', 'Early starts', 'Late nights', 'Big groups', 'Bugs', 'Uncertain plans', 'None of these'] },
-      { id: 'anythingElse', n: 14, kind: 'text', label: 'Anything else the crew should know about how you trip?', placeholder: 'Optional' },
+      { id: 'anythingElse', n: 0, kind: 'text', optional: true, label: 'Anything else the crew should know about how you trip?', placeholder: 'Optional' },
     ],
   },
 ];
 
-export const SURVEY_QS = PADDLER_SURVEY.flatMap((s) => s.qs);
+/** Every question, including the optional note. */
+export const ALL_SURVEY_QS = PADDLER_SURVEY.flatMap((s) => s.qs);
+/** The 13 counted questions: the optional note doesn't count towards "done" (v0.47). */
+export const isOptionalQ = (q: SurveyQ) => q.kind === 'text' && !!q.optional;
+export const SURVEY_QS = ALL_SURVEY_QS.filter((q) => !isOptionalQ(q));
 
 export type SurveyAnswers = Record<string, string | string[] | number[] | Record<string, string>>;
 

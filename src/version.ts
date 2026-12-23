@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.47.0',
+    date: '2026-12-23',
+    notes: ['Paddler survey: 13 questions, plus an optional note at the end that no longer holds back "complete".'],
+  },
+  {
     version: '0.46.0',
     date: '2026-12-22',
     notes: [

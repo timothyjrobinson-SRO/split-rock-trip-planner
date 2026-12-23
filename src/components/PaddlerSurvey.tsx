@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PADDLER_SURVEY, SURVEY_QS, answered, surveyProgress, type SurveyAnswers, type SurveyQ } from '../data/paddlerSurvey';
+import { PADDLER_SURVEY, SURVEY_QS, answered, isOptionalQ, surveyProgress, type SurveyAnswers, type SurveyQ } from '../data/paddlerSurvey';
 import type { Profile } from '../lib/profile';
 
 /** "What kind of paddler are you?" on the profile (v0.17). Optional; saves each answer as you go. */
@@ -7,7 +7,7 @@ export function PaddlerSurvey({ p, set, ro }: { p: Profile; set: (x: Partial<Pro
   const a: SurveyAnswers = p.survey || {};
   const done = surveyProgress(a);
   const [open, setOpen] = useState(false);
-  const [sec, setSec] = useState(() => Math.max(0, PADDLER_SURVEY.findIndex((s) => s.qs.some((q) => !answered(a, q)))));
+  const [sec, setSec] = useState(() => Math.max(0, PADDLER_SURVEY.findIndex((s) => s.qs.some((q) => !isOptionalQ(q) && !answered(a, q)))));
   const put = (id: string, v: SurveyAnswers[string] | undefined) => {
     const next = { ...a } as SurveyAnswers;
     if (v === undefined) delete next[id]; else next[id] = v;
@@ -27,8 +27,9 @@ export function PaddlerSurvey({ p, set, ro }: { p: Profile; set: (x: Partial<Pro
         <>
           <div className="segmented">
             {PADDLER_SURVEY.map((x, i) => {
-              const n = x.qs.filter((q) => answered(a, q)).length;
-              return <button key={x.title} className={i === sec ? 'active' : ''} onClick={() => setSec(i)}>{i + 1}. {x.title} {n === x.qs.length ? '✓' : `(${n}/${x.qs.length})`}</button>;
+              const qs = x.qs.filter((q) => !isOptionalQ(q));
+              const n = qs.filter((q) => answered(a, q)).length;
+              return <button key={x.title} className={i === sec ? 'active' : ''} onClick={() => setSec(i)}>{i + 1}. {x.title} {n === qs.length ? '✓' : `(${n}/${qs.length})`}</button>;
             })}
           </div>
           <p className="muted small">About {s.minutes} minute{s.minutes === 1 ? '' : 's'}.</p>
@@ -45,7 +46,9 @@ export function PaddlerSurvey({ p, set, ro }: { p: Profile; set: (x: Partial<Pro
 }
 
 function SurveyQuestion({ q, v, put, ro }: { q: SurveyQ; v: SurveyAnswers[string] | undefined; put: (v: SurveyAnswers[string] | undefined) => void; ro: boolean }) {
-  const label = <div className="qlabel"><span>{q.n}. {q.label}</span></div>;
+  const label = isOptionalQ(q)
+    ? <div className="qlabel"><span>{q.label} <span className="muted small">(optional note)</span></span></div>
+    : <div className="qlabel"><span>{q.n}. {q.label}</span></div>;
   if (q.kind === 'multi' || q.kind === 'single') {
     const cur = q.kind === 'multi' ? ((v as string[]) || []) : [(v as string) || ''];
     const full = q.kind === 'multi' && q.max != null && cur.length >= q.max;
