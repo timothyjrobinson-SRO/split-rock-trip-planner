@@ -1698,3 +1698,12 @@ html, body { overflow-x: clip; }
 .dash-hero .hero-dates { margin: 0 0 var(--sp-5); }
 @media (min-width: 840px) { .dash-hero .hero-body { padding: var(--sp-6) var(--sp-6) var(--sp-6) var(--sp-4); } }
 .shop-add { margin: var(--sp-4) 0; }
+
+/* ---------- v0.58 ---------- */
+.install-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-right: var(--sp-3); padding: 0 var(--sp-4); border: 1px solid rgba(255, 255, 255, .7); border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff; font: 600 14px var(--font-body); cursor: pointer; backdrop-filter: blur(4px); }
+.install-btn:hover { background: rgba(255, 255, 255, .26); }
+.install-steps { margin: var(--sp-3) 0 0; padding-left: 1.3em; display: grid; gap: var(--sp-2); }
+.shop-note { margin: var(--sp-4) 0 var(--sp-2); padding: var(--sp-3) var(--sp-4); border-radius: 12px; background: #fdf0f6; font-size: 14px; line-height: 20px; }
+.shop-note p { margin: 0; }
+.shop-note p + p { margin-top: 4px; }
+@media (max-width: 480px) { .install-long { display: none; } .install-btn { margin-right: var(--sp-2); padding: 0 var(--sp-3); } }

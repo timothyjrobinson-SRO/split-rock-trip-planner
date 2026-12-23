@@ -263,6 +263,7 @@ function Shopping({ shop, servings, dayName }: { shop: ReturnType<typeof buildSh
     const extras = store.list<Extra>('shopExtra');
     const [x, setX] = useState({ name: '', qty: '', type: 'grocery' as Extra['type'] });
     const [adding, setAdding] = useState(false);
+    const [editId, setEditId] = useState<string | null>(null);
     const st = (k: string) => store.get<ShopState>('shop', k) || {};
     const setSt = (k: string, p: ShopState) => store.put('shop', k, { ...st(k), ...p });
     const total = shop.items.length + extras.length;
@@ -335,7 +336,7 @@ function Shopping({ shop, servings, dayName }: { shop: ReturnType<typeof buildSh
                     return (
                       <tr key={g.title + r.key} className={state.packed ? 'done' : ''}>
                         <td>
-                          <span className="shop-name">{r.name}{r.meals.length > 0 && <span className="shop-count">{r.meals.length} meal{r.meals.length === 1 ? '' : 's'}</span>}{r.meals.length > 0 && <InfoTip label={`Meals for ${r.name}`}><strong>{sort === 'meal' && forMeals !== r.meals.map((m) => m.label).join('; ') ? 'Also for' : 'For'}</strong><ul>{(forMeals || r.meals.map((m) => m.label).join('; ')).split('; ').map((m) => <li key={m}>{m}</li>)}</ul></InfoTip>}{r.staple && sort !== 'az' && <span className="tag">staple</span>}{e && <button className="ghost small" aria-label={`Remove ${r.name}`} onClick={() => store.remove('shopExtra', e.id)}>{'✕'}</button>}</span>
+                          <span className="shop-name">{r.name}{r.meals.length > 0 && <span className="shop-count">{r.meals.length} meal{r.meals.length === 1 ? '' : 's'}</span>}{r.meals.length > 0 && <InfoTip label={`Meals for ${r.name}`}><strong>{sort === 'meal' && forMeals !== r.meals.map((m) => m.label).join('; ') ? 'Also for' : 'For'}</strong><ul>{(forMeals || r.meals.map((m) => m.label).join('; ')).split('; ').map((m) => <li key={m}>{m}</li>)}</ul></InfoTip>}{r.staple && sort !== 'az' && <span className="tag">staple</span>}{e && <button className="icon-btn sm" aria-label={`Edit ${r.name}`} title="Edit" onClick={() => { setX({ name: e.name, qty: e.qty || '', type: e.type || 'grocery' }); setEditId(e.id); setAdding(true); }}><EditIcon /></button>}{e && <button className="ghost small" aria-label={`Remove ${r.name}`} onClick={() => store.remove('shopExtra', e.id)}>{'✕'}</button>}</span>
                           {e && <div className="muted small">Added by hand</div>}
                           {r.note && <div className="muted small">{r.note}</div>}
                         </td>
@@ -351,12 +352,18 @@ function Shopping({ shop, servings, dayName }: { shop: ReturnType<typeof buildSh
             </div>
           ))}
           <PantryShopping />
-          <div className="shop-add"><button className="tonal" onClick={() => setAdding(true)}>+ Add something else</button></div>
-          <Dialog open={adding} onClose={() => setAdding(false)} title="Add to the shopping list" actionLabel="Add" action={() => {
+          <div className="shop-add"><button className="tonal" onClick={() => { setEditId(null); setX({ name: '', qty: '', type: 'grocery' }); setAdding(true); }}>+ Add something else</button></div>
+          <div className="shop-note">
+            <p><strong>This list is built from the menu plan.</strong> To change or remove an ingredient, edit its meal on the Menu plan tab and the list updates itself.</p>
+            <p>Only items added here by hand (marked "Added by hand") can be edited or removed on this page.</p>
+          </div>
+          <Dialog open={adding} onClose={() => { setAdding(false); setEditId(null); }} title={editId ? 'Edit this item' : 'Add to the shopping list'} actionLabel={editId ? 'Save' : 'Add'} action={() => {
             if (!x.name.trim()) return;
-            store.add('shopExtra', { ...x, name: x.name.trim() });
+            if (editId) store.patch('shopExtra', editId, { name: x.name.trim(), qty: x.qty, type: x.type });
+            else store.add('shopExtra', { ...x, name: x.name.trim() });
             setX({ name: '', qty: '', type: 'grocery' });
             setAdding(false);
+            setEditId(null);
           }}>
             <div className="stack-s">
               <label className="field"><span className="field-label">Item</span>

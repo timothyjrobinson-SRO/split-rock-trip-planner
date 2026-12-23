@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.58.0',
+    date: '2026-12-23',
+    notes: [
+      'Start page: an "Install the app" button at the top. Chrome, Edge and Android install straight away; on iPhone and iPad it shows the Add to Home Screen steps. It hides once the planner is installed.',
+      'Shopping list: a note explains the list comes from the menu plan, so ingredients are changed there; items added by hand now have a pencil to edit them as well as the ✕ to remove them.',
+    ],
+  },
+  {
     version: '0.57.2',
     date: '2026-12-23',
     notes: ['Shopping list: "Add something else" is now a button that opens a pop-up with the item, quantity and type.'],

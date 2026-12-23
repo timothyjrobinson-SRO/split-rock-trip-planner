@@ -1,3 +1,4 @@
+import { InstallApp } from '../components/InstallApp';
 import { SURVEY_QS, surveyProgress } from '../data/paddlerSurvey';
 import { defaultTripName } from '../lib/newTrip';
 import { ProfileCard } from '../components/ProfileCard';
@@ -87,6 +88,7 @@ export default function Home() {
             <img src={logoUrl} alt="" width={40} height={40} />
             <span className="home-hero-brand">Split Rock Outdoors</span>
             <span className="spacer" />
+            <InstallApp />
             <AccountButton />
           </div>
           <div className="home-hero-copy">
