@@ -10,7 +10,7 @@ import { useItin } from '../lib/useItin';
 import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
 import { ComingAndGoing, ProposedDates, ReservationCard, useReservations } from '../components/TripExtras';
-import { RouteDays, useRiverPlaces } from './Route';
+import { RouteBar, useRiverPlaces } from './Route';
 import { ReservationForm } from './PlanTrip';
 import { useTripSteps, type Step } from '../components/TripPrompts';
 import { VehiclePicker, vehicleLabel } from '../components/Vehicles';
@@ -556,7 +556,8 @@ function StopsCard() {
 export function OnRiverPage() {
   return (
     <div className="stack">
-      <Timeline phases={['river']} title="On the river" addPhase="river" editRiver intro="Each day on the water. Tap the pencil to give a day its title and plans." empty="Set the trip dates and number of days first." />
+      <RouteBar />
+      <Timeline phases={['river']} title="Day by day" addPhase="river" editRiver intro="Each day on the water. Tap the pencil to set where it starts and ends, the distance and the plans." empty="Set the trip dates and number of days first." />
     </div>
   );
 }
@@ -576,7 +577,7 @@ export function PostTripPage() {
         <h2>Take-out</h2>
         <dl className="facts">
           <dt>Where</dt><dd>{takeOutName || takeOut.text} <a href={placeUrl(takeOut)} target="_blank" rel="noreferrer">Map</a></dd>
-          <dt>ETA off the river</dt><dd>{last.offRiverTime || <span className="muted">Set it on the last day in the Route planner</span>}</dd>
+          <dt>ETA off the river</dt><dd>{last.offRiverTime || <span className="muted">Set it with the pencil on the last day under On the river</span>}</dd>
           {last.shuttleWhere && <><dt>Shuttle pick-up</dt><dd>{last.shuttleWhere}{last.shuttleTime ? `, ${last.shuttleTime}` : ''}</dd></>}
         </dl>
       </section>

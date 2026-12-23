@@ -6,7 +6,7 @@ import { tripCalendar, type CalDay } from '../lib/calendar';
 import { buildReturn, fmtTime, type PostTravel, type RiverDay, type TravelDayPlan } from '../lib/itinerary';
 import { useReservations } from './TripExtras';
 import { tripTasks, complete } from '../lib/tasks';
-import { useRiverDays } from '../pages/Route';
+import { RiverDayEditor, useRiverDays } from '../pages/Route';
 import { go } from '../lib/useHash';
 import { Dialog, TextField } from './m3';
 import { EditIcon } from './ui';
@@ -93,7 +93,7 @@ export function useTimeline(): TEvent[] {
   cal.forEach((c: CalDay, k) => {
     if (c.kind !== 'to') return;
     const t = store.get<TravelDayPlan>('travelDay', `before-${k}`) || {};
-    push({ key: 'to:' + k, phase: 'pre', date: c.iso, time: t.time, sort: sortTime(t.time) || '00:00', icon: '🚗', title: c.label, text: [t.meet && `Meet at ${t.meet}`, t.notes].filter(Boolean).join('. '), tab: 'route' });
+    push({ key: 'to:' + k, phase: 'pre', date: c.iso, time: t.time, sort: sortTime(t.time) || '00:00', icon: '🚗', title: c.label, text: [t.meet && `Meet at ${t.meet}`, t.notes].filter(Boolean).join('. '), tab: 'pretrip' });
   });
   for (const r of resv.filter((x) => x.kind === 'Accommodation' && (!x.start || !start || x.start < start))) {
     push({ key: 'stay:' + r.id, phase: 'pre', date: r.start, sort: '21:00', icon: '🛏', title: `Stay: ${r.what || 'accommodation'}`, text: [r.where, r.number && `Booking ${r.number}`].filter(Boolean).join(' · '), tab: 'pretrip' });
@@ -149,7 +149,7 @@ export function useTimeline(): TEvent[] {
   cal.forEach((c, k) => {
     if (c.kind !== 'home') return;
     const t = store.get<TravelDayPlan>('travelDay', `after-${k - tb - meta.days}`) || {};
-    push({ key: 'home-day:' + k, phase: 'post', date: c.iso, time: t.time, sort: sortTime(t.time) || '09:00', icon: '🏠', title: c.label, text: [t.meet && `From ${t.meet}`, t.notes].filter(Boolean).join('. '), tab: 'route' });
+    push({ key: 'home-day:' + k, phase: 'post', date: c.iso, time: t.time, sort: sortTime(t.time) || '09:00', icon: '🏠', title: c.label, text: [t.meet && `From ${t.meet}`, t.notes].filter(Boolean).join('. '), tab: 'posttrip' });
   });
   const post: Record<string, PostTravel> = Object.fromEntries(people.map((p) => [p.id, store.get<PostTravel>('postTravel', p.id) || {}]));
   const home = buildReturn(plan, travel, post, people);
@@ -236,7 +236,7 @@ export function Timeline({ phases, title, intro, addPhase, empty, person }: { ph
       })}
       {addPhase && <button className="text-btn tl-add" onClick={() => setEditing('new')}>+ Add to the timeline</button>}
       <EventDialog ev={editing} phase={addPhase || phases[0]} onClose={() => setEditing(null)} />
-      <RiverDayDialog day={riverEdit} onClose={() => setRiverEdit(null)} />
+      <RiverDayEditor day={riverEdit} onClose={() => setRiverEdit(null)} />
     </section>
   );
 }
@@ -371,18 +371,3 @@ function CustomDialog({ ev, phase, onClose }: { ev: TEvent | 'new' | null; phase
   );
 }
 
-function RiverDayDialog({ day, onClose }: { day: number | null; onClose: () => void }) {
-  const { store } = useTripCtx();
-  const r = day == null ? undefined : store.get<RiverDay & { dayTitle?: string; dayText?: string }>('riverDay', String(day));
-  const set = (p: Record<string, string>) => day != null && store.put('riverDay', String(day), { ...(store.get<object>('riverDay', String(day)) || {}), ...p });
-  return (
-    <Dialog open={day != null} onClose={onClose} title={day != null ? `Day ${day + 1} on the river` : ''}>
-      {day != null && (
-        <div className="mealform">
-          <TextField label="Title" value={r?.dayTitle} onSave={(dayTitle) => set({ dayTitle })} supporting="For example: Big water day: Rollway to Crooked Chute" />
-          <TextField label="What's happening" multiline value={r?.dayText ?? r?.notes} onSave={(dayText) => set({ dayText })} supporting={'Plans, rapids to scout, where to camp. Start a line with "-" for a list.'} />
-        </div>
-      )}
-    </Dialog>
-  );
-}

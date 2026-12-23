@@ -89,7 +89,7 @@ export const GROUPS = [
   { id: 'home', label: 'Home', icon: '', pages: ['home'] },
   { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate'] },
   { id: 'details', label: 'Trip details', icon: '🏞', pages: ['overview', 'roster', 'reservations', 'boats', 'tents', 'map', 'costs'] },
-  { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['pretrip', 'decisions', 'route', 'onriver', 'posttrip', 'itinerary', 'myitinerary', 'report'] },
+  { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['pretrip', 'decisions', 'onriver', 'posttrip', 'itinerary', 'myitinerary', 'report'] },
   { id: 'menu', label: 'Menu', icon: '🍳', pages: ['menu'] },
   { id: 'gear', label: 'Gear', icon: '🎒', pages: ['gear'] },
 ];
@@ -99,7 +99,7 @@ const HIDDEN_SUBTABS = ['report'];
 /** Pages that use most of a wide screen (80%), so more fits at once. */
 const WIDE_PAGES = ['home'];
 /** Pages that moved (v0.28): old links land on their new home. */
-const MOVED: Record<string, string> = { travel: 'pretrip', conditions: 'overview', plan: 'pretrip', safety: 'onriver', debrief: 'posttrip', notes: 'home' };
+const MOVED: Record<string, string> = { route: 'onriver', travel: 'pretrip', conditions: 'overview', plan: 'pretrip', safety: 'onriver', debrief: 'posttrip', notes: 'home' };
 
 /** Day trips get their own (lighter) planner. Placeholder until it's built. */
 function FindTrips() {

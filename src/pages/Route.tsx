@@ -1,3 +1,4 @@
+import { Dialog, TextField } from '../components/m3';
 import { QuarterTime, timeLabel } from '../components/TimePick';
 import { useEffect, useMemo, useState } from 'react';
 import { stretchBetween, type Stretch } from '../lib/obstacles';
@@ -125,29 +126,16 @@ const OPEN = '__open';
  * last day's time off the river, and the travel days around the paddling. It edits the same day
  * records the Itinerary's On the river page reads (that page shows the same days, editable).
  */
+/** The Route planner tab now lives on On the river (v0.57); this stays for old links. */
 export default function RoutePage() {
-  const { meta, river } = useTripCtx();
-  const { days, mapped } = useRiverDays(4);
-  const tb = meta.travelBefore || 0, ta = meta.travelAfter || 0;
-  return (
-    <div className="stack">
-      <section className="card">
-        <h2>Route planner</h2>
-        <p className="muted small">{river.name} · {meta.days} day{meta.days === 1 ? '' : 's'} on the water{days.some((d) => d.dist) ? ` · ${days.reduce((s, d) => s + d.dist, 0).toFixed(1)} km` : ''}</p>
-        <p className="small">Type where each day starts and ends, and how far it is. {mapped ? 'This river has a map in the app, so you can also pick places from it under each day.' : 'Each day starts where the one before ended.'}</p>
-      </section>
-      <section className="card">
-        {Array.from({ length: tb }, (_, k) => <TravelDay key={'b' + k} id={'before-' + k} n={k + 1} pickup={k === tb - 1} />)}
-        <RouteDays />
-        {Array.from({ length: ta }, (_, k) => <TravelDay key={'a' + k} id={'after-' + k} n={tb + k + 1} home dropoff={k === 0} />)}
-        <Comments thread="route" label="Route plan" />
-      </section>
-    </div>
-  );
+  return <RouteBar />;
 }
 
-/** The days on the water, editable: used by the Route planner and the Itinerary's On the river page. */
-export function RouteDays({ onRiver }: { onRiver?: boolean }) {
+/**
+ * Route editing (v0.57): the logic the Route planner used, shared by the On the river page's summary
+ * bar and its day pop-ups. Same records as before: riverDay/<n>, meta.days, itin/setup, itin/routeChange.
+ */
+function useRouteEditing() {
   const { store, meta, tripId, river, me, nameOf } = useTripCtx();
   const { days, places, mapped } = useRiverDays(4);
   const atCamp = useAtCamp();
@@ -231,57 +219,13 @@ export function RouteDays({ onRiver }: { onRiver?: boolean }) {
     store.put('itin', 'routeChange', { pending: false, summary: change?.summary, by: me, at: Date.now() });
     setPrompt(null);
   };
-  const putIns = river.accessOptions?.putIns || [];
-  const takeOuts = river.accessOptions?.takeOuts || [];
+  return { days, places, mapped, atCamp, launchTime, prompt, setPrompt, change, stretch, reserved, setDay, addDay, removeDay, confirm, meta, tripId, nameOf };
+}
 
+function RoutePrompt({ ed }: { ed: ReturnType<typeof useRouteEditing> }) {
+  const { prompt, setPrompt, confirm } = ed;
   return (
     <>
-      {change?.pending && !prompt && <RouteChangeBanner />}
-      {days.map((d) => (
-        <div className={'day' + (d.layover ? ' restday' : '')} key={d.i}>
-          <div className="row spread wrap">
-            <strong>{dayLabel(meta.startDate, d.i)}{d.layover ? ' · rest day' : ''}</strong>
-            {!d.last && d.i > 0 && (d.layover
-              ? <button className="small" onClick={() => setDay(d.i, { layover: false })}>Make a paddling day</button>
-              : <button className="small ghost" onClick={() => setDay(d.i, { layover: true })}>Make this a rest day</button>)}
-          </div>
-          {d.layover ? <p className="muted small">Rest day at {d.from?.name || 'camp'}.</p> : (
-            <>
-              {/* Typed in first (v0.51): works on any river, with or without a map in the app. */}
-              <div className="route-manual">
-                <label className="field"><span className="field-label">{d.i === 0 ? 'Start (put-in)' : 'Start'}</span>
-                  <Field value={d.fromText} placeholder={d.from?.name || (d.i === 0 ? 'Put-in' : 'Where the day starts')} onSave={(fromText) => setDay(d.i, { fromText: fromText.trim() || undefined })} />
-                </label>
-                <label className="field"><span className="field-label">{d.last ? 'End (take-out)' : 'End (camp)'}</span>
-                  <Field value={d.toText} placeholder={d.to?.name || (d.last ? 'Take-out' : "Tonight's camp")} onSave={(toText) => setDay(d.i, { toText: toText.trim() || undefined })} />
-                </label>
-                <label className="field route-km"><span className="field-label">Distance (km)</span>
-                  <Field value={d.km != null ? String(d.km) : ''} placeholder={d.dist ? d.dist.toFixed(1) : 'km'} onSave={(v) => { const n = parseFloat(v.replace(',', '.')); setDay(d.i, { km: Number.isFinite(n) ? n : undefined }); }} />
-                </label>
-              </div>
-              {d.i === 0 && <p className="small muted">Launch: <strong>{launchTime ? timeLabel(launchTime) : 'set in Trip set-up'}</strong></p>}
-              {d.last && <label className="row wrap small dayextra">ETA off the river <QuarterTime value={d.offRiverTime} onChange={(v) => setDay(d.i, { offRiverTime: v })} /></label>}
-              {mapped && (
-                <details className="route-map-pick" open={!!(d.planTo || d.from?.id && d.from.id !== 'manual' && d.i > 0)}>
-                  <summary className="small">Pick places from the river map instead</summary>
-                  <DayPlaces d={d} places={places} setDay={(i, p) => setDay(i, { ...p, ...('to' in p || 'open' in p ? { toText: undefined, km: undefined } : {}), ...('from' in p ? { fromText: undefined, km: undefined } : {}) })} planner reserved={reserved} />
-                  {d.to && reserved(d.to.name) && <p className="small">📋 Reserved site tonight (from Reservations).</p>}
-                </details>
-              )}
-              {d.onMap && d.from && d.to && <DayObstacles stretch={stretch} fromKm={d.from.km} toKm={d.to.km} />}
-            </>
-          )}
-          {onRiver && atCamp.notes(d.i).length > 0 && <p className="small">🚶 {atCamp.notes(d.i).join(' ')}</p>}
-          <Field value={d.notes} placeholder="Notes for the day (lunch spot, rapids to scout…)" onSave={(notes) => setDay(d.i, { notes })} />
-        </div>
-      ))}
-      <div className="row wrap">
-        <button onClick={addDay}>+ Add a day</button>
-        {meta.days > 1 && <button className="small" onClick={removeDay}>Remove last day</button>}
-        {!onRiver && <button className="small" onClick={() => go(`trip/${tripId}/itinerary`)}>See the itinerary</button>}
-      </div>
-      {change && !change.pending && change.by && <p className="muted small">Last route change confirmed by {nameOf(change.by)}.</p>}
-
       {prompt && (
         <div className="modal-back" role="dialog" aria-modal="true">
           <div className="modal card">
@@ -297,6 +241,88 @@ export function RouteDays({ onRiver }: { onRiver?: boolean }) {
           </div>
         </div>
       )}
+    </>
+  );
+}
+
+/** On the river (v0.57): the route totals, the "check your itinerary" prompt, and adding or removing days. */
+export function RouteBar() {
+  const ed = useRouteEditing();
+  const { days, meta, change, prompt, nameOf, addDay, removeDay, mapped } = ed;
+  const { river } = useTripCtx();
+  const km = days.reduce((t, d) => t + d.dist, 0);
+  return (
+    <section className="card route-bar">
+      <div className="dc-head"><h2>Route</h2></div>
+      <p className="muted small">{river.name} · {meta.days} day{meta.days === 1 ? '' : 's'} on the water{km ? ` · ${km.toFixed(1)} km` : ''}{days.some((d) => d.layover) ? ` · ${days.filter((d) => d.layover).length} rest day${days.filter((d) => d.layover).length === 1 ? '' : 's'}` : ''}</p>
+      <p className="small">Use the pencil on each day below to set where it starts and ends, the distance and the plans.{mapped ? ' This river has a map in the app, so you can also pick places from it.' : ''}</p>
+      {change?.pending && !prompt && <RouteChangeBanner />}
+      <div className="row wrap">
+        <button className="tonal small" onClick={addDay}>+ Add a day</button>
+        {meta.days > 1 && <button className="text-btn small" onClick={removeDay}>Remove the last day</button>}
+      </div>
+      {change && !change.pending && change.by && <p className="muted small">Last route change confirmed by {nameOf(change.by)}.</p>}
+      <RoutePrompt ed={ed} />
+      <Comments thread="route" label="Route plan" />
+    </section>
+  );
+}
+
+/** A plain text box that saves when you leave it (Enter too). Always a box, even once filled. */
+function BlurInput({ value, placeholder, onSave, inputMode }: { value?: string; placeholder?: string; onSave: (v: string) => void; inputMode?: 'decimal' }) {
+  const [v, setV] = useState(value || '');
+  useEffect(() => setV(value || ''), [value]);
+  return <input value={v} placeholder={placeholder} inputMode={inputMode} onChange={(e) => setV(e.target.value)} onBlur={() => v !== (value || '') && onSave(v)} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />;
+}
+
+/** One day on the river, edited in a pop-up from the timeline's pencil (v0.57). Saves as you go. */
+export function RiverDayEditor({ day, onClose }: { day: number | null; onClose: () => void }) {
+  const ed = useRouteEditing();
+  const { days, places, mapped, atCamp, launchTime, setDay, reserved, stretch, meta } = ed;
+  const { store } = useTripCtx();
+  const d = day == null ? undefined : days[day];
+  const r = day == null ? undefined : store.get<RiverDay & { dayTitle?: string; dayText?: string }>('riverDay', String(day));
+  const setText = (p: Record<string, string>) => day != null && store.put('riverDay', String(day), { ...(store.get<object>('riverDay', String(day)) || {}), ...p });
+  return (
+    <>
+      <Dialog open={day != null && !!d} onClose={onClose} title={d ? `${dayLabel(meta.startDate, d.i)} on the river` : ''} wide footer={<button className="filled" onClick={onClose}>Done</button>}>
+        {d && (
+          <div className="stack-s river-day-form">
+            <TextField label="Title" value={r?.dayTitle} onSave={(dayTitle) => setText({ dayTitle })} supporting="For example: Big water day: Rollway to Crooked Chute. Leave it blank to use the start and end." />
+            {!d.last && d.i > 0 && (
+              <label className="check"><input type="checkbox" checked={!!d.layover} onChange={(e) => setDay(d.i, { layover: e.target.checked })} /> Rest day (stay at camp)</label>
+            )}
+            {d.layover ? <p className="muted small">Rest day at {d.from?.name || 'camp'}.</p> : (
+              <>
+                <div className="route-manual">
+                  <label className="field"><span className="field-label">{d.i === 0 ? 'Start (put-in)' : 'Start'}</span>
+                    <BlurInput value={d.fromText} placeholder={d.from?.name || (d.i === 0 ? 'Put-in' : 'Where the day starts')} onSave={(fromText) => setDay(d.i, { fromText: fromText.trim() || undefined })} />
+                  </label>
+                  <label className="field"><span className="field-label">{d.last ? 'End (take-out)' : 'End (camp)'}</span>
+                    <BlurInput value={d.toText} placeholder={d.to?.name || (d.last ? 'Take-out' : "Tonight's camp")} onSave={(toText) => setDay(d.i, { toText: toText.trim() || undefined })} />
+                  </label>
+                  <label className="field route-km"><span className="field-label">Distance (km)</span>
+                    <BlurInput inputMode="decimal" value={d.km != null ? String(d.km) : ''} placeholder={d.dist ? d.dist.toFixed(1) : 'km'} onSave={(v) => { const n = parseFloat(v.replace(',', '.')); setDay(d.i, { km: Number.isFinite(n) ? n : undefined }); }} />
+                  </label>
+                </div>
+                {d.i === 0 && <p className="small muted">Launch: <strong>{launchTime ? timeLabel(launchTime) : 'set in Trip set-up on Pre-trip'}</strong></p>}
+                {d.last && <label className="field"><span className="field-label">ETA off the river</span><QuarterTime value={d.offRiverTime} onChange={(v) => setDay(d.i, { offRiverTime: v })} /></label>}
+                {mapped && (
+                  <details className="route-map-pick" open={!!d.planTo}>
+                    <summary className="small">Pick places from the river map instead</summary>
+                    <DayPlaces d={d} places={places} setDay={(i, p) => setDay(i, { ...p, ...('to' in p || 'open' in p ? { toText: undefined, km: undefined } : {}), ...('from' in p ? { fromText: undefined, km: undefined } : {}) })} planner reserved={reserved} />
+                    {d.to && reserved(d.to.name) && <p className="small">📋 Reserved site tonight (from Reservations).</p>}
+                  </details>
+                )}
+                {d.onMap && d.from && d.to && <DayObstacles stretch={stretch} fromKm={d.from.km} toKm={d.to.km} />}
+              </>
+            )}
+            {atCamp.notes(d.i).length > 0 && <p className="small">🚶 {atCamp.notes(d.i).join(' ')}</p>}
+            <TextField label="What's happening" multiline value={r?.dayText ?? r?.notes} onSave={(dayText) => setText({ dayText })} supporting={'Plans, rapids to scout, lunch spot. Start a line with "-" for a list.'} />
+          </div>
+        )}
+      </Dialog>
+      <RoutePrompt ed={ed} />
     </>
   );
 }

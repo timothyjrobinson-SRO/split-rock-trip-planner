@@ -1688,3 +1688,5 @@ html, body { overflow-x: clip; }
 .tabscroll:has(> .sectabs) .ts-arrow, .tabscroll:has(> .subtabs) .ts-arrow { top: calc(50% + 4px); }
 @keyframes tsNudge { 0%, 100% { transform: translateY(-50%); } 50% { transform: translate(4px, -50%); } }
 @media (prefers-reduced-motion: reduce) { .ts-arrow { animation: none; } }
+.dlg .route-map-pick > summary { color: #c91a73; font-weight: 600; cursor: pointer; }
+.route-bar .row { gap: var(--sp-3); margin-top: var(--sp-2); }

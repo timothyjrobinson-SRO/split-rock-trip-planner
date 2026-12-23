@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.57.0',
+    date: '2026-12-23',
+    notes: [
+      'The Route planner is merged into On the river. A Route card shows the totals and adds or removes days; each day in the timeline has a pencil that opens everything for that day: title, rest day, start, end, distance, picking from the river map, time off the river and the plans.',
+      'Old links to the Route planner open On the river. Everything is saved in the same place as before, so existing route plans carry over.',
+    ],
+  },
+  {
     version: '0.56.1',
     date: '2026-12-23',
     notes: ['Fixed: tab rows on phones sprang back to the current tab, so the arrows and swiping couldn\'t reach the hidden tabs.'],
