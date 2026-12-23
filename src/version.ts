@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.55.1',
+    date: '2026-12-23',
+    notes: ['Trip Home: even less blur on the photo behind the header.'],
+  },
+  {
     version: '0.55.0',
     date: '2026-12-23',
     notes: ['Every sub-menu now uses the same tab style as the trip sub-tabs: Menu and Gear sections, the Welcome question steps, the paddler survey sections, and Vehicles and trailers in the profile.'],

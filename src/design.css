@@ -1642,7 +1642,7 @@ html, body { overflow-x: clip; }
 @media (min-width: 960px) {
   .dash-hero { position: relative; isolation: isolate; }
   .dash-hero .hero-bg { display: block; position: absolute; z-index: -1; top: -40px; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); overflow: hidden; pointer-events: none; }
-  .dash-hero .hero-bg > div { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(14px) saturate(1.1); opacity: .8; }
+  .dash-hero .hero-bg > div { position: absolute; inset: -14px; background-size: cover; background-position: center; filter: blur(6px) saturate(1.1); opacity: .8; }
   .dash-hero .hero-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255, 255, 255, .45), rgba(244, 244, 248, .7)); }
 }
 .kd-checks { gap: var(--sp-5); }
