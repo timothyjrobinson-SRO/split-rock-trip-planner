@@ -1,3 +1,4 @@
+import { ScrollTabs } from './ScrollTabs';
 import { useState } from 'react';
 import { Field, YesNo } from './itin';
 import { uid } from '../lib/store';
@@ -53,10 +54,10 @@ export function MyVehicles({ p, set }: { p: Profile; set: Set }) {
     <section className="card myvehicles">
       <h3>My vehicles and trailers</h3>
       <p className="muted small">Drivers pick a vehicle from here for each trip, so the group knows the seats, roof space and towing.</p>
-      <div className="sectabs" role="tablist" aria-label="Vehicles and trailers">
+      <ScrollTabs className="sectabs" role="tablist" aria-label="Vehicles and trailers">
         <button className={tab === 'vehicles' ? 'active' : ''} onClick={() => setTab('vehicles')}>🚙 Vehicles ({vs.length})</button>
         <button className={tab === 'trailers' ? 'active' : ''} onClick={() => setTab('trailers')}>🛻 Trailers ({ts.length})</button>
-      </div>
+      </ScrollTabs>
       {tab === 'vehicles' && (
         <>
           {vs.map((v) => (

@@ -1,3 +1,4 @@
+import { ScrollTabs } from '../components/ScrollTabs';
 import { useEffect, useState, type ReactNode } from 'react';
 import { GEAR_SECTIONS, PERSONAL_CATEGORIES, migrateGear, migrateGear17 } from '../data/template';
 import { ruleFor } from '../data/gearRules';
@@ -265,11 +266,11 @@ export default function Gear() {
 
   return (
     <div className={'stack gearpage' + (editing ? ' gear-editing' : '')}>
-      <div className="sectabs" role="tablist" aria-label="Gear sections">
+      <ScrollTabs className="sectabs" role="tablist" aria-label="Gear sections">
         <button role="tab" aria-selected={view === 'list'} className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>Shared gear list</button>
         <button role="tab" aria-selected={view === 'mine'} className={view === 'mine' ? 'active' : ''} onClick={() => setView('mine')}>Personal gear</button>
         <button role="tab" aria-selected={view === 'borrow'} className={view === 'borrow' ? 'active' : ''} onClick={() => setView('borrow')}>Borrow / lend {unmatched > 0 && <span className="badge">{unmatched}</span>}</button>
-      </div>
+      </ScrollTabs>
 
       {view === 'mine' && !me && <section className="card"><p>Pick your name at the top (“I am…”) to tick off your gear.</p></section>}
 

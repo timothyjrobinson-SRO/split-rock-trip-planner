@@ -1,3 +1,4 @@
+import { ScrollTabs } from '../components/ScrollTabs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { COOKING_MANUAL_URL, RECIPES, type Ingredient, type Recipe } from '../data/recipes';
 import { EditIcon, Editable, PersonSelect, dayLabel } from '../components/ui';
@@ -186,13 +187,13 @@ export default function Menu() {
 
   return (
     <div className="stack">
-      <div className="sectabs" role="tablist" aria-label="Menu sections">
+      <ScrollTabs className="sectabs" role="tablist" aria-label="Menu sections">
         {(['plan', 'shop', 'recipes'] as const).map((v) => (
           <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'active' : ''} onClick={() => setView(v)}>
             {{ plan: 'Menu plan', shop: 'Shopping & packing', recipes: 'Recipe database' }[v]}
           </button>
         ))}
-      </div>
+      </ScrollTabs>
 
       {view === 'plan' && (
         <>

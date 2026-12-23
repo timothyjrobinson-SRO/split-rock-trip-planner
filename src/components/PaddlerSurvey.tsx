@@ -1,3 +1,4 @@
+import { ScrollTabs } from './ScrollTabs';
 import { useState } from 'react';
 import { PADDLER_SURVEY, SURVEY_QS, answered, isOptionalQ, surveyProgress, type SurveyAnswers, type SurveyQ } from '../data/paddlerSurvey';
 import type { Profile } from '../lib/profile';
@@ -25,13 +26,13 @@ export function PaddlerSurvey({ p, set, ro }: { p: Profile; set: (x: Partial<Pro
         <button className={done < SURVEY_QS.length && !ro ? 'primary' : ''} onClick={() => setOpen(true)}>{ro ? 'See answers' : done ? (done < SURVEY_QS.length ? 'Continue the survey' : 'See or change my answers') : 'Start the survey'}</button>
       ) : (
         <>
-          <div className="sectabs" role="tablist" aria-label="Survey sections">
+          <ScrollTabs className="sectabs" role="tablist" aria-label="Survey sections">
             {PADDLER_SURVEY.map((x, i) => {
               const qs = x.qs.filter((q) => !isOptionalQ(q));
               const n = qs.filter((q) => answered(a, q)).length;
               return <button key={x.title} className={i === sec ? 'active' : ''} onClick={() => setSec(i)}>{i + 1}. {x.title} {n === qs.length ? '✓' : `(${n}/${qs.length})`}</button>;
             })}
-          </div>
+          </ScrollTabs>
           <p className="muted small">About {s.minutes} minute{s.minutes === 1 ? '' : 's'}.</p>
           {s.qs.map((q) => <SurveyQuestion key={q.id} q={q} v={a[q.id]} put={(v) => put(q.id, v)} ro={ro} />)}
           <div className="row wrap">

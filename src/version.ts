@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.56.0',
+    date: '2026-12-23',
+    notes: ['On phones, any tab row with more tabs off-screen fades at that edge and shows a round arrow (it nudges twice to catch the eye). Tap it to slide the row. The current tab is scrolled into view when a page opens.'],
+  },
+  {
     version: '0.55.2',
     date: '2026-12-23',
     notes: ['A little more space under each page title.'],

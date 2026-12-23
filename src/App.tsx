@@ -25,6 +25,7 @@ import { VERSION_LABEL } from './version';
 import logoUrl from './assets/logo.png';
 import { CREDIT_TEXT, Credit, Loader } from './components/ui';
 import { Avatar } from './components/Avatar';
+import { ScrollTabs } from './components/ScrollTabs';
 import { profileStore, type Profile } from './lib/profile';
 import { useTrip } from './lib/store';
 
@@ -203,24 +204,24 @@ function TripShell({ tab }: { tab: string }) {
   return (
     <div className={'shell tab-' + T.id}>
       <TopBar />
-      <nav className="tabs">
+      <ScrollTabs as="nav" className="tabs" wrapClass="tabs-wrap">
         {GROUPS.map((g) => (
           <button key={g.id} className={g.id === G?.id ? 'active' : ''} onClick={() => go(`trip/${ctx.tripId}/${g.pages[0]}`)}>
             <span>{g.label}</span>
           </button>
         ))}
-      </nav>
+      </ScrollTabs>
       {G && G.id !== 'home' && (
         <header className={'page-head' + (WIDE_PAGES.includes(T.id) ? ' wide' : '')}>
           {G.id === 'deckplate' ? <MyDetailsTitle label={G.label} /> : <h1>{G.label}</h1>}
         </header>
       )}
       {G && G.pages.filter((x) => !HIDDEN_SUBTABS.includes(x)).length > 1 && (
-        <nav className="subtabs">
+        <ScrollTabs as="nav" className="subtabs">
           {G.pages.filter((x) => !HIDDEN_SUBTABS.includes(x)).map((id) => { const t = TABS.find((x) => x.id === id)!; return (
             <button key={id} className={id === T.id ? 'active' : ''} aria-current={id === T.id ? 'page' : undefined} onClick={() => go(`trip/${ctx.tripId}/${id}`)}>{t.label}</button>
           ); })}
-        </nav>
+        </ScrollTabs>
       )}
       <main className={'page' + (WIDE_PAGES.includes(T.id) ? ' wide' : '')}>
         {/* Reminders and the join prompt live on My Deckplate (and Crew), not on every page. */}
