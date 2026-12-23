@@ -54,7 +54,7 @@ export function TopBar() {
           { icon: '', label: 'Not on the list', onSelect: () => setMe(''), hidden: !me },
         ]}
       />
-      <Menu label="Trip actions" items={[
+      <Menu label="Trip actions" className="icon-btn more-btn" icon={<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor" /><circle cx="12" cy="12" r="2" fill="currentColor" /><circle cx="12" cy="19" r="2" fill="currentColor" /></svg>} items={[
         { icon: '🔗', label: 'Share the trip link', onSelect: share },
         { icon: '⚠', label: 'Critical info: water, weather, fire, emergency', onSelect: () => go(`trip/${tripId}/critical`) },
         { icon: '👤', label: 'My profile', onSelect: () => go('profile') },

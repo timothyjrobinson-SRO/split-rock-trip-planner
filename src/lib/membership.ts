@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { authOn, callSheet, getStore } from './store';
 import { account } from './auth';
 
-export type Access = 'leader' | 'member' | 'pending' | 'declined' | 'removed' | 'none' | 'open' | 'signin';
+export type Access = 'leader' | 'editor' | 'member' | 'pending' | 'declined' | 'removed' | 'none' | 'open' | 'signin';
 export type AccessInfo = { access: Access; tripName?: string; leaders?: string[]; requestedAt?: string; startDate?: string };
 export type Member = { mid: string; name: string; email: string; role: Access; profileId?: string; requestedAt?: string; note?: string; decidedBy?: string };
 export type Invite = { id: string; createdBy: string; createdAt: string; expires: string; uses: number };
@@ -20,7 +20,8 @@ export function useMyRole(trip: string): Access {
   const read = () => (authOn ? cachedAccess(trip)?.access || 'none' : 'open');
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, read, read);
 }
-export const canUse = (a?: Access) => a === 'leader' || a === 'member' || a === 'open';
+export const canUse = (a?: Access) => a === 'leader' || a === 'editor' || a === 'member' || a === 'open';
+export type TripRole = 'leader' | 'editor' | 'member' | 'removed';
 
 /** Marks a trip this device just created, so the Sheet makes this person its first leader. */
 export const markCreated = (trip: string) => sessionStorage.setItem('srtp:created:' + trip, '1');
@@ -93,7 +94,7 @@ export function useCrewList(trip: string, enabled = true) {
   return {
     members, me, err, reload: load,
     decide: (mid: string, approve: boolean) => act({ action: 'decide', mid, approve }),
-    setRole: (mid: string, role: 'leader' | 'member' | 'removed') => act({ action: 'setRole', mid, role }),
+    setRole: (mid: string, role: TripRole) => act({ action: 'setRole', mid, role }),
   };
 }
 

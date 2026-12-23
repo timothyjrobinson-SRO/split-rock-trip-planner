@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.49.0',
+    date: '2026-12-23',
+    notes: [
+      'Tablets: trip cards two across on the start page; on Trip Home, Roster, Weather, Water levels and Fire danger sit two across, with Recent updates at the bottom. Sliding the sub-menu no longer moves the whole bar.',
+      'Roster: one card with each person\'s role (Trip leader, Editor or Member), "N paddlers" under the title, an Invite button that opens a pop-up, and no comments. Leaders change roles with the pencil. Leaders and access and Invitations cards are gone.',
+      'New Editor role: full editing rights in the planner without being a trip leader. Needs the updated Apps Script.',
+      'My details: your photo and name beside the page title; the second "My details" heading is gone.',
+      'Header menu dots are white. Shuttle card: notes show as text, and the pencil opens notes, cost and who paid in a pop-up.',
+    ],
+  },
+  {
     version: '0.48.0',
     date: '2026-12-23',
     notes: ['My trips: each trip\'s photo (and river) now comes with your trip list, so the cards show it on a device where you haven\'t opened that trip yet. Needs the updated Apps Script.'],

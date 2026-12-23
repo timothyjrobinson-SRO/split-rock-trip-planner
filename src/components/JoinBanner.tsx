@@ -32,7 +32,7 @@ export function JoinBanner({ visible = true }: { visible?: boolean }) {
   // with whatever their profile has so far; the profile nudge reminds them to finish it.
   const role = useMyRole(tripId);
   useEffect(() => {
-    if (!authOn || !(role === 'leader' || role === 'member') || !prof || meP) return;
+    if (!authOn || !(role === 'leader' || role === 'editor' || role === 'member') || !prof || meP) return;
     const onList = people.find((p) => (p as { profileId?: string }).profileId === pid);
     if (onList) { setMe(onList.id); return; }
     const id = importProfileIntoTrip(store, pid, prof, { id: tripId, name: meta.name, river: river.name, dates: meta.startDate });

@@ -24,6 +24,9 @@ import { FleetReminder, MedsPrompt } from './components/Reminders';
 import { VERSION_LABEL } from './version';
 import logoUrl from './assets/logo.png';
 import { CREDIT_TEXT, Credit, Loader } from './components/ui';
+import { Avatar } from './components/Avatar';
+import { profileStore, type Profile } from './lib/profile';
+import { useTrip } from './lib/store';
 
 /** Review mode (click-to-comment) is for whoever is reviewing the app: open the app once with ?review=1 to turn it on, ?review=0 to turn it off. */
 function reviewEnabled() {
@@ -209,7 +212,7 @@ function TripShell({ tab }: { tab: string }) {
       </nav>
       {G && G.id !== 'home' && (
         <header className={'page-head' + (WIDE_PAGES.includes(T.id) ? ' wide' : '')}>
-          <h1>{G.label}</h1>
+          {G.id === 'deckplate' ? <MyDetailsTitle label={G.label} /> : <h1>{G.label}</h1>}
         </header>
       )}
       {G && G.pages.filter((x) => !HIDDEN_SUBTABS.includes(x)).length > 1 && (
@@ -231,6 +234,20 @@ function TripShell({ tab }: { tab: string }) {
         <Page />
         <footer className="muted small foot">Split Rock Outdoors Trip planner {VERSION_LABEL}<Credit text={CREDIT_TEXT} /></footer>
       </main>
+    </div>
+  );
+}
+
+/** My details (v0.49): the person's photo beside the page title, so it's clear the page is theirs. */
+function MyDetailsTitle({ label }: { label: string }) {
+  const { people, me } = useTripCtx();
+  const ps = useTrip(profileStore());
+  const p = people.find((x) => x.id === me) as { name: string; photo?: string; profileId?: string } | undefined;
+  const prof = p?.profileId ? ps.get<Profile>('profile', p.profileId) : undefined;
+  return (
+    <div className="mydetails-title">
+      {p && <Avatar name={p.name} photo={p.photo || prof?.photo} size={56} />}
+      <div><h1>{label}</h1>{p && <p className="mydetails-name">{p.name}</p>}</div>
     </div>
   );
 }

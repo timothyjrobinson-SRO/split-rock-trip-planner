@@ -1,38 +1,18 @@
-import { EditIcon } from './ui';
 import { useEffect, useState } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { authOn } from '../lib/auth';
-import { inviteLink, listInvites, makeInvite, revokeInvite, useCrewList, useMyRole, type Invite, type Member } from '../lib/membership';
+import { inviteLink, listInvites, makeInvite, revokeInvite, useCrewList, useMyRole, type Invite, type Member, type TripRole } from '../lib/membership';
 import { ago } from '../lib/live';
 import { Avatar } from './Avatar';
 import { Dialog } from './m3';
 
-/**
- * Trip leaders' tools on the Crew page (v0.27): requests to join, invite links that approve
- * whoever uses them, and who leads the trip.
- */
-export function LeaderTools() {
+/** Requests to join, shown to trip leaders on the Roster page (v0.27; roles moved into the roster in v0.49). */
+export function JoinRequests() {
   const { tripId } = useTripCtx();
   const role = useMyRole(tripId);
-  const leader = role === 'leader';
-  const crew = useCrewList(tripId, authOn && role !== 'open');
-  if (!authOn || role === 'open') return null;
-  const members = crew.members || [];
-  const leaders = members.filter((m) => m.role === 'leader');
-  if (!leader) {
-    return leaders.length ? (
-      <section className="card leaders-line">
-        <span className="small muted">Trip leaders</span>
-        <span className="lead-names">{leaders.map((l) => <span key={l.mid} className="chip static">{l.name}</span>)}</span>
-      </section>
-    ) : null;
-  }
-  return (
-    <>
-      <Requests members={members.filter((m) => m.role === 'pending')} decide={crew.decide} />
-      <Leaders members={members.filter((m) => m.role === 'leader' || m.role === 'member')} me={crew.me} setRole={crew.setRole} />
-    </>
-  );
+  const crew = useCrewList(tripId, authOn && role === 'leader');
+  if (!authOn || role !== 'leader') return null;
+  return <Requests members={(crew.members || []).filter((m) => m.role === 'pending')} decide={crew.decide} />;
 }
 
 function Requests({ members, decide }: { members: Member[]; decide: (mid: string, ok: boolean) => Promise<unknown> }) {
@@ -68,7 +48,7 @@ function Requests({ members, decide }: { members: Member[]; decide: (mid: string
   );
 }
 
-function InviteLinks() {
+export function InviteLinks({ bare }: { bare?: boolean } = {}) {
   const { tripId, meta } = useTripCtx();
   const [list, setList] = useState<Invite[] | null>(null);
   const [days, setDays] = useState(14);
@@ -91,9 +71,9 @@ function InviteLinks() {
     try { await navigator.share({ title: meta.name, text: `Join ${meta.name} on the Split Rock Trip planner`, url: made }); } catch { copy(); }
   };
   return (
-    <section className="card invites">
+    <section className={(bare ? '' : 'card ') + 'invites'}>
       <div className="dc-head">
-        <h2>Invite link</h2>
+        {bare ? <h3>Invite link</h3> : <h2>Invite link</h2>}
         <span className="spacer" />
         {!!list?.length && <button className="text-btn" onClick={() => setOpen(true)}>{list.length} active</button>}
       </div>
@@ -133,51 +113,40 @@ function InviteLinks() {
   );
 }
 
-function Leaders({ members, me, setRole }: { members: Member[]; me: string; setRole: (mid: string, r: 'leader' | 'member' | 'removed') => Promise<unknown> }) {
-  const { people } = useTripCtx();
+export const ROLE_LABEL: Record<string, string> = { leader: 'Leader', editor: 'Editor', member: 'Member' };
+const ROLE_HELP: [TripRole, string, string][] = [
+  ['leader', 'Trip leader', 'Leads the actual trip. Approves requests, invites people, sets roles and can change anything in the planner.'],
+  ['editor', 'Editor', 'Full editing rights in the planner (set-up, decisions, announcements and the rest), without leading the trip.'],
+  ['member', 'Member', 'Part of the trip. Fills in their own answers and helps plan.'],
+];
+
+/** A trip leader changes someone's role, or takes them off the trip (v0.49: Leader, Editor or Member). */
+export function RoleDialog({ member, onClose, setRole }: { member: Member | null; onClose: () => void; setRole: (mid: string, r: TripRole) => Promise<unknown> }) {
   const [err, setErr] = useState('');
   const [removing, setRemoving] = useState<Member | null>(null);
-  const [editing, setEditing] = useState<Member | null>(null);
-  const onCrew = (m: Member) => people.some((p) => (p as { profileId?: string }).profileId && (p as { profileId?: string }).profileId === m.profileId);
-  const change = async (m: Member, r: 'leader' | 'member' | 'removed') => {
+  const change = async (m: Member, r: TripRole) => {
     setErr('');
-    try { await setRole(m.mid, r); } catch (e) { setErr(String((e as Error).message || e)); }
+    try { await setRole(m.mid, r); return true; } catch (e) { setErr(String((e as Error).message || e)); return false; }
   };
-  const sorted = [...members].sort((a, b) => Number(b.role === 'leader') - Number(a.role === 'leader') || a.name.localeCompare(b.name));
   return (
-    <section className="card leaders">
-      <div className="dc-head"><h2>Leaders and access</h2></div>
-      <p className="muted small">Leaders approve requests, make invite links and can change anything on the trip. Whoever started the trip is the first leader.</p>
-      <ul className="lead-list">
-        {sorted.map((m) => (
-          <li key={m.mid}>
-            <Avatar name={m.name} size={36} />
-            <div className="lead-who">
-              <strong>{m.name}{m.mid === me && <span className="tag ok">You</span>}</strong>
-              <span className="small muted">{m.email}{!onCrew(m) ? ' · not on the crew list yet' : ''}</span>
-            </div>
-            <span className={'rolepill' + (m.role === 'leader' ? ' lead' : '')}>{m.role === 'leader' ? 'Leader' : 'Member'}</span>
-            <button type="button" className="icon-btn sm" aria-label={`Change ${m.name}'s role`} title="Change role" onClick={() => setEditing(m)}><EditIcon /></button>
-          </li>
-        ))}
-      </ul>
-      {err && <p className="warn small">{err}</p>}
-      <Dialog open={!!editing} onClose={() => setEditing(null)} title={editing ? `${editing.name.split(' ')[0]}'s role` : ''}>
-        {editing && (
+    <>
+      <Dialog open={!!member} onClose={onClose} title={member ? `${member.name.split(' ')[0]}'s role` : ''}>
+        {member && (
           <div className="radios">
-            {([['leader', 'Leader', 'Approves requests, invites people and can change anything on the trip.'], ['member', 'Member', 'Part of the trip. Can fill in their own answers and help plan.']] as const).map(([v, l, d]) => (
-              <label key={v} className={'radio' + (editing.role === v ? ' on' : '')}>
-                <input type="radio" name="role" checked={editing.role === v} onChange={() => { change(editing, v); setEditing(null); }} />
+            {ROLE_HELP.map(([v, l, d]) => (
+              <label key={v} className={'radio' + (member.role === v ? ' on' : '')}>
+                <input type="radio" name="role" checked={member.role === v} onChange={async () => { if (await change(member, v)) onClose(); }} />
                 <span><strong>{l}</strong><br /><span className="muted small">{d}</span></span>
               </label>
             ))}
-            <button type="button" className="text-btn danger" onClick={() => { setRemoving(editing); setEditing(null); }}>Remove from the trip</button>
+            {err && <p className="warn small">{err}</p>}
+            <button type="button" className="text-btn danger" onClick={() => { setRemoving(member); onClose(); }}>Remove from the trip</button>
           </div>
         )}
       </Dialog>
       <Dialog open={!!removing} onClose={() => setRemoving(null)} title={`Remove ${removing?.name.split(' ')[0]} from the trip?`} actionLabel="Remove" action={async () => { if (removing) await change(removing, 'removed'); setRemoving(null); }}>
-        <p>They won't be able to open the trip any more. Their entry on the crew list stays until someone removes it there.</p>
+        <p>They won't be able to open the trip any more. Their entry on the roster stays until someone removes it.</p>
       </Dialog>
-    </section>
+    </>
   );
 }

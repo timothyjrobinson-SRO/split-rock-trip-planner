@@ -32,11 +32,15 @@ type GearStatus = { gearId: string; personId: string; status: string };
 
 const page = (tripId: string, tab: string) => `trip/${tripId}/${tab}`;
 
+/**
+ * Can this person change the whole trip (set-up, decisions, announcements)? Trip leaders and, from
+ * v0.49, editors: people with full editing rights who aren't leading the actual trip.
+ */
 export function useIsLeader() {
   const { me, meta, people, tripId } = useTripCtx();
   const role = useMyRole(tripId);
   // With Google accounts on, the Sheet says who leads. Otherwise: the planner, or a crew role naming a leader.
-  if (role !== 'open') return role === 'leader';
+  if (role !== 'open') return role === 'leader' || role === 'editor';
   const p = people.find((x) => x.id === me);
   return !!me && (me === meta.plannerId || /lead|planner|organi[sz]er/i.test(p?.role || ''));
 }
@@ -50,6 +54,7 @@ const WIDGETS: { id: WId; title: string; col: 'main' | 'side'; El: () => ReactNo
   { id: 'crew', title: 'Roster', col: 'side', El: CrewWidget },
   { id: 'weather', title: 'Weather', col: 'side', El: () => <WeatherCard /> },
   { id: 'water', title: 'Water levels', col: 'side', El: () => <WaterCard /> },
+  { id: 'fire', title: 'Fire danger', col: 'side', El: () => <FireCard /> },
   { id: 'glance', title: 'At a glance', col: 'side', El: AtAGlance },
 ];
 type Layout = { order: WId[]; hidden: WId[]; min: WId[] };
@@ -80,8 +85,7 @@ function WToggle() {
   );
 }
 
-function useWide() {
-  const q = '(min-width: 960px)';
+function useWide(q = '(min-width: 960px)') {
   const [wide, setWide] = useState(() => matchMedia(q).matches);
   useEffect(() => { const m = matchMedia(q); const f = () => setWide(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
   return wide;
@@ -91,6 +95,8 @@ export default function Dashboard() {
   const { layout, save } = useLayout();
   const [edit, setEdit] = useState(false);
   const wide = useWide();
+  // Tablets (v0.49): the side widgets sit two across, and Recent updates goes to the bottom.
+  const tablet = useWide('(min-width: 600px)') && !wide;
   const visible = layout.order.filter((id) => !layout.hidden.includes(id)).map((id) => WIDGETS.find((w) => w.id === id)!);
   const render = (w: (typeof WIDGETS)[number]) => {
     const min = layout.min.includes(w.id);
@@ -109,6 +115,12 @@ export default function Dashboard() {
         <div className="dash-grid">
           <div className="dash-main">{visible.filter((w) => w.col === 'main').map(render)}</div>
           <aside className="dash-side">{visible.filter((w) => w.col === 'side').map(render)}</aside>
+        </div>
+      ) : tablet ? (
+        <div className="dash-main">
+          {visible.filter((w) => w.col === 'main' && w.id !== 'recent').map(render)}
+          <div className="dash-pairs">{visible.filter((w) => w.col === 'side').map(render)}</div>
+          {visible.filter((w) => w.id === 'recent').map(render)}
         </div>
       ) : <div className="dash-main">{visible.map(render)}</div>}
       <Customize open={edit} onClose={() => setEdit(false)} layout={layout} save={save} wide={wide} />
@@ -173,7 +185,7 @@ function CrewWidget() {
   const shown = all ? sorted : sorted.slice(0, 8);
   return (
     <section className="card dash-card side crewwidget">
-      <div className="dc-head"><h2>Roster</h2><span className="tag">{crew.length}</span><span className="spacer" /><button className="text-btn" onClick={() => go(page(tripId, 'roster'))}>Roster page</button><WToggle /></div>
+      <div className="dc-head"><div><h2>Roster</h2><p className="small muted roster-count">{crew.length} paddler{crew.length === 1 ? '' : 's'}</p></div><span className="spacer" /><button className="text-btn" onClick={() => go(page(tripId, 'roster'))}>Roster page</button><WToggle /></div>
       <div className="crew-counts">{(['yes', 'maybe', 'invited', 'none', 'no'] as const).filter((k) => counts[k]).map((k) => <span key={k} className={'tag ' + (k === 'yes' ? 'ok' : k === 'no' ? 'bad' : '')}>{counts[k]} {LABEL[k].toLowerCase()}</span>)}</div>
       <ul className="crew-list">
         {shown.map((p) => (
@@ -692,7 +704,7 @@ export function WeatherCard({ here }: { here?: boolean } = {}) {
   );
 }
 
-export function FireCard() {
+export function FireCard({ here }: { here?: boolean } = {}) {
   const { store, tripId } = useTripCtx();
   const pt = usePoint();
   const fire = useLive<Fire>(`fire:${pt[0].toFixed(2)},${pt[1].toFixed(2)}`, () => fetchFire(pt), [pt[0], pt[1]]);
@@ -701,7 +713,7 @@ export function FireCard() {
   const label = posted?.rating || fire.data?.label || '';
   const idx = FIRE_CLASSES.indexOf(label);
   return (
-    <SideCard title="Fire danger" to={page(tripId, 'critical')} className="firecard">
+    <SideCard title="Fire danger" to={here ? undefined : page(tripId, 'overview')} className="firecard">
       {!label && !fire.error && !fire.data && <Loader />}
       {label ? (
         <>

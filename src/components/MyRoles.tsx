@@ -91,11 +91,6 @@ export function MyRoles() {
 
   return (
     <section className="card myroles">
-      <div className="dc-head">
-        <h2>My details</h2>
-        <span className="spacer" />
-        <span className="small muted">{nameOf(me)}</span>
-      </div>
       {roles.length > 0 && <div className="role-chips">{roles.map((r) => <span key={r} className="chip on static">{r}</span>)}</div>}
       <div className="role-grid">
         <Tile icon="🛶" title="My boat" to="boats" empty={!boat}>

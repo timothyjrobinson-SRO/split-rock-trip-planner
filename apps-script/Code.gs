@@ -834,7 +834,7 @@ function tripGate_(trip, b) {
   var a = account_(b && b.session);
   if (!a) throw new Error('ACCESS:signin');
   var m = memberOf_(list, a.sub);
-  if (!m || (m.role !== 'leader' && m.role !== 'member')) throw new Error('ACCESS:' + (m ? m.role : 'none'));
+  if (!m || (m.role !== 'leader' && m.role !== 'editor' && m.role !== 'member')) throw new Error('ACCESS:' + (m ? m.role : 'none'));
   return a;
 }
 function needLeader_(trip, a) {
@@ -931,7 +931,7 @@ function requestJoin_(b) {
   var list = members_(trip);
   if (!managed_(list)) throw new Error('This trip has no leaders yet');
   var me = memberOf_(list, a.sub);
-  if (me && (me.role === 'leader' || me.role === 'member')) return accessOut_(trip, list, me, me.role);
+  if (me && (me.role === 'leader' || me.role === 'editor' || me.role === 'member')) return accessOut_(trip, list, me, me.role);
   // At most one request email every 6 hours per person per trip.
   if (me && me.role === 'pending' && Date.now() - Date.parse(me.requested_at) < 6 * 3600000) return accessOut_(trip, list, me, 'pending');
   rateLimit_(5);
@@ -973,7 +973,7 @@ function decideByLink_(token) {
   var who = memberOf_(list, ap.sub);
   if (!leader || leader.role !== 'leader') return page('You are no longer a leader of this trip', 'Another leader can answer the request.', '');
   if (!who) return page('Request not found', 'The person may have withdrawn their request.', ap.trip_id);
-  if (who.role === 'member' || who.role === 'leader') return page(firstName_(who.name) + ' is already on the trip', 'Another leader approved the request.', ap.trip_id);
+  if (who.role === 'member' || who.role === 'editor' || who.role === 'leader') return page(firstName_(who.name) + ' is already on the trip', 'Another leader approved the request.', ap.trip_id);
   if (ap.used) return page('Already answered', 'This request was already answered.', ap.trip_id);
   decide_(ap.trip_id, leader, who, ap.decision === 'approve');
   // Every leader's links for this request stop working once it is answered.
@@ -1005,7 +1005,7 @@ function crew_(b) {
     ok: true,
     managed: managed_(list),
     me: a ? midOf_(a.sub) : '',
-    members: list.filter(function (m) { return leader || m.role === 'leader' || m.role === 'member'; }).map(function (m) {
+    members: list.filter(function (m) { return leader || m.role === 'leader' || m.role === 'editor' || m.role === 'member'; }).map(function (m) {
       return { mid: midOf_(m.sub), name: m.name, email: leader ? m.email : '', role: m.role, profileId: (findAccount_(m.sub) || m).profile_id || m.profile_id, requestedAt: m.requested_at, note: leader ? m.note : '', decidedBy: m.decided_by };
     }),
   };
@@ -1031,7 +1031,8 @@ function setRole_(b) {
   var list = members_(trip);
   var who = bySub_(list, String(b.mid || ''));
   var role = String(b.role || '');
-  if (!who || ['leader', 'member', 'removed'].indexOf(role) < 0) throw new Error('Not allowed');
+  // 'editor' (v0.49): full editing rights in the planner, without being a trip leader.
+  if (!who || ['leader', 'editor', 'member', 'removed'].indexOf(role) < 0) throw new Error('Not allowed');
   var leaders = list.filter(function (m) { return m.role === 'leader'; });
   if (who.role === 'leader' && role !== 'leader' && leaders.length < 2) throw new Error('A trip needs at least one leader. Make someone else a leader first.');
   addMember_(trip, { sub: who.sub, email: who.email, name: who.name, profile_id: who.profile_id }, role, leader.name);

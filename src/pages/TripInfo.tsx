@@ -132,7 +132,7 @@ export default function TripInfoPage() {
       <div className="cond-grid">
         <WeatherCard here />
         <WaterCard here onEdit={() => setOpen('water')} />
-        <FireCard />
+        <FireCard here />
       </div>
 
       <div className="info-grid">

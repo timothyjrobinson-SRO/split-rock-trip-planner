@@ -1,4 +1,8 @@
-import { LeaderTools } from '../components/LeaderTools';
+import { InviteLinks, JoinRequests, ROLE_LABEL, RoleDialog } from '../components/LeaderTools';
+import { Dialog } from '../components/m3';
+import { EditIcon } from '../components/ui';
+import { authOn } from '../lib/auth';
+import { useCrewList, useMyRole, type Member } from '../lib/membership';
 import { PersonButton } from '../components/PersonCard';
 import { Avatar } from '../components/Avatar';
 import { useState } from 'react';
@@ -12,7 +16,6 @@ import { go } from '../lib/useHash';
 import { addPaddler, removePaddler, startProfileFor, syncHeadcount } from '../lib/crew';
 import { inviteMailto, type Invite } from '../lib/newTrip';
 import { calendarRange, tripCalendar } from '../lib/calendar';
-import { Comments } from '../components/Comments';
 
 /**
  * Group Details (v0.16): emergency contacts and the medical information shared with the crew, in
@@ -94,9 +97,8 @@ export default function Roster() {
 
   return (
     <div className="stack">
+      <JoinRequests />
       <PaddlerTable list={list} profOf={profOf} />
-      <LeaderTools />
-      <InvitesCard />
       <GroupDetails list={list} profOf={profOf} />
 
       {profiles.length > 0 && (
@@ -127,10 +129,25 @@ const RS_LABEL: Record<RS, string> = { yes: 'Yes', maybe: 'Maybe', no: 'No', pen
  * should know, and their profile. Only the planner can remove someone who said No.
  */
 function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile | undefined }) {
-  const { store, me, meta } = useTripCtx();
+  const { store, me, meta, tripId } = useTripCtx();
   const planner = !!me && me === meta.plannerId;
+  const myRole = useMyRole(tripId);
+  const leader = myRole === 'leader';
+  // Roles come from the Sheet when sign-in is on (v0.49: Leaders and access merged in here).
+  const crewList = useCrewList(tripId, authOn && myRole !== 'open');
+  const members = (crewList.members || []).filter((m) => m.role === 'leader' || m.role === 'editor' || m.role === 'member');
+  const [editing, setEditing] = useState<Member | null>(null);
+  const [inviting, setInviting] = useState(false);
   const invites = store.list<Invite>('invite');
   const crew = list.filter((p) => !p.placeholder);
+  const memberOf = (p: P) => (p.profileId ? members.find((m) => m.profileId === p.profileId) : undefined);
+  const offList = members.filter((m) => !crew.some((p) => p.profileId && p.profileId === m.profileId));
+  const roleOf = (p: P): string => {
+    const m = memberOf(p);
+    if (m) return m.role;
+    if (myRole === 'open') return p.id === meta.plannerId ? 'leader' : 'member';
+    return '';
+  };
   const status = (p: P & { rsvp?: 'yes' | 'maybe' | 'no' }): RS => p.rsvp || (p.id === meta.plannerId ? 'yes' : invites.some((i) => i.personId === p.id && i.status === 'pending') ? 'pending' : 'none');
   const details = (p: P & { arriveDay?: number; leaveDay?: number }) => {
     const x = profOf(p);
@@ -148,12 +165,21 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
     if (b?.bringing === 'no' && b.hasSpace === 'no') out.push('🛶 Needs to borrow or rent a canoe');
     return out;
   };
+  const roleCell = (role: string, m?: Member, name?: string) => (
+    <span className="row role-cell">
+      {role ? <span className={'rolepill' + (role === 'leader' ? ' lead' : role === 'editor' ? ' editor' : '')}>{role === 'leader' ? 'Trip leader' : ROLE_LABEL[role] || role}</span> : <span className="muted small">{authOn ? 'Not signed in yet' : '—'}</span>}
+      {leader && m && <button type="button" className="icon-btn sm" aria-label={`Change ${name || m.name}'s role`} title="Change role" onClick={() => setEditing(m)}><EditIcon /></button>}
+    </span>
+  );
   return (
-    <section className="card">
-      <h2>Roster ({crew.length})</h2>
+    <section className="card roster-card">
+      <div className="roster-head">
+        <h2>Roster</h2>
+        <p className="small muted roster-count">{crew.length} paddler{crew.length === 1 ? '' : 's'}</p>
+      </div>
       <div className="gridscroll">
         <table className="paddlertable">
-          <thead><tr><th>Paddler</th><th>Confirmed</th><th>Important Details</th><th /></tr></thead>
+          <thead><tr><th>Paddler</th><th>Role</th><th>Confirmed</th><th>Important Details</th><th /></tr></thead>
           <tbody>
             {crew.map((p) => {
               const st = status(p as P & { rsvp?: 'yes' | 'maybe' | 'no' });
@@ -161,6 +187,7 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
               return (
                 <tr key={p.id}>
                   <td><span className="row"><PersonButton person={p as P & { photo?: string }} />{p.id === me && <span className="tag ok">You</span>}</span></td>
+                  <td>{roleCell(roleOf(p), memberOf(p), p.name)}</td>
                   <td><span className={'rsvp ' + st}>{RS_LABEL[st]}</span></td>
                   <td className="small">{d.length ? d.map((x) => <div key={x}>{x}</div>) : <span className="muted">None</span>}</td>
                   <td className="pt-actions">
@@ -172,30 +199,49 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
                 </tr>
               );
             })}
+            {offList.map((m) => (
+              <tr key={'m' + m.mid} className="offlist">
+                <td><span className="row"><Avatar name={m.name} size={32} /><span>{m.name}</span>{m.mid === crewList.me && <span className="tag ok">You</span>}</span></td>
+                <td>{roleCell(m.role, m)}</td>
+                <td colSpan={3} className="small muted">Has access to the trip, but isn't on the roster yet.</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
-      <Comments thread="crew" label="Crew" />
+      {leader && <p className="muted small">Trip leaders lead the actual trip. Editors can change anything in the planner but aren't leading the trip. Use the pencil to change someone's role.</p>}
+      <div className="roster-foot"><button className="filled" onClick={() => setInviting(true)}>Invite</button></div>
+      <RoleDialog member={editing} onClose={() => setEditing(null)} setRole={crewList.setRole} />
+      <InviteDialog open={inviting} onClose={() => setInviting(false)} leader={leader} />
     </section>
   );
 }
 
-/** Who has been invited, who has joined, and a ready-to-send email for everyone still pending. */
-function InvitesCard() {
+/**
+ * The roster's Invite button (v0.49, in place of the Invitations card): add someone by email, send the
+ * invitation from your mail app, see who's still pending, and (leaders, with sign-in on) make an invite link.
+ */
+function InviteDialog({ open, onClose, leader }: { open: boolean; onClose: () => void; leader: boolean }) {
   const { store, meta, river, tripId, people, nameOf } = useTripCtx();
   const ps = useTrip(profileStore());
   const invites = store.list<Invite>('invite');
   const me = myProfileId() ? ps.get<Profile>('profile', myProfileId()) : undefined;
   const connections = (me?.connections || []).filter((id) => !people.some((p: any) => p.profileId === id)).map((id) => ({ id, p: ps.get<Profile>('profile', id) })).filter((c) => c.p) as { id: string; p: Profile }[];
   const [email, setEmail] = useState('');
+  const [sent, setSent] = useState('');
   const pending = invites.filter((i) => i.status === 'pending');
   const emails = pending.map((i) => i.email).filter(Boolean) as string[];
   const trip = { id: tripId, name: meta.name, river: river.name, dates: calendarRange(tripCalendar(meta)), from: nameOf(meta.plannerId) };
+  const ok = /.+@.+\..+/.test(email.trim());
   const inviteEmail = () => {
     const e = email.trim();
-    if (!/.+@.+/.test(e)) return;
-    const personId = store.add('person', { name: e.split('@')[0], email: e, committed: false, invited: true });
-    store.put('invite', personId, { personId, name: '', email: e, status: 'pending', created: new Date().toISOString() });
+    if (!ok) return;
+    if (!invites.some((i) => i.email?.toLowerCase() === e.toLowerCase())) {
+      const personId = store.add('person', { name: e.split('@')[0], email: e, committed: false, invited: true });
+      store.put('invite', personId, { personId, name: '', email: e, status: 'pending', created: new Date().toISOString() });
+    }
+    location.href = inviteMailto(trip, [e]);
+    setSent(e);
     setEmail('');
   };
   const inviteConnection = (pid: string) => {
@@ -207,26 +253,35 @@ function InvitesCard() {
     ps.put('invite', `${tripId}:${pid}`, { tripId, tripName: meta.name, river: river.name, from: trip.from, profileId: pid, link: '', created: now, status: 'pending' });
   };
   return (
-    <section className="card">
-      <h2>Invitations</h2>
-      {invites.length ? (
-        <ul className="small">
-          {invites.map((i) => <li key={i.personId}>{nameOf(i.personId) || i.email}{i.email ? ` (${i.email})` : ''}: {i.status === 'joined' ? <span className="ok">joined</span> : <span className="warn">invited, not joined yet</span>}</li>)}
-        </ul>
-      ) : <p className="muted small">No invitations yet.</p>}
-      {emails.length > 0 && <a className="button small primary" href={inviteMailto(trip, emails)}>Email the {emails.length} pending invitation{emails.length === 1 ? '' : 's'}</a>}
-      <div className="row wrap">
-        <input type="email" placeholder="Invite by email" value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && inviteEmail()} />
-        <button className="small" onClick={inviteEmail} disabled={!/.+@.+/.test(email)}>Invite</button>
+    <Dialog open={open} onClose={() => { setSent(''); onClose(); }} title="Invite someone" wide>
+      <div className="invite-dlg">
+        <label className="field"><span className="field-label">Their email</span>
+          <span className="row invite-row">
+            <input type="email" autoFocus placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && inviteEmail()} />
+            <button className="filled" onClick={inviteEmail} disabled={!ok}>Invite</button>
+          </span>
+        </label>
+        <p className="muted small">They're added to the roster as invited, and your mail app opens with the invitation ready to send.{sent ? ` Invitation for ${sent} opened in your mail app.` : ''}</p>
         {connections.length > 0 && (
-          <select value="" onChange={(e) => e.target.value && inviteConnection(e.target.value)} aria-label="Invite a connection">
-            <option value="">Invite a connection…</option>
-            {connections.map((c) => <option key={c.id} value={c.id}>{c.p.name}</option>)}
-          </select>
+          <label className="field"><span className="field-label">Or one of your connections</span>
+            <select value="" onChange={(e) => e.target.value && inviteConnection(e.target.value)}>
+              <option value="">Choose a connection…</option>
+              {connections.map((c) => <option key={c.id} value={c.id}>{c.p.name}</option>)}
+            </select>
+          </label>
         )}
+        {invites.length > 0 && (
+          <div className="invite-list">
+            <h3>Invitations</h3>
+            <ul className="small">
+              {invites.map((i) => <li key={i.personId}>{nameOf(i.personId) || i.email}{i.email ? ` (${i.email})` : ''}: {i.status === 'joined' ? <span className="ok">joined</span> : <span className="warn">invited, not joined yet</span>}</li>)}
+            </ul>
+            {emails.length > 1 && <a className="button small tonal" href={inviteMailto(trip, emails)}>Email all {emails.length} pending invitations again</a>}
+          </div>
+        )}
+        {leader && authOn && <InviteLinks bare />}
       </div>
-      <p className="muted small">Until shared hosting is on, the email button opens a ready-to-send message in your mail app. Connections also see the invitation on their home page once hosting is live.</p>
-    </section>
+    </Dialog>
   );
 }
 

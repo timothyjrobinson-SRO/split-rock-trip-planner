@@ -1584,3 +1584,35 @@ ul.driver-edit .seats { display: inline-flex; align-items: center; gap: var(--sp
 .sectabs button.active { color: #EA2088; }
 .sectabs button.active::after { background: #EA2088; }
 .sectabs button:focus-visible { outline: 2px solid #EA2088; outline-offset: -2px; }
+
+/* ---------- v0.49 ---------- */
+/* Home trip cards: two across from small tablets up. */
+@media (min-width: 520px) { .home .tripcards, .tripcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Trip Home on tablets: side widgets two across. */
+.dash-pairs { display: grid; gap: var(--sp-4); grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.dash-pairs > .widget { min-width: 0; }
+.dash-pairs > .widget > .dash-card { height: 100%; }
+/* Roster card (v0.49): title, count line, roles and the Invite button. */
+.roster-head h2 { margin: 0; }
+.roster-count { margin: 2px 0 var(--sp-3); }
+.crewwidget .dc-head .roster-count { margin: 0; }
+.rolepill.editor { background: #e8eaf6; color: #0F1253; }
+.role-cell { gap: 4px; flex-wrap: nowrap; white-space: nowrap; }
+.paddlertable tr.offlist td { background: var(--surface-variant, #f6f7fa); }
+.roster-foot { display: flex; justify-content: flex-start; margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--outline-variant); }
+.invite-dlg { display: grid; gap: var(--sp-3); }
+.invite-dlg .invite-row { gap: var(--sp-2); flex-wrap: nowrap; }
+.invite-dlg .invite-row input { flex: 1; min-width: 0; }
+.invite-dlg p { margin: 0; }
+.invite-dlg h3 { margin: var(--sp-2) 0 var(--sp-1); }
+.invite-dlg .invites { border-top: 1px solid var(--outline-variant); padding-top: var(--sp-3); }
+.mydetails-title { display: flex; align-items: center; gap: var(--sp-3); }
+.mydetails-title h1 { margin: 0; }
+.mydetails-name { margin: 2px 0 0; color: var(--on-surface-variant); font: 600 15px/20px var(--font-body); }
+/* Header menu dots in white on the blue bar (drawn, so no device shows them as a dark glyph). */
+.topbar .menu-wrap > .more-btn, .topbar .menu-wrap > .more-btn svg { color: #fff !important; fill: currentColor; }
+/* Tablets: sliding the sub-menu scrolls only the tabs; no rubber-band of the whole bar or the page. */
+html, body { overflow-x: clip; }
+.subtabs, .sectabs { overscroll-behavior-x: none; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; max-width: 100%; }
+.stack-s { display: grid; gap: var(--sp-3); }
+.shuttle-card .setup-list + .shuttle-extra { border-top: 1px solid var(--outline-variant); }
