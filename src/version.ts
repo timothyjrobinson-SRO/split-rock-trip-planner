@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.57.2',
+    date: '2026-12-23',
+    notes: ['Shopping list: "Add something else" is now a button that opens a pop-up with the item, quantity and type.'],
+  },
+  {
     version: '0.57.1',
     date: '2026-12-23',
     notes: ['Trip Home: more space around the trip title.'],

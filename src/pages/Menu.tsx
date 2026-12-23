@@ -262,6 +262,7 @@ function Shopping({ shop, servings, dayName }: { shop: ReturnType<typeof buildSh
     const { store, meta, people, nameOf } = useTripCtx();
     const extras = store.list<Extra>('shopExtra');
     const [x, setX] = useState({ name: '', qty: '', type: 'grocery' as Extra['type'] });
+    const [adding, setAdding] = useState(false);
     const st = (k: string) => store.get<ShopState>('shop', k) || {};
     const setSt = (k: string, p: ShopState) => store.put('shop', k, { ...st(k), ...p });
     const total = shop.items.length + extras.length;
@@ -350,13 +351,27 @@ function Shopping({ shop, servings, dayName }: { shop: ReturnType<typeof buildSh
             </div>
           ))}
           <PantryShopping />
-          <h3>Add something else</h3>
-          <div className="row wrap">
-            <input placeholder="Item (coffee, snacks, booze…)" value={x.name} onChange={(e) => setX({ ...x, name: e.target.value })} />
-            <input className="short" placeholder="Qty" value={x.qty} onChange={(e) => setX({ ...x, qty: e.target.value })} />
-            <select value={x.type} onChange={(e) => setX({ ...x, type: e.target.value as any })}><option value="grocery">Grocery</option><option value="staple">Staple</option></select>
-            <button disabled={!x.name.trim()} onClick={() => { store.add('shopExtra', { ...x, name: x.name.trim() }); setX({ name: '', qty: '', type: 'grocery' }); }}>Add</button>
-          </div>
+          <div className="shop-add"><button className="tonal" onClick={() => setAdding(true)}>+ Add something else</button></div>
+          <Dialog open={adding} onClose={() => setAdding(false)} title="Add to the shopping list" actionLabel="Add" action={() => {
+            if (!x.name.trim()) return;
+            store.add('shopExtra', { ...x, name: x.name.trim() });
+            setX({ name: '', qty: '', type: 'grocery' });
+            setAdding(false);
+          }}>
+            <div className="stack-s">
+              <label className="field"><span className="field-label">Item</span>
+                <input autoFocus placeholder="Coffee, snacks, booze…" value={x.name} onChange={(e) => setX({ ...x, name: e.target.value })} />
+              </label>
+              <div className="grid2">
+                <label className="field"><span className="field-label">Quantity</span>
+                  <input placeholder="e.g. 2 bags" value={x.qty} onChange={(e) => setX({ ...x, qty: e.target.value })} />
+                </label>
+                <label className="field"><span className="field-label">Type</span>
+                  <select value={x.type} onChange={(e) => setX({ ...x, type: e.target.value as any })}><option value="grocery">Grocery</option><option value="staple">Staple</option></select>
+                </label>
+              </div>
+            </div>
+          </Dialog>
           <Comments thread="shopping" label="Shopping list" />
         </section>
         <section className="card">
