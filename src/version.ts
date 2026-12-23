@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.58.5',
+    date: '2026-12-23',
+    notes: ['App icon: the whole round logo now shows, on a white background, instead of being cropped.'],
+  },
+  {
     version: '0.58.4',
     date: '2026-12-23',
     notes: ['New app icon for the installed app: the pink P over the waves.'],
