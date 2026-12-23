@@ -196,7 +196,7 @@ export function Review() {
   const text = () => {
     const by = new Map<string, ReviewNote[]>();
     notes.forEach((x) => by.set(x.screen, [...(by.get(x.screen) || []), x]));
-    const L = [`Split Rock Outdoors Trip Planner ${VERSION_LABEL}: review notes${REVIEWER ? ` from ${REVIEWER}` : ''} (${notes.length})`, ''];
+    const L = [`Split Rock Outdoors Trip planner ${VERSION_LABEL}: review notes${REVIEWER ? ` from ${REVIEWER}` : ''} (${notes.length})`, ''];
     by.forEach((l, s) => {
       L.push(`## ${s}`);
       l.forEach((x) => L.push(`${x.n}. ${x.what}${x.where ? ` (in ${x.where})` : ''}: ${[...x.kind, x.text.trim()].filter(Boolean).join('. ')}`));
@@ -235,7 +235,7 @@ export function Review() {
     <>
       {intro && !on && (
         <div className="review-intro" data-review-ui role="dialog" aria-label="How to review">
-          <h3>Hi {REVIEWER}, thanks for reviewing the Split Rock Outdoors Trip Planner</h3>
+          <h3>Hi {REVIEWER}, thanks for reviewing the Split Rock Outdoors Trip planner</h3>
           <p>This is an early test version ({VERSION_LABEL}) with an example trip. Nothing you do here changes a real trip.</p>
           <ol>
             <li>Look around. Open the Petawawa example trip and try things as if you were on it.</li>

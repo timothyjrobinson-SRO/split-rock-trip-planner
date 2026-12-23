@@ -306,7 +306,7 @@ export function inviteEmail(trip: { name: string; id: string; from?: string; dat
     ``,
     `To join this trip, please accept this invitation: ${tripLink(trip.id)}`,
     ``,
-    `If you have a profile already on Split Rock Outdoors Trip Planner, your details will automatically be added. If you don't have a profile, you'll be asked to create one.`,
+    `If you have a profile already on Split Rock Outdoors Trip planner, your details will automatically be added. If you don't have a profile, you'll be asked to create one.`,
     ``,
     `Happy paddling!`,
   ].join('\n');

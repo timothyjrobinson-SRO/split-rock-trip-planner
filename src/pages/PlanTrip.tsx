@@ -363,7 +363,7 @@ export default function PlanTrip() {
           <button className="primary big" onClick={create}>Create Trip Plan</button>
         </section>
       )}
-      <footer className="muted small foot">Split Rock Outdoors Trip Planner {VERSION_LABEL}</footer>
+      <footer className="muted small foot">Split Rock Outdoors Trip planner {VERSION_LABEL}</footer>
     </div>
   );
 }

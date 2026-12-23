@@ -114,7 +114,7 @@ export function useTripInfo() {
 export const sectionFilled = (info: TripInfo, s: InfoSection) => s.fields.some((f) => info[f.key]?.trim());
 
 export default function TripInfoPage() {
-  const { meta } = useTripCtx();
+  const { meta, river } = useTripCtx();
   const { info, set } = useTripInfo();
   const [open, setOpen] = useState<string | null>(null);
   const cal = tripCalendar(meta);
@@ -122,19 +122,21 @@ export default function TripInfoPage() {
   const riverDays = cal.filter((d) => d.kind === 'river').length;
   const filled = INFO_SECTIONS.filter((s) => sectionFilled(info, s)).length;
   const editing = INFO_SECTIONS.find((s) => s.id === open);
+  // The live Water levels card above holds the gauge and good levels, so the empty section card goes (v0.46).
+  const hasGauge = !!(info.gaugeId || river.gauge.stationId || '').trim();
   return (
     <div className="stack infopage">
       <TripDatesCard />
 
       {/* Live conditions (v0.43, moved from Trip Home). */}
       <div className="cond-grid">
-        <WeatherCard />
-        <WaterCard />
+        <WeatherCard here />
+        <WaterCard here onEdit={() => setOpen('water')} />
         <FireCard />
       </div>
 
       <div className="info-grid">
-        {INFO_SECTIONS.filter((s) => s.id !== 'access' && s.id !== 'services').map((s) => {
+        {INFO_SECTIONS.filter((s) => s.id !== 'access' && s.id !== 'services' && !(s.id === 'water' && hasGauge)).map((s) => {
           const has = sectionFilled(info, s);
           return (
             <section key={s.id} className={'card info-card' + (s.wide || s.id === 'maps' ? ' wide' : '') + (has ? '' : ' empty')} id={'info-' + s.id}>

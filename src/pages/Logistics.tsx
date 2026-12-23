@@ -32,8 +32,10 @@ export function SafetyPage() {
         <Q pq label="Who carries the satellite messenger (inReach)?" by={by('satDevice')}><PersonSelect value={setup.satDevice} people={people} placeholder="Choose" onChange={(satDevice) => setSetup({ satDevice })} /></Q>
         <Q pq label="Home contact (has the float plan)" by={by('homeContact')}><Field value={setup.homeContact} placeholder="Name and phone" onSave={(homeContact) => setSetup({ homeContact })} /></Q>
         <Q pq label="Call for help if we haven't checked in by" by={by('overdue')}><Field type="datetime-local" value={setup.overdue} onSave={(overdue) => setSetup({ overdue })} /></Q>
-        <button className="small" onClick={() => navigator.clipboard?.writeText(floatPlan)}>Copy float plan for the home contact</button>
-        <p className="muted small">Emergency numbers and the trip's emergency plan are in Trip Details › River Details › Safety & Emergency.</p>
+        <div className="safety-foot">
+          <button className="tonal small" onClick={() => navigator.clipboard?.writeText(floatPlan)}>Copy float plan for the home contact</button>
+          <p className="muted small">Emergency numbers and the trip's emergency plan are on the Trip info page, under Emergency details.</p>
+        </div>
         <Comments thread="safety" label="Safety on the river" />
       </section>
       <StageChecklist stage="river" />

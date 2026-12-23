@@ -265,10 +265,10 @@ export default function Gear() {
 
   return (
     <div className={'stack gearpage' + (editing ? ' gear-editing' : '')}>
-      <div className="segmented">
-        <button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>Shared gear list</button>
-        <button className={view === 'mine' ? 'active' : ''} onClick={() => setView('mine')}>Personal gear</button>
-        <button className={view === 'borrow' ? 'active' : ''} onClick={() => setView('borrow')}>Borrow / lend {unmatched > 0 && <span className="badge">{unmatched}</span>}</button>
+      <div className="sectabs" role="tablist" aria-label="Gear sections">
+        <button role="tab" aria-selected={view === 'list'} className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>Shared gear list</button>
+        <button role="tab" aria-selected={view === 'mine'} className={view === 'mine' ? 'active' : ''} onClick={() => setView('mine')}>Personal gear</button>
+        <button role="tab" aria-selected={view === 'borrow'} className={view === 'borrow' ? 'active' : ''} onClick={() => setView('borrow')}>Borrow / lend {unmatched > 0 && <span className="badge">{unmatched}</span>}</button>
       </div>
 
       {view === 'mine' && !me && <section className="card"><p>Pick your name at the top (“I am…”) to tick off your gear.</p></section>}

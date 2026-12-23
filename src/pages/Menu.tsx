@@ -172,7 +172,11 @@ export default function Menu() {
   const [open, setOpen] = useState<string | null>(null);
   const dayName = (day: number) => rows.find((r) => r.day === day)?.label || dayLabel(meta.startDate, day);
   const labelOf = (m: Meal) => `${dayName(m.day)} ${slotLabel(m.slot).toLowerCase()}${mealName(m, recipes) ? `: ${mealName(m, recipes)}` : ''}`;
-  const shop = useMemo(() => buildShopping(meals, recipes, servings, perDay, labelOf), [meals, recipes, servings, atCamp.key, meta.startDate]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Only meals that show in the menu grid count (v0.46): leftovers in hidden slots or on days no longer
+  // in the trip (e.g. older starter meals) used to fill the shopping list with meals nobody could see.
+  const shown = meals.filter((m) => mealCats.includes(m.slot as any) && rows.some((r) => r.day === m.day));
+  const shopKey = shown.map((m) => `${m.day}-${m.slot}`).join(',');
+  const shop = useMemo(() => buildShopping(shown, recipes, servings, perDay, labelOf), [shopKey, meals, recipes, servings, atCamp.key, meta.startDate]); // eslint-disable-line react-hooks/exhaustive-deps
   const setMeal = (day: number, slot: string, p: Partial<Meal>) => {
     const id = `${day}-${slot}`;
     const cur = store.get<Meal>('meal', id) || { day, slot, cooks: [] };
@@ -182,9 +186,9 @@ export default function Menu() {
 
   return (
     <div className="stack">
-      <div className="segmented">
+      <div className="sectabs" role="tablist" aria-label="Menu sections">
         {(['plan', 'shop', 'recipes'] as const).map((v) => (
-          <button key={v} className={view === v ? 'active' : ''} onClick={() => setView(v)}>
+          <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'active' : ''} onClick={() => setView(v)}>
             {{ plan: 'Menu plan', shop: 'Shopping & packing', recipes: 'Recipe database' }[v]}
           </button>
         ))}
@@ -218,7 +222,7 @@ export default function Menu() {
                             const r = recipes.find((x) => x.id === m?.recipeId);
                             const road = m?.skip === 'road';
                             if (m?.skip === 'none') return <td key={slot} data-label={slotLabel(slot)} className="muted small"><button className="linkish small" onClick={() => setMeal(day, slot, { skip: undefined })}>+ {slotLabel(slot)}</button></td>;
-                            if (road) return <td key={slot} data-label={slotLabel(slot)} className="road small">🚗 On the road <button className="linkish small" onClick={() => setMeal(day, slot, { skip: undefined, recipeId: null })}>change</button></td>;
+                            if (road) return <td key={slot} data-label={slotLabel(slot)} className="road small"><span className="road-line">🚗 On the road <button type="button" className="icon-btn sm" aria-label={`Change ${label} ${slotLabel(slot).toLowerCase()}`} title="Change" onClick={() => setMeal(day, slot, { skip: undefined, recipeId: null })}><EditIcon /></button></span></td>;
                             return (
                               <td key={slot} data-label={slotLabel(slot)}>
                                 <MealCell meal={m} title={`${label} ${slotLabel(slot).toLowerCase()}`} slot={slot} recipes={recipes} oneCook={survey.resp === 'one' ? survey.person || '' : undefined}

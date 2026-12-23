@@ -215,7 +215,7 @@ function TripShell({ tab }: { tab: string }) {
       {G && G.pages.filter((x) => !HIDDEN_SUBTABS.includes(x)).length > 1 && (
         <nav className="subtabs">
           {G.pages.filter((x) => !HIDDEN_SUBTABS.includes(x)).map((id) => { const t = TABS.find((x) => x.id === id)!; return (
-            <button key={id} className={id === T.id ? 'active' : ''} onClick={() => go(`trip/${ctx.tripId}/${id}`)}>{t.label}</button>
+            <button key={id} className={id === T.id ? 'active' : ''} aria-current={id === T.id ? 'page' : undefined} onClick={() => go(`trip/${ctx.tripId}/${id}`)}>{t.label}</button>
           ); })}
         </nav>
       )}
@@ -229,7 +229,7 @@ function TripShell({ tab }: { tab: string }) {
           </div>
         )}
         <Page />
-        <footer className="muted small foot">Split Rock Outdoors Trip Planner {VERSION_LABEL}<Credit text={CREDIT_TEXT} /></footer>
+        <footer className="muted small foot">Split Rock Outdoors Trip planner {VERSION_LABEL}<Credit text={CREDIT_TEXT} /></footer>
       </main>
     </div>
   );

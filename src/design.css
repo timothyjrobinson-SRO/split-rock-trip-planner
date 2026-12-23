@@ -1560,3 +1560,27 @@ ul.driver-edit .seats { display: inline-flex; align-items: center; gap: var(--sp
   .home-hero-ctas { margin-top: var(--sp-4); flex-wrap: nowrap; }
   .home-hero-ctas button { padding: 0 var(--sp-4); white-space: nowrap; }
 }
+/* ---------- v0.46 ---------- */
+/* Sub-section menu as real tabs: a line under the row, the current tab in pink with a pink bar. */
+.shell .subtabs { gap: 0 !important; padding: 0 var(--margin) !important; background: transparent; border-bottom: 1px solid var(--outline-variant) !important; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; margin-bottom: var(--sp-2); }
+.shell .subtabs button { position: relative; min-height: 48px; padding: 0 var(--sp-4) !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; color: var(--on-surface-variant); font: 600 14px/20px var(--font-body); box-shadow: none; }
+.shell .subtabs button::before { content: none !important; }
+.shell .subtabs button::after { content: ''; display: block !important; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: transparent; }
+.shell .subtabs button:hover:not(.active) { color: var(--on-surface); background: color-mix(in srgb, #EA2088 6%, transparent) !important; }
+.shell .subtabs button.active, .shell .subtabs button.active:hover { color: #EA2088 !important; background: transparent !important; }
+.shell .subtabs button.active::after { background: #EA2088; }
+.shell .subtabs button:focus-visible { outline: 2px solid #EA2088; outline-offset: -2px; }
+.road-line { display: inline-flex; align-items: center; gap: 4px; }
+.safety-foot { display: grid; justify-items: start; gap: var(--sp-2); margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--outline-variant); }
+.safety-foot p { margin: 0; }
+.safety-foot + .comments { margin-top: var(--sp-4); }
+.water-good { margin-top: var(--sp-2); }
+.water-good .rich, .water-good p { margin: 2px 0 0; }
+/* In-page section tabs (Menu, Gear): same look as the sub-section tabs. */
+.sectabs { display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--outline-variant); }
+.sectabs button { position: relative; flex: 0 0 auto; min-height: 48px; padding: 0 var(--sp-4); border: 0 !important; border-radius: 0 !important; background: transparent !important; color: var(--on-surface-variant); font: 600 15px/20px var(--font-body); box-shadow: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.sectabs button::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: transparent; }
+.sectabs button:hover:not(.active) { color: var(--on-surface); background: color-mix(in srgb, #EA2088 6%, transparent) !important; }
+.sectabs button.active { color: #EA2088; }
+.sectabs button.active::after { background: #EA2088; }
+.sectabs button:focus-visible { outline: 2px solid #EA2088; outline-offset: -2px; }

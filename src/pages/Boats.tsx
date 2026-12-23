@@ -1,5 +1,5 @@
 import { Avatar } from '../components/Avatar';
-import { boatSummary, boatTitle, catalogOf, fleetFor, kindOf, okForTrip, tripKind } from '../components/Fleet';
+import { boatSummary, boatTitle, catalogOf, fleetFor, kindOf, makeModel, okForTrip, tripKind } from '../components/Fleet';
 import { BoatLayout, CanyonTop, LoadEditor, MERGE_PAIRS, ZONE_KIND_LABEL, useWide, zonesWith } from '../components/BoatLayout';
 import { EditIcon } from '../components/ui';
 import { Dialog } from '../components/m3';
@@ -235,7 +235,10 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
   const rec = boatRecs.find((r) => r.key === boat.key);
   const [renaming, setRenaming] = useState(false);
   const [newName, setNewName] = useState('');
-  const saveName = () => { if (rec) putBoat(rec, { model: newName.trim() || undefined }); setRenaming(false); };
+  const saveName = () => { if (rec) putBoat(rec, { model: newName.trim() || undefined, named: !!newName.trim() } as any); setRenaming(false); };
+  // "Tim's Evergreen Starburst" (v0.46): maker and hull model from the fleet, unless renamed here or in the fleet.
+  const useFleetName = !!fb && !fb.name && !(rec?.a as any)?.named;
+  const shownModel = useFleetName ? makeModel(fb!) : (rec?.a.model || boat.type).replace(new RegExp(`^${nameOf(boat.ownerId).split(' ')[0].replace(/[.*+?^${}()|[\]\\]/g, '')}'s\\s+`), '');
   const canoe = shape.layout !== 'kayak';
   const title = boatName(nameOf, boat);
   const photoOf = (id?: string) => (people.find((x) => x.id === id) as { photo?: string } | undefined)?.photo;
@@ -243,7 +246,7 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
     <section className="card boatcard">
       <div className="boatcard-head">
         <h3 className="boatcard-title">
-          <strong>{nameOf(boat.ownerId)}</strong>
+          <strong>{nameOf(boat.ownerId).split(' ')[0]}'s</strong>
           {renaming ? (
             <span className="boatcard-rename">
               <input autoFocus aria-label="Make and model" value={newName} maxLength={80} placeholder="Make and model" onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveName(); if (e.key === 'Escape') setRenaming(false); }} />
@@ -252,8 +255,8 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
             </span>
           ) : (
             <>
-              <span className="boatcard-model">{(rec?.a.model || boat.type).replace(new RegExp(`^${nameOf(boat.ownerId).split(' ')[0].replace(/[.*+?^${}()|[\]\\]/g, '')}'s\\s+`), '')}</span>
-              {rec && <button type="button" className="icon-btn sm" aria-label="Rename this boat" title="Rename" onClick={() => { setNewName(rec.a.model || ''); setRenaming(true); }}><EditIcon /></button>}
+              <span className="boatcard-model">{shownModel}</span>
+              {rec && <button type="button" className="icon-btn sm" aria-label="Rename this boat" title="Rename" onClick={() => { setNewName(shownModel); setRenaming(true); }}><EditIcon /></button>}
             </>
           )}
         </h3>

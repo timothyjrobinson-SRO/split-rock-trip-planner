@@ -6,7 +6,7 @@ import { uid } from '../lib/store';
 
 export const PLAN_SECTIONS = [
   { key: 'route', title: 'Route', hint: 'Put-in, take-out and the plan for each day.' },
-  { key: 'resources', title: 'Info resources', hint: 'Route page, water levels, handbook, guidebooks.' },
+  { key: 'resources', title: 'Route resources', hint: 'Route page, water levels, handbook, guidebooks.' },
   { key: 'prep', title: 'Additional prep', hint: 'Anything that has to happen before the trip (permits, shuttle booking, food prep).' },
   { key: 'mealIdeas', title: 'Meal ideas', hint: 'Ideas before they go on the menu.' },
   { key: 'otherFood', title: 'Other food items', hint: 'Kitchen basics, coffee, snacks, drinks.' },

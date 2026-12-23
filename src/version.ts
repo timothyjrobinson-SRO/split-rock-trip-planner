@@ -5,6 +5,18 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.46.0',
+    date: '2026-12-22',
+    notes: [
+      'Sub-section menus (and the Menu and Gear sections) are now tabs with the current one in pink.',
+      'Menu: the shopping list counts only meals that show in the menu; "On the road" has a pencil instead of "Change".',
+      'Trip Home: the Crew widget is now Roster, and the Weather and Water levels widgets are back (they also stay on Trip info).',
+      'Trip info: no second, empty Water levels card; the live card has a pencil and shows the good levels.',
+      'Safety on the River: tidier bottom of the card. "Info resources" is now "Route resources". The app is "Trip planner".',
+      'My boats: no boat pictures; a boat that isn\'t listed (e.g. a Dagger Legend) can be typed in fully, keeping the maker. Boats are named with maker and model, like "Tim\'s Evergreen Starburst".',
+    ],
+  },
+  {
     version: '0.45.1',
     date: '2026-12-22',
     notes: ['Start page: on phones the river photo takes up half the screen.'],

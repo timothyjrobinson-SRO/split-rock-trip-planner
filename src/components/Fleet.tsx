@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Choice, Field, Q, YesNo } from './itin';
-import { BoatSchematic, colourHex, interiorLitres, type Outfit } from './BoatSchematic';
+import { interiorLitres, type Outfit } from './BoatSchematic';
 import { CANOES } from '../data/canoes';
 import type { BoatKind, CatalogBoat } from '../data/canoeTypes';
 import { profileStore, type FleetBoat, type Profile } from '../lib/profile';
@@ -24,7 +24,11 @@ const OTHER = '__other';
 export const catalogOf = (b: FleetBoat) => CANOES.find((c) => c.id === b.catalogId);
 export const kindOf = (b: FleetBoat) => (b.kind || b.type || 'Tandem canoe') as BoatKind;
 export const modelName = (b: FleetBoat) => b.model || catalogOf(b)?.model || b.kind || 'boat';
-export const defaultBoatName = (owner: string, b: FleetBoat) => `${owner.split(' ')[0]}'s ${modelName(b)}`;
+/** The maker as typed or picked; the "another maker" placeholder is never shown. */
+export const makerName = (b: FleetBoat) => { const m = b.maker && b.maker !== OTHER ? b.maker : catalogOf(b)?.maker || ''; return m.trim(); };
+/** "Evergreen Starburst": maker and hull model (v0.46). */
+export const makeModel = (b: FleetBoat) => { const mk = makerName(b); const md = modelName(b); return mk && !md.toLowerCase().startsWith(mk.toLowerCase()) ? `${mk} ${md}` : md; };
+export const defaultBoatName = (owner: string, b: FleetBoat) => `${owner.split(' ')[0]}'s ${makeModel(b)}`;
 export const boatTitle = (owner: string, b: FleetBoat) => b.name || defaultBoatName(owner, b);
 /** On a whitewater trip, a boat outfitted only for solo paddling is a solo boat. */
 export const tripKind = (b: FleetBoat): BoatKind => {
@@ -46,7 +50,7 @@ export const outfitOf = (b: FleetBoat): Outfit => (b.outfitted === 'yes' ? { tan
 export function boatSummary(b: FleetBoat) {
   const c = catalogOf(b);
   const bits = [
-    [b.maker || c?.maker, modelName(b)].filter(Boolean).join(' '),
+    makeModel(b),
     boatWater(b) === 'whitewater' ? 'whitewater boat' : boatWater(b) === 'flatwater' ? 'flat water boat' : '',
     b.material,
     b.colour === 'Other' ? b.colourOther : b.colour?.toLowerCase(),
@@ -73,7 +77,6 @@ export function MyFleet({ p, set }: { p: Profile; set: (x: Partial<Profile>) => 
             <span className="muted small">{boatSummary(b)}</span>
             <span className="muted">{open === b.id ? '▾' : '▸'}</span>
           </button>
-          {open !== b.id && b.kind && <BoatSchematic compact spec={catalogOf(b)} kind={kindOf(b)} colour={colourHex(b.colour, b.colourOther)} outfit={outfitOf(b)} />}
           {open === b.id && <BoatForm owner={p.name} b={b} save={(x) => save(b.id, x)} remove={() => set({ fleet: fleet.filter((x) => x.id !== b.id) })} />}
         </div>
       ))}
@@ -89,7 +92,9 @@ function BoatForm({ owner, b, save, remove }: { owner: string; b: FleetBoat; sav
   const makers = [...new Set(list.map((c) => c.maker))].sort();
   const models = list.filter((c) => c.maker === b.maker);
   const cat = catalogOf(b);
-  const custom = b.maker === OTHER || (b.maker && !makers.includes(b.maker)) || b.catalogId === OTHER;
+  // A typed maker, or a listed maker with a model that isn't listed (e.g. a Dagger Legend), v0.46.
+  const makerCustom = b.maker === OTHER || (!!b.maker && !makers.includes(b.maker));
+  const custom = makerCustom || b.catalogId === OTHER;
   const isCanoe = kind !== 'Kayak';
   const noun = isCanoe ? 'canoe' : 'kayak';
   const toggle = (l: string[] | undefined, v: string) => ((l || []).includes(v) ? (l || []).filter((x) => x !== v) : [...(l || []), v]);
@@ -105,13 +110,13 @@ function BoatForm({ owner, b, save, remove }: { owner: string; b: FleetBoat; sav
       {kind && (
         <Q label="Make, model and material">
           <div className="row wrap">
-            <select value={custom ? OTHER : b.maker || ''} onChange={(e) => save({ maker: e.target.value || undefined, catalogId: undefined, model: undefined, material: undefined })}>
+            <select aria-label="Manufacturer" value={makerCustom ? OTHER : b.maker || ''} onChange={(e) => save({ maker: e.target.value || undefined, catalogId: undefined, model: undefined, material: undefined })}>
               <option value="">Manufacturer…</option>
               {makers.map((m) => <option key={m}>{m}</option>)}
               <option value={OTHER}>Another maker (type it)</option>
             </select>
-            {b.maker && !custom && (
-              <select value={b.catalogId || ''} onChange={(e) => { const c = CANOES.find((x) => x.id === e.target.value); save({ catalogId: e.target.value || undefined, model: c?.model, material: c?.materials.length === 1 ? c.materials[0].name : undefined }); }}>
+            {b.maker && !makerCustom && (
+              <select aria-label="Model" value={b.catalogId || ''} onChange={(e) => { const c = CANOES.find((x) => x.id === e.target.value); save({ catalogId: e.target.value || undefined, model: c?.model, material: c?.materials.length === 1 ? c.materials[0].name : undefined }); }}>
                 <option value="">Model…</option>
                 {models.map((c) => <option key={c.id} value={c.id}>{c.model}</option>)}
                 <option value={OTHER}>Not listed (type it)</option>
@@ -127,8 +132,8 @@ function BoatForm({ owner, b, save, remove }: { owner: string; b: FleetBoat; sav
           </div>
           {custom && (
             <div className="row wrap">
-              {b.maker === OTHER || !makers.includes(b.maker || '') ? <Field value={b.maker === OTHER ? '' : b.maker} placeholder="Maker" onSave={(maker) => save({ maker: maker || OTHER })} /> : null}
-              <Field value={b.model} placeholder="Model" onSave={(model) => save({ model })} />
+              {makerCustom && <Field value={b.maker === OTHER ? '' : b.maker} placeholder="Maker, e.g. Dagger" onSave={(maker) => save({ maker: maker.trim() || OTHER })} />}
+              <Field value={b.model} placeholder="Model, e.g. Legend" onSave={(model) => save({ model: model.trim() || undefined })} />
               <Field value={b.material} placeholder="Material" onSave={(material) => save({ material })} />
             </div>
           )}
@@ -151,7 +156,6 @@ function BoatForm({ owner, b, save, remove }: { owner: string; b: FleetBoat; sav
         </Q>
       ))}
 
-      {kind && <BoatSchematic spec={cat} kind={kind} colour={colourHex(b.colour, b.colourOther)} outfit={flat ? {} : outfitOf(b)} />}
 
       {kind && (
         <>

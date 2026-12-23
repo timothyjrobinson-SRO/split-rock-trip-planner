@@ -6,7 +6,7 @@ const KEY = 'srtp:todoResolved';
 const load = (): string[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
 
 /**
- * TP To Do (v0.16): the Trip Planner's own to-do list, grouped by page or place in the app, with
+ * TP To Do (v0.16): the Trip planner's own to-do list, grouped by page or place in the app, with
  * who it's assigned to (e.g. Tim). "Resolved" takes an item off the list (kept on this device,
  * with an undo under "Resolved").
  */
@@ -39,7 +39,7 @@ export function TodoPage() {
             <h2>TP To Do</h2>
             <button className="ghost small" onClick={() => go('')}>Home</button>
           </div>
-          <p className="muted small">Unfinished work on the Trip Planner, by page. Press Resolved to take an item off the list. {open.length} open.</p>
+          <p className="muted small">Unfinished work on the Trip planner, by page. Press Resolved to take an item off the list. {open.length} open.</p>
           {owners.length > 0 && (
             <div className="chips">
               <button className={'chip' + (!owner ? ' on' : '')} onClick={() => setOwner('')}>Everyone</button>

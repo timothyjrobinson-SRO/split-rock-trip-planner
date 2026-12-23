@@ -91,7 +91,7 @@ export default function Home() {
           </div>
           <div className="home-hero-copy">
             <p className="home-hero-kicker">Split Rock Outdoors</p>
-            <h1 className="home-hero-title">Trip Planner</h1>
+            <h1 className="home-hero-title">Trip planner</h1>
             <p className="home-hero-sub">Collaboratively plan your backcountry canoe trips with your crew.</p>
             <div className="home-hero-ctas">
               <button className="hero-cta" onClick={() => go('plan-trip')}>Start a trip</button>
@@ -124,7 +124,7 @@ export default function Home() {
       <MyProfileCard />
 
       <footer className="muted foot small">
-        <span>Split Rock Outdoors Trip Planner {VERSION_LABEL}</span> {'·'}{' '}
+        <span>Split Rock Outdoors Trip planner {VERSION_LABEL}</span> {'·'}{' '}
         <a href="https://www.splitrockoutdoors.ca/handbook" target="_blank" rel="noreferrer">Whitewater Handbook</a> {'·'}{' '}
         <a href="https://www.splitrockoutdoors.ca" target="_blank" rel="noreferrer">splitrockoutdoors.ca</a>
         <details className="whatsnew">

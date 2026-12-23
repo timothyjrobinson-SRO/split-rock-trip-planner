@@ -47,7 +47,9 @@ const WIDGETS: { id: WId; title: string; col: 'main' | 'side'; El: () => ReactNo
   { id: 'progress', title: 'Planning progress', col: 'main', El: ProgressTiles },
   { id: 'todo', title: 'Group to do list', col: 'main', El: TodoCard },
   { id: 'recent', title: 'Recent updates', col: 'main', El: RecentUpdates },
-  { id: 'crew', title: 'Crew', col: 'side', El: CrewWidget },
+  { id: 'crew', title: 'Roster', col: 'side', El: CrewWidget },
+  { id: 'weather', title: 'Weather', col: 'side', El: () => <WeatherCard /> },
+  { id: 'water', title: 'Water levels', col: 'side', El: () => <WaterCard /> },
   { id: 'glance', title: 'At a glance', col: 'side', El: AtAGlance },
 ];
 type Layout = { order: WId[]; hidden: WId[]; min: WId[] };
@@ -171,7 +173,7 @@ function CrewWidget() {
   const shown = all ? sorted : sorted.slice(0, 8);
   return (
     <section className="card dash-card side crewwidget">
-      <div className="dc-head"><h2>Crew</h2><span className="tag">{crew.length}</span><span className="spacer" /><button className="text-btn" onClick={() => go(page(tripId, 'roster'))}>Crew page</button><WToggle /></div>
+      <div className="dc-head"><h2>Roster</h2><span className="tag">{crew.length}</span><span className="spacer" /><button className="text-btn" onClick={() => go(page(tripId, 'roster'))}>Roster page</button><WToggle /></div>
       <div className="crew-counts">{(['yes', 'maybe', 'invited', 'none', 'no'] as const).filter((k) => counts[k]).map((k) => <span key={k} className={'tag ' + (k === 'yes' ? 'ok' : k === 'no' ? 'bad' : '')}>{counts[k]} {LABEL[k].toLowerCase()}</span>)}</div>
       <ul className="crew-list">
         {shown.map((p) => (
@@ -624,13 +626,14 @@ function usePoint(): [number, number] {
   return setup.putIn && hasCoords(setup.putIn) ? [setup.putIn.lat!, setup.putIn.lng!] : river.weatherPoint;
 }
 
-function SideCard({ title, to, children, className = '' }: { title: string; to?: string; children: ReactNode; className?: string }) {
+function SideCard({ title, to, children, className = '', onEdit }: { title: string; to?: string; children: ReactNode; className?: string; onEdit?: () => void }) {
   return (
     <section className={'card dash-card side ' + className}>
       <div className="dc-head">
         <h2>{title}</h2>
         <span className="spacer" />
         {to && <button className="text-btn" onClick={() => go(to)}>Details</button>}
+        {onEdit && <button className="icon-btn edit-ic" aria-label={`Edit ${title.toLowerCase()}`} title="Edit" onClick={onEdit}><EditIcon /></button>}
         <WToggle />
       </div>
       {children}
@@ -643,7 +646,7 @@ function SideCard({ title, to, children, className = '' }: { title: string; to?:
  * reaches the trip it says when it will; then it shows each trip day as the forecast covers it,
  * refreshing every few hours, through the trip itself.
  */
-export function WeatherCard() {
+export function WeatherCard({ here }: { here?: boolean } = {}) {
   const { tripId, meta } = useTripCtx();
   const pt = usePoint();
   const wx = useLive<Day[]>(`wx:${pt[0].toFixed(2)},${pt[1].toFixed(2)}`, () => fetchWeather(pt), [pt[0], pt[1]]);
@@ -664,7 +667,7 @@ export function WeatherCard() {
     note = `No details yet. The forecast for the trip starts showing around ${from.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, about two weeks before it starts.`;
   }
   return (
-    <SideCard title="Weather" to={page(tripId, 'critical')} className="wxcard">
+    <SideCard title="Weather" to={here ? undefined : page(tripId, 'overview')} className="wxcard">
       {note ? <p className="muted small">{note}</p> : (
         <>
           {!wx.data && !wx.error && <Loader />}
@@ -714,7 +717,7 @@ export function FireCard() {
   );
 }
 
-export function WaterCard() {
+export function WaterCard({ here, onEdit }: { here?: boolean; onEdit?: () => void } = {}) {
   const { river, tripId } = useTripCtx();
   const { info } = useTripInfo();
   const st = (info.gaugeId || river.gauge.stationId || '').trim();
@@ -723,7 +726,7 @@ export function WaterCard() {
   const flow = g.data?.latest?.flow;
   const level = g.data?.latest?.level;
   return (
-    <SideCard title="Water level" to={page(tripId, 'overview')} className="watercard">
+    <SideCard title="Water levels" to={here ? undefined : page(tripId, 'overview')} className="watercard" onEdit={onEdit}>
       {!g.data && !g.error && <Loader />}
       {g.data?.latest ? (
         <div className="water-now">
@@ -732,6 +735,8 @@ export function WaterCard() {
         </div>
       ) : g.error && <p className="muted small">The gauge isn't reporting right now.</p>}
       <p className="tiny muted">{info.gaugeName || `Station ${st}`}{g.at ? ` · ${ago(g.at)}` : ''}</p>
+      {here && info.goodLevel?.trim() && <div className="water-good"><strong className="small">Good levels</strong><RichText text={info.goodLevel} /></div>}
+      {here && info.gaugeUrl?.trim() && <p className="small"><a href={info.gaugeUrl} target="_blank" rel="noreferrer">Open the gauge</a></p>}
     </SideCard>
   );
 }

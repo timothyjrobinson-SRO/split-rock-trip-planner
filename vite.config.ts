@@ -14,7 +14,7 @@ export default defineConfig(({ mode }) => ({
       registerType: 'autoUpdate',
       includeAssets: ['favicon-32.png', 'favicon-64.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'],
       manifest: {
-        name: 'SRO Trip Planner',
+        name: 'SRO Trip planner',
         short_name: 'SRO Planner',
         description: 'Plan and run whitewater trips with Split Rock Outdoors',
         theme_color: '#ffffff',

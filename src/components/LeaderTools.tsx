@@ -88,7 +88,7 @@ function InviteLinks() {
   };
   const copy = async () => { await navigator.clipboard?.writeText(made); setCopied(true); };
   const share = async () => {
-    try { await navigator.share({ title: meta.name, text: `Join ${meta.name} on the Split Rock Trip Planner`, url: made }); } catch { copy(); }
+    try { await navigator.share({ title: meta.name, text: `Join ${meta.name} on the Split Rock Trip planner`, url: made }); } catch { copy(); }
   };
   return (
     <section className="card invites">

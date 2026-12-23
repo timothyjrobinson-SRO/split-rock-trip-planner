@@ -315,7 +315,7 @@ function NotifyForm({ id, p, set }: FormProps) {
           {msg && <p className="ask-help" role="status">{msg}</p>}
         </div>
       )}
-      <p className="ask-help">Emails come from the Split Rock Trip Planner's Google account. You can also turn them off from the link at the bottom of any email.</p>
+      <p className="ask-help">Emails come from the Split Rock Trip planner's Google account. You can also turn them off from the link at the bottom of any email.</p>
     </div>
   );
 }
