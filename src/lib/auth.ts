@@ -12,13 +12,14 @@
  */
 import { useSyncExternalStore } from 'react';
 import { registerPhoto } from '../components/Avatar';
-import { GOOGLE_CLIENT_ID, authOn, callSheet, rememberTrip, knownTrips, sessionCode } from './store';
+import { GOOGLE_CLIENT_ID, authOn, callSheet, rememberTrip, knownTrips, sessionCode, updateKnownTrip } from './store';
+import { riverById } from '../data/rivers';
 import { myProfileId, newProfileId, profileKey, profileStore, setMyProfileId, type Profile } from './profile';
 
 export { authOn };
 
 export type Account = { email: string; name: string; givenName?: string; familyName?: string; picture?: string; profileId?: string };
-type ServerTrip = { id: string; name: string; dates?: string; role: string };
+type ServerTrip = { id: string; name: string; dates?: string; role: string; cover?: string; riverId?: string; customRiver?: string };
 
 const ACCOUNT_KEY = 'srtp:account';
 const listeners = new Set<() => void>();
@@ -139,7 +140,13 @@ export async function refreshMyTrips() {
     const j = await callSheet({ action: 'whoami' });
     setAccount({ ...account()!, ...(j.account as Account) });
     const known = new Set(knownTrips().map((t) => t.id));
-    for (const t of (j.trips || []) as ServerTrip[]) if (!known.has(t.id) && t.name) rememberTrip({ id: t.id, name: t.name, river: '', dates: t.dates });
+    for (const t of (j.trips || []) as ServerTrip[]) {
+      if (!t.name) continue;
+      // The trip's photo and river come with the list, so cards look right before the trip is opened here (v0.48).
+      const river = t.riverId === 'custom' ? t.customRiver || '' : t.riverId ? riverById(t.riverId)?.name || '' : '';
+      if (!known.has(t.id)) rememberTrip({ id: t.id, name: t.name, river, dates: t.dates, cover: t.cover || undefined });
+      else updateKnownTrip(t.id, { cover: t.cover, river, dates: t.dates });
+    }
   } catch { /* offline */ }
 }
 

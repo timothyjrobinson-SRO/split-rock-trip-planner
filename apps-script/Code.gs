@@ -875,7 +875,12 @@ function tripMeta_(trip) {
   }
   meta = meta || {};
   var planner = meta.plannerId ? people[meta.plannerId] : null;
-  return { name: meta.name || '', startDate: meta.startDate || '', plannerProfile: planner ? planner.profileId || '' : '', hasPlanner: !!planner, exists: !!meta.name };
+  // The trip's front-page photo, so "My trips" shows it on a device that hasn't opened the trip yet (v0.48).
+  // A web address only: a photo kept inside the trip data (taken offline) is too big to send with the list.
+  var cover = String(meta.cover || '');
+  if (!/^https?:\/\//.test(cover)) cover = '';
+  return { name: meta.name || '', startDate: meta.startDate || '', plannerProfile: planner ? planner.profileId || '' : '', hasPlanner: !!planner, exists: !!meta.name,
+    cover: cover, riverId: meta.riverId || '', customRiver: meta.customRiver || '' };
 }
 
 /**
@@ -1064,5 +1069,5 @@ function revokeInvite_(b) {
 /** Trips this account is on, for "My trips" on any device. */
 function myTrips_(a) {
   return rows_(MEMBERS, MEMBER_HEADERS).filter(function (m) { return m.sub === a.sub && m.role !== 'removed' && m.role !== 'declined'; })
-    .map(function (m) { var tm = tripMeta_(m.trip_id); return { id: m.trip_id, name: tm.name, dates: tm.startDate, role: m.role }; });
+    .map(function (m) { var tm = tripMeta_(m.trip_id); return { id: m.trip_id, name: tm.name, dates: tm.startDate, role: m.role, cover: tm.cover, riverId: tm.riverId, customRiver: tm.customRiver }; });
 }

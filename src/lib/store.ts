@@ -390,6 +390,17 @@ export function rememberTrip(t: TripSummary) {
   list.unshift(t);
   localStorage.setItem('srtp:trips', JSON.stringify(list.slice(0, 30)));
 }
+/** Fills in a known trip's details without moving it in the list (v0.48). */
+export function updateKnownTrip(id: string, patch: Partial<TripSummary>) {
+  const list = knownTrips();
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0) return;
+  const next = { ...list[i] };
+  for (const [k, v] of Object.entries(patch)) if (v) (next as Record<string, unknown>)[k] = v;
+  if (JSON.stringify(next) === JSON.stringify(list[i])) return;
+  list[i] = next;
+  localStorage.setItem('srtp:trips', JSON.stringify(list));
+}
 export function forgetTrip(id: string) {
   localStorage.setItem('srtp:trips', JSON.stringify(knownTrips().filter((x) => x.id !== id)));
 }
