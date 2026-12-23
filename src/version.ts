@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.58.4',
+    date: '2026-12-23',
+    notes: ['New app icon for the installed app: the pink P over the waves.'],
+  },
+  {
     version: '0.58.3',
     date: '2026-12-23',
     notes: ['Roster on phones: answers are labelled ("Confirmed for the trip", "Important details") and an empty "None" is left out. The main tab bar no longer lets the page show through behind it.'],
