@@ -1549,3 +1549,14 @@ ul.driver-edit .seats { display: inline-flex; align-items: center; gap: var(--sp
 /* Step-by-step forms: the ✕ sits top right. */
 .dlg-head .dlg-close.always { order: 3; margin-left: auto; }
 .dlg .snacklist li { min-height: 44px; border-bottom: 1px solid var(--outline-variant); }
+
+/* Start page hero on phones (v0.45.1): half the screen, with tighter spacing so everything still fits. */
+@media (max-width: 699px) and (orientation: portrait) {
+  .home-hero { min-height: 50vh; min-height: 50svh; }
+  .home-hero-in { padding-top: var(--sp-2); }
+  .home-hero-copy { padding: var(--sp-1) 0 44px; }
+  .home-hero-kicker { display: none; }
+  .home-hero-sub { margin-top: var(--sp-2); line-height: 1.4; }
+  .home-hero-ctas { margin-top: var(--sp-4); flex-wrap: nowrap; }
+  .home-hero-ctas button { padding: 0 var(--sp-4); white-space: nowrap; }
+}
