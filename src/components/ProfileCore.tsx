@@ -77,7 +77,7 @@ export function MyGear({ p, set }: { p: Profile; set: Set }) {
     <div className="mygear">
       <p className="small muted">
         Your answers fill in the gear list on each trip you join. Not sure your gear is up to whitewater? See{' '}
-        <a href={GEAR_HANDBOOK_URL} target="_blank" rel="noreferrer">Whitewater Canoeing Gear</a>.
+        <a href={GEAR_HANDBOOK_URL} target="_blank" rel="noreferrer">Whitewater canoeing gear</a>.
       </p>
       <ul className="gearqs">
         {MY_GEAR.map((g) => (

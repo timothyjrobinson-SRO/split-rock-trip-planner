@@ -1618,3 +1618,19 @@ html, body { overflow-x: clip; }
 .shuttle-card .setup-list + .shuttle-extra { border-top: 1px solid var(--outline-variant); }
 .wiz-note { margin: 0 0 var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: 12px; background: #fdf0f6; color: #1d1f2b; font-size: 14px; line-height: 20px; }
 .safety-launch { margin: 0 0 var(--sp-3); }
+
+/* ---------- v0.51 ---------- */
+/* The current sub-tab is drawn as a real tab: a line up, over and down that opens into the page below. */
+.shell .subtabs { align-items: flex-end; padding-top: var(--sp-2) !important; border-bottom: 0 !important; background: linear-gradient(to top, #EA2088 2px, transparent 2px) !important; }
+.shell .subtabs button { border: 2px solid transparent !important; border-bottom: 0 !important; border-radius: 12px 12px 0 0 !important; margin: 0 2px !important; }
+.shell .subtabs button::after { display: none !important; }
+.shell .subtabs button.active, .shell .subtabs button.active:hover { border-color: #EA2088 !important; background: var(--surface, #f4f4f8) !important; color: #EA2088 !important; }
+.dash-hero .hero-name { font-size: clamp(36px, 6.4vw, 64px); line-height: 1.05; font-weight: 700; }
+/* Route planner (v0.51): typed-in start, end and distance first; the river map is optional. */
+.route-manual { display: grid; gap: var(--sp-3); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 120px; align-items: end; margin: var(--sp-2) 0; }
+@media (max-width: 640px) { .route-manual { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .route-km { grid-column: span 2; } }
+.route-map-pick { margin: var(--sp-2) 0; }
+.route-map-pick > summary { cursor: pointer; color: #c91a73; font-weight: 600; }
+.route-map-pick[open] > summary { margin-bottom: var(--sp-2); }
+.safety-card .info-empty { display: grid; justify-items: start; gap: var(--sp-2); }
+.day.travelday { background: transparent !important; border-left: 0 !important; }

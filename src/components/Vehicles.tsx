@@ -96,7 +96,7 @@ export function Lending({ p, set }: { p: Profile; set: Set }) {
         <div className="qlabel">Willing to lend boats</div>
         {fleet.length ? (
           <div className="chips">{fleet.map((b) => <button key={b.id} className={'chip' + (on(b.id) ? ' on' : '')} onClick={() => set({ lendBoats: on(b.id) ? p.lendBoats!.filter((x) => x !== b.id) : [...(p.lendBoats || []), b.id] })}>{boatTitle(p.name, b)}</button>)}</div>
-        ) : <p className="muted small">Add boats to My Fleet first.</p>}
+        ) : <p className="muted small">Add boats to My fleet first.</p>}
       </div>
       <div className="q">
         <div className="qlabel">Willing to lend gear</div>

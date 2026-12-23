@@ -44,7 +44,7 @@ function MenuSurvey({ crewCount }: { crewCount: number }) {
       <p>To help you build your menu template, please answer the following questions.</p>
       <div className="q"><div className="qlabel">1. Do you want to include the travel days in your menu planning?</div>
         <div className="yn"><button className={a.travel === 'yes' ? 'on yes' : ''} onClick={() => setA({ ...a, travel: 'yes' })}>Yes</button><button className={a.travel === 'no' ? 'on no' : ''} onClick={() => setA({ ...a, travel: 'no' })}>No</button></div>
-        {a.travel === 'yes' && !((meta.travelBefore || 0) + (meta.travelAfter || 0)) && <p className="muted small">This trip has no travel days yet (set them in Plan a Trip or the Route Planner).</p>}
+        {a.travel === 'yes' && !((meta.travelBefore || 0) + (meta.travelAfter || 0)) && <p className="muted small">This trip has no travel days yet (set them in Plan a Trip or the Route planner).</p>}
       </div>
       <div className="q"><div className="qlabel">2. Please check all of the categories you wish to plan for:</div>
         <div className="row wrap">{ALL_CATS.map((c) => <label key={c} className="check"><input type="checkbox" checked={!!a.cats?.includes(c)} onChange={() => toggle(c)} /> {slotLabel(c)}</label>)}</div>

@@ -5,6 +5,19 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.51.0',
+    date: '2026-12-23',
+    notes: [
+      'Titles and tabs in sentence case (Roster, Tents, Boats, Trip details, Route planner, On the river…).',
+      'The current sub-tab is drawn as a real tab, outlined in pink and open to the page below.',
+      'Pre-trip: the timeline comes before the Shuttle card, and "Pre-trip plan" is now "Transportation". Card headings are the same size on Pre-trip and Post-trip.',
+      'Route planner: type each day\'s start, end and distance first; rivers with a map in the app can also pick places from it.',
+      'On the river is just the day-by-day timeline: the Route notes, the advanced route card and the task card are gone.',
+      'Safety on the river moved to Trip details › Trip info. It shows the plan as text, with a "Create safety plan" button and then a pencil, and it is the only place those answers are asked.',
+      'Post-trip: Gear to return has its own card, and Settle up links to Costs. The green box around travel days in the route planner is gone. Bigger trip name on Trip Home.',
+    ],
+  },
+  {
     version: '0.50.0',
     date: '2026-12-23',
     notes: [

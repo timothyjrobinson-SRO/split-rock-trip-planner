@@ -11,7 +11,7 @@ import type { BoatAnswers } from '../pages/Boats';
 import { boatName } from '../pages/Boats';
 import { go } from '../lib/useHash';
 
-/** A trailer everyone in Split Rock can use (shared by its owners). To become a backend record (TP To Do). */
+/** A trailer everyone in Split Rock can use (shared by its owners). To become a backend record (To do). */
 export const SHARED_TRAILERS = [{ id: 'sro-trailer', name: 'Split Rock Outdoor trailer', boats: 6, owners: ['Tim', 'Stefan', 'Jacob'], note: 'Shared by Tim, Stefan and Jacob' }];
 
 const PICKUP_TYPES: { id: NonNullable<Travel['pickupType']>; label: string }[] = [
@@ -28,7 +28,7 @@ const FACILITATE: { id: NonNullable<PostTravel['facilitate']>; label: string }[]
 
 /**
  * "Welcome to <<Trip Name>>" (v0.16): asked when a paddler accepts an invitation (and any time
- * from the Pre-Trip page). Collects travel up front, filled in from the profile: where they start,
+ * from the Pre-trip page). Collects travel up front, filled in from the profile: where they start,
  * driving and which vehicle (and trailer), children and dogs, their boat, and return trip plans.
  */
 export function Welcome({ onClose }: { onClose: () => void }) {
@@ -117,7 +117,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
                   <div className="indent">
                     <Q label="Will the trailer be picked up in advance or en route?">
                       <Choice value={t.trailerPlan?.pickup === 'advance' ? 'In advance' : t.trailerPlan?.pickup === 'enroute' ? 'En route' : ''} options={['In advance', 'En route']} onChange={(v) => set({ trailerPlan: { ...t.trailerPlan, pickup: v === 'In advance' ? 'advance' : v === 'En route' ? 'enroute' : '' } })} />
-                      <p className="muted small">{t.trailerPlan?.pickup === 'advance' ? 'This goes on your Pre-Trip To Do List.' : t.trailerPlan?.pickup === 'enroute' ? 'This goes into your drive on the itinerary and map.' : ''}</p>
+                      <p className="muted small">{t.trailerPlan?.pickup === 'advance' ? 'This goes on your Pre-trip To Do List.' : t.trailerPlan?.pickup === 'enroute' ? 'This goes into your drive on the itinerary and map.' : ''}</p>
                     </Q>
                     <div className="grid2 tight">
                       <Q label="Where"><Field value={t.trailerPlan?.where} placeholder="Address" onSave={(where) => set({ trailerPlan: { ...t.trailerPlan, where } })} /></Q>
@@ -199,7 +199,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
                   {fleet.length ? (
                     <div className="chips">{fleet.map((b) => <button key={b.id} className={'chip' + (boat.fleetBoatId === b.id ? ' on' : '')} onClick={() => setBoat({ bringing: 'yes', fleetBoatId: b.id, boatType: tripKind(b) as BoatAnswers['boatType'], model: boatTitle(person?.name || '', b) })}>{boatTitle(person?.name || '', b)} <span className="muted">({kindOf(b).toLowerCase()})</span></button>)}</div>
                   ) : <p className="muted small">No boats in your fleet yet.</p>}
-                  <button className="linkish small" onClick={() => go('profile')}>+ Add a boat to My Fleet</button>
+                  <button className="linkish small" onClick={() => go('profile')}>+ Add a boat to My fleet</button>
                 </Q>
               </div>
             )}
@@ -222,7 +222,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
                       {lenders.map((l) => <li key={l.id}><strong>{nameOf(l.id)}</strong>: {l.boats.join(', ')} <button className="small" onClick={() => set({ borrowFrom: l.id })}>{t.borrowFrom === l.id ? '✓ Asked' : 'Ask to borrow'}</button></li>)}
                       {myPartners.map((p) => <li key={p.name}><strong>{p.name}</strong> (paddling partner): {(p.fleet || []).filter((b) => p.lendBoats!.includes(b.id)).map((b) => boatTitle(p.name, b)).join(', ')}</li>)}
                     </ul>
-                  ) : <p className="muted small">Nobody has offered a boat yet. The canoe rental question is on Trip Decisions, and outfitters are on River Details.</p>}
+                  ) : <p className="muted small">Nobody has offered a boat yet. The canoe rental question is on Trip decisions, and outfitters are on River Details.</p>}
                 </Q>
               </div>
             )}

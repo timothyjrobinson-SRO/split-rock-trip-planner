@@ -13,7 +13,7 @@ import { EditIcon } from './ui';
 import { RichText } from './RichText';
 
 /**
- * Trip timeline (v0.25). Pre-Trip, On the River and the Full itinerary all draw from the same
+ * Trip timeline (v0.25). Pre-trip, On the river and the Full itinerary all draw from the same
  * events: the answers on the Itinerary pages, reservations, rides, river days, and anything the
  * crew adds by hand.
  */
@@ -32,7 +32,7 @@ export type TEvent = {
   warn?: boolean;
   /** A custom event the crew added; editable. */
   custom?: Custom & { id: string };
-  /** A river day; title and text are typed in on On the River. */
+  /** A river day; title and text are typed in on On the river. */
   riverDay?: number;
   /** Only these people (person ids); everyone when missing. Used for My itinerary. */
   who?: string[];
@@ -44,7 +44,7 @@ export type TEvent = {
 type Override = { title?: string; text?: string; time?: string; date?: string; hidden?: boolean };
 type Custom = { phase: Phase; date?: string; time?: string; title: string; text?: string };
 
-const TAB_NAMES: Record<string, string> = { travel: 'Travel', pretrip: 'Pre-Trip', onriver: 'On the River', posttrip: 'Post-Trip', route: 'Route Planner', reservations: 'Reservations', debrief: 'Post-Trip' };
+const TAB_NAMES: Record<string, string> = { travel: 'Travel', pretrip: 'Pre-trip', onriver: 'On the river', posttrip: 'Post-trip', route: 'Route planner', reservations: 'Reservations', debrief: 'Post-trip' };
 
 export const PHASES: { id: Phase; label: string }[] = [
   { id: 'plan', label: 'Planning' },

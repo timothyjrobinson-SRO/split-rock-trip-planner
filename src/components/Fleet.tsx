@@ -60,7 +60,7 @@ export function boatSummary(b: FleetBoat) {
   return bits.filter(Boolean).join(' · ');
 }
 
-/** My Fleet: the boats you own, each with its own boat profile. */
+/** My fleet: the boats you own, each with its own boat profile. */
 export function MyFleet({ p, set }: { p: Profile; set: (x: Partial<Profile>) => void }) {
   const fleet = p.fleet || [];
   const [open, setOpen] = useState<string | null>(null);
@@ -68,7 +68,7 @@ export function MyFleet({ p, set }: { p: Profile; set: (x: Partial<Profile>) => 
   const add = () => { const id = uid(); set({ fleet: [...fleet, { id }], fleetStep: 'started' }); setOpen(id); };
   return (
     <section className="card">
-      <h2>My Fleet</h2>
+      <h2>My fleet</h2>
       <p className="muted small">Your boats. On a trip you pick which one you're bringing, and can offer the others to borrow.</p>
       {fleet.map((b) => (
         <div key={b.id} className={'fleetboat' + (open === b.id ? ' open' : '')}>
@@ -240,7 +240,7 @@ function Checks({ options, value, onChange }: { options: string[]; value?: strin
 }
 
 /**
- * A trip member's boats (v0.41): their profile's My Fleet when this device has it, so a boat added
+ * A trip member's boats (v0.41): their profile's My fleet when this device has it, so a boat added
  * there shows up on the trip straight away; otherwise the copy kept on the trip.
  */
 export function fleetFor(person?: { profileId?: string; fleet?: FleetBoat[] }): FleetBoat[] {

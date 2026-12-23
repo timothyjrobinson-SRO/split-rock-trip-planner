@@ -22,11 +22,11 @@ import { ListItem } from '../components/m3';
 import { Comments } from '../components/Comments';
 
 /**
- * My Deckplate: the trip dashboard. Your paddler card, then Trip Decisions: My Decisions (what's
+ * My Deckplate: the trip dashboard. Your paddler card, then Trip decisions: My Decisions (what's
  * waiting on you) and Group Decisions (who has answered what). Only the decisions defined for the
- * planner are here: Confirmed Paddler, trip dates, dogs, canoe rental and the tent discussion.
+ * planner are here: Confirmed paddler, trip dates, dogs, canoe rental and the tent discussion.
  */
-/** My saved travel itinerary (from Save Pre-Trip Itinerary). */
+/** My saved travel itinerary (from Save Pre-trip Itinerary). */
 function MyItinerary({ prof }: { prof?: Profile }) {
   const { tripId } = useTripCtx();
   const it = prof?.itineraries?.[tripId];
@@ -35,7 +35,7 @@ function MyItinerary({ prof }: { prof?: Profile }) {
     <section className="card">
       <h3>🚗 My travel itinerary</h3>
       <p className="prewrap small">{it.text}</p>
-      <p className="muted small">Saved {new Date(it.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. <button className="linkish small" onClick={() => go(`trip/${tripId}/pretrip`)}>Pre-Trip page</button></p>
+      <p className="muted small">Saved {new Date(it.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. <button className="linkish small" onClick={() => go(`trip/${tripId}/pretrip`)}>Pre-trip page</button></p>
     </section>
   );
 }
@@ -141,9 +141,9 @@ export function useDecisions(): { decisions: Decision[]; crew: Crew[] } {
   const out: Decision[] = [];
   const everyone = (m: (pid: string) => Mark) => crew.length > 0 && crew.every((p) => m(p.id));
 
-  // Confirmed Paddler: Yes, Maybe or No on the invitation. Stays until everyone has replied.
+  // Confirmed paddler: Yes, Maybe or No on the invitation. Stays until everyone has replied.
   if (!everyone(rsvpOf)) out.push({
-    id: 'rsvp', icon: '🙋', title: 'Confirmed Paddler', ask: 'Are you coming on this trip?', mark: rsvpOf, group: true,
+    id: 'rsvp', icon: '🙋', title: 'Confirmed paddler', ask: 'Are you coming on this trip?', mark: rsvpOf, group: true,
     detail: (pid) => <RsvpButtons pid={pid} />,
     record: (pid, v, by) => store.patch('person', pid, { rsvp: v, committed: v === 'yes', rsvpBy: by }),
     recordedBy: (pid) => (crew.find((x) => x.id === pid) as { rsvpBy?: string } | undefined)?.rsvpBy,
@@ -183,12 +183,12 @@ export function useDecisions(): { decisions: Decision[]; crew: Crew[] } {
   const rental = store.get<RentalRec & { answers?: Record<string, 'yes' | 'no'> }>('itin', 'rental');
   if (rental?.need === 'unknown') {
     const m = (pid: string): Mark => rental.answers?.[pid] || '';
-    out.push({ id: 'rental', icon: '🛶', title: 'Canoe Rental', ask: 'Do you need to rent a canoe?', mark: m, group: true, detail: (pid) => <RentalAnswer pid={pid} /> });
+    out.push({ id: 'rental', icon: '🛶', title: 'Canoe rental', ask: 'Do you need to rent a canoe?', mark: m, group: true, detail: (pid) => <RentalAnswer pid={pid} /> });
   } else if (rental?.need === 'yes' && rental.booked !== 'yes') {
-    out.push({ id: 'rental-book', icon: '🛶', title: 'Canoe Rental', ask: 'Book the rental canoes', mark: () => '', who: (pid) => pid === planner, group: false, detail: () => <RentalDecision rental={rental} /> });
+    out.push({ id: 'rental-book', icon: '🛶', title: 'Canoe rental', ask: 'Book the rental canoes', mark: () => '', who: (pid) => pid === planner, group: false, detail: () => <RentalDecision rental={rental} /> });
   }
 
-  if (meta.tents === 'shared') out.push({ id: 'tents', icon: '⛺', title: 'Tent Discussion', ask: 'Find a spot in a tent', mark: () => '', group: true, detail: () => <TentDecision /> });
+  if (meta.tents === 'shared') out.push({ id: 'tents', icon: '⛺', title: 'Tent discussion', ask: 'Find a spot in a tent', mark: () => '', group: true, detail: () => <TentDecision /> });
   return { decisions: out, crew };
 }
 
@@ -205,7 +205,7 @@ function MyTravelCard() {
         <button className="tonal" onClick={() => setOpen(true)}>Change my travel answers</button>
       </div>
       <p>{text(me)}</p>
-      <p className="muted small">Your answers about getting there, your boat and getting home. They build the driving plan and the travel summaries on Pre-Trip.</p>
+      <p className="muted small">Your answers about getting there, your boat and getting home. They build the driving plan and the travel summaries on Pre-trip.</p>
       {open && <Welcome onClose={() => setOpen(false)} />}
     </section>
   );

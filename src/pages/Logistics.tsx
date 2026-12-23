@@ -1,6 +1,6 @@
-import { timeLabel } from '../components/TimePick';
+import { QuarterDateTime, timeLabel } from '../components/TimePick';
 import { Field, PlaceField, Q, YesNo } from '../components/itin';
-import { PersonSelect, dayLabel, money } from '../components/ui';
+import { EditIcon, PersonSelect, dayLabel, money } from '../components/ui';
 import { StageChecklist } from '../components/Tasks';
 import type { RiverDay } from '../lib/itinerary';
 import { useItin } from '../lib/useItin';
@@ -11,36 +11,88 @@ import { useRiverDays } from './Route';
 import { Comments } from '../components/Comments';
 import { Avatar } from '../components/Avatar';
 import { Dialog } from '../components/m3';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 /** Logistics › Safety on the River (moved from the Itinerary in v0.16). */
+/**
+ * The safety plan (v0.51, on Trip details › Trip info): shows the plan as text. Before there is one, a
+ * "Create safety plan" button opens a pop-up with all the questions; after that, a pencil opens it.
+ * Launch time is asked only in Trip set-up and shown here.
+ */
 export function SafetyPage() {
-  const { setup, setSetup, by, people, meta, route, river, nameOf } = useItin();
+  const { setup, people, meta, route, river, nameOf } = useItin();
   const { days } = useRiverDays(4);
+  const [open, setOpen] = useState(false);
+  const has = !!(setup.satDevice || setup.homeContact?.trim() || setup.overdue || setup.safetyNotes?.trim());
+  const overdue = setup.overdue ? new Date(setup.overdue).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
   const floatPlan = [
     `Float plan: ${meta.name}`,
     `Route: ${route.name} (${river.name})`,
     `Paddlers: ${people.map((p) => p.name).join(', ')}`,
     ...days.map((d) => `${dayLabel(meta.startDate, d.i)}: ${d.layover ? 'rest day' : `${d.from?.name || '?'} to ${d.open ? 'no set campsite (as far as we get)' : d.to?.name || '?'}`}`),
     `Satellite messenger: ${setup.satDevice ? nameOf(setup.satDevice) : 'not set'}`,
-    `If we haven't checked in by ${setup.overdue || '(not set)'}, call ${river.emergencyServices[0]?.name || 'the park'}${river.emergencyServices[0]?.phone ? ` (${river.emergencyServices[0].phone})` : ''} and 911.`,
+    `If we haven't checked in by ${overdue || '(not set)'}, call ${river.emergencyServices[0]?.name || 'the park'}${river.emergencyServices[0]?.phone ? ` (${river.emergencyServices[0].phone})` : ''} and 911.`,
   ].join('\n');
   return (
-    <div className="stack">
-      <section className="card">
-        <h2>Safety on the River</h2>
-        <p className="small safety-launch"><strong>Launch time on day 1:</strong> {setup.launchTime ? timeLabel(setup.launchTime) : <span className="muted">not set yet</span>} <span className="muted">(set in Trip set-up on the Pre-Trip page)</span></p>
-        <Q pq label="Who carries the satellite messenger (inReach)?" by={by('satDevice')}><PersonSelect value={setup.satDevice} people={people} placeholder="Choose" onChange={(satDevice) => setSetup({ satDevice })} /></Q>
-        <Q pq label="Home contact (has the float plan)" by={by('homeContact')}><Field value={setup.homeContact} placeholder="Name and phone" onSave={(homeContact) => setSetup({ homeContact })} /></Q>
-        <Q pq label="Call for help if we haven't checked in by" by={by('overdue')}><Field type="datetime-local" value={setup.overdue} onSave={(overdue) => setSetup({ overdue })} /></Q>
+    <section className="card safety-card">
+      <div className="dc-head">
+        <h2>Safety on the river</h2>
+        <span className="spacer" />
+        {has && <button type="button" className="icon-btn edit-ic" aria-label="Edit the safety plan" title="Edit" onClick={() => setOpen(true)}><EditIcon /></button>}
+      </div>
+      {has ? (
+        <dl className="setup-list">
+          <div className="setup-row ro"><dt>Launch time on day 1</dt><dd className={setup.launchTime ? '' : 'muted'}>{setup.launchTime ? timeLabel(setup.launchTime) : 'Not set yet (Trip set-up on Pre-trip)'}</dd></div>
+          <div className="setup-row ro"><dt>Satellite messenger</dt><dd className={setup.satDevice ? '' : 'muted'}>{setup.satDevice ? `${nameOf(setup.satDevice)} carries it` : 'Not set'}</dd></div>
+          <div className="setup-row ro"><dt>Home contact</dt><dd className={setup.homeContact ? '' : 'muted'}>{setup.homeContact || 'Not set'}</dd></div>
+          <div className="setup-row ro"><dt>Call for help if no word by</dt><dd className={overdue ? '' : 'muted'}>{overdue || 'Not set'}</dd></div>
+          {setup.safetyNotes?.trim() && <div className="setup-row ro"><dt>Other notes</dt><dd className="prewrap">{setup.safetyNotes}</dd></div>}
+        </dl>
+      ) : (
+        <div className="info-empty">
+          <p className="muted">Who carries the satellite messenger, who at home has the float plan, and when to call for help.</p>
+          <button className="filled" onClick={() => setOpen(true)}>Create safety plan</button>
+        </div>
+      )}
+      {has && (
         <div className="safety-foot">
           <button className="tonal small" onClick={() => navigator.clipboard?.writeText(floatPlan)}>Copy float plan for the home contact</button>
-          <p className="muted small">Emergency numbers and the trip's emergency plan are on the Trip info page, under Emergency details.</p>
         </div>
-        <Comments thread="safety" label="Safety on the river" />
-      </section>
-      <StageChecklist stage="river" />
-    </div>
+      )}
+      <SafetyDialog open={open} onClose={() => setOpen(false)} />
+      <Comments thread="safety" label="Safety on the river" />
+    </section>
+  );
+}
+
+function SafetyDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { setup, setSetup, people } = useItin();
+  const [d, setD] = useState({ satDevice: '', homeContact: '', overdue: '', safetyNotes: '' });
+  useEffect(() => {
+    if (open) setD({ satDevice: setup.satDevice || '', homeContact: setup.homeContact || '', overdue: setup.overdue || '', safetyNotes: setup.safetyNotes || '' });
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  const save = () => {
+    setSetup({ satDevice: d.satDevice || undefined, homeContact: d.homeContact.trim() || undefined, overdue: d.overdue || undefined, safetyNotes: d.safetyNotes.trim() || undefined });
+    onClose();
+  };
+  return (
+    <Dialog open={open} onClose={onClose} title="Safety plan" actionLabel="Save" action={save} wide>
+      <div className="stack-s">
+        <label className="field"><span className="field-label">Who carries the satellite messenger (inReach)?</span>
+          <PersonSelect value={d.satDevice} people={people} placeholder="Choose" onChange={(satDevice) => setD({ ...d, satDevice })} />
+        </label>
+        <label className="field"><span className="field-label">Home contact (has the float plan)</span>
+          <input value={d.homeContact} placeholder="Name and phone" onChange={(e) => setD({ ...d, homeContact: e.target.value })} />
+        </label>
+        <label className="field"><span className="field-label">Call for help if we haven't checked in by</span>
+          <QuarterDateTime value={d.overdue} onChange={(overdue) => setD({ ...d, overdue })} />
+        </label>
+        <label className="field"><span className="field-label">Other notes (optional)</span>
+          <textarea rows={3} value={d.safetyNotes} placeholder="e.g. whistle signals, lead and sweep boats, where the first aid kit rides" onChange={(e) => setD({ ...d, safetyNotes: e.target.value })} />
+        </label>
+        <p className="muted small">Launch time comes from Trip set-up on the Pre-trip page.</p>
+      </div>
+    </Dialog>
   );
 }
 
@@ -56,7 +108,7 @@ const DEBRIEF_QS = ['What went well?', 'What would you change next time?', 'Note
 
 /**
  * Trip debrief (v0.40): each paddler adds their reflections in a pop-up, and everyone's are
- * posted here for the whole crew. Sits at the bottom of Post-Trip.
+ * posted here for the whole crew. Sits at the bottom of Post-trip.
  */
 export function TripDebrief() {
   const { store, people, me } = useTripCtx();
@@ -97,7 +149,7 @@ export function TripDebrief() {
   );
 }
 
-/** Logistics › Post-Trip Debrief and Checklist (v0.16): the post-trip questions, gear to return, settling up and the checklist. */
+/** Logistics › Post-trip Debrief and Checklist (v0.16): the post-trip questions, gear to return, settling up and the checklist. */
 export function DebriefPage() {
   const { store, people, nameOf, tripId, me, meta } = useTripCtx();
   const { setup, setSetup, by } = useItin();
@@ -125,7 +177,7 @@ export function DebriefPage() {
       <StageChecklist stage="post" title="Post-trip checklist" />
 
       <section className="card">
-        <h3>🎒 Gear to return</h3>
+        <h2>Gear to return</h2>
         {loans.length ? (
           <ul className="checklist">
             {loans.map((l) => (
@@ -135,9 +187,11 @@ export function DebriefPage() {
             ))}
           </ul>
         ) : <p className="muted small">No borrowed gear recorded.</p>}
-        <h3>💵 Settle up</h3>
-        {!store.get<{ open?: boolean }>('itin', 'costSplit')?.open ? <p className="muted small">The split opens on Costs once all the costs are in.</p> : transfers.length ? <ul className="info">{transfers.map((t) => <li key={t.from + t.to}>{nameOf(t.from)} pays {nameOf(t.to)} <strong>{money(t.amount)}</strong></li>)}</ul> : <p className="muted small">All square so far.</p>}
-        <button className="linkish small" onClick={() => go(`trip/${tripId}/costs`)}>Open Costs</button>
+      </section>
+
+      <section className="card pointer-card">
+        <div><strong>Settle up</strong><span className="muted small"> Who owes whom is worked out on the Costs page</span></div>
+        <button className="tonal" onClick={() => go(`trip/${tripId}/costs`)}>Go to Costs</button>
       </section>
     </div>
   );

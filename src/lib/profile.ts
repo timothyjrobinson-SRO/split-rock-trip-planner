@@ -70,7 +70,7 @@ export type Profile = {
   lendGear?: string;
   /** "Pin kit carried on person at all times" (v0.16): ticks the pin kit for their boat on the gear list. */
   pinKitOnPerson?: YN;
-  /** Personal trip itineraries saved from "Save Pre-Trip Itinerary" (v0.16), by trip id. */
+  /** Personal trip itineraries saved from "Save Pre-trip Itinerary" (v0.16), by trip id. */
   itineraries?: Record<string, { trip: string; text: string; at: string }>;
   /** When the person last pressed Save profile. */
   savedAt?: string;
@@ -121,7 +121,7 @@ export type Profile = {
   epiAllergy?: string;
   dietIssues?: YN;
   diets?: string[];
-  /** "I need my own tent" (v0.11): puts them in their own tent on Tent Arrangements. */
+  /** "I need my own tent" (v0.11): puts them in their own tent on Tents. */
   ownTent?: boolean;
   dietAllergy?: string;
   dietReligious?: string;

@@ -20,7 +20,7 @@ export function PlanNotes({ keys }: { keys: string[] }) {
         return (
           <section className="card" key={s.key}>
             <div className="row spread">
-              <h3>{s.title}</h3>
+              <h2>{s.title}</h2>
               <button className="ghost small" onClick={() => setEditing(editing === s.key ? null : s.key)}>{editing === s.key ? 'Done' : 'Edit'}</button>
             </div>
             {editing === s.key ? (
@@ -81,7 +81,7 @@ export function DogsCard() {
   return (
     <section className="card dogs-card">
       <div className="row spread wrap">
-        <h3>Dogs</h3>
+        <h2>Dogs</h2>
         {on && <button className="ghost small" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Edit notes'}</button>}
       </div>
       <label className="check"><input type="checkbox" checked={on} onChange={(e) => toggle(e.target.checked)} /> Dogs are coming on this trip</label>
@@ -101,7 +101,7 @@ export function SkillsReview() {
   const skillDoneCount = SKILLS_REVIEW.flatMap((g) => g.items.map((i) => `${g.group}:${i}`)).filter(skillDone).length;
   return (
     <section className="card">
-      <h3>Whitewater skills and knowledge review ({skillDoneCount}/{skillCount})</h3>
+      <h2>Whitewater skills and knowledge review ({skillDoneCount}/{skillCount})</h2>
       <p className="muted">Things to review before hitting the whitewater (in the car, or at the first campsite). Tick them off as a group.{river.handbookUrl ? <> See the <a href={river.handbookUrl} target="_blank" rel="noreferrer">Whitewater Handbook</a>.</> : null}</p>
       <div className="grid2">
         {SKILLS_REVIEW.map((g) => (

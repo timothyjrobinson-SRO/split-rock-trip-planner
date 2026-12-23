@@ -22,7 +22,7 @@ export type YN = 'yes' | 'no' | '';
 export type CrewRow = {
   mode: 'me' | 'connection' | 'person'; profileId?: string; name?: string; email?: string; phone?: string;
   how?: 'manual' | 'invite';
-  /** A boat from their My Fleet, as a starting point for the boat plan ('' = leave blank). */
+  /** A boat from their My fleet, as a starting point for the boat plan ('' = leave blank). */
   boatId?: string;
   /** Children this person is responsible for, and dogs they're bringing. */
   kids?: Child[]; dogs?: Dog[];
@@ -242,7 +242,7 @@ export function createPlannedTrip(a: PlanAnswers) {
     if (inv.profileId) ps.put('invite', `${tripId}:${inv.profileId}`, { tripId, tripName: name, river: river.name, from: plannerId ? store.get<any>('person', plannerId)?.name : '', profileId: inv.profileId, link: tripLink(tripId), created: now, status: 'pending' });
   }
 
-  // Dates still to decide: the suggested ranges become a poll on Trip Decisions.
+  // Dates still to decide: the suggested ranges become a poll on Trip decisions.
   if (a.hasDate === 'no' && a.dateRanges?.length) store.put('poll', 'dates', { ranges: a.dateRanges, votes: {}, created: now, by: plannerId });
   if (a.dogs === 'unknown') store.put('decision', 'dogs', { text: 'Is anyone bringing a dog?', open: true });
 
@@ -297,7 +297,7 @@ export function paddlingPartners(myId: string): Record<string, number> {
   return out;
 }
 
-/** The invitation email (draft template; wording to be refined, see TP To Do). */
+/** The invitation email (draft template; wording to be refined, see To do). */
 export function inviteEmail(trip: { name: string; id: string; from?: string; dates?: string; river?: string }, _to?: string) {
   const route = trip.river ? (/^the /i.test(trip.river) || !/river|canyon|gorge/i.test(trip.river) ? trip.river : `the ${trip.river}`) : trip.name;
   const subject = `You're invited: ${trip.name}`;

@@ -22,7 +22,7 @@ import { Comments } from '../components/Comments';
 export type Repair = { id: string; text: string; by?: string; done?: boolean; doer?: string };
 export type BoatAnswers = {
   bringing?: YN;
-  /** Boat chosen from the paddler's My Fleet ('' = another boat). */
+  /** Boat chosen from the paddler's My fleet ('' = another boat). */
   fleetBoatId?: string;
   /** Other fleet boats offered to borrow on this trip. */
   lend?: string[];
@@ -153,7 +153,7 @@ export default function Boats() {
   return (
     <div className="stack">
       <section className="card">
-        <h2>Boats and seats</h2>
+        <h2>Boats</h2>
         <p className="muted small">{plan.boats.length} boat{plan.boats.length === 1 ? '' : 's'} · {seated} of {seatsTotal} seats filled · {people.length} paddlers</p>
         <More label="How seating works"><p className="muted small">Each paddler's seat comes from the boat owners and the bow/stern preference in each profile. Change a seat with the pencil beside Stern or Bow under a boat, and tap the numbered spaces in a canoe to say what's packed where.</p></More>
         {plan.elsewhere.length > 0 && <p className="small">Paddling with someone not listed: {plan.elsewhere.map((e) => `${nameOf(e.id)} (${e.text})`).join(', ')}</p>}
@@ -506,13 +506,13 @@ export function RepairNudge() {
   return (
     <div className="banner">
       🔧 <strong>Boat repair reminder:</strong> {first.text || 'a repair'}{first.by ? ` (finish by ${first.by})` : ''}{open.length > 1 ? ` and ${open.length - 1} more` : ''}.{' '}
-      <button className="small" onClick={() => go(`trip/${tripId}/boats`)}>Open Boats</button>{' '}
+      <button className="small" onClick={() => go(`trip/${tripId}/boats`)}>Open boats</button>{' '}
       <button className="ghost small" onClick={() => { sessionStorage.setItem('srtp:repairNudge', tripId); setHidden(true); }}>Hide for now</button>
     </div>
   );
 }
 
-/** Boats paddlers have offered to lend on this trip (from their My Fleet). */
+/** Boats paddlers have offered to lend on this trip (from their My fleet). */
 function Lendable() {
   const { people, store, ans } = useBoats();
   const rows = people.flatMap((p) => {

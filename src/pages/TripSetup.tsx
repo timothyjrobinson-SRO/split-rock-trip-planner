@@ -1,7 +1,7 @@
 /**
  * Trip set-up (v0.40): the trip leader's questions as a step-by-step form in a pop-up, with
  * branching (paid or self shuttle, places to stay, a meeting place). Every answer saves as it is
- * made, so closing part way keeps what's done. Once set up, the Pre-Trip page shows the answers as
+ * made, so closing part way keeps what's done. Once set up, the Pre-trip page shows the answers as
  * text with a pencil on each, which reopens the form at that question. The answers fill the
  * pre-trip and post-trip timelines (Timeline.tsx reads the same set-up record).
  */
@@ -96,7 +96,7 @@ function useStep(step: StepId, withBranch = false): { title: string; body: React
       {setup.accom === 'yes' && <div className="wiz-fields">
         <label className="field"><span className="field-label">Where</span><PlaceField value={setup.accomPlace} onChange={(accomPlace) => setSetup({ accomPlace })} /></label>
         <label className="field"><span className="field-label">What kind (optional)</span><Field value={setup.accomType} placeholder="e.g. motel, campground, cottage" onSave={(accomType) => setSetup({ accomType })} /></label>
-        <p className="muted small">Add the booking and its cost under Trip Details › Reservations, and it goes into Costs.</p>
+        <p className="muted small">Add the booking and its cost under Trip details › Reservations, and it goes into Costs.</p>
       </div>}
     </> };
     case 'meet': return { title: 'Is the group meeting somewhere before the put-in?', body: <>
@@ -146,7 +146,7 @@ export function SetupWizard({ open, onClose }: { open: boolean; onClose: () => v
   return (
     <Dialog open onClose={() => { (document.activeElement as HTMLElement | null)?.blur(); onClose(); }} title="Trip set-up" wide footer={footer}>
       <div className="wiz-progress" aria-hidden="true"><span style={{ width: `${Math.round(((i + 1) / steps.length) * 100)}%` }} /></div>
-      {i === 0 && <p className="wiz-note">You can answer everything here, or close this and fill things in later with the pencils on the Pre-Trip page. Both save the same answers, so use whichever is easier. Skip anything you don't know yet.</p>}
+      {i === 0 && <p className="wiz-note">You can answer everything here, or close this and fill things in later with the pencils on the Pre-trip page. Both save the same answers, so use whichever is easier. Skip anything you don't know yet.</p>}
       <div className="wiz-step" key={step}>
         <h3 className="wiz-title">{title}</h3>
         {body}
@@ -197,7 +197,7 @@ function SetupList({ onEdit }: { onEdit?: (s: StepId) => void }) {
 }
 
 /**
- * Top of Pre-Trip. Trip leaders run the set-up form, then change any single answer with its
+ * Top of Pre-trip. Trip leaders run the set-up form, then change any single answer with its
  * pencil. Everyone else sees the answers.
  */
 export function SetupCard() {
@@ -230,7 +230,7 @@ export function SetupCard() {
 }
 
 /**
- * Pre-Trip › Shuttle (v0.43): the shuttle at a glance. Trip leaders change the kind of shuttle and
+ * Pre-trip › Shuttle (v0.43): the shuttle at a glance. Trip leaders change the kind of shuttle and
  * its details (the same answers as the set-up form), and add notes and the cost, which goes into
  * Costs and is split with everyone.
  */
@@ -274,7 +274,7 @@ export function ShuttleCard() {
           )}
         </dl>
       )}
-      {Number(setup.shuttleCost) > 0 && <p className="muted small">The cost is in Trip Details › Costs, split with everyone.</p>}
+      {Number(setup.shuttleCost) > 0 && <p className="muted small">The cost is in Trip details › Costs, split with everyone.</p>}
       <ShuttleExtraDialog open={extra} onClose={() => setExtra(false)} />
       {one && <EditOne step={one} onClose={() => setOne(null)} />}
     </section>

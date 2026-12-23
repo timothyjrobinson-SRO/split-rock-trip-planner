@@ -19,9 +19,9 @@ const blank = (): PlanAnswers => ({ crew: [{ mode: 'me' }] });
 const TRIP_TYPES = ['Base Camping', 'Expedition'];
 
 /**
- * "Plan Your Trip": questions in three sections (Trip Details, Trip Participants, Trip Logistics) that
+ * "Plan Your Trip": questions in three sections (Trip details, Trip Participants, Trip Logistics) that
  * set up a new overnight trip. Each answer opens the next question; the answers build the draft plan.
- * The planner can answer for everyone now; anything left open goes to Trip Decisions on My details.
+ * The planner can answer for everyone now; anything left open goes to Trip decisions on My details.
  */
 const onThe = (n?: string) => (!n ? '' : /^the /i.test(n) ? `in ${n}` : /river|canyon|gorge/i.test(n) ? `on the ${n}` : `at ${n}`);
 
@@ -99,7 +99,7 @@ export default function PlanTrip() {
         <button className="text-btn" onClick={() => { try { localStorage.removeItem(DRAFT_KEY); } catch { /* */ } setA(blank()); setSavedAt(''); }}>Start over</button>
         <button className="tonal" onClick={saveForLater}>Save and finish later</button>
       </header>
-      {savedAt && <div className="banner ok">Saved at {savedAt}. Your answers stay on this device, and "Continue planning" on the home page brings you back here. Once everything is filled in, press Create Trip Plan at the bottom.</div>}
+      {savedAt && <div className="banner ok">Saved at {savedAt}. Your answers stay on this device, and "Continue planning" on the home page brings you back here. Once everything is filled in, press Create trip plan at the bottom.</div>}
       <section className="pt-hero">
         <p className="pt-kicker">New trip</p>
         <h1>Plan your trip</h1>
@@ -166,7 +166,7 @@ export default function PlanTrip() {
                   <label className="field"><span className="field-label">Put-in</span><input value={a.customPutIn || ''} placeholder="Where you start" onChange={(e) => set({ customPutIn: e.target.value })} /></label>
                   <label className="field"><span className="field-label">Take-out (if different)</span><input value={a.customTakeOut || ''} placeholder="Where you finish" onChange={(e) => set({ customTakeOut: e.target.value })} /></label>
                 </div>
-                <p className="muted small">River guide details (rapids, campsites, water levels) aren't available for places typed in by hand. You can add your own notes in Trip Info.</p>
+                <p className="muted small">River guide details (rapids, campsites, water levels) aren't available for places typed in by hand. You can add your own notes in Trip info.</p>
               </div>
             )}
             {river && (
@@ -254,7 +254,7 @@ export default function PlanTrip() {
                     {a.crew.map((r, i) => named(r) && <Family key={i} kind="dog" who={rowName(r, i)} row={r} prof={rowProfile(r)} onRow={(p) => setRow(i, p)} onAddToProfile={(x) => addToProfile(r, 'dogs', x)} />)}
                   </div>
                 )}
-                {a.dogs === 'unknown' && <p className="muted small">It goes on Trip Decisions (My details) for each paddler to answer.</p>}
+                {a.dogs === 'unknown' && <p className="muted small">It goes on Trip decisions (My details) for each paddler to answer.</p>}
               </Q>
             )}
             {q10 && (
@@ -306,7 +306,7 @@ export default function PlanTrip() {
                   ))}
                   {resvConflicts(resvList, cal).length > 0 && <p className="warn small">Looks like you may have a conflict here. Please ensure all reservation details are correct. <span className="muted">({resvConflicts(resvList, cal).join('; ')})</span></p>}
                   <button className="small" onClick={() => set({ resvList: [...resvList, { id: uid() }] })}>+ Add another reservation</button>
-                  <p className="muted small">Add any trip related reservation details here to be saved in Trip Details.</p>
+                  <p className="muted small">Add any trip related reservation details here to be saved in Trip details.</p>
                 </div>
               )}
             </Q>
@@ -318,10 +318,10 @@ export default function PlanTrip() {
                     <YesNo value={a.rentBooked} onChange={(rentBooked) => set({ rentBooked })} />
                   </Q>
                   {a.rentBooked === 'yes' && <RentalForm value={a.rental || {}} onChange={(rental) => set({ rental })} />}
-                  {a.rentBooked === 'no' && <p className="muted small">Booking the canoes goes on your Trip Decisions (My details), with rental outfitters for this river and a form for the reservation once it's booked.</p>}
+                  {a.rentBooked === 'no' && <p className="muted small">Booking the canoes goes on your Trip decisions (My details), with rental outfitters for this river and a form for the reservation once it's booked.</p>}
                 </div>
               )}
-              {a.rentCanoes === 'unknown' && <p className="muted small">It goes on Trip Decisions (My details): each paddler says whether they need a rental canoe.</p>}
+              {a.rentCanoes === 'unknown' && <p className="muted small">It goes on Trip decisions (My details): each paddler says whether they need a rental canoe.</p>}
             </Q>
             <Q label={num() + 'Do you plan to have shared tents or individual tents?'}>
               <Choice value={a.tents === 'shared' ? 'Shared tents' : a.tents === 'individual' ? 'Individual tents' : ''} options={['Shared tents', 'Individual tents']} onChange={(v) => set({ tents: v === 'Shared tents' ? 'shared' : v === 'Individual tents' ? 'individual' : undefined })} />
@@ -355,12 +355,12 @@ export default function PlanTrip() {
             {a.children === 'yes' && <li>Children: {a.crew.flatMap((r, i) => (r.kids || []).map((k) => `${k.name} (with ${rowName(r, i)})`)).join(', ') || 'none named yet'}</li>}
             {a.dogs === 'yes' && <li>Dogs: {a.crew.flatMap((r, i) => (r.dogs || []).map((d) => `${d.name} (with ${rowName(r, i)})`)).join(', ') || 'none named yet'}</li>}
             {a.crew.some((r) => r.diff) && <li>Different travel plans: {a.crew.map((r, i) => (r.diff ? rowName(r, i) : '')).filter(Boolean).join(', ')}</li>}
-            {a.reservation === 'yes' && <li>Reservations: {resvList.length} (saved in Trip Details)</li>}
-            {a.rentCanoes === 'yes' && <li>Canoe rental: {a.rentBooked === 'yes' ? `${a.rental?.boats || '?'} boat(s) from ${a.rental?.company || 'the outfitter'}` : 'still to book (on Trip Decisions)'}</li>}
+            {a.reservation === 'yes' && <li>Reservations: {resvList.length} (saved in Trip details)</li>}
+            {a.rentCanoes === 'yes' && <li>Canoe rental: {a.rentBooked === 'yes' ? `${a.rental?.boats || '?'} boat(s) from ${a.rental?.company || 'the outfitter'}` : 'still to book (on Trip decisions)'}</li>}
             <li>Tents: {a.tents === 'shared' ? `shared (${(a.tentList || []).length} tent${(a.tentList || []).length === 1 ? '' : 's'} set up so far)` : 'everyone brings their own'}</li>
             {a.restDay === 'yes' && a.restDayIdx != null && <li>Rest day: day {a.restDayIdx + 1} on the water</li>}
           </ul>
-          <button className="primary big" onClick={create}>Create Trip Plan</button>
+          <button className="primary big" onClick={create}>Create trip plan</button>
         </section>
       )}
       <footer className="muted small foot">Split Rock Outdoors Trip planner {VERSION_LABEL}</footer>
@@ -418,7 +418,7 @@ function NamePicker({ row, connections, partners, partnerIds, taken, onChange }:
   );
 }
 
-/** A boat from the person's My Fleet (optional). */
+/** A boat from the person's My fleet (optional). */
 function BoatPick({ prof, value, onChange, paddling }: { prof: Profile; value?: string; onChange: (v: string) => void; paddling?: string }) {
   return (
     <select className="boatpick" aria-label="Boat" value={value || ''} onChange={(e) => onChange(e.target.value)}>
@@ -536,7 +536,7 @@ export function ReservationForm({ value, onChange, people }: { value: Reservatio
         <label className="small">Finish <input type="date" value={value.end || ''} min={value.start || undefined} onChange={(e) => set({ end: e.target.value })} /></label>
         <label className="small">Site number(s) <input value={value.sites || ''} placeholder="e.g. 12, 14" onChange={(e) => set({ sites: e.target.value })} /></label>
       </div>
-      <AttachField value={value.file} onChange={(file) => set({ file })} label="Attach the confirmation (picture or PDF). Reservation details will be saved in your Trip Details." />
+      <AttachField value={value.file} onChange={(file) => set({ file })} label="Attach the confirmation (picture or PDF). Reservation details will be saved in your Trip details." />
     </div>
   );
 }
@@ -558,7 +558,7 @@ export function RentalForm({ value, onChange }: { value: Rental; onChange: (r: R
         <label className="small">Drop-off location <input value={value.dropoff || ''} placeholder="Address or place name" onChange={(e) => set({ dropoff: e.target.value })} /></label>
         <label className="small">Drop-off time <QuarterDateTime value={value.dropoffTime} onChange={(v) => set({ dropoffTime: v })} /></label>
       </div>
-      <AttachField value={value.file} onChange={(file) => set({ file })} label="Attach the confirmation (picture or PDF). Rental details will be saved in your Trip Details." />
+      <AttachField value={value.file} onChange={(file) => set({ file })} label="Attach the confirmation (picture or PDF). Rental details will be saved in your Trip details." />
     </div>
   );
 }
@@ -616,7 +616,7 @@ export function CalendarList({ days }: { days: ReturnType<typeof tripCalendar> }
   );
 }
 
-/** After Create Trip Plan: a pop-up over the plan with the invitations and where to go next. */
+/** After Create trip plan: a pop-up over the plan with the invitations and where to go next. */
 function Created({ tripId, name, invites, plannerName }: { tripId: string; name: string; invites: Invite[]; filled: { meals: number; gear: number; tasks: number; days: number }; plannerName?: string }) {
   const emails = invites.map((i) => i.email).filter(Boolean) as string[];
   const store = getTripMeta(tripId);
@@ -630,12 +630,12 @@ function Created({ tripId, name, invites, plannerName }: { tripId: string; name:
             <>
               <p className="small"><strong>Invitations ({invites.length}):</strong> {invites.map((i) => i.name && i.name !== i.email ? i.name : i.email).join(', ')}</p>
               {emails.length > 0 && <a className="button small" href={inviteMailto({ id: tripId, name, from: plannerName, dates: store.dates, river: store.river }, emails)}>📧 Send the email invitations</a>}
-              <p className="muted small">Invitations to connections are waiting in their Join Trip page. Emails can't go out from the app itself until it's hosted, so the button opens the invitation in your mail app, ready to send.</p>
+              <p className="muted small">Invitations to connections are waiting in their Join trip page. Emails can't go out from the app itself until it's hosted, so the button opens the invitation in your mail app, ready to send.</p>
             </>
           )}
           <div className="row wrap modalbtns">
-            <button onClick={() => go('')}>Return to Home Page</button>
-            <button className="primary" onClick={() => go(`trip/${tripId}/overview`)}>Start Adding Trip Details</button>
+            <button onClick={() => go('')}>Return to the start page</button>
+            <button className="primary" onClick={() => go(`trip/${tripId}/overview`)}>Start Adding Trip details</button>
           </div>
         </section>
       </div>
@@ -658,7 +658,7 @@ export function RouteStats({ riverId, putInId, takeOutId }: { riverId: string; p
     <div className="statbar" aria-label="Route stats">
       <div><b>{st.km.toFixed(st.km < 10 ? 1 : 0)}</b><span>Total KMs</span></div>
       <div><b>{st.loop ? '–' : st.rapids.length}</b><span>Estimated Rapids (CI and above){st.unrated > 0 && <><br />{st.unrated} not yet rated</>}</span></div>
-      <div><b>{st.loop ? '–' : st.portages.length}</b><span>Required Portages</span></div>
+      <div><b>{st.loop ? '–' : st.portages.length}</b><span>Required portages</span></div>
     </div>
   );
 }

@@ -51,6 +51,8 @@ export type Setup = {
   // On the river / post-trip planner questions
   homeContact?: string;
   overdue?: string;
+  /** Anything else in the safety plan: group rules, signals, who leads and sweeps (v0.51). */
+  safetyNotes?: string;
   satDevice?: string;
   takeOutTime?: string;
   postAccom?: YN;
@@ -303,13 +305,15 @@ export const fmtTime = (d?: Date) => (d ? d.toLocaleString(undefined, { weekday:
  * `actual`: where the group really camped, picked on the trip; later days start from there.
  */
 export type RiverDay = { from?: string; to?: string; layover?: boolean; launch?: string; notes?: string; hours?: number; open?: boolean; actual?: string;
-  /** Route Planner (v0.15): shuttle details, meet-at-put-in time (day 1), anticipated time off the river (last day). */
+  /** Route planner (v0.15): shuttle details, meet-at-put-in time (day 1), anticipated time off the river (last day). */
   shuttleWhere?: string; shuttleTime?: string; meetTime?: string; offRiverTime?: string;
   /** Day 1 (v0.16): starts at the put-in or with a shuttle, and how long the shuttle takes. */
   startMode?: 'putin' | 'shuttle'; shuttleLength?: string;
   /** Last day ends with the take-out or a shuttle (v0.17, note 111). */
-  endMode?: 'takeout' | 'shuttle' };
-/** Travel days before or after the paddling (Route Planner). */
+  endMode?: 'takeout' | 'shuttle';
+  /** Typed-in plan (v0.51): where the day starts and ends and how far, for rivers with no map in the app. */
+  fromText?: string; toText?: string; km?: number };
+/** Travel days before or after the paddling (Route planner). */
 export type TravelDayPlan = { meet?: string; time?: string; notes?: string };
 /** Set when the Route planner adds days or time, until someone confirms the itinerary still works. */
 export type RouteChange = { pending?: boolean; summary?: string; by?: string; at?: number };

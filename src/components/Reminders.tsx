@@ -49,7 +49,7 @@ export function MedsPrompt() {
   );
 }
 
-/** Reminds you to start "My Fleet" if you skipped it. Stops once anything is filled in. */
+/** Reminds you to start "My fleet" if you skipped it. Stops once anything is filled in. */
 export function FleetReminder({ where }: { where: 'home' | 'trip' }) {
   const ps = useTrip(profileStore());
   const [hidden, setHidden] = useState(() => sessionStorage.getItem('srtp:fleetNudge') === '1');
@@ -58,7 +58,7 @@ export function FleetReminder({ where }: { where: 'home' | 'trip' }) {
   if (!p || hidden || p.fleetStep !== 'skipped' || p.fleet?.length) return null;
   return (
     <div className="banner">
-      🛶 <strong>Finish your profile:</strong> you skipped <em>My Fleet</em> (the boats you own). It helps your trips plan boats.{' '}
+      🛶 <strong>Finish your profile:</strong> you skipped <em>My fleet</em> (the boats you own). It helps your trips plan boats.{' '}
       <button className="small primary" onClick={() => go('profile')}>Do it now</button>{' '}
       {where === 'trip' && <button className="ghost small" onClick={() => { sessionStorage.setItem('srtp:fleetNudge', '1'); setHidden(true); }}>Later</button>}
     </div>

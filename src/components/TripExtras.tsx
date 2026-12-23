@@ -60,14 +60,14 @@ export function ReservationCard() {
   if (!list.length) return null;
   return (
     <section className="card">
-      <h3>📋 Reservations ({list.length})</h3>
+      <h2>Reservations <span className="muted small">({list.length})</span></h2>
       {list.map((r, i) => <div key={r.id}>{list.length > 1 && <h4>Reservation {i + 1}</h4>}<ResvFacts r={r} /></div>)}
-      <button className="linkish small" onClick={() => go(`trip/${tripId}/reservations`)}>All reservations in Trip Details</button>
+      <button className="linkish small" onClick={() => go(`trip/${tripId}/reservations`)}>All reservations in Trip details</button>
     </section>
   );
 }
 
-/** Trip Details › Reservations: campsites, permits, lodging, travel and the canoe rental, with confirmations. */
+/** Trip details › Reservations: campsites, permits, lodging, travel and the canoe rental, with confirmations. */
 export function Reservations() {
   const { store, meta, people } = useTripCtx();
   const list = useReservations();
@@ -79,7 +79,7 @@ export function Reservations() {
     <div className="stack">
       <section className="card">
         <h2>📋 Reservations for this Trip</h2>
-        <p className="muted small">Every trip-related reservation in one place: campsites, permits, accommodation, travel and rentals. Keep it simple: the type, a number, the dates, site numbers, the cost and the confirmation. Costs go into Trip Details › Costs automatically.</p>
+        <p className="muted small">Every trip-related reservation in one place: campsites, permits, accommodation, travel and rentals. Keep it simple: the type, a number, the dates, site numbers, the cost and the confirmation. Costs go into Trip details › Costs automatically.</p>
         {conflicts.length > 0 && <p className="warn small">Looks like you may have a conflict here. Please ensure all reservation details are correct. <span className="muted">({conflicts.join('; ')})</span></p>}
         {!list.length && <p className="muted">No reservations yet.</p>}
         {list.map((r, i) => (
@@ -107,7 +107,7 @@ export function Reservations() {
               {rental.cost != null && <><dt>Cost</dt><dd>${rental.cost}</dd></>}
               {rental.file && <><dt>Confirmation</dt><dd><a href={safeUrl(rental.file.url)} download={rental.file.name} target="_blank" rel="noreferrer">📎 {rental.file.name}</a></dd></>}
             </dl>
-          ) : <p className="small">Still to book. It's on the planner's Trip Decisions.</p>}
+          ) : <p className="small">Still to book. It's on the planner's Trip decisions.</p>}
         </section>
       )}
     </div>
@@ -119,14 +119,14 @@ export function RentalCard({ phase }: { phase: 'pickup' | 'dropoff' }) {
   const { store, tripId } = useTripCtx();
   const r = store.get<RentalRec>('itin', 'rental');
   if (!r || r.need === 'no') return null;
-  if (r.booked !== 'yes') return phase === 'pickup' ? <div className="banner">🛶 Canoe rental still to book. <button className="linkish small" onClick={() => go(`trip/${tripId}/decisions`)}>Trip Decisions</button></div> : null;
+  if (r.booked !== 'yes') return phase === 'pickup' ? <div className="banner">🛶 Canoe rental still to book. <button className="linkish small" onClick={() => go(`trip/${tripId}/decisions`)}>Trip decisions</button></div> : null;
   const place = phase === 'pickup' ? r.pickup : r.dropoff;
   const time = phase === 'pickup' ? r.pickupTime : r.dropoffTime;
   return (
     <section className="card">
       <h3>🛶 {phase === 'pickup' ? 'Pick up the rental canoes' : 'Return the rental canoes'}</h3>
       <p>{r.boats ? `${r.boats} boat${r.boats === 1 ? '' : 's'}` : 'Rental boats'}{r.company ? ` from ${r.company}` : ''}{place ? `: ${phase === 'pickup' ? 'pick up at' : 'drop off at'} ${place}` : ''}{time ? `, ${when(time)}` : ''}. {mapLink(place)}</p>
-      {phase === 'pickup' && r.cost != null && <p className="muted small">Rental cost: ${r.cost}. It's in the shared costs (Trip Details › Costs).</p>}
+      {phase === 'pickup' && r.cost != null && <p className="muted small">Rental cost: ${r.cost}. It's in the shared costs (Trip details › Costs).</p>}
     </section>
   );
 }

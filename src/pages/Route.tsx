@@ -39,35 +39,49 @@ export function useRiverPlaces() {
  * you actually camped and the next days start from there.
  */
 export function useRiverDays(speed = 4) {
-  const { store, meta } = useTripCtx();
+  const { store, meta, route } = useTripCtx();
   const { places, rapids, kmOf } = useRiverPlaces();
+  const setup = store.get<Setup>('itin', 'setup') || {};
+  // A map is "installed" for this river when the app has its route line or campsites (v0.51).
+  const mapped = route.line.length > 1 || places.length > 2;
   const raw = Array.from({ length: meta.days }, (_, i) => store.get<RiverDay>('riverDay', String(i)) || {});
   const takeout = places[places.length - 1];
+  const putInText = shortName(setup.putIn?.text);
+  const takeOutText = shortName(setup.takeOut?.text);
   let prevEnd = 'putin';
+  let prevName = '';
   const days = raw.map((d, i) => {
     const last = i === raw.length - 1;
     const fromId = (i > 0 && raw[i - 1].actual) || d.from || (i === 0 ? 'putin' : prevEnd);
     const toId = d.layover ? fromId : d.actual || (d.open ? '' : d.to) || (last ? 'takeout' : '');
     prevEnd = toId;
-    const from = places.find((p) => p.id === fromId);
-    const to = places.find((p) => p.id === toId);
-    const dist = from && to && !d.layover ? Math.max(0, to.km - from.km) : 0;
-    const todays = from && to && !d.layover ? rapids.filter((r) => { const k = kmOf(r.pos); return k >= from.km - 0.05 && k <= to.km + 0.05; }).sort((a, b) => kmOf(a.pos) - kmOf(b.pos)) : [];
+    const mapFrom = mapped ? places.find((p) => p.id === fromId) : undefined;
+    const mapTo = mapped ? places.find((p) => p.id === toId) : undefined;
+    // Typed-in names win; a day starts where the one before ended; day 1 and the last day fall back
+    // to the put-in and take-out from Trip set-up.
+    const fromName = d.fromText?.trim() || (i > 0 ? prevName : '') || (i === 0 ? putInText : '') || mapFrom?.name || '';
+    const toName = d.layover ? fromName : d.toText?.trim() || (d.open ? '' : mapTo?.name) || (last ? takeOutText || mapTo?.name || '' : '');
+    prevName = toName;
+    const from = fromName ? (mapFrom && mapFrom.name === fromName ? mapFrom : { id: 'manual', name: fromName, km: NaN }) : undefined;
+    const to = toName ? (mapTo && mapTo.name === toName ? mapTo : { id: 'manual', name: toName, km: NaN }) : undefined;
+    const onMap = !!from && !!to && Number.isFinite(from.km) && Number.isFinite(to.km);
+    const dist = d.layover ? 0 : d.km ?? (onMap ? Math.max(0, to!.km - from!.km) : 0);
+    const todays = onMap && !d.layover ? rapids.filter((r) => { const k = kmOf(r.pos); return k >= from!.km - 0.05 && k <= to!.km + 0.05; }).sort((a, b) => kmOf(a.pos) - kmOf(b.pos)) : [];
     const estimate = dist / speed + todays.length * 0.33;
     const hours = d.layover ? 0 : d.hours ?? (to ? estimate : 0);
     // No specific campsite: what's left to the take-out, spread over the paddling days left.
     const daysLeft = raw.slice(i).filter((x) => !x.layover).length;
-    const remaining = from && takeout ? Math.max(0, takeout.km - from.km) : 0;
+    const remaining = onMap && from && takeout ? Math.max(0, takeout.km - from.km) : 0;
     const open = !!d.open && !d.layover && !last ? { remaining, daysLeft, perDay: daysLeft ? remaining / daysLeft : remaining } : null;
-    return { ...d, planTo: d.to, planned: d.hours, i, last, fromId, toId, from, to, dist, rapids: todays, estimate, hours, openInfo: open };
+    return { ...d, planTo: d.to, planned: d.hours, i, last, fromId, toId, from, to, onMap, dist, rapids: todays, estimate, hours, openInfo: open };
   });
   // Once every day has a plan, later route changes ask the crew to check the itinerary.
-  const complete = days.every((d) => d.layover || d.to || d.open);
+  const complete = days.every((d) => d.layover || d.to || d.toText || d.open);
   const filled = !!store.get('itin', 'routeFilled');
   useEffect(() => {
     if (complete && !filled) store.put('itin', 'routeFilled', { at: Date.now() });
   }, [complete, filled, store]);
-  return { days, places };
+  return { days, places, mapped };
 }
 
 export type PlannedDay = ReturnType<typeof useRiverDays>['days'][number];
@@ -79,8 +93,8 @@ export function DayPlaces({ d, places, setDay, planner, reserved }: { d: Planned
   return (
     <>
       <div className="row wrap">
-        <span className="small">{planner ? 'Starting Point' : 'From'}</span>
-        <select value={d.fromId} aria-label="Starting Point" onChange={(e) => setDay(d.i, { from: e.target.value })}><option value="">Where you start…</option>{places.map((p) => <option key={p.id} value={p.id}>{lbl(p)}</option>)}</select>
+        <span className="small">{planner ? 'Starting point' : 'From'}</span>
+        <select value={d.fromId} aria-label="Starting point" onChange={(e) => setDay(d.i, { from: e.target.value })}><option value="">Where you start…</option>{places.map((p) => <option key={p.id} value={p.id}>{lbl(p)}</option>)}</select>
         <span className="small">{planner ? 'End Point' : 'to'}</span>
         <select value={d.open ? OPEN : d.planTo || (d.last ? 'takeout' : '')} onChange={(e) => setDay(d.i, e.target.value === OPEN ? { open: true, to: '' } : { open: false, to: e.target.value })}>
           <option value="">Choose tonight's camp…</option>
@@ -106,20 +120,21 @@ export function DayPlaces({ d, places, setDay, planner, reserved }: { d: Planned
 const OPEN = '__open';
 
 /**
- * Route Planner: each day's Starting Point and End Point (a day starts where the one before ended),
+ * Route planner: each day's Starting point and End Point (a day starts where the one before ended),
  * rest days, the rapids, portages and km in between, how day 1 starts (put in or shuttle) and the
  * last day's time off the river, and the travel days around the paddling. It edits the same day
- * records the Itinerary's On the River page reads (that page shows the same days, editable).
+ * records the Itinerary's On the river page reads (that page shows the same days, editable).
  */
 export default function RoutePage() {
   const { meta, river } = useTripCtx();
-  const { days } = useRiverDays(4);
+  const { days, mapped } = useRiverDays(4);
   const tb = meta.travelBefore || 0, ta = meta.travelAfter || 0;
   return (
     <div className="stack">
       <section className="card">
-        <h2>Route Planner</h2>
-        <p className="muted small">{river.name} · {meta.days} day{meta.days === 1 ? '' : 's'} on the water · {days.reduce((s, d) => s + d.dist, 0).toFixed(1)} km</p>
+        <h2>Route planner</h2>
+        <p className="muted small">{river.name} · {meta.days} day{meta.days === 1 ? '' : 's'} on the water{days.some((d) => d.dist) ? ` · ${days.reduce((s, d) => s + d.dist, 0).toFixed(1)} km` : ''}</p>
+        <p className="small">Type where each day starts and ends, and how far it is. {mapped ? 'This river has a map in the app, so you can also pick places from it under each day.' : 'Each day starts where the one before ended.'}</p>
       </section>
       <section className="card">
         {Array.from({ length: tb }, (_, k) => <TravelDay key={'b' + k} id={'before-' + k} n={k + 1} pickup={k === tb - 1} />)}
@@ -131,10 +146,10 @@ export default function RoutePage() {
   );
 }
 
-/** The days on the water, editable: used by the Route Planner and the Itinerary's On the River page. */
+/** The days on the water, editable: used by the Route planner and the Itinerary's On the river page. */
 export function RouteDays({ onRiver }: { onRiver?: boolean }) {
   const { store, meta, tripId, river, me, nameOf } = useTripCtx();
-  const { days, places } = useRiverDays(4);
+  const { days, places, mapped } = useRiverDays(4);
   const atCamp = useAtCamp();
   const launchTime = (store.get<Setup>('itin', 'setup') || {}).launchTime;
   const [prompt, setPrompt] = useState<null | { summary: string; undo: () => void }>(null);
@@ -171,7 +186,7 @@ export function RouteDays({ onRiver }: { onRiver?: boolean }) {
   const setDay = (i: number, p: Partial<RiverDay>) => {
     const d = days[i];
     const undo = snapshot();
-    // A day always starts where the day before ended: changing a Starting Point moves the previous
+    // A day always starts where the day before ended: changing a Starting point moves the previous
     // day's End Point, and a new End Point carries to the next day's start.
     if ('from' in p && i > 0) {
       const prev = days[i - 1];
@@ -179,6 +194,7 @@ export function RouteDays({ onRiver }: { onRiver?: boolean }) {
       put(i, { from: undefined });
     } else put(i, p);
     if ('to' in p && i + 1 < days.length) put(i + 1, { from: undefined });
+    if ('toText' in p && i + 1 < days.length) put(i + 1, { fromText: undefined });
     if (!store.get('itin', 'routeFilled')) return;
     if (p.layover && !d.layover) return addedTime(`${dayLabel(meta.startDate, i)} is now a rest day, which pushes the paddling to later days.`, undo);
     if ('to' in p || 'from' in p) {
@@ -188,7 +204,7 @@ export function RouteDays({ onRiver }: { onRiver?: boolean }) {
       if (dist > d.dist + 0.5) addedTime(`${dayLabel(meta.startDate, i)} is now ${dist.toFixed(1)} km (was ${d.dist.toFixed(1)} km), so it's a longer day.`, undo);
     }
   };
-  /** Day 1 shuttle details also feed the Pre-Trip driving plan (the shuttle meeting point and time). */
+  /** Day 1 shuttle details also feed the Pre-trip driving plan (the shuttle meeting point and time). */
   const setShuttle = (p: Partial<RiverDay>) => {
     setDay(0, p);
     const s = store.get<Setup>('itin', 'setup') || {};
@@ -224,77 +240,39 @@ export function RouteDays({ onRiver }: { onRiver?: boolean }) {
       {days.map((d) => (
         <div className={'day' + (d.layover ? ' restday' : '')} key={d.i}>
           <div className="row spread wrap">
-            <strong>{dayLabel(meta.startDate, d.i)}{d.layover ? ' · Rest Day' : ''}</strong>
+            <strong>{dayLabel(meta.startDate, d.i)}{d.layover ? ' · rest day' : ''}</strong>
             {!d.last && d.i > 0 && (d.layover
               ? <button className="small" onClick={() => setDay(d.i, { layover: false })}>Make a paddling day</button>
               : <button className="small ghost" onClick={() => setDay(d.i, { layover: true })}>Make this a rest day</button>)}
           </div>
-          {d.layover ? <p className="muted small">Rest Day at {d.from?.name || 'camp'}.</p> : (
+          {d.layover ? <p className="muted small">Rest day at {d.from?.name || 'camp'}.</p> : (
             <>
-              {d.i === 0 && (
-                <div className="daystart">
-                  <div className="row wrap small">
-                    <span>Day 1 starts with</span>
-                    <div className="chips">
-                      {(['putin', 'shuttle'] as const).map((m) => <button key={m} className={'chip' + ((d.startMode || 'putin') === m ? ' on' : '')} onClick={() => setDay(0, { startMode: m })}>{m === 'putin' ? 'Put In' : 'Shuttle'}</button>)}
-                    </div>
-                  </div>
-                  {(d.startMode || 'putin') === 'putin' ? (
-                    <div className="row wrap small dayextra">
-                      {putIns.length > 1 ? (
-                        <label>Put In <select value={meta.putInId || putIns.find((o) => o.typical)?.id || ''} onChange={(e) => store.patch('meta', 'trip', { putInId: e.target.value })}>
-                          {!meta.putInId && !putIns.some((o) => o.typical) && <option value="">Choose the put-in…</option>}
-                          {putIns.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-                        </select></label>
-                      ) : <span>Put In: <strong>{places[0]?.name}</strong></span>}
-                      <span>Launch: <strong>{launchTime ? timeLabel(launchTime) : 'set in Trip set-up'}</strong></span>
-                    </div>
-                  ) : (
-                    <div className="row wrap small dayextra">
-                      <label>Shuttle Meeting Location <input value={d.shuttleWhere || ''} placeholder="Address or place name" onChange={(e) => setShuttle({ shuttleWhere: e.target.value })} /></label>
-                      {d.shuttleWhere && <a href={placeUrl({ text: d.shuttleWhere })} target="_blank" rel="noreferrer">🗺 Map</a>}
-                      <label>Meet Time <QuarterTime value={d.shuttleTime} onChange={(v) => setShuttle({ shuttleTime: v })} /></label>
-                      <label>Shuttle length <input className="short" value={d.shuttleLength || ''} placeholder="e.g. 1 h 15 min" onChange={(e) => setDay(0, { shuttleLength: e.target.value })} /></label>
-                    </div>
-                  )}
-                </div>
+              {/* Typed in first (v0.51): works on any river, with or without a map in the app. */}
+              <div className="route-manual">
+                <label className="field"><span className="field-label">{d.i === 0 ? 'Start (put-in)' : 'Start'}</span>
+                  <Field value={d.fromText} placeholder={d.from?.name || (d.i === 0 ? 'Put-in' : 'Where the day starts')} onSave={(fromText) => setDay(d.i, { fromText: fromText.trim() || undefined })} />
+                </label>
+                <label className="field"><span className="field-label">{d.last ? 'End (take-out)' : 'End (camp)'}</span>
+                  <Field value={d.toText} placeholder={d.to?.name || (d.last ? 'Take-out' : "Tonight's camp")} onSave={(toText) => setDay(d.i, { toText: toText.trim() || undefined })} />
+                </label>
+                <label className="field route-km"><span className="field-label">Distance (km)</span>
+                  <Field value={d.km != null ? String(d.km) : ''} placeholder={d.dist ? d.dist.toFixed(1) : 'km'} onSave={(v) => { const n = parseFloat(v.replace(',', '.')); setDay(d.i, { km: Number.isFinite(n) ? n : undefined }); }} />
+                </label>
+              </div>
+              {d.i === 0 && <p className="small muted">Launch: <strong>{launchTime ? timeLabel(launchTime) : 'set in Trip set-up'}</strong></p>}
+              {d.last && <label className="row wrap small dayextra">ETA off the river <QuarterTime value={d.offRiverTime} onChange={(v) => setDay(d.i, { offRiverTime: v })} /></label>}
+              {mapped && (
+                <details className="route-map-pick" open={!!(d.planTo || d.from?.id && d.from.id !== 'manual' && d.i > 0)}>
+                  <summary className="small">Pick places from the river map instead</summary>
+                  <DayPlaces d={d} places={places} setDay={(i, p) => setDay(i, { ...p, ...('to' in p || 'open' in p ? { toText: undefined, km: undefined } : {}), ...('from' in p ? { fromText: undefined, km: undefined } : {}) })} planner reserved={reserved} />
+                  {d.to && reserved(d.to.name) && <p className="small">📋 Reserved site tonight (from Reservations).</p>}
+                </details>
               )}
-              <DayPlaces d={d} places={places} setDay={setDay} planner reserved={reserved} />
-              {d.to && reserved(d.to.name) && <p className="small">📋 Reserved site tonight (from Reservations).</p>}
-              {d.from && d.to && <DayObstacles stretch={stretch} fromKm={d.from.km} toKm={d.to.km} />}
-              {d.last && d.i > 0 && (
-                <div className="daystart dayend">
-                  <div className="row wrap small">
-                    <span>Day {d.i + 1} ends with</span>
-                    <div className="chips">
-                      {(['takeout', 'shuttle'] as const).map((m) => <button key={m} className={'chip' + ((d.endMode || 'takeout') === m ? ' on' : '')} onClick={() => setDay(d.i, { endMode: m })}>{m === 'takeout' ? 'Take Out' : 'Shuttle'}</button>)}
-                    </div>
-                  </div>
-                  {(d.endMode || 'takeout') === 'takeout' ? (
-                    <div className="row wrap small dayextra">
-                      {takeOuts.length > 1 ? (
-                        <label>Take Out <select value={meta.takeOutId || takeOuts.find((o) => o.typical)?.id || ''} onChange={(e) => store.patch('meta', 'trip', { takeOutId: e.target.value })}>
-                          {!meta.takeOutId && !takeOuts.some((o) => o.typical) && <option value="">Choose the take-out…</option>}
-                          {takeOuts.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-                        </select></label>
-                      ) : <span>Take Out: <strong>{places[places.length - 1]?.name}</strong></span>}
-                      <label>ETA off the river <QuarterTime value={d.offRiverTime} onChange={(v) => setDay(d.i, { offRiverTime: v })} /></label>
-                    </div>
-                  ) : (
-                    <div className="row wrap small dayextra">
-                      <label>Shuttle Meeting Location <input value={d.shuttleWhere || ''} placeholder="Address or place name" onChange={(e) => setDay(d.i, { shuttleWhere: e.target.value })} /></label>
-                      {d.shuttleWhere && <a href={placeUrl({ text: d.shuttleWhere })} target="_blank" rel="noreferrer">🗺 Map</a>}
-                      <label>Meet Time <QuarterTime value={d.shuttleTime} onChange={(v) => setDay(d.i, { shuttleTime: v })} /></label>
-                      <label>Shuttle length <input className="short" value={d.shuttleLength || ''} placeholder="e.g. 1 h 15 min" onChange={(e) => setDay(d.i, { shuttleLength: e.target.value })} /></label>
-                      <label>ETA off the river <QuarterTime value={d.offRiverTime} onChange={(v) => setDay(d.i, { offRiverTime: v })} /></label>
-                    </div>
-                  )}
-                </div>
-              )}
+              {d.onMap && d.from && d.to && <DayObstacles stretch={stretch} fromKm={d.from.km} toKm={d.to.km} />}
             </>
           )}
           {onRiver && atCamp.notes(d.i).length > 0 && <p className="small">🚶 {atCamp.notes(d.i).join(' ')}</p>}
-          {onRiver && <Field value={d.notes} placeholder="Notes for the day (lunch spot, hike to The Natch…)" onSave={(notes) => setDay(d.i, { notes })} />}
+          <Field value={d.notes} placeholder="Notes for the day (lunch spot, rapids to scout…)" onSave={(notes) => setDay(d.i, { notes })} />
         </div>
       ))}
       <div className="row wrap">
@@ -323,7 +301,7 @@ export function RouteDays({ onRiver }: { onRiver?: boolean }) {
   );
 }
 
-/** A travel day before or after the paddling. Before: meeting place and time, plus pick-ups and carpools from the Pre-Trip plan. After: the take-out and the anticipated time. */
+/** A travel day before or after the paddling. Before: meeting place and time, plus pick-ups and carpools from the Pre-trip plan. After: the take-out and the anticipated time. */
 function TravelDay({ id, n, pickup, dropoff, home }: { id: string; n: number; pickup?: boolean; dropoff?: boolean; home?: boolean }) {
   const { store } = useTripCtx();
   const { places } = useRiverPlaces();
@@ -336,7 +314,7 @@ function TravelDay({ id, n, pickup, dropoff, home }: { id: string; n: number; pi
       <strong>Travel Day {n}{home ? ' (home)' : ''}</strong>
       <div className="row wrap small dayextra">
         {home ? (
-          <label>Take Out <input value={t.meet ?? (dropoff ? places[places.length - 1]?.name : '') ?? ''} placeholder="Where the trip ends" onChange={(e) => set({ meet: e.target.value })} /></label>
+          <label>Take-out <input value={t.meet ?? (dropoff ? places[places.length - 1]?.name : '') ?? ''} placeholder="Where the trip ends" onChange={(e) => set({ meet: e.target.value })} /></label>
         ) : <label>Meeting Place <input value={t.meet || ''} placeholder="Where the group meets" onChange={(e) => set({ meet: e.target.value })} /></label>}
         <label>{home ? 'ETA' : 'Time'} <QuarterTime value={t.time} onChange={(v) => set({ time: v })} /></label>
       </div>
@@ -347,13 +325,13 @@ function TravelDay({ id, n, pickup, dropoff, home }: { id: string; n: number; pi
   );
 }
 
-/** Pick up and Carpool (v0.16): each car's pick-ups and the carpool spots, from the Pre-Trip itinerary. */
+/** Pick-up and carpool (v0.16): each car's pick-ups and the carpool spots, from the Pre-trip itinerary. */
 function PickupAndCarpool() {
   const { plan, travel, nameOf, tripId } = useItin();
   const carpools = Object.entries(travel).filter(([, t]) => t.drive === 'yes' && t.carpool === 'yes' && t.meetPlace?.text);
   return (
     <details className="pickups small">
-      <summary><strong>Pick up and Carpool</strong> <span className="muted">({plan.cars.length} car{plan.cars.length === 1 ? '' : 's'})</span></summary>
+      <summary><strong>Pick-up and carpool</strong> <span className="muted">({plan.cars.length} car{plan.cars.length === 1 ? '' : 's'})</span></summary>
       {!plan.cars.length && <p className="muted">No drivers yet. Paddlers answer the travel questions on Trip plan › Travel.</p>}
       <ul className="info">
         {plan.cars.map((c) => (
@@ -364,7 +342,7 @@ function PickupAndCarpool() {
         ))}
         {carpools.map(([pid, t]) => <li key={'cp' + pid}>Carpool spot: {t.meetPlace!.text}{t.meetTime ? `, ${fmtTime(new Date(t.meetTime))}` : ''} ({nameOf(pid)})</li>)}
       </ul>
-      <button className="linkish" onClick={() => go(`trip/${tripId}/pretrip`)}>Change on the Pre-Trip page</button>
+      <button className="linkish" onClick={() => go(`trip/${tripId}/pretrip`)}>Change on the Pre-trip page</button>
     </details>
   );
 }

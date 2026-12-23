@@ -14,7 +14,7 @@ export type DatePoll = { ranges: DateRange[]; votes: Record<string, Record<strin
 export type RentalRec = Rental & { need?: 'yes' | 'no' | 'unknown' | ''; booked?: 'yes' | 'no' | '' };
 
 /**
- * Trip Decisions to be Made: the open questions in one place, so the crew can see where to focus.
+ * Trip decisions to be made: the open questions in one place, so the crew can see where to focus.
  * Nothing here is unique: each item is an unanswered question from Plan Your Trip or another tab.
  */
 export default function Decisions() {
@@ -28,7 +28,7 @@ export default function Decisions() {
   return (
     <div className="stack">
       <section className="card">
-        <h2>🧭 Trip Decisions to be Made</h2>
+        <h2>🧭 Trip decisions to be made</h2>
         <p className="muted">{count ? `${count} open item${count === 1 ? '' : 's'}. ` : 'Nothing waiting on a decision right now. '}Everything the crew still needs to decide, in one place. Each one is also on its own tab.</p>
       </section>
       {poll && <DatePollCard poll={poll} />}
@@ -120,7 +120,7 @@ function DogDecision() {
       <div className="row wrap">
         <button className="small" onClick={() => answer(true)}>Yes</button>
         <button className="small" onClick={() => answer(false)}>No</button>
-        <button className="linkish small" onClick={() => go(`trip/${tripId}/pretrip`)}>Dog planning on the Prep checklist</button>
+        <button className="linkish small" onClick={() => go(`trip/${tripId}/pretrip`)}>Dog planning on the prep checklist</button>
       </div>
     </section>
   );
@@ -133,7 +133,7 @@ export function RentalDecision({ rental }: { rental: RentalRec }) {
   const [r, setR] = useState<Rental>(rental);
   return (
     <section className="card decision">
-      <h3>🛶 Canoe Rental</h3>
+      <h3>🛶 Canoe rental</h3>
       <p className="small">{rental.need === 'unknown' ? 'Does anyone need to rent a canoe? Check the boat plan, then book with one of these outfitters.' : 'Canoes still need to be booked.'}</p>
       <InfoList items={[...river.rentals, ...river.outfitters.filter((o) => !river.rentals.some((x) => x.name === o.name))]} />
       {open ? (
@@ -163,9 +163,9 @@ export function TentDecision() {
   const spots = tents.reduce((s, t) => s + t.capacity, 0);
   return (
     <section className="card decision">
-      <h3>⛺ Tent Discussion</h3>
+      <h3>⛺ Tent discussion</h3>
       <p className="small">{tents.length} tent{tents.length === 1 ? '' : 's'} with {spots} spot{spots === 1 ? '' : 's'} so far{tents.length ? ` (${tents.map((t) => `${nameOf(t.ownerId)}'s sleeps ${t.capacity}`).join(', ')})` : ''}. {left.length ? `Still need a spot: ${left.map((p) => p.name).join(', ')}.` : 'Everyone has a spot.'}</p>
-      <button className="small primary" onClick={() => go(`trip/${tripId}/tents`)}>Tent Arrangements</button>
+      <button className="small primary" onClick={() => go(`trip/${tripId}/tents`)}>Tents</button>
     </section>
   );
 }

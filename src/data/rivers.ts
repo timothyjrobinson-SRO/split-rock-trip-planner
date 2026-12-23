@@ -206,7 +206,7 @@ export const PETAWAWA: River = {
     putIn: { text: 'Lake Travers Access Point 23, Algonquin Park', lat: 45.9555, lng: -78.0742 },
     takeOut: { text: 'McManus Lake Access Point 21, Algonquin Park', lat: 45.956, lng: -77.5965 },
   },
-  // To confirm (TP To Do): other put-ins and take-outs, and exact positions.
+  // To confirm (To do): other put-ins and take-outs, and exact positions.
   accessOptions: {
     putIns: [
       { id: 'travers', name: 'Lake Travers (Access Point 23)', typical: true, access: 'Easy', parking: { paid: true, rule: 'Algonquin vehicle permit' }, place: { text: 'Lake Travers Access Point 23, Algonquin Park', lat: 45.9555, lng: -78.0742 }, note: 'The usual start. Reached through the Sand Lake Gate on the park’s east side. About 47 km to McManus.' },

@@ -1,6 +1,6 @@
 /**
  * What lies between two points on a route: km, rapids (Class I and above) and the portages you
- * have to make. Used by the Plan Your Trip stats bar and the Route Planner's day lists.
+ * have to make. Used by the Plan Your Trip stats bar and the Route planner's day lists.
  *
  * Required portages count falls, dams and weirs, rapids rated Class V or above, rapids whose notes
  * say portaging is recommended or mandatory, and portage trails that aren't just an optional

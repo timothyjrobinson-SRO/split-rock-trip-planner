@@ -199,8 +199,8 @@ export default function Gear() {
         return (
           <tr key={gid} className={h.length ? 'covered' : ''}>
             <td className="itemcell">
-              <div className="itemtop"><span className="gitem">⛺ {label}</span><span className="tag auto">from Tent Arrangements</span></div>
-              <div className="muted small">Sleeps {t.capacity}. Change or remove it on Tent Arrangements; one of the people in it ticks who brings it.</div>
+              <div className="itemtop"><span className="gitem">⛺ {label}</span><span className="tag auto">from Tents</span></div>
+              <div className="muted small">Sleeps {t.capacity}. Change or remove it on Tents; one of the people in it ticks who brings it.</div>
             </td>
             <td className="recnum"><span className="recfixed">1</span><div className="small muted">{h.length} of 1</div></td>
             {cols.map((c) => tickCell(gid, c, label, { show: crew.includes(c.id), full: h.length >= 1 }))}
@@ -444,7 +444,7 @@ function BoatsSection() {
   const goneKit = [...BOAT_KIT, ...(kitCfg.extra || [])].filter((k) => hidden.includes(k.id));
   return (
     <Section collapsible thread={['gear:boats', 'Gear · Boats']} icon="🛶" title="Boats" summary={<span className="muted">{plan.boats.length} boat{plan.boats.length === 1 ? '' : 's'}, kit for each</span>}>
-      {!plan.boats.length && <p className="muted small">No boats yet. Paddlers say which boat they're bringing on Trip Details › Boats and seats.</p>}
+      {!plan.boats.length && <p className="muted small">No boats yet. Paddlers say which boat they're bringing on Trip details › Boats.</p>}
       {plan.boats.map((b) => {
         const crew = Object.values(b.seats).filter(Boolean) as string[];
         const pinOn = crew.filter((id) => person(id).pinKitOnPerson);
@@ -481,11 +481,11 @@ function BoatsSection() {
   );
 }
 
-/** Camp Gear: the tents identified on Tent Arrangements. */
+/** Camp Gear: the tents identified on Tents. */
 function TentsLine() {
   const { store, nameOf, tripId } = useTripCtx();
   const tents = store.list<{ ownerId: string; name?: string; capacity: number }>('tent');
   return (
-    <p className="small">⛺ Tents: {tents.length ? tents.map((t) => `${t.name || `${nameOf(t.ownerId)}'s tent`} (sleeps ${t.capacity})`).join(', ') : <span className="muted">none identified yet</span>} <button className="linkish small" onClick={() => go(`trip/${tripId}/tents`)}>Tent Arrangements</button></p>
+    <p className="small">⛺ Tents: {tents.length ? tents.map((t) => `${t.name || `${nameOf(t.ownerId)}'s tent`} (sleeps ${t.capacity})`).join(', ') : <span className="muted">none identified yet</span>} <button className="linkish small" onClick={() => go(`trip/${tripId}/tents`)}>Tents</button></p>
   );
 }

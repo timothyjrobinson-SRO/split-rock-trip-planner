@@ -3,7 +3,7 @@ import { buildPlan, type Setup, type StopPick, type Travel } from './itinerary';
 import { useTripCtx, type Meta } from './trip';
 import { useBoats } from '../pages/Boats';
 
-/** Shared access to the Planner's answers and everyone's travel answers (Itinerary, Route Planner, Welcome). */
+/** Shared access to the Planner's answers and everyone's travel answers (Itinerary, Route planner, Welcome). */
 export function useItin() {
   const ctx = useTripCtx();
   const { store, me, people, river } = ctx;

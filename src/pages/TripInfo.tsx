@@ -1,4 +1,5 @@
 import { FireCard, WaterCard, WeatherCard } from './Dashboard';
+import { SafetyPage } from './Logistics';
 import { Fragment, useState } from 'react';
 import { useItin } from '../lib/useItin';
 import { Field } from '../components/itin';
@@ -12,7 +13,7 @@ import { Dialog, TextField } from '../components/m3';
 import { CalendarList } from './PlanTrip';
 
 /**
- * Trip Info (v0.23): everything about the river and route, typed in by the crew.
+ * Trip info (v0.23): everything about the river and route, typed in by the crew.
  * It replaced River Details, which pulled its text from splitrockoutdoors.ca.
  * Saved text reads as a laid-out page; each card has a pencil that opens its fields.
  */
@@ -135,6 +136,8 @@ export default function TripInfoPage() {
         <FireCard here />
       </div>
 
+      <SafetyPage />
+
       <div className="info-grid">
         {INFO_SECTIONS.filter((s) => s.id !== 'access' && s.id !== 'services' && !(s.id === 'water' && hasGauge)).map((s) => {
           const has = sectionFilled(info, s);
@@ -184,19 +187,17 @@ export default function TripInfoPage() {
 /** The trip's own emergency plan: GPS points, satellite messenger, home contact, overdue time and crew medical alerts. */
 function TripEmergencyPlan() {
   const { river, people } = useTripCtx();
-  const { setup, setSetup } = useItin();
+  const { setup } = useItin();
   const pi = setup.putIn && hasCoords(setup.putIn) ? setup.putIn : river.accessPoints.putIn;
   const to = setup.takeOut && hasCoords(setup.takeOut) ? setup.takeOut : river.accessPoints.takeOut;
   const crew = people as { id: string; name: string; epi?: string; medical?: string; medsReminder?: boolean }[];
   return (
     <div className="tripemergency">
       <h4>This trip's emergency plan</h4>
+      <p className="muted small">The satellite messenger, home contact and check-in time are in the Safety on the river card on this page.</p>
       <dl className="info-dl">
         {hasCoords(pi) && <><dt>Put-in GPS</dt><dd><a href={placeUrl(pi)} target="_blank" rel="noreferrer">{pi.lat?.toFixed(5)}, {pi.lng?.toFixed(5)}</a></dd></>}
         {hasCoords(to) && <><dt>Take-out GPS</dt><dd><a href={placeUrl(to)} target="_blank" rel="noreferrer">{to.lat?.toFixed(5)}, {to.lng?.toFixed(5)}</a></dd></>}
-        <dt>Satellite messenger</dt><dd className="editdd"><PersonSelect value={setup.satDevice} people={people} placeholder="Choose who carries it" onChange={(satDevice) => setSetup({ satDevice })} /></dd>
-        <dt>Home contact</dt><dd className="editdd"><Field value={setup.homeContact} placeholder="Name and phone of someone at home" onSave={(homeContact) => setSetup({ homeContact })} /></dd>
-        <dt>Call for help if no word by</dt><dd className="editdd"><Field type="datetime-local" value={setup.overdue} onSave={(overdue) => setSetup({ overdue })} /></dd>
         {crew.filter((p) => p.epi).map((p) => <Fragment key={'e' + p.id}><dt>Epi-pen: {p.name}</dt><dd>Allergy: {p.epi}. The Epi-Pen is in the first aid gear.</dd></Fragment>)}
         {crew.filter((p) => p.medical).map((p) => <Fragment key={'m' + p.id}><dt>Medical: {p.name}</dt><dd>{p.medical}</dd></Fragment>)}
         {crew.some((p) => p.medsReminder) && <><dt>Daily medication</dt><dd>{crew.filter((p) => p.medsReminder).map((p) => p.name).join(', ')}</dd></>}

@@ -1,5 +1,5 @@
 /**
- * Trip checklists (v0.16). One list of tasks in three stages (Pre-Trip, On the River, Post-Trip).
+ * Trip checklists (v0.16). One list of tasks in three stages (Pre-trip, On the river, Post-trip).
  * A task is for everyone (each paddler ticks their own), for named paddlers, or for the group
  * (one tick). Some tasks are made by the app from the trip itself (emergency contacts, trailer
  * pick-ups, shuttle keys), so they appear and go away on their own.
@@ -9,9 +9,9 @@ import type { Setup, Travel } from './itinerary';
 
 export type Stage = 'pre' | 'river' | 'post';
 export const STAGES: { id: Stage; label: string; icon: string }[] = [
-  { id: 'pre', label: 'Pre-Trip To Do List', icon: '🚗' },
-  { id: 'river', label: 'On the River', icon: '🛶' },
-  { id: 'post', label: 'Post-Trip', icon: '🏠' },
+  { id: 'pre', label: 'Pre-trip To Do List', icon: '🚗' },
+  { id: 'river', label: 'On the river', icon: '🛶' },
+  { id: 'post', label: 'Post-trip', icon: '🏠' },
 ];
 
 /** Stored task ('task' records; older ones have only text, assignee and done). */

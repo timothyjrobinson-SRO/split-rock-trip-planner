@@ -61,13 +61,13 @@ function StillToDo({ match }: { match: RegExp }) {
   );
 }
 
-const SHUTTLE_CHOICES = ['Yes (paid shuttle)', 'Yes, but Self Shuttle', 'No'];
-const shuttleChoice = (s: Setup) => (s.shuttle === 'no' ? 'No' : s.shuttle === 'yes' ? (s.selfShuttle === 'yes' ? 'Yes, but Self Shuttle' : s.selfShuttle === 'no' ? 'Yes (paid shuttle)' : '') : '');
+const SHUTTLE_CHOICES = ['Yes (paid shuttle)', 'Yes, but Self shuttle', 'No'];
+const shuttleChoice = (s: Setup) => (s.shuttle === 'no' ? 'No' : s.shuttle === 'yes' ? (s.selfShuttle === 'yes' ? 'Yes, but Self shuttle' : s.selfShuttle === 'no' ? 'Yes (paid shuttle)' : '') : '');
 const PICKUP_LABEL: Record<string, string> = { driver: "at the driver's house", location: 'at a pick-up spot', carpool: 'at a carpool spot' };
 
 // ======================================================================= PRE-TRIP
 /**
- * Pre-Trip (v0.40): two ways in. The trip set-up form (a step-by-step pop-up) and everyone's own
+ * Pre-trip (v0.40): two ways in. The trip set-up form (a step-by-step pop-up) and everyone's own
  * travel answers fill the page; every answer also shows here as text with a pencil to change it.
  * Holds what used to be the Travel tab: set-up, drivers and passengers, schedule, travel, stops.
  */
@@ -76,10 +76,10 @@ export function PreTripPage() {
     <div className="stack">
       <WelcomePrompt />
       <SetupCard />
-      <ShuttleCard />
       <Timeline phases={['pre']} title="Pre-trip timeline" addPhase="pre" intro="Built from the trip set-up, everyone's travel answers, reservations and rides. Add anything else that applies." />
+      <ShuttleCard />
       <PreTrip />
-      <StageChecklist stage="pre" title="Prep to-do list" top={<PrepPrompts match={/dates|crew|Pre-Trip|getting there|boats/i} />} />
+      <StageChecklist stage="pre" title="Prep to-do list" top={<PrepPrompts match={/dates|crew|Pre-trip|getting there|boats/i} />} />
       <PlanNotes keys={['prep', 'resources']} />
       <DogsCard />
       <SkillsReview />
@@ -88,7 +88,7 @@ export function PreTripPage() {
   );
 }
 
-/** The old Travel tab's address now opens Pre-Trip (App.tsx MOVED); kept for old imports. */
+/** The old Travel tab's address now opens Pre-trip (App.tsx MOVED); kept for old imports. */
 export const TravelPage = PreTripPage;
 
 function PreTrip() {
@@ -301,7 +301,7 @@ function PlanSummary({ plan }: { plan: Plan }) {
   return (
     <section className="card planout">
       <div className="row spread wrap">
-        <h2>Pre-trip plan</h2>
+        <h2>Transportation</h2>
         <button className="small" onClick={async () => { await navigator.clipboard?.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800); }}>{copied ? 'Copied' : 'Copy plan as text'}</button>
       </div>
       {!plan.destination && <p className="muted">Go through the trip set-up above to build the plan.</p>}
@@ -316,7 +316,7 @@ function PlanSummary({ plan }: { plan: Plan }) {
           return (
             <div className="car" key={c.driverId}>
               <div className="carrow"><span className="muted small">Driver</span><strong>{nameOf(c.driverId)}</strong>{t.vehicle && <span className="small muted"> {vehicleLabel(t.vehicle)}</span>}</div>
-              <div className="carrow"><span className="muted small">Starting Point</span>{c.start.text ? (hasCoords(c.start) ? <a href={placeUrl(c.start)} target="_blank" rel="noreferrer">{c.start.text}</a> : c.start.text) : <span className="warn">not set</span>}</div>
+              <div className="carrow"><span className="muted small">Starting point</span>{c.start.text ? (hasCoords(c.start) ? <a href={placeUrl(c.start)} target="_blank" rel="noreferrer">{c.start.text}</a> : c.start.text) : <span className="warn">not set</span>}</div>
               <div className="carrow"><span className="muted small">Passengers</span>
                 {c.passengers.length ? (
                   <ul className="small">{c.passengers.map((p) => { const pt = travel[p.id] || {}; return <li key={p.id}>{nameOf(p.id)}{p.manual ? '' : '*'} <span className="muted">{pt.pickupType ? PICKUP_LABEL[pt.pickupType] : 'pick-up type not set'}{pt.pickupType !== 'driver' && p.pickup.text ? ` (${p.pickup.text})` : ''}{pt.pickupTime ? `, ${pt.pickupTime}` : ''}</span></li>; })}</ul>
@@ -340,7 +340,7 @@ function PlanSummary({ plan }: { plan: Plan }) {
       {plan.cars.some((c) => c.passengers.some((p) => !p.manual)) && <p className="muted small">* matched automatically to the driver with the smallest detour.</p>}
       {plan.unassigned.length > 0 && <p className="warn">Still need a ride: {plan.unassigned.map((u) => `${nameOf(u.id)} (${u.reason})`).join('; ')}</p>}
 
-      <Comments thread="pretrip-plan" label="Pre-trip plan" />
+      <Comments thread="pretrip-plan" label="Transportation" />
     </section>
   );
 }
@@ -434,7 +434,7 @@ export function personalItinerary(id: string, plan: Plan, travel: Record<string,
   return L.join('\n');
 }
 
-/** Save Pre-Trip Itinerary (v0.16): saves the settings, the master driving itinerary, and each paddler's own itinerary on their profile. */
+/** Save Pre-trip Itinerary (v0.16): saves the settings, the master driving itinerary, and each paddler's own itinerary on their profile. */
 /**
  * Keeps the master driving itinerary and each paddler's own itinerary up to date by itself
  * (v0.29: no Save button). It writes only when something changed, a moment after the last edit,
@@ -552,19 +552,11 @@ function StopsCard() {
 }
 
 // ======================================================================= ON THE RIVER
-/** On the River: the Route Planner's days, filled in from it and editable here. */
+/** On the river: the Route planner's days, filled in from it and editable here. */
 export function OnRiverPage() {
   return (
     <div className="stack">
       <Timeline phases={['river']} title="On the river" addPhase="river" editRiver intro="Each day on the water. Tap the pencil to give a day its title and plans." empty="Set the trip dates and number of days first." />
-      <PlanNotes keys={['route']} />
-      <SafetyPage />
-      <details className="card advanced-route">
-        <summary><span><strong>Advanced: route, campsites and map</strong><span className="muted small"> Distances, put-in and take-out times, late arrivals and early departures</span></span></summary>
-        <StillToDo match={/each day on the water/i} />
-        <ComingAndGoing />
-        <RouteDays onRiver />
-      </details>
     </div>
   );
 }
@@ -581,10 +573,10 @@ export function PostTripPage() {
     <div className="stack">
       <Timeline phases={['post']} title="Going home" addPhase="post" intro="Built from the trip set-up, the last day on the river and everyone's return trip answers." />
       <section className="card">
-        <h2>Take Out</h2>
+        <h2>Take-out</h2>
         <dl className="facts">
           <dt>Where</dt><dd>{takeOutName || takeOut.text} <a href={placeUrl(takeOut)} target="_blank" rel="noreferrer">Map</a></dd>
-          <dt>ETA off the river</dt><dd>{last.offRiverTime || <span className="muted">Set it on the last day under On the River › Advanced</span>}</dd>
+          <dt>ETA off the river</dt><dd>{last.offRiverTime || <span className="muted">Set it on the last day in the Route planner</span>}</dd>
           {last.shuttleWhere && <><dt>Shuttle pick-up</dt><dd>{last.shuttleWhere}{last.shuttleTime ? `, ${last.shuttleTime}` : ''}</dd></>}
         </dl>
       </section>
@@ -612,7 +604,7 @@ function GettingHome() {
   const rental = store.get<RentalRec & { returnHow?: string; returnAt?: string }>('itin', 'rental');
   const hasRental = rental?.need === 'yes';
   const [showRental, setShowRental] = useState(false);
-  const returnShuttle = (setup as Setup & { returnShuttle?: string }).returnShuttle || (setup.shuttle === 'yes' ? (setup.selfShuttle === 'yes' ? 'Self Shuttle' : 'Paid shuttle') : 'No shuttle');
+  const returnShuttle = ((setup as Setup & { returnShuttle?: string }).returnShuttle || '').replace('Self Shuttle', 'Self shuttle') || (setup.shuttle === 'yes' ? (setup.selfShuttle === 'yes' ? 'Self shuttle' : 'Paid shuttle') : 'No shuttle');
   const accoms = useReservations().filter((r) => r.kind === 'Accommodation' && (!r.start || !meta.startDate || r.start >= meta.startDate));
   const [addAccom, setAddAccom] = useState('');
   const drivers = home.cars.map((c) => ({ id: c.driverId, name: nameOf(c.driverId) }));
@@ -622,8 +614,8 @@ function GettingHome() {
     <>
       {hasRental && (
         <section className="card">
-          <h3>Rental boats</h3>
-        {hasRental && <button className="small" onClick={() => setShowRental(!showRental)}>🛶 Return Rentals</button>}
+          <h2>Rental boats</h2>
+        {hasRental && <button className="small" onClick={() => setShowRental(!showRental)}>Return rentals</button>}
         {hasRental && (showRental || rental?.returnHow) && (
           <div className="indent">
             <Q label="Rental boats">
@@ -638,9 +630,9 @@ function GettingHome() {
         </section>
       )}
       <section className="card">
-        <h3>🚐 Shuttle</h3>
-        <Choice value={returnShuttle} options={['Paid shuttle', 'Self Shuttle', 'No shuttle']} onChange={(v) => setSetup({ returnShuttle: v } as Partial<Setup>)} />
-        {returnShuttle === 'Self Shuttle' && setup.putIn && setup.takeOut && (
+        <h2>Shuttle</h2>
+        <Choice value={returnShuttle} options={['Paid shuttle', 'Self shuttle', 'No shuttle']} onChange={(v) => setSetup({ returnShuttle: v } as Partial<Setup>)} />
+        {returnShuttle === 'Self shuttle' && setup.putIn && setup.takeOut && (
           <p className="small">The vehicles left at the take-out{setup.shuttleDriverIds?.length ? ` (${setup.shuttleDriverIds.map(nameOf).join(', ')})` : ''} take the other drivers back to the put-in. <a href={directionsUrl([setup.takeOut, setup.putIn])} target="_blank" rel="noreferrer">Take-out to put-in</a></p>
         )}
         {returnShuttle === 'Paid shuttle' && <p className="small">Shuttle{setup.outfitter?.name ? ` with ${setup.outfitter.name}` : ''}{setup.outfitter?.contact ? ` (${setup.outfitter.contact})` : ''}. Vehicles wait at the {(setup.parkAt || 'take-out').toLowerCase()}.</p>}
@@ -666,7 +658,7 @@ function GettingHome() {
             );
           })}
         </div>
-        {!home.cars.length && <p className="muted small">No drivers yet. Paddlers answer the travel questions on the Pre-Trip page.</p>}
+        {!home.cars.length && <p className="muted small">No drivers yet. Paddlers answer the travel questions on the Pre-trip page.</p>}
         {home.needRide.length > 0 && <p className="warn small">Still need a ride home: {home.needRide.map(nameOf).join(', ')}</p>}
         {home.own.length > 0 && <p className="small">Making their own way: {home.own.map(nameOf).join(', ')}</p>}
         {me && people.some((p) => p.id === me) && !plan.cars.some((c) => c.driverId === me) && (
@@ -681,7 +673,7 @@ function GettingHome() {
       </section>
 
       <section className="card">
-        <h3>🛏 Accommodations after the trip</h3>
+        <h2>Accommodations after the trip</h2>
         <Q label="Will you need accommodations on the way home?" by={it.by('postAccom')}>
           <YesNo value={setup.postAccom} onChange={(postAccom) => setSetup({ postAccom })} />
         </Q>

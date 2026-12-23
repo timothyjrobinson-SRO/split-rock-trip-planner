@@ -77,21 +77,21 @@ export function useFullItinerary(): { title: string; key: string; sections: Sec[
     const back = hc ? `drives home to ${where(hc.home) || '?'}` : hr ? `rides home with ${nameOf(hr.driverId)}` : home.own.includes(p.id) ? 'makes their own way home' : home.needRide.includes(p.id) ? 'needs a ride home' : 'way home not answered';
     tp.push({ ...there, text: `${there.text}. Home: ${back}.`, warn: there.warn || home.needRide.includes(p.id) || back.includes('not answered') });
   }
-  S.push({ title: 'Travel Plans', lines: tp, closed: true });
+  S.push({ title: 'Travel plans', lines: tp, closed: true });
 
   // 3. Accommodations
   const accom = resv.filter((r) => r.kind === 'Accommodation');
   S.push({ title: 'Accommodations', lines: accom.length ? accom.map((r) => ({ label: resvDates(r) || 'Dates not set', text: `${r.what || 'Accommodation'}${r.where ? `, ${r.where}` : ''}${r.number ? ` (#${r.number})` : ''}${r.noCost ? ', no cost' : r.cost != null ? `, $${r.cost}` : ''}`, url: r.where ? placeUrl({ text: r.where }) : undefined })) : [{ text: setup.accom === 'yes' || setup.postAccom === 'yes' ? 'Accommodation needed but no reservation added yet' : 'None planned', warn: setup.accom === 'yes' || setup.postAccom === 'yes' }], closed: true });
 
-  // 4. Shuttle & Parking
+  // 4. Shuttle and parking
   const sp: Line[] = [];
   if (setup.shuttle !== 'yes') sp.push({ label: 'Shuttle', text: setup.shuttle === 'no' ? 'No shuttle' : 'Not decided yet', warn: !setup.shuttle });
-  else if (setup.selfShuttle === 'yes') sp.push({ label: 'Self Shuttle', text: `Left at the take-out: ${setup.shuttleDriverIds?.map(nameOf).join(', ') || 'not picked'}; drop-off vehicle: ${setup.dropOffDriver ? nameOf(setup.dropOffDriver) : 'not picked'}${setup.shuttleLength ? `; about ${setup.shuttleLength}` : ''}`, url: plan.shuttleRun ? directionsUrl(plan.shuttleRun) : undefined });
+  else if (setup.selfShuttle === 'yes') sp.push({ label: 'Self shuttle', text: `Left at the take-out: ${setup.shuttleDriverIds?.map(nameOf).join(', ') || 'not picked'}; drop-off vehicle: ${setup.dropOffDriver ? nameOf(setup.dropOffDriver) : 'not picked'}${setup.shuttleLength ? `; about ${setup.shuttleLength}` : ''}`, url: plan.shuttleRun ? directionsUrl(plan.shuttleRun) : undefined });
   else { const o = setup.outfitter || {}; sp.push({ label: 'Paid shuttle', text: `${o.name || 'Shuttle'}${o.meet?.text ? ` at ${o.meet.text}` : ''}${o.dateTime ? `, ${fmtTime(new Date(o.dateTime))}` : ''}${o.contact ? ` (${o.contact})` : ''}`, url: mapUrl(o.meet) }); }
   for (const p of plan.parking) sp.push({ label: `Parking: ${p.place}`, text: `${p.vehicles} vehicle(s)${p.paid ? `, paid parking${p.rule ? ` (${p.rule})` : ''}` : ', free'}` });
   if (plan.permits) sp.push({ label: 'Parking permits', text: `${plan.permits} vehicle permit(s) needed` });
   for (const c of plan.cars) sp.push({ label: 'Vehicle', text: `${nameOf(c.driverId)}: ${travel[c.driverId]?.vehicle ? vehicleLabel(travel[c.driverId].vehicle) : 'vehicle not set'}${travel[c.driverId]?.trailerPlan?.name ? ` with ${travel[c.driverId].trailerPlan!.name}` : ''}` });
-  S.push({ title: 'Shuttle & Parking', lines: sp, closed: true });
+  S.push({ title: 'Shuttle and parking', lines: sp, closed: true });
 
   // 5. Boats (drawn on the page; listed in the email)
   const boatLines: Line[] = boatPlan.boats.map((b) => ({ label: boatName(nameOf, b), text: Object.entries(b.seats).map(([seat, id]) => `${nameOf(id)} (${seat})`).join(', ') || 'No one placed yet' }));

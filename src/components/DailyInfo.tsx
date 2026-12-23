@@ -8,7 +8,7 @@ import { useOnline } from '../lib/store';
 const KEY = 'srtp:dailyinfo';
 
 /**
- * Daily Information: a floating panel on every trip page with today's water level, weather
+ * Daily information: a floating panel on every trip page with today's water level, weather
  * (hour by hour, sunrise and sunset) and fire rating. It can be hidden to a small button, and it
  * shows the last readings saved on this device when there is no cell service.
  */
@@ -33,7 +33,7 @@ export function DailyInfo() {
 
   if (!open)
     return (
-      <button className="dailyfab" onClick={() => toggle(true)} title="Show Daily Information: water level, weather and fire rating">
+      <button className="dailyfab" onClick={() => toggle(true)} title="Show Daily information: water level, weather and fire rating">
         <span>🌊 {flow != null ? `${flow.toFixed(0)} cms` : '—'}</span>
         <span>{day ? `${WMO[day.code]?.split(' ')[0] || ''} ${Math.round(day.max)}°` : '⛅'}</span>
         <span style={{ color: fireIdx >= 0 ? FIRE_COLORS[fireIdx] : undefined }}>🔥 {fire.data?.label || '—'}</span>
@@ -41,9 +41,9 @@ export function DailyInfo() {
     );
 
   return (
-    <aside className="dailyinfo" aria-label="Daily Information">
+    <aside className="dailyinfo" aria-label="Daily information">
       <div className="row spread">
-        <strong>Daily Information</strong>
+        <strong>Daily information</strong>
         <div className="row">
           <button className="small ghost" title="Refresh" onClick={() => { gauge.reload(); wx.reload(); fire.reload(); }}>↻</button>
           <button className="small ghost" onClick={() => toggle(false)} title="Hide">Hide ▾</button>
@@ -89,7 +89,7 @@ export function DailyInfo() {
           )}
         </div>
       </div>
-      <button className="small linkish" onClick={() => go(`trip/${tripId}/overview`)}>Full levels on Trip Details</button>
+      <button className="small linkish" onClick={() => go(`trip/${tripId}/overview`)}>Full levels on Trip details</button>
     </aside>
   );
 }

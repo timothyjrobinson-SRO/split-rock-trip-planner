@@ -135,7 +135,7 @@ export default function Home() {
               <ul>{c.notes.map((n) => <li key={n}>{n}</li>)}</ul>
             </div>
           ))}
-          <p className="small"><button className="linkish" onClick={() => go('todo')}>TP To Do</button> <span className="muted">· what's still to build, by page</span></p>
+          <p className="small"><button className="linkish" onClick={() => go('todo')}>To do</button> <span className="muted">· what's still to build, by page</span></p>
         </details>
         <Credit text={CREDIT_TEXT} />
       </footer>
@@ -290,7 +290,7 @@ function inviteCount(): number {
   return profileStore().list<{ profileId: string; status: string }>('invite').filter((i) => i.profileId === id && i.status === 'pending').length;
 }
 
-/** Join Trip: invitations sent to me, or paste a trip link. */
+/** Join trip: invitations sent to me, or paste a trip link. */
 export function JoinTrip() {
   const [join, setJoin] = useState('');
   const open = () => {
@@ -300,7 +300,7 @@ export function JoinTrip() {
   return (
     <div className="home">
       <header className="row spread"><button className="ghost small" onClick={() => go('')}>← Home</button></header>
-      <h1 className="pagetitle">Join Trip</h1>
+      <h1 className="pagetitle">Join trip</h1>
       <Invitations />
       {!inviteCount() && <section className="card"><p className="muted">No invitations right now. When a trip planner invites you, it shows up here.</p></section>}
       <section className="card">

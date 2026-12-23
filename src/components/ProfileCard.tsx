@@ -21,7 +21,7 @@ export function ProfileCard({ id, p, compact }: { id: string; p: Profile; compac
     <div className={'paddlercard' + (compact ? ' compact' : '')} role="group" aria-label={`Paddler card for ${p.name}`}>
       <div className="pc-head">
         <img src={logoUrl} alt="" />
-        <div><strong>Split Rock Outdoors</strong><span>Paddler Card</span></div>
+        <div><strong>Split Rock Outdoors</strong><span>Paddler card</span></div>
         <span className={'pc-status ' + (left ? 'todo' : 'ok')}>{left ? `${left} to finish` : 'Trip ready'}</span>
       </div>
       <div className="pc-body">

@@ -76,7 +76,7 @@ export const TRIP_PREFS: { id: string; label: string; options: string[] }[] = [
   { id: 'sleep', label: 'Sleeping', options: ['Tent', 'Hammock', 'Either', 'Under the stars', 'No preference'] },
 ];
 
-/** Other (camping) gear on the optional part of the profile. Whitewater gear is in My Gear (myGear.ts), boats in My Fleet. */
+/** Other (camping) gear on the optional part of the profile. Whitewater gear is in My Gear (myGear.ts), boats in My fleet. */
 /** Kinds of satellite device (v0.17, note 97). */
 export const SAT_KINDS = ['Satellite texting', 'Satellite communication device', 'Satellite phone'];
 

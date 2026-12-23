@@ -53,7 +53,7 @@ function TaskRow({ t }: { t: GroupTask }) {
   );
 }
 
-/** A stage's checklist (Pre-Trip To Do List, On the River, Post-Trip), with an add box. */
+/** A stage's checklist (Pre-trip To Do List, On the river, Post-trip), with an add box. */
 export function StageChecklist({ stage, title, compact, top }: { stage: Stage; title?: string; compact?: boolean; top?: React.ReactNode }) {
   const { tasks, store, people } = useTasks();
   const list = tasks.filter((t) => t.stage === stage);
@@ -69,7 +69,7 @@ export function StageChecklist({ stage, title, compact, top }: { stage: Stage; t
   const left = list.filter((t) => !complete(store, t, people)).length;
   return (
     <section className="card checklist-card">
-      <h3>{title || `${S.icon} ${S.label}`} <span className="muted small">({list.length - left} of {list.length} done)</span></h3>
+      <h2>{title || S.label} <span className="muted small">({list.length - left} of {list.length} done)</span></h2>
       {top}
       <ul className="tasks">{list.map((t) => <TaskRow key={t.id} t={t} />)}</ul>
       {!compact && (
@@ -98,7 +98,7 @@ export function MyToDo() {
   const mine = tasks.filter((t) => assignees(t, people).includes(me) && !isDone(store, t, me));
   return (
     <section className="card">
-      <h3>✅ My To Do <span className="muted small">({mine.length})</span></h3>
+      <h3>✅ My to do <span className="muted small">({mine.length})</span></h3>
       {mine.length ? (
         <ul className="tasks">
           {mine.map((t) => (

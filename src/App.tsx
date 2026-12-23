@@ -63,21 +63,21 @@ export const TABS = [
   { id: 'home', label: 'Home', icon: '', el: Dashboard },
   { id: 'critical', label: 'Critical', icon: '⚠', el: Critical },
   { id: 'deckplate', label: 'My details', icon: '🛶', el: Deckplate },
-  { id: 'roster', label: 'Crew and Skills', icon: '👥', el: Roster },
-  { id: 'overview', label: 'Trip Info', icon: '🏞', el: TripInfoPage },
-  { id: 'route', label: 'Route Planner', icon: '〰', el: RoutePage },
+  { id: 'roster', label: 'Roster', icon: '👥', el: Roster },
+  { id: 'overview', label: 'Trip info', icon: '🏞', el: TripInfoPage },
+  { id: 'route', label: 'Route planner', icon: '〰', el: RoutePage },
   { id: 'reservations', label: 'Reservations', icon: '📋', el: Reservations },
-  { id: 'boats', label: 'Boats and seats', icon: '🛶', el: Boats },
-  // Trip Decisions live in Trip plan (v0.39).
+  { id: 'boats', label: 'Boats', icon: '🛶', el: Boats },
+  // Trip decisions live in Trip plan (v0.39).
   { id: 'decisions', label: 'Trip decisions', icon: '🧭', el: DecisionsPage },
-  { id: 'tents', label: 'Tent Arrangements', icon: '⛺', el: Tents },
+  { id: 'tents', label: 'Tents', icon: '⛺', el: Tents },
   { id: 'map', label: 'Map', icon: '🗺', el: MapPage },
   { id: 'travel', label: 'Travel', icon: '', el: TravelPage },
   { id: 'itinerary', label: 'Full itinerary', icon: '🧭', el: TripItinerary },
   { id: 'myitinerary', label: 'My itinerary', icon: '', el: MyItinerary },
-  { id: 'pretrip', label: 'Pre-Trip', icon: '🚗', el: PreTripPage },
-  { id: 'onriver', label: 'On the River', icon: '🛶', el: OnRiverPage },
-  { id: 'posttrip', label: 'Post-Trip', icon: '🏠', el: PostTripPage },
+  { id: 'pretrip', label: 'Pre-trip', icon: '🚗', el: PreTripPage },
+  { id: 'onriver', label: 'On the river', icon: '🛶', el: OnRiverPage },
+  { id: 'posttrip', label: 'Post-trip', icon: '🏠', el: PostTripPage },
   { id: 'menu', label: 'Menu', icon: '🍳', el: Menu },
   { id: 'gear', label: 'Gear', icon: '🎒', el: Gear },
   { id: 'costs', label: 'Costs', icon: '💵', el: Costs },
@@ -87,7 +87,7 @@ export const TABS = [
 export const GROUPS = [
   { id: 'home', label: 'Home', icon: '', pages: ['home'] },
   { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate'] },
-  { id: 'details', label: 'Trip Details', icon: '🏞', pages: ['overview', 'roster', 'reservations', 'boats', 'tents', 'map', 'costs'] },
+  { id: 'details', label: 'Trip details', icon: '🏞', pages: ['overview', 'roster', 'reservations', 'boats', 'tents', 'map', 'costs'] },
   { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['pretrip', 'decisions', 'route', 'onriver', 'posttrip', 'itinerary', 'myitinerary', 'report'] },
   { id: 'menu', label: 'Menu', icon: '🍳', pages: ['menu'] },
   { id: 'gear', label: 'Gear', icon: '🎒', pages: ['gear'] },
@@ -107,7 +107,7 @@ function FindTrips() {
       <header className="hero devhero">
         <img src={logoUrl} alt="Split Rock Outdoors" width={96} height={96} />
         <div>
-          <h1><small className="herokick">Find Trips</small></h1>
+          <h1><small className="herokick">Find trips</small></h1>
           <p>This pathway is currently under construction.</p>
         </div>
       </header>
