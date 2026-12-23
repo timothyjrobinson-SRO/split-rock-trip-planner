@@ -1669,3 +1669,6 @@ html, body { overflow-x: clip; }
 .sectabs button:hover:not(.active) { color: var(--on-surface); background: color-mix(in srgb, #EA2088 6%, transparent) !important; }
 .sectabs button.active, .sectabs button.active:hover { border-color: #EA2088 !important; background: var(--surface, #f4f4f8) !important; color: #EA2088 !important; }
 .dlg .sectabs button.active, .card .sectabs button.active { background: #fff !important; }
+
+/* v0.55.2: more room under each page title, before the sub-tabs or content. */
+.page-head { padding-bottom: var(--sp-5); }
