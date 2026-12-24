@@ -29,7 +29,7 @@ let cached: Account | null | undefined;
 export function account(): Account | null {
   if (cached === undefined) {
     try { cached = sessionCode() ? JSON.parse(localStorage.getItem(ACCOUNT_KEY) || 'null') : null; } catch { cached = null; }
-    if (cached) registerPhoto(cached.name, cached.picture);
+    if (cached) registerPhoto(cached.name, cached.picture, true);
   }
   return cached ?? null;
 }
@@ -38,7 +38,7 @@ function setAccount(a: Account | null, session?: string) {
   if (a) localStorage.setItem(ACCOUNT_KEY, JSON.stringify(a));
   else { localStorage.removeItem(ACCOUNT_KEY); localStorage.removeItem('srtp:session'); }
   cached = a;
-  if (a) registerPhoto(a.name, a.picture);
+  if (a) registerPhoto(a.name, a.picture, true);
   emit();
 }
 export function useAccount(): Account | null {

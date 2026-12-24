@@ -82,12 +82,16 @@ export function TripProvider({ tripId, children }: { tripId: string; children: R
     ]);
   }, [river, riverStore]);
 
-  const people = store.list<Person>('person').sort((a, b) => a.name.localeCompare(b.name));
+  // The photo on someone's profile wins everywhere (v0.71): an uploaded picture replaces the Google one,
+  // even on trips whose copy of the person still has the old photo.
+  const people = store.list<Person>('person').sort((a, b) => a.name.localeCompare(b.name)).map((p) => {
+    const pid = (p as { profileId?: string }).profileId;
+    const prof = pid ? profileStore().get<{ photo?: string }>('profile', pid)?.photo : undefined;
+    return prof && prof !== (p as { photo?: string }).photo ? { ...p, photo: prof } : p;
+  });
   for (const pr of profileStore().list<{ name?: string; photo?: string }>('profile')) registerPhoto(pr.name, pr.photo);
-  // Make every crew member's photo (their own, or their profile's) available to avatars by name.
-  for (const p of people as (Person & { photo?: string; profileId?: string })[]) {
-    registerPhoto(p.name, p.photo || (p.profileId ? profileStore().get<{ photo?: string }>('profile', p.profileId)?.photo : undefined));
-  }
+  // Make every crew member's photo available to avatars by name.
+  for (const p of people as (Person & { photo?: string })[]) registerPhoto(p.name, p.photo);
   const me = store.me;
   const value = useMemo<Ctx>(
     () => ({

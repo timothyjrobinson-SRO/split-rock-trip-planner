@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.71',
+    date: '2026-12-24',
+    notes: ['A photo you upload to your profile is used everywhere (top bar, roster, comments, landing page, every trip) instead of your Google photo.'],
+  },
+  {
     version: '0.70.2',
     date: '2026-12-24',
     notes: ['Pre-trip: the Prep to-do list is at the top.', 'Menu: empty slots say "+ Add breakfast", "+ Add lunch", "+ Add dinner" and so on.'],

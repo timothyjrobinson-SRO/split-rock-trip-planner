@@ -1,7 +1,7 @@
 import { OWNED_GEAR } from '../data/profile';
 import { MY_GEAR } from '../data/myGear';
 import { CRAFTS, DIET_ALLERGY, DIET_RELIGIOUS, EXPERT, NO_EXPERIENCE, hasBackcountry, shortSkill, type Craft } from '../data/profileQuestions';
-import { getStore, setProfileKeysProvider, uid, type TripStore } from './store';
+import { getStore, knownTrips, setProfileKeysProvider, uid, type TripStore } from './store';
 
 type YN = 'yes' | 'no' | '';
 /** One training certificate: when it expires, or that it doesn't. */
@@ -418,8 +418,13 @@ export function importProfileIntoTrip(store: TripStore, profileId: string, p: Pr
 
 /** Push profile changes into every trip this person has joined, so trip plans stay current. */
 export function syncProfileToTrips(profileId: string, p: Profile) {
-  for (const t of p.trips || []) {
-    if (!t.tripId) continue;
+  // The profile's own trip list, plus every trip this device knows (trips joined with a Google
+  // account aren't always on the profile's list), v0.71.
+  const seen = new Set<string>();
+  const all = [...(p.trips || []), ...knownTrips().map((k) => ({ tripId: k.id, name: k.name, river: (k as { river?: string }).river || '', dates: (k as { dates?: string }).dates }))];
+  for (const t of all) {
+    if (!t.tripId || seen.has(t.tripId)) continue;
+    seen.add(t.tripId);
     const store = getStore(t.tripId);
     if (store.list<any>('person').some((x) => x.profileId === profileId)) importProfileIntoTrip(store, profileId, p, { id: t.tripId, name: t.name, river: t.river || '', dates: t.dates });
   }

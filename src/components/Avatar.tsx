@@ -8,8 +8,11 @@ import { safeUrl, imgUrl } from '../lib/safe';
  */
 const known = new Map<string, string>();
 const key = (n?: string) => (n || '').trim().toLowerCase();
-export function registerPhoto(name?: string, photo?: string) {
-  if (name && photo && key(name)) known.set(key(name), photo);
+export function registerPhoto(name?: string, photo?: string, fallback = false) {
+  if (!name || !photo || !key(name)) return;
+  // A Google account photo is only a fallback: it never replaces a photo someone chose (v0.71).
+  if (fallback && known.has(key(name))) return;
+  known.set(key(name), photo);
 }
 
 /** A paddler's photo, or their initials on a coloured circle if there's no photo. */
