@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Editable, Linkify } from '../components/ui';
 import { CONDITIONAL_SECTIONS, PLAN_SECTIONS, SKILLS_REVIEW } from '../data/template';
 import { useTripCtx } from '../lib/trip';
-import { Comments } from '../components/Comments';
+import { Comments, useThreadCount } from '../components/Comments';
 
 type Task = { text: string; assignee?: string; done: boolean; order: number };
 
@@ -100,12 +100,19 @@ export function DogsCard() {
             {editing === c.key
               ? <Editable multiline value={body} placeholder={c.hint} onSave={(v) => store.put('section', c.key, { body: v })} />
               : body ? <p className="prewrap"><Linkify text={body} /></p> : <p className="muted">{c.hint}</p>}
-            <Comments thread={`checklist:${c.key}`} label={label} />
+            <OldThread thread={`checklist:${c.key}`} label={label} />
           </div>
         );
       })}
+      <Comments thread="kidsdogs" label="Children and dogs" />
     </section>
   );
+}
+
+/** Comments left under Children or Dogs before v0.68 stay visible; new ones go to the card's bar. */
+function OldThread({ thread, label }: { thread: string; label: string }) {
+  const { count } = useThreadCount(thread);
+  return count ? <Comments thread={thread} label={label} /> : null;
 }
 
 /** Whitewater skills and knowledge review: things to go over as a group before the whitewater. */
@@ -135,6 +142,7 @@ export function SkillsReview() {
           </div>
         ))}
       </div>
+      <Comments thread="skillsreview" label="Whitewater skills and knowledge review" />
     </section>
   );
 }

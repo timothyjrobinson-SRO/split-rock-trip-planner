@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.68',
+    date: '2026-12-24',
+    notes: [
+      'Trip set-up no longer asks for the launch time, a meeting place or a meal on the way home: those are set in the Trip itinerary.',
+      'Pre-trip: removed the Additional prep and Stops on the way cards. Children and dogs and the skills review have Comments bars.',
+      'Post-trip: removed the Take-out and Shuttle cards.',
+    ],
+  },
+  {
     version: '0.67',
     date: '2026-12-24',
     notes: [

@@ -27,7 +27,7 @@ function stepsFor(s: Setup): StepId[] {
   const out: StepId[] = ['putin', 'shuttle'];
   if (s.shuttle === 'yes' && s.selfShuttle === 'no') out.push(s.shuttleKind === 'relocate' ? 'relocate' : 'paid');
   if (s.shuttle === 'yes' && s.selfShuttle === 'yes') out.push('self');
-  out.push('launch', 'accom', 'meet', 'postAccom', 'postMeal', 'done');
+  out.push('accom', 'postAccom', 'done'); // v0.68: launch time, meeting place and the meal home are set in the Trip itinerary
   return out;
 }
 
@@ -178,11 +178,8 @@ function SetupList({ onEdit }: { onEdit?: (s: StepId) => void }) {
   if (sv.startsWith('Paid')) rows.push(['paid', 'Shuttle meet', [setup.outfitter?.meet?.text, when(setup.outfitter?.dateTime), setup.outfitter?.name].filter(Boolean).join(' · ')]);
   if (sv === 'Self shuttle') rows.push(['self', 'Take-out', [setup.takeOut?.text, setup.shuttleLength].filter(Boolean).join(' · ')]);
   rows.push(
-    ['launch', 'Time to launch on the river', setup.launchTime ? timeLabel(setup.launchTime) : ''],
     ['accom', 'Stay before the put-in', setup.accom === 'yes' ? setup.accomPlace?.text || 'Yes' : setup.accom === 'no' ? 'No' : ''],
-    ['meet', 'Meeting place', setup.meet === 'yes' ? [setup.meetPlace?.text || 'Yes', when(setup.meetDateTime)].filter(Boolean).join(' · ') : setup.meet === 'no' ? 'No' : ''],
     ['postAccom', 'Stay on the way home', setup.postAccom === 'yes' ? setup.postAccomPlace?.text || 'Yes' : setup.postAccom === 'no' ? 'No' : ''],
-    ['postMeal', 'Meal on the way home', setup.postMeal?.text || ''],
   );
   return (
     <dl className="setup-list">

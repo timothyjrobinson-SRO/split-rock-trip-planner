@@ -336,7 +336,6 @@ export function RiverDayEditor({ day, onClose }: { day: number | null; onClose: 
                     <BlurInput inputMode="decimal" value={d.km != null ? String(d.km) : ''} placeholder={d.dist ? d.dist.toFixed(1) : 'km'} onSave={(v) => { const n = parseFloat(v.replace(',', '.')); setDay(d.i, { km: Number.isFinite(n) ? n : undefined }); }} />
                   </label>
                 </div>
-                {d.i === 0 && <p className="small muted">Launch: <strong>{launchTime ? timeLabel(launchTime) : 'set in Trip set-up on Pre-trip'}</strong></p>}
                 {d.last && <label className="field"><span className="field-label">ETA off the river</span><QuarterTime value={d.offRiverTime} onChange={(v) => setDay(d.i, { offRiverTime: v })} /></label>}
                 {mapped && (
                   <details className="route-map-pick" open={!!d.planTo}>

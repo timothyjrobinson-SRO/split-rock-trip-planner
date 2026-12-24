@@ -93,7 +93,7 @@ export function PreTripPage() {
       <ShuttleCard />
       <PreTrip />
       <StageChecklist stage="pre" title="Prep to-do list" top={<PrepPrompts match={/dates|crew|Pre-trip|getting there|boats/i} />} />
-      <PlanNotes keys={['prep', 'resources']} />
+      <PlanNotes keys={['resources']} />
       <DogsCard />
       <SkillsReview />
       <ReservationCard />
@@ -129,7 +129,6 @@ function PreTrip() {
       <TravelSummaries />
       {welcome && <Welcome onClose={() => setWelcome(false)} />}
 
-      <StopsCard />
       <SavePreTrip />
     </>
   );
@@ -575,14 +574,6 @@ export function PostTripPage() {
   const takeOutName = places[places.length - 1]?.name;
   return (
     <div className="stack">
-      <section className="card">
-        <h2>Take-out</h2>
-        <dl className="facts">
-          <dt>Where</dt><dd>{takeOutName || takeOut.text} <a href={placeUrl(takeOut)} target="_blank" rel="noreferrer">Map</a></dd>
-          <dt>ETA off the river</dt><dd>{last.offRiverTime || <span className="muted">Set it with the pencil on the last day under On the river</span>}</dd>
-          {last.shuttleWhere && <><dt>Shuttle pick-up</dt><dd>{last.shuttleWhere}{last.shuttleTime ? `, ${last.shuttleTime}` : ''}</dd></>}
-        </dl>
-      </section>
       <GettingHome />
       <DebriefPage />
       <section className="card pointer-card">
@@ -632,16 +623,6 @@ function GettingHome() {
         )}
         </section>
       )}
-      <section className="card">
-        <h2>Shuttle</h2>
-        <Choice value={returnShuttle} options={['Paid shuttle', 'Self shuttle', 'No shuttle']} onChange={(v) => setSetup({ returnShuttle: v } as Partial<Setup>)} />
-        {returnShuttle === 'Self shuttle' && setup.putIn && setup.takeOut && (
-          <p className="small">The vehicles left at the take-out{setup.shuttleDriverIds?.length ? ` (${setup.shuttleDriverIds.map(nameOf).join(', ')})` : ''} take the other drivers back to the put-in. <a href={directionsUrl([setup.takeOut, setup.putIn])} target="_blank" rel="noreferrer">Take-out to put-in</a></p>
-        )}
-        {returnShuttle === 'Paid shuttle' && <p className="small">Shuttle{setup.outfitter?.name ? ` with ${setup.outfitter.name}` : ''}{setup.outfitter?.contact ? ` (${setup.outfitter.contact})` : ''}. Vehicles wait at the {(setup.parkAt || 'take-out').toLowerCase()}.</p>}
-        {returnShuttle === 'No shuttle' && <p className="small">No shuttle: the vehicles are at the put-in.</p>}
-      </section>
-
       <section className="card planout">
         <h2>Ride home</h2>
         <p className="muted small">Built from everyone's return trip plans (Welcome questions), not assumed to match the trip up.</p>
