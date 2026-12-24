@@ -4,6 +4,7 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.79.1', date: '2026-12-24', notes: ['Roster card: only your own name has the confirmation dropdown. Roster page: leaders change someone else\'s status with a small pencil.'] },
   { version: '0.79.0', date: '2026-12-24', notes: [
     'Roster card and Roster page: set confirmation status right there: TBD, Confirmed or Declined. Everyone sets their own; leaders and editors can set anyone\'s.',
     'Declining for yourself: confirm it, then choose to stay as an observer (view only, not on the crew) or leave the trip. Leaders see observers under the roster and can bring them back. Needs the updated Apps Script.',

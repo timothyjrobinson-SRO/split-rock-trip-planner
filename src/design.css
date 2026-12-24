@@ -2069,3 +2069,5 @@ select.rsvp-sel.invited { color: #0F1253; background-color: #e9eafc; border-colo
 .rsvp.tbd { color: var(--on-surface-variant); }
 .fleetlist-add { margin-top: var(--sp-1); }
 .observers-note .text-btn { padding: 0 4px; min-height: 0; }
+.rsvp-lead { align-items: center; gap: 2px; }
+.rsvp-pick { display: flex; flex-wrap: wrap; gap: var(--sp-2); }

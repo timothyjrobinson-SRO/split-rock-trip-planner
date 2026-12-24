@@ -10,6 +10,7 @@ import { leaveTrip } from '../lib/membership';
 import { forgetTrip } from '../lib/store';
 import { go } from '../lib/useHash';
 import { Dialog } from './m3';
+import { EditIcon } from './ui';
 
 export type Rs = 'yes' | 'tbd' | 'no' | 'invited';
 export const RS_TEXT: Record<Rs, string> = { yes: 'Confirmed', tbd: 'TBD', no: 'Declined', invited: 'Invited' };
@@ -34,6 +35,7 @@ export function RsvpControl({ person, compact }: { person: P; compact?: boolean 
   const self = person.id === me;
   const canSet = self || leader;
   const [ask, setAsk] = useState<'other' | 'confirm' | 'observe' | null>(null);
+  const [pick, setPick] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const first = person.name.split(' ')[0];
@@ -53,7 +55,32 @@ export function RsvpControl({ person, compact }: { person: P; compact?: boolean 
       setBusy(false);
     }
   };
-  if (!canSet) return <span className={'small cw-st rsvp ' + st}>{RS_TEXT[st]}</span>;
+  const label = <span className={'small cw-st rsvp ' + st}>{RS_TEXT[st]}</span>;
+  // Your own status is a dropdown. On the Roster card (compact) that's all; on the Roster page
+  // leaders change someone else's with a pencil (v0.79.1).
+  if (!self && (compact || !canSet)) return label;
+  if (!self) {
+    return (
+      <span className="rsvp-ctl rsvp-lead">
+        {label}
+        <button type="button" className="icon-btn sm" aria-label={`Change ${first}'s confirmation`} title="Change" onClick={() => setPick(true)}><EditIcon /></button>
+        <Dialog open={pick} onClose={() => setPick(false)} title={`Is ${first} coming?`} footer={<>
+          <span className="spacer" /><button type="button" className="text-btn" onClick={() => setPick(false)}>Cancel</button>
+        </>}>
+          <div className="rsvp-pick">
+            {(['yes', 'tbd', 'no'] as const).map((v) => (
+              <button key={v} type="button" className={'chip' + ((st === 'invited' ? 'tbd' : st) === v ? ' on' : '')} onClick={() => { setPick(false); set(v); }}>{RS_TEXT[v]}</button>
+            ))}
+          </div>
+        </Dialog>
+        <Dialog open={ask === 'other'} onClose={() => setAsk(null)} title={`Mark ${first} as declined?`} actionLabel="Mark as declined"
+          action={() => { store.patch('person', person.id, { rsvp: 'no', committed: false, rsvpBy: me || undefined }); setAsk(null); }}>
+          <p>{first} stays on the trip's crew list as not coming. They can change it themselves.</p>
+        </Dialog>
+      </span>
+    );
+  }
+  void canSet;
   return (
     <span className={'rsvp-ctl' + (compact ? ' compact' : '')}>
       <select className={'rsvp-sel ' + st} aria-label={self ? 'Are you coming?' : `Is ${first} coming?`} value={st === 'invited' ? 'tbd' : st} onChange={(e) => set(e.target.value as 'yes' | 'tbd' | 'no')}>
