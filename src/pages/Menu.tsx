@@ -230,7 +230,7 @@ export default function Menu() {
       <ScrollTabs className="sectabs" role="tablist" aria-label="Menu sections">
         {(['plan', 'shop', 'recipes'] as const).map((v) => (
           <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'active' : ''} onClick={() => setView(v)}>
-            {{ plan: 'Menu plan', shop: 'Shopping & packing', recipes: 'Recipe database' }[v]}
+            {{ plan: 'Menu plan', shop: 'Shopping', recipes: 'Recipe database' }[v]}
           </button>
         ))}
       </ScrollTabs>

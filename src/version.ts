@@ -4,6 +4,7 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.78.1', date: '2026-12-24', notes: ['Menu: the "Shopping & packing" tab is now called "Shopping".'] },
   { version: '0.78.0', date: '2026-12-24', notes: [
     'My to do (My details): a "Just for me" list. Add your own tasks with an optional date, tick them, edit or delete them. Nobody else sees them in the app.',
     'At a glance: the crew line now counts the same way as the Roster card ("1 confirmed, 5 not answered yet").',
