@@ -8,7 +8,8 @@ import { calendarRange, tripCalendar } from '../lib/calendar';
 import { useItin } from '../lib/useItin';
 import { useReservations, resvDates } from '../components/TripExtras';
 import { vehicleLabel } from '../components/Vehicles';
-import { useRiverDays } from './Route';
+import { RouteDayButtons, RouteTop, useRiverDays } from './Route';
+import { Comments } from '../components/Comments';
 import { BoatDiagram, boatName } from './Boats';
 import { safeUrl } from '../lib/safe';
 import { Timeline } from '../components/Timeline';
@@ -117,9 +118,14 @@ export function itineraryText(it: { title: string; key: string; sections: Sec[] 
  * Pre-trip and Post-trip no longer carry their own timeline cards; On the river keeps Day by day (the route).
  */
 export default function FullItinerary() {
+  // v0.66: also everything that was on On the river (route summary, each day's pencil, add or remove days, route comments).
   return (
     <div className="stack">
-      <Timeline phases={['plan', 'pre', 'river', 'post']} title="Trip itinerary" addPhase="pre" intro="The whole trip in order, including everyone's travel plans. Use the pencil to change an item, or add anything else that applies." />
+      <Timeline phases={['plan', 'pre', 'river', 'post']} title="Trip itinerary" addPhase="pre" editRiver filterable
+        top={<RouteTop />}
+        intro="The whole trip in order. Use the pencil to change an item: on river days it sets where the day starts and ends, the distance and the plans."
+        phaseFoot={{ river: <RouteDayButtons /> }}
+        bottom={<Comments thread="route" label="Trip itinerary" />} />
     </div>
   );
 }

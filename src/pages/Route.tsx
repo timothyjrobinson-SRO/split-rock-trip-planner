@@ -273,17 +273,26 @@ export function RouteTop() {
   );
 }
 
-/** Add or remove river days, the route-change prompt and the route comments (v0.59). */
-export function RouteBottom() {
+/** Add or remove river days and the route-change prompt (v0.66: under On the river in the Trip itinerary). */
+export function RouteDayButtons() {
   const ed = useRouteEditing();
   const { meta, addDay, removeDay } = ed;
   return (
     <>
       <div className="row wrap route-days-btns">
-        <button className="tonal small" onClick={addDay}>+ Add a day</button>
+        <button className="tonal small" onClick={addDay}>+ Add a day on the river</button>
         {meta.days > 1 && <button className="text-btn small" onClick={removeDay}>Remove the last day</button>}
       </div>
       <RoutePrompt ed={ed} />
+    </>
+  );
+}
+
+/** Add or remove river days, the route-change prompt and the route comments (v0.59). */
+export function RouteBottom() {
+  return (
+    <>
+      <RouteDayButtons />
       <Comments thread="route" label="Route plan" />
     </>
   );

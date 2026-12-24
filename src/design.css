@@ -1908,3 +1908,28 @@ details.card.foldcard[open] > summary { margin-bottom: 12px; }
 @media (max-width: 600px) { .disc-head { gap: 10px; } .disc-head-tools { width: 100%; } .disc-search { flex: 1; width: auto; } }
 .disc-new-btn { white-space: nowrap; }
 @media (max-width: 600px) { .disc-head-tools.searching .disc-new-btn { display: none; } .disc-head-tools:not(.searching) { width: auto; } }
+
+/* ---------- v0.66 ---------- */
+.menu-for { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; font-size: 14px; color: #5d6275; margin: -4px 0 10px; }
+.menu-for strong { color: #1d1f2b; }
+.menu-outs { font-size: 13px; color: #5d6275; margin: -4px 0 10px; }
+.optout-set { display: grid; gap: 6px; }
+.optout-all { padding-bottom: 6px; border-bottom: 1px solid #e4e6ee; margin-bottom: 2px; }
+.tl-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid #e4e6ee; border-radius: 999px; padding: 3px; background: #f7f8fa; }
+.seg button { border: 0; background: none; border-radius: 999px; padding: 6px 14px; font: 600 13px/1.2 var(--font-body); color: #5d6275; cursor: pointer; min-height: 32px; }
+.seg button.on { background: #fff; color: #c91a73; box-shadow: 0 1px 3px rgba(20,20,40,.12); }
+.tl-who { font-size: 12px; font-weight: 600; color: #5d6275; background: #f4f4f6; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.tl-whopick { border: 1px solid #e4e6ee; border-radius: 10px; }
+.tl-who-btn { width: 100%; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 0; background: none; font: 500 14px var(--font-body); color: #1d1f2b; cursor: pointer; text-align: left; border-radius: 10px; }
+.tl-who-btn span:nth-child(2) { flex: 1; }
+.tl-who-btn:hover { background: #f7f8fa; }
+.tl-who-btn.open .chev { transform: rotate(180deg); }
+.tl-who-body { padding: 0 12px 12px; }
+.tl-who-body p { margin: 0 0 8px; }
+.rc { position: relative; }
+.rc-tags { list-style: none; margin: 0 12px 8px; padding: 4px; border: 1px solid #e4e6ee; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(20,20,40,.12); display: grid; max-width: 320px; }
+.rc-tags button { width: 100%; display: flex; justify-content: flex-start; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 8px; font: 500 14px var(--font-body); color: #1d1f2b; cursor: pointer; }
+.rc-tags button.on, .rc-tags button:hover { background: #fdf0f6; color: #c91a73; }
+.disc-text .cm-mention { color: #c91a73; font-weight: 600; }
+.disc-edit .tf { margin: 6px 0 12px; }

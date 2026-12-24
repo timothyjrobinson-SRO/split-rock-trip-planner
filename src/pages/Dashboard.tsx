@@ -584,7 +584,7 @@ const KINDS: Record<string, { what: string; tab: string; icon: string }> = {
   tent: { what: 'changed the tents', tab: 'tents', icon: '⛺' },
   info: { what: 'updated the trip info', tab: 'overview', icon: '🏞' },
   itin: { what: 'changed the itinerary', tab: 'itinerary', icon: '🧭' },
-  riverDay: { what: 'changed the route plan', tab: 'onriver', icon: '〰' },
+  riverDay: { what: 'changed the route plan', tab: 'itinerary', icon: '〰' },
   stop: { what: 'changed the stops on the way', tab: 'pretrip', icon: '🚗' },
   travel: { what: 'updated travel plans', tab: 'pretrip', icon: '🚗' },
   person: { what: 'updated the crew', tab: 'roster', icon: '👥' },
@@ -781,7 +781,7 @@ function AtAGlance() {
   const money = (n: number) => n.toLocaleString(undefined, { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
   const rows: { label: string; value: string; to: string }[] = [
     { label: 'Crew', value: `${committed} committed${people.length > committed ? `, ${people.length - committed} maybe` : ''}`, to: 'roster' },
-    { label: 'Route', value: [info.putIn, info.takeOut].filter(Boolean).join(' → ') || 'Not set', to: 'onriver' },
+    { label: 'Route', value: [info.putIn, info.takeOut].filter(Boolean).join(' → ') || 'Not set', to: 'itinerary' },
     { label: 'Costs so far', value: total ? `${money(total)}${me && myShare ? ` · your share ${money(myShare)}` : ''}` : 'None yet', to: 'costs' },
   ];
   return (

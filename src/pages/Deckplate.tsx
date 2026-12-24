@@ -55,8 +55,8 @@ export default function Deckplate() {
       <MyTravelCard />
       <MyToDo />
       <section className="card pointer-card">
-        <div><strong>My itinerary</strong><span className="muted small"> Your own rides there and back, and the trip day by day</span></div>
-        <button className="tonal" onClick={() => go(`trip/${tripId}/myitinerary`)}>Open</button>
+        <div><strong>My itinerary</strong><span className="muted small"> The Trip itinerary with just your own rides and plans</span></div>
+        <button className="tonal" onClick={() => { try { localStorage.setItem(`srtp:itinView:${tripId}`, 'mine'); } catch { /* ignore */ } go(`trip/${tripId}/itinerary`); }}>Open</button>
       </section>
       <section className="card list-card">
         <ListItem

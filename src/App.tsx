@@ -15,8 +15,7 @@ import Tents from './pages/Tents';
 import { Review } from './components/Review';
 import Critical from './pages/Critical';
 import MapPage from './pages/MapPage';
-import { OnRiverPage, PostTripPage, PreTripPage, TravelPage } from './pages/Itinerary';
-import MyItinerary from './pages/MyItinerary';
+import { PostTripPage, PreTripPage, TravelPage } from './pages/Itinerary';
 import TripItinerary from './pages/FullItinerary';
 import { TodoPage } from './components/TodoPage';
 import RoutePage from './pages/Route';
@@ -77,9 +76,7 @@ export const TABS = [
   { id: 'map', label: 'Maps', icon: '🗺', el: MapPage },
   { id: 'travel', label: 'Travel', icon: '', el: TravelPage },
   { id: 'itinerary', label: 'Trip itinerary', icon: '🧭', el: TripItinerary },
-  { id: 'myitinerary', label: 'My itinerary', icon: '', el: MyItinerary },
   { id: 'pretrip', label: 'Pre-trip', icon: '🚗', el: PreTripPage },
-  { id: 'onriver', label: 'On the river', icon: '🛶', el: OnRiverPage },
   { id: 'posttrip', label: 'Post-trip', icon: '🏠', el: PostTripPage },
   { id: 'menu', label: 'Menu', icon: '🍳', el: Menu },
   { id: 'gear', label: 'Gear', icon: '🎒', el: Gear },
@@ -91,7 +88,7 @@ export const GROUPS = [
   { id: 'home', label: 'Home', icon: '', pages: ['home'] },
   { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate'] },
   { id: 'details', label: 'Trip details', icon: '🏞', pages: ['overview', 'roster', 'reservations', 'boats', 'tents', 'map', 'costs'] },
-  { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['decisions', 'pretrip', 'onriver', 'posttrip', 'itinerary', 'myitinerary', 'discussions', 'report'] },
+  { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['decisions', 'pretrip', 'itinerary', 'posttrip', 'discussions', 'report'] },
   { id: 'menu', label: 'Menu', icon: '🍳', pages: ['menu'] },
   { id: 'gear', label: 'Gear', icon: '🎒', pages: ['gear'] },
 ];
@@ -101,7 +98,7 @@ const HIDDEN_SUBTABS = ['report'];
 /** Pages that use most of a wide screen (80%), so more fits at once. */
 const WIDE_PAGES = ['home'];
 /** Pages that moved (v0.28): old links land on their new home. */
-const MOVED: Record<string, string> = { route: 'onriver', travel: 'pretrip', conditions: 'overview', plan: 'pretrip', safety: 'onriver', debrief: 'posttrip', notes: 'home' };
+const MOVED: Record<string, string> = { route: 'itinerary', onriver: 'itinerary', myitinerary: 'itinerary', travel: 'pretrip', conditions: 'overview', plan: 'pretrip', safety: 'overview', debrief: 'posttrip', notes: 'home' };
 
 /** Day trips get their own (lighter) planner. Placeholder until it's built. */
 function FindTrips() {

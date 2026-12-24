@@ -14,6 +14,34 @@ export const MEAL_SLOTS = ['Breakfast', 'Lunch', 'Supper', 'Dessert'];
 const ALL_CATS = ['Breakfast', 'Lunch', 'Supper', 'Dessert', 'Snacks', 'Libations'];
 const DEFAULT_CATS = ['Breakfast', 'Lunch', 'Supper', 'Snacks', 'Libations'];
 export const slotLabel = (s: string) => (s === 'Supper' ? 'Dinner' : s);
+const OPT_SLOTS = ['Breakfast', 'Lunch', 'Supper', 'Dessert', 'Snacks'];
+
+/** Opt out of meals (v0.66): your own choice, saved for the whole trip. */
+function OptOutDialog({ slots, onClose }: { slots: string[]; onClose: () => void }) {
+  const { store, me, people, nameOf } = useTripCtx();
+  const [who, setWho] = useState(me || '');
+  const cur = (id: string) => store.get<{ slots?: string[] }>('mealOptOut', id)?.slots || [];
+  const [sel, setSel] = useState<string[]>(cur(me || ''));
+  const all = slots.every((x) => sel.includes(x));
+  const toggle = (x: string) => setSel((v) => (v.includes(x) ? v.filter((y) => y !== x) : [...v, x]));
+  const save = () => { if (!who) return; if (sel.length) store.put('mealOptOut', who, { slots: sel }); else store.remove('mealOptOut', who); onClose(); };
+  return (
+    <Dialog open onClose={onClose} title="Opt out of meals" actionLabel="Save" action={save}>
+      {!me ? (
+        <label className="field"><span className="field-label">Who</span>
+          <select value={who} onChange={(e) => { setWho(e.target.value); setSel(cur(e.target.value)); }}>
+            <option value="">Choose…</option>
+            {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </label>
+      ) : <p className="muted small">For {nameOf(me)}. Tick the meals you'll look after yourself. Recipes and the shopping list will cook for one fewer person at those meals.</p>}
+      <fieldset className="checkset optout-set">
+        <label className="check optout-all"><input type="checkbox" checked={all} onChange={() => setSel(all ? [] : [...slots])} /> <strong>All meals</strong></label>
+        {slots.map((x) => <label key={x} className="check"><input type="checkbox" checked={sel.includes(x)} onChange={() => toggle(x)} /> {slotLabel(x)}</label>)}
+      </fieldset>
+    </Dialog>
+  );
+}
 export type MenuSurveyAnswers = { travel?: 'yes' | 'no' | ''; cats?: string[]; resp?: 'one' | 'shared' | ''; person?: string; done?: boolean };
 export function useMenuSurvey(): MenuSurveyAnswers {
   const { store } = useTripCtx();
@@ -101,7 +129,7 @@ export function parseGrocery(line: string): { qty: number; unit: string; name: s
 /** The meal's name: what people typed, or the recipe's name. */
 export const mealName = (m: Partial<Meal> | undefined, recipes: Recipe[]) => m?.title?.trim() || recipes.find((x) => x.id === m?.recipeId)?.name || '';
 
-export function buildShopping(meals: Meal[], recipes: Recipe[], servings: number, perDay?: (day: number) => number, labelOf?: (m: Meal) => string) {
+export function buildShopping(meals: Meal[], recipes: Recipe[], servings: number, perDay?: (day: number, slot?: string) => number, labelOf?: (m: Meal) => string) {
   const map = new Map<string, ShopItem>();
   const gear = new Map<string, string[]>();
   const add = (k: string, base: Omit<ShopItem, 'qty' | 'uses' | 'notes' | 'meals'>, qty: number, m: Meal, use: string, note?: string) => {
@@ -119,7 +147,7 @@ export function buildShopping(meals: Meal[], recipes: Recipe[], servings: number
     const r = recipes.find((x) => x.id === m.recipeId);
     const name = mealName(m, recipes);
     if (r) {
-      const scale = (perDay ? perDay(m.day) : servings) / r.serves;
+      const scale = (perDay ? perDay(m.day, m.slot) : servings) / r.serves;
       for (const i of r.ingredients) add(keyOf(i), { key: keyOf(i), name: i.name, unit: i.unit, type: i.type }, i.qty * scale, m, r.name, i.note);
       for (const g of r.gear) gear.set(g, [...(gear.get(g) || []), r.name]);
     }
@@ -157,6 +185,18 @@ export default function Menu() {
   const atCamp = useAtCamp();
   const perDay = (day: number) => Math.max(1, servings - atCamp.away(day).length);
   const varies = Array.from({ length: meta.days }, (_, d) => perDay(d)).some((n) => n !== servings);
+  // Opting out of meals (v0.66): each paddler can skip breakfast, lunch, dinner, dessert or snacks. Recipes scale to who's eating.
+  const outs = store.list<{ slots?: string[] }>('mealOptOut');
+  const outOf = (pid: string) => outs.find((o) => o.id === pid)?.slots || [];
+  const perMeal = (day: number, slot?: string) => {
+    const base = perDay(day);
+    if (!slot) return base;
+    const awayIds = new Set(atCamp.away(day).map((p: { id: string }) => p.id));
+    const skip = people.filter((p) => !awayIds.has(p.id) && outOf(p.id).includes(slot)).length;
+    return Math.max(1, base - skip);
+  };
+  const [optOpen, setOptOpen] = useState(false);
+  const optKey = outs.map((o) => o.id + ':' + (o.slots || []).join('/')).join(',');
   const [view, setView] = useState<'plan' | 'shop' | 'recipes'>('plan');
   const survey = useMenuSurvey();
   const cats = survey.cats || DEFAULT_CATS;
@@ -177,7 +217,7 @@ export default function Menu() {
   // in the trip (e.g. older starter meals) used to fill the shopping list with meals nobody could see.
   const shown = meals.filter((m) => mealCats.includes(m.slot as any) && rows.some((r) => r.day === m.day));
   const shopKey = shown.map((m) => `${m.day}-${m.slot}`).join(',');
-  const shop = useMemo(() => buildShopping(shown, recipes, servings, perDay, labelOf), [shopKey, meals, recipes, servings, atCamp.key, meta.startDate]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shop = useMemo(() => buildShopping(shown, recipes, servings, perMeal, labelOf), [shopKey, meals, recipes, servings, atCamp.key, meta.startDate, optKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const setMeal = (day: number, slot: string, p: Partial<Meal>) => {
     const id = `${day}-${slot}`;
     const cur = store.get<Meal>('meal', id) || { day, slot, cooks: [] };
@@ -200,17 +240,21 @@ export default function Menu() {
           <MenuSurvey crewCount={crewCount} />
           {survey.done && (
             <>
-              <details className="card cookingfor">
-                <summary className="small">Cooking for <strong>{servings}</strong> people · {meta.days} day{meta.days === 1 ? '' : 's'} on the water{survey.travel === 'yes' ? ` + ${travelRows.length} travel day${travelRows.length === 1 ? '' : 's'}` : ''} <span className="muted">(change)</span></summary>
-                <div className="row wrap small">
-                  <label className="field"><span className="field-label">Cooking for</span><input className="tiny" type="number" min={1} value={servings} onChange={(e) => setMeta({ servingsExtra: Math.max(1, +e.target.value || 1) - crewCount, servings: undefined })} /> people</label>
-                  <span className="muted">{people.length} on the crew{kidsCount ? ` + ${kidsCount} child${kidsCount === 1 ? '' : 'ren'}` : ''}{extra ? ` ${extra > 0 ? '+' : '−'} ${Math.abs(extra)} extra` : ''}. Quantities scale to the group size.</span>
-                </div>
-                {varies && <p className="small">Not everyone is at camp every day, so each day cooks for the people there.</p>}
-              </details>
-
               <section className="card menutable">
                 <h3>Menu</h3>
+                <div className="menu-for">
+                  <span>Cooking for <strong>{servings}</strong> {servings === 1 ? 'person' : 'people'}{extra > 0 ? ` (${extra} extra)` : ''} · {meta.days} day{meta.days === 1 ? '' : 's'} on the water{survey.travel === 'yes' ? ` + ${travelRows.length} travel day${travelRows.length === 1 ? '' : 's'}` : ''}</span>
+                  <button type="button" className="text-btn small" onClick={() => setOptOpen(true)}>Opt out of meals</button>
+                </div>
+                {outs.some((o) => (o.slots || []).length) && (
+                  <p className="menu-outs">Not eating with the group: {outs.filter((o) => (o.slots || []).length && people.some((p) => p.id === o.id)).map((o) => {
+                    const sl = o.slots || [];
+                    const all = OPT_SLOTS.filter((x) => x !== 'Dessert' || mealCats.includes('Dessert' as any)).every((x) => sl.includes(x));
+                    return `${nameOf(o.id).split(' ')[0]} (${all ? 'all meals' : sl.map((x) => slotLabel(x).toLowerCase()).join(', ')})`;
+                  }).join(' · ')}</p>
+                )}
+                {varies && <p className="small muted">Not everyone is at camp every day, so each day cooks for the people there.</p>}
+                {optOpen && <OptOutDialog slots={OPT_SLOTS.filter((x) => x !== 'Dessert' || mealCats.includes('Dessert' as any))} onClose={() => setOptOpen(false)} />}
                 <div className="tblwrap">
                   <table className="tbl menutable">
                     <thead><tr><th>Day</th>{mealCats.map((c) => <th key={c}>{slotLabel(c)}</th>)}{cats.includes('Snacks') && <th>Snacks</th>}</tr></thead>

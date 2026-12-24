@@ -44,7 +44,7 @@ export type TEvent = {
 };
 /** A change typed over an automatic item, kept by the item's key. */
 type Override = { title?: string; text?: string; time?: string; date?: string; hidden?: boolean };
-type Custom = { phase: Phase; date?: string; time?: string; title: string; text?: string; icon?: string };
+type Custom = { phase: Phase; date?: string; time?: string; title: string; text?: string; icon?: string; /** Only for these people (v0.66); none = everyone. */ who?: string[] };
 
 /** Icons for hand-added timeline items (v0.61): a guess from the words, or the one picked. First match wins. */
 export const TL_ICONS: { icon: string; label: string; words: RegExp }[] = [
@@ -97,7 +97,7 @@ export function IconPicker({ value, auto, note, onChange }: { value?: string; au
 }
 export const guessIcon = (title: string) => TL_ICONS.find((x) => x.words.test(title || ''))?.icon || '📌';
 
-const TAB_NAMES: Record<string, string> = { itinerary: 'Trip itinerary', travel: 'Travel', pretrip: 'Pre-trip', onriver: 'On the river', posttrip: 'Post-trip', route: 'Route planner', reservations: 'Reservations', debrief: 'Post-trip' };
+const TAB_NAMES: Record<string, string> = { itinerary: 'Trip itinerary', travel: 'Travel', pretrip: 'Pre-trip', onriver: 'Trip itinerary', posttrip: 'Post-trip', route: 'Route planner', reservations: 'Reservations', debrief: 'Post-trip' };
 
 export const PHASES: { id: Phase; label: string }[] = [
   { id: 'plan', label: 'Planning' },
@@ -187,7 +187,7 @@ export function useTimeline(): TEvent[] {
     const r = store.get<RiverDay & { dayTitle?: string; dayText?: string }>('riverDay', String(i)) || {};
     const d = days[i];
     const auto = d ? (d.layover ? `Rest day at ${d.from?.name || 'camp'}` : d.from?.name || d.to?.name ? `${d.from?.name ? d.from.name + ' ' : ''}to ${d.open ? 'an open campsite' : d.to?.name || 'camp not chosen'}${d.dist ? ` (${d.dist.toFixed(1)} km)` : ''}` : '') : '';
-    push({ key: `river:${i}`, phase: 'river', date: c.iso, sort: '08:00', icon: d?.layover ? 'hammock' : '🛶', title: r.dayTitle || `Day ${i + 1}${auto ? `: ${auto}` : ''}`, text: r.dayText || r.notes, riverDay: i, tab: 'onriver' });
+    push({ key: `river:${i}`, phase: 'river', date: c.iso, sort: '08:00', icon: d?.layover ? 'hammock' : '🛶', title: r.dayTitle || `Day ${i + 1}${auto ? `: ${auto}` : ''}`, text: r.dayText || r.notes, riverDay: i, tab: 'itinerary' });
   });
 
   // ---- Coming home
@@ -210,7 +210,7 @@ export function useTimeline(): TEvent[] {
   push({ key: 'settle', phase: 'post', date: cal[cal.length - 1]?.iso, sort: '23:00', icon: '💵', title: 'Settle costs and fill in the debrief', tab: 'posttrip' });
 
   // ---- Added by the crew
-  for (const c of store.list<Custom>('tlEvent')) push({ key: 'c:' + c.id, phase: c.phase, date: c.date, time: c.time, sort: sortTime(c.time) || '12:00', icon: c.icon || guessIcon(c.title), title: c.title, text: c.text, custom: c });
+  for (const c of store.list<Custom>('tlEvent')) push({ key: 'c:' + c.id, phase: c.phase, date: c.date, time: c.time, sort: sortTime(c.time) || '12:00', icon: c.icon || guessIcon(c.title), title: c.title, text: c.text, custom: c, ...(c.who?.length ? { who: c.who } : {}) });
 
   // ---- Changes typed over the automatic items (v0.42): a pencil on every item.
   const out: TEvent[] = [];
@@ -247,10 +247,18 @@ const dayHead = (iso: string) => {
   return isNaN(+d) ? iso : d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 };
 
-export function Timeline({ phases, title, intro, addPhase, empty, person, top, bottom }: { phases: Phase[]; title?: string; intro?: ReactNode; addPhase?: Phase; editRiver?: boolean; empty?: string; person?: string; top?: ReactNode; bottom?: ReactNode }) {
-  const { tripId, store } = useTripCtx();
+export function Timeline({ phases, title, intro, addPhase, empty, person, top, bottom, filterable, phaseFoot }: {
+  phases: Phase[]; title?: string; intro?: ReactNode; addPhase?: Phase; editRiver?: boolean; empty?: string; person?: string; top?: ReactNode; bottom?: ReactNode;
+  /** Whole crew / Just me switch (v0.66). */ filterable?: boolean;
+  /** Extra controls after one part of the trip (Add a day after On the river). */ phaseFoot?: Partial<Record<Phase, ReactNode>>;
+}) {
+  const { tripId, store, me, nameOf } = useTripCtx();
   const here = location.hash.split('?')[0].split('/')[3] || '';
-  const all = useTimeline().filter((e) => !person || !e.who || e.who.includes(person));
+  const viewKey = `srtp:itinView:${tripId}`;
+  const [view, setViewState] = useState<'all' | 'mine'>(() => { try { return localStorage.getItem(viewKey) === 'mine' ? 'mine' : 'all'; } catch { return 'all'; } });
+  const setView = (v: 'all' | 'mine') => { setViewState(v); try { localStorage.setItem(viewKey, v); } catch { /* ignore */ } };
+  const who = person || (filterable && view === 'mine' && me ? me : '');
+  const all = useTimeline().filter((e) => !who || !e.who || e.who.includes(who));
   const [editing, setEditing] = useState<TEvent | 'new' | null>(null);
   const [riverEdit, setRiverEdit] = useState<number | null>(null);
   const multi = phases.length > 1;
@@ -258,7 +266,18 @@ export function Timeline({ phases, title, intro, addPhase, empty, person, top, b
   const pencil = (e: TEvent) => (e.riverDay != null && !e.edited ? setRiverEdit(e.riverDay) : setEditing(e));
   return (
     <section className="card timeline-card">
-      {title && <div className="dc-head"><h2>{title}</h2></div>}
+      {title && (
+        <div className="dc-head tl-head">
+          <h2>{title}</h2>
+          {filterable && me && (
+            <div className="seg" role="radiogroup" aria-label="Whose plans to show">
+              <button type="button" role="radio" aria-checked={view === 'all'} className={view === 'all' ? 'on' : ''} onClick={() => setView('all')}>Whole crew</button>
+              <button type="button" role="radio" aria-checked={view === 'mine'} className={view === 'mine' ? 'on' : ''} onClick={() => setView('mine')}>Just me</button>
+            </div>
+          )}
+        </div>
+      )}
+      {filterable && view === 'mine' && me && <p className="muted small tl-intro">Showing what the whole group does plus {nameOf(me).split(' ')[0]}'s own plans. Other paddlers' rides and meet-ups are hidden.</p>}
       {top}
       {intro && <p className="muted small tl-intro">{intro}</p>}
       {phases.map((ph) => {
@@ -276,6 +295,7 @@ export function Timeline({ phases, title, intro, addPhase, empty, person, top, b
                         <div className="tl-top">
                           {e.time && <span className="tl-time">{prettyTime(e.time)}</span>}
                           <strong className="tl-title">{e.title}</strong>
+                          {e.custom?.who?.length ? <span className="tl-who" title="Only for these people">👥 {e.custom.who.map((x) => nameOf(x).split(' ')[0]).join(', ')}</span> : null}
                           <span className="spacer" />
                           {!e.custom && e.tab && e.tab !== here && <button className="text-btn tl-open" onClick={() => go(`trip/${tripId}/${e.tab}`)}>{TAB_NAMES[e.tab] ? `Open ${TAB_NAMES[e.tab]}` : 'Open'}</button>}
                           <button className="icon-btn edit-ic" aria-label={`Edit ${e.title}`} title="Edit" onClick={() => pencil(e)}><EditIcon /></button>
@@ -287,6 +307,7 @@ export function Timeline({ phases, title, intro, addPhase, empty, person, top, b
                 ))}
               </ol>
             )}
+            {phaseFoot?.[ph]}
           </Fragment>
         );
       })}
@@ -406,8 +427,12 @@ function CustomDialog({ ev, phase, onClose }: { ev: TEvent | 'new' | null; phase
   const [draft, setDraft] = useState<Custom>({ phase, title: '' });
   const [key, setKey] = useState('');
   const [typed, setTyped] = useState('');
+  const [showWho, setShowWho] = useState(false);
+  const { people, nameOf } = useTripCtx();
   const k = ev === 'new' ? 'new' : c?.id || '';
-  if (ev && k !== key) { setKey(k); setTyped(c?.title || ''); setDraft(c ? { phase: c.phase, date: c.date, time: c.time, title: c.title, text: c.text, icon: c.icon } : { phase, title: '' }); }
+  if (ev && k !== key) { setKey(k); setTyped(c?.title || ''); setShowWho(!!c?.who?.length); setDraft(c ? { phase: c.phase, date: c.date, time: c.time, title: c.title, text: c.text, icon: c.icon, who: c.who } : { phase, title: '' }); }
+  const whoList = draft.who || [];
+  const toggleWho = (id: string) => setDraft((d) => { const w = d.who || []; const next = w.includes(id) ? w.filter((x) => x !== id) : [...w, id]; return { ...d, who: next.length ? next : undefined }; });
   const guess = guessIcon(typed || draft.title);
   const save = () => {
     if (!draft.title.trim()) return;
@@ -428,6 +453,22 @@ function CustomDialog({ ev, phase, onClose }: { ev: TEvent | 'new' | null; phase
           <select value={draft.phase} onChange={(e) => setDraft((d) => ({ ...d, phase: e.target.value as Phase }))}>{PHASES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
         </label>
         <TextField label="Details" multiline value={draft.text} onSave={(text) => setDraft((d) => ({ ...d, text }))} />
+        <div className="tl-whopick">
+          <button type="button" className={'tl-who-btn' + (showWho ? ' open' : '')} aria-expanded={showWho} onClick={() => setShowWho(!showWho)}>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><circle cx="17" cy="9" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M16.5 14c2.3.2 4 1.7 4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+            <span>{whoList.length ? `For ${whoList.map((x) => nameOf(x).split(' ')[0]).join(', ')}` : 'For everyone'}</span>
+            <span className="chev" aria-hidden="true" />
+          </button>
+          {showWho && (
+            <div className="tl-who-body">
+              <p className="muted small">Leave everyone unticked and it's for the whole group. Tick people to make it only theirs, like a pick-up or a separate meeting time. With "Just me" on, other paddlers won't see it.</p>
+              <div className="chips">
+                <button type="button" className={'chip' + (!whoList.length ? ' on' : '')} onClick={() => setDraft((d) => ({ ...d, who: undefined }))}>Everyone</button>
+                {people.map((p) => <button key={p.id} type="button" className={'chip' + (whoList.includes(p.id) ? ' on' : '')} aria-pressed={whoList.includes(p.id)} onClick={() => toggleWho(p.id)}>{p.name.split(' ')[0]}</button>)}
+              </div>
+            </div>
+          )}
+        </div>
         {c && <button className="text-btn danger" onClick={() => { store.remove('tlEvent', c.id); onClose(); }}>Delete this event</button>}
       </div>
     </Dialog>

@@ -565,15 +565,6 @@ function StopsCard() {
 }
 
 // ======================================================================= ON THE RIVER
-/** On the river: the Route planner's days, filled in from it and editable here. */
-export function OnRiverPage() {
-  return (
-    <div className="stack">
-      <Timeline phases={['river']} title="Day by day" addPhase="river" editRiver top={<RouteTop />} bottom={<RouteBottom />} intro="Each day on the water. Tap the pencil to set where it starts and ends, the distance and the plans." empty="Set the trip dates and number of days first." />
-    </div>
-  );
-}
-
 // ======================================================================= POST-TRIP
 export function PostTripPage() {
   const it = useItin();

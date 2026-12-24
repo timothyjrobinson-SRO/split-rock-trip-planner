@@ -42,6 +42,15 @@ export function cleanHtml(html: string): string {
   walk(root);
   return root.innerHTML.slice(0, 20000);
 }
+const escHtml = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+const escRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Picks out @Name for people on the trip (in already-cleaned HTML). */
+function markMentions(html: string, people: { name: string }[]) {
+  const names = people.map((p) => p.name).filter(Boolean).sort((a, b) => b.length - a.length);
+  if (!names.length || !html.includes('@')) return html;
+  const re = new RegExp('@(' + names.map((n) => escRe(escHtml(n))).join('|') + ')', 'gi');
+  return html.replace(re, (m) => `<span class="cm-mention">${m}</span>`);
+}
 const plainOf = (html: string) => {
   const d = new DOMParser().parseFromString(html.replace(/<(br|\/div|\/p)>/gi, '\n$&'), 'text/html');
   return (d.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
@@ -225,7 +234,11 @@ function TopicView({ topic }: { topic: Topic }) {
   // Only the person who wrote something can change it; they and trip leaders can delete it (v0.63.1).
   const mineTopic = topic.author === me;
   const canDelete = (author: string) => author === me || leader;
-  const saveEdit = (p: Post, html: string, images: string[]) => {
+  const saveEdit = (p: Post, html: string, images: string[], first: boolean) => {
+    if (first && mineTopic && newTitle.trim() && newTitle.trim() !== topic.title) {
+      store.patch('topic', topic.id, { title: newTitle.trim() });
+      posts.forEach((x) => store.patch('comment', x.id, { label: `Discussion: ${newTitle.trim()}` }));
+    }
     const clean = cleanHtml(html);
     const text = plainOf(clean).slice(0, 4000) || (images.length ? `(${images.length} photo${images.length === 1 ? '' : 's'})` : '');
     store.patch('comment', p.id, { html: clean, text, images, edited: new Date().toISOString() });
@@ -237,16 +250,9 @@ function TopicView({ topic }: { topic: Topic }) {
       <button className="text-btn disc-back" onClick={back}>‹ All discussions</button>
       <section className="card disc-topic">
         <div className="disc-topic-head">
-          {renaming ? (
-            <div className="row wrap grow">
-              <input className="grow" value={newTitle} maxLength={120} onChange={(e) => setNewTitle(e.target.value)} aria-label="Title" />
-              <button className="filled small" onClick={() => { if (newTitle.trim()) store.patch('topic', topic.id, { title: newTitle.trim() }); setRenaming(false); }}>Save</button>
-              <button className="text-btn small" onClick={() => setRenaming(false)}>Cancel</button>
-            </div>
-          ) : <h2>{topic.title}</h2>}
-          {canDelete(topic.author) && !renaming && (
+          <h2>{topic.title}</h2>
+          {canDelete(topic.author) && (
             <span className="row">
-              {mineTopic && <button className="text-btn small" onClick={() => { setNewTitle(topic.title); setRenaming(true); }}>Rename</button>}
               <button className="text-btn small danger" onClick={() => { if (confirm('Delete this whole discussion for everyone?')) { store.remove('topic', topic.id); posts.forEach((p) => store.patch('comment', p.id, { deleted: true })); back(); } }}>Delete</button>
             </span>
           )}
@@ -259,16 +265,18 @@ function TopicView({ topic }: { topic: Topic }) {
                 <div className="disc-post-meta"><strong>{p.authorName}</strong> <span className="muted small">{ago(p.created)}{p.edited ? ' · edited' : ''}</span>
                   {!p.deleted && editing !== p.id && (
                     <span className="disc-acts">
-                      {p.author === me && <button className="text-btn small" onClick={() => setEditing(p.id)}>Edit</button>}
+                      {p.author === me && <button className="text-btn small" onClick={() => { setNewTitle(topic.title); setEditing(p.id); }}>Edit</button>}
                       {i > 0 && canDelete(p.author) && <button className="text-btn small" onClick={() => confirm('Delete this post?') && store.patch('comment', p.id, { deleted: true })}>Delete</button>}
                     </span>
                   )}
                 </div>
                 {p.deleted ? <p className="muted small">Post deleted</p> : editing === p.id ? (
-                  <div className="disc-edit"><RichComposer key={p.id} actionLabel="Save" initialHtml={p.html || p.text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!)).replace(/\n/g, '<br>')} initialImages={p.images} onCancel={() => setEditing('')} onPost={(html, images) => saveEdit(p, html, images)} /></div>
+                  <div className="disc-edit">
+                    {i === 0 && mineTopic && <TextField label="Title" value={newTitle} onInput={setNewTitle} onSave={setNewTitle} />}
+                    <RichComposer key={p.id} actionLabel="Save" initialHtml={p.html || p.text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!)).replace(/\n/g, '<br>')} initialImages={p.images} onCancel={() => setEditing('')} onPost={(html, images) => saveEdit(p, html, images, i === 0)} /></div>
                 ) : (
                   <>
-                    {p.html ? <div className="disc-text" dangerouslySetInnerHTML={{ __html: cleanHtml(p.html) }} /> : <div className="disc-text pre">{p.text}</div>}
+                    {p.html ? <div className="disc-text" dangerouslySetInnerHTML={{ __html: markMentions(cleanHtml(p.html), people as { name: string }[]) }} /> : <div className="disc-text pre">{p.text}</div>}
                     {!!p.images?.length && (
                       <div className="disc-pics">
                         {p.images.map((u) => <button key={u} className="disc-pic" onClick={() => setView(u)} aria-label="Open photo"><img src={imgUrl(u, 800)} alt="" loading="lazy" /></button>)}
@@ -310,6 +318,33 @@ export function RichComposer({ onPost, onCancel, actionLabel = 'Post', placehold
   const [fmt, setFmt] = useState({ bold: false, italic: false, underline: false });
   const [drag, setDrag] = useState(false);
   const busy = pics.some((p) => !p.url && !p.failed);
+  // Tagging (v0.66): typing @ suggests people on the trip, like comments do.
+  const { people, me } = useTripCtx();
+  const [q, setQ] = useState<{ node: Text; start: number; end: number; text: string } | null>(null);
+  const [hi, setHi] = useState(0);
+  const matches = q ? (people as { id: string; name: string }[]).filter((p) => p.id !== me && p.name && (p.name.toLowerCase().startsWith(q.text) || p.name.toLowerCase().split(/\s+/).some((w) => w.startsWith(q.text)))).slice(0, 6) : [];
+  const look = () => {
+    const sel = document.getSelection();
+    const n = sel?.anchorNode;
+    if (!sel || !n || n.nodeType !== Node.TEXT_NODE || !ed.current?.contains(n)) { setQ(null); return; }
+    const off = sel.anchorOffset;
+    const m = /(^|\s)@([^\s@]{0,24})$/.exec((n.textContent || '').slice(0, off));
+    setQ(m ? { node: n as Text, start: off - m[2].length - 1, end: off, text: m[2].toLowerCase() } : null);
+    setHi(0);
+  };
+  const pick = (p: { name: string }) => {
+    if (!q) return;
+    const r = document.createRange();
+    r.setStart(q.node, q.start); r.setEnd(q.node, Math.min(q.end, q.node.length));
+    r.deleteContents();
+    const t = document.createTextNode('@' + p.name + '\u00a0');
+    r.insertNode(t);
+    const sel = document.getSelection();
+    const after = document.createRange(); after.setStartAfter(t); after.collapse(true);
+    sel?.removeAllRanges(); sel?.addRange(after);
+    setQ(null); setEmpty(false);
+    ed.current?.focus();
+  };
 
   useEffect(() => {
     const on = () => {
@@ -367,13 +402,26 @@ export function RichComposer({ onPost, onCancel, actionLabel = 'Post', placehold
           <span>Photo</span>
           <input type="file" accept="image/*" multiple hidden onChange={(e) => { addFiles([...(e.target.files || [])]); e.target.value = ''; }} />
         </label>
-        <span className="rc-hint">or paste a picture into the box</span>
+        <span className="rc-hint">Paste pictures into the box. Type @ to tag someone.</span>
       </div>
       <div
         ref={ed} className="rc-ed" contentEditable role="textbox" aria-multiline="true" aria-label={placeholder || 'Message'} data-ph={placeholder || ''} data-empty={empty || undefined}
-        onInput={check} onPaste={onPaste} onDrop={onDrop} onDragOver={(e) => { if ([...e.dataTransfer.items].some((i) => i.kind === 'file')) { e.preventDefault(); setDrag(true); } }} onDragLeave={() => setDrag(false)}
-        onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } }}
+        onInput={() => { check(); look(); }} onPaste={onPaste} onBlur={() => setTimeout(() => setQ(null), 150)} onDrop={onDrop} onDragOver={(e) => { if ([...e.dataTransfer.items].some((i) => i.kind === 'file')) { e.preventDefault(); setDrag(true); } }} onDragLeave={() => setDrag(false)}
+        onKeyDown={(e) => {
+          if (q && matches.length) {
+            if (e.key === 'ArrowDown') { e.preventDefault(); setHi((hi + 1) % matches.length); return; }
+            if (e.key === 'ArrowUp') { e.preventDefault(); setHi((hi - 1 + matches.length) % matches.length); return; }
+            if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); pick(matches[hi]); return; }
+            if (e.key === 'Escape') { setQ(null); return; }
+          }
+          if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); }
+        }}
       />
+      {q && matches.length > 0 && (
+        <ul className="rc-tags" role="listbox" aria-label="Tag someone">
+          {matches.map((p, k) => <li key={p.id} role="option" aria-selected={k === hi}><button type="button" className={k === hi ? 'on' : ''} onMouseDown={(e) => { e.preventDefault(); pick(p); }}>@{p.name}</button></li>)}
+        </ul>
+      )}
       {pics.length > 0 && (
         <div className="rc-pics">
           {pics.map((p) => (

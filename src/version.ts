@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.66',
+    date: '2026-12-24',
+    notes: [
+      'Trip itinerary now has everything from On the river (route summary, the pencil on each day, add or remove days, route comments), and the On the river and My itinerary tabs are gone. Trip plan order: Trip decisions, Pre-trip, Trip itinerary, Post-trip, Discussions.',
+      'Trip itinerary has a Whole crew / Just me switch. Just me hides other paddlers\' rides and personal items.',
+      'Items you add are for everyone unless you open "For everyone" in the pop-up and pick people.',
+      'Discussions: type @ to tag someone; the Rename button is gone (edit the first post to change the title).',
+      'Menu: the "Cooking for" line sits in the Menu card, with "Opt out of meals" for skipping breakfast, lunch, dinner, dessert, snacks or all. Recipes and shopping cook for the people eating.',
+    ],
+  },
+  {
     version: '0.65',
     date: '2026-12-24',
     notes: ['One itinerary: "Full itinerary" is now "Trip itinerary", and the separate timeline cards on Pre-trip and Post-trip are gone. Everything they showed is in the Trip itinerary.'],
