@@ -178,7 +178,7 @@ function CrewWidget() {
   const invites = store.list<{ personId: string; status: string }>('invite');
   const crew = (people as CrewP[]).filter((p) => !p.placeholder);
   const st = (p: CrewP) => p.rsvp || (p.id === meta.plannerId ? 'yes' : invites.some((i) => i.personId === p.id && i.status === 'pending') ? 'invited' : 'none');
-  const LABEL: Record<string, string> = { yes: 'Coming', maybe: 'Maybe', no: 'Not coming', invited: 'Invited', none: 'No reply' };
+  const LABEL: Record<string, string> = { yes: 'Confirmed', maybe: 'Maybe', no: 'Not coming', invited: 'Invited', none: 'No reply' };
   const rank: Record<string, number> = { yes: 0, maybe: 1, invited: 2, none: 3, no: 4 };
   const sorted = [...crew].sort((a, b) => rank[st(a)] - rank[st(b)] || a.name.localeCompare(b.name));
   const counts = crew.reduce((m, p) => { const s = st(p); m[s] = (m[s] || 0) + 1; return m; }, {} as Record<string, number>);

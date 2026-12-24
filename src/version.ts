@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.58.7',
+    date: '2026-12-23',
+    notes: ['The Roster widget says "Confirmed" instead of "Coming".', 'The browser tab icon is now the round app logo.'],
+  },
+  {
     version: '0.58.6',
     date: '2026-12-23',
     notes: ['Fixed: on phones your profile photo in the top bar showed as an empty circle (an old rule hid it on small screens).'],
