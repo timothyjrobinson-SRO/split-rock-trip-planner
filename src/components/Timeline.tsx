@@ -40,11 +40,11 @@ export type TEvent = {
   /** Only these people (person ids); everyone when missing. Used for My itinerary. */
   who?: string[];
   /** What the app worked out, before anyone changed it (v0.42). */
-  auto?: { title: string; text?: string; time?: string; date?: string };
+  auto?: { title: string; text?: string; time?: string; date?: string; who?: string[] };
   edited?: boolean;
 };
 /** A change typed over an automatic item, kept by the item's key. */
-type Override = { title?: string; text?: string; time?: string; date?: string; hidden?: boolean };
+type Override = { title?: string; text?: string; time?: string; date?: string; hidden?: boolean; /** Who it's for, changed by hand (v0.84); 'all' = everyone. */ who?: string[] | 'all' };
 type Custom = { phase: Phase; date?: string; time?: string; title: string; text?: string; icon?: string; /** Only for these people (v0.66); none = everyone. */ who?: string[] };
 
 /** Icons for hand-added timeline items (v0.61): a guess from the words, or the one picked. First match wins. */
@@ -221,7 +221,11 @@ export function useTimeline(): TEvent[] {
     if (o?.hidden) continue;
     const ic = store.get<{ icon?: string }>('tlIcon', e.key)?.icon;
     if (ic) { e.autoIcon = e.icon; e.icon = ic; } else e.autoIcon = e.icon;
-    out.push(o ? { ...e, auto: { title: e.title, text: e.text, time: e.time, date: e.date }, title: o.title || e.title, text: o.text ?? e.text, time: o.time ?? e.time, date: o.date ?? e.date, sort: o.time ? sortTime(o.time) : e.sort, edited: true } : { ...e, auto: { title: e.title, text: e.text, time: e.time, date: e.date } });
+    const auto = { title: e.title, text: e.text, time: e.time, date: e.date, who: e.who };
+    if (!o) { out.push({ ...e, auto }); continue; }
+    const who = o.who === 'all' ? undefined : o.who?.length ? o.who : e.who;
+    const { who: _w, ...rest } = e;
+    out.push({ ...rest, ...(who ? { who } : {}), auto, title: o.title || e.title, text: o.text ?? e.text, time: o.time ?? e.time, date: o.date ?? e.date, sort: o.time ? sortTime(o.time) : e.sort, edited: true });
   }
   return out;
 }
@@ -296,7 +300,7 @@ export function Timeline({ phases, title, intro, addPhase, empty, person, top, b
                         <div className="tl-top">
                           {e.time && <span className="tl-time">{prettyTime(e.time)}</span>}
                           <strong className="tl-title">{e.title}</strong>
-                          {e.custom?.who?.length ? <span className="tl-who" title="Only for these people">👥 {e.custom.who.map((x) => nameOf(x).split(' ')[0]).join(', ')}</span> : null}
+                          {e.who?.length ? <span className="tl-who" title="Only for these people">👥 {e.who.map((x) => nameOf(x).split(' ')[0]).join(', ')}</span> : null}
                           <span className="spacer" />
                           <button className="icon-btn edit-ic" aria-label={`Edit ${e.title}`} title="Edit" onClick={() => pencil(e)}><EditIcon /></button>
                         </div>
@@ -386,6 +390,7 @@ function AutoDialog({ ev, onClose }: { ev: TEvent; onClose: () => void }) {
   const leader = useIsLeader(); // only trip leaders (and editors) can delete items (v0.66.1)
   const cur = store.get<Override>('tlEdit', ev.key) || {};
   const [d, setD] = useState<Override>({ title: ev.title, text: ev.text, time: ev.time, date: ev.date });
+  const [who, setWho] = useState<string[]>(ev.who || []);
   const auto = ev.autoIcon || ev.icon;
   const [icon, setIcon] = useState<string | undefined>(ev.icon !== auto ? ev.icon : undefined);
   const save = () => {
@@ -396,6 +401,8 @@ function AutoDialog({ ev, onClose }: { ev: TEvent; onClose: () => void }) {
     if ((d.text || '') !== (a.text || '')) o.text = d.text || '';
     if ((d.time || '') !== (a.time || '')) o.time = d.time || '';
     if ((d.date || '') !== (a.date || '')) o.date = d.date || '';
+    const same = (x: string[] = [], y: string[] = []) => x.length === y.length && x.every((v) => y.includes(v));
+    if (!same(who, a.who)) o.who = who.length ? who : 'all';
     if (Object.keys(o).length) store.put('tlEdit', ev.key, o); else if (store.get('tlEdit', ev.key)) store.remove('tlEdit', ev.key);
     onClose();
   };
@@ -409,11 +416,38 @@ function AutoDialog({ ev, onClose }: { ev: TEvent; onClose: () => void }) {
           <label className="field"><span className="field-label">Time</span><QuarterTime value={sortTime(d.time)} onChange={(v) => setD((x) => ({ ...x, time: v }))} /></label>
         </div>
         <TextField label="Details" multiline value={d.text} onSave={(text) => setD((x) => ({ ...x, text }))} />
+        <WhoPicker value={who} onChange={setWho} />
         <div className="row wrap">
           {leader && <button className="text-btn danger" onClick={() => { if (confirm(`Delete "${ev.title}" from the itinerary for everyone?`)) { store.put('tlEdit', ev.key, { ...cur, hidden: true }); onClose(); } }}>Delete from the itinerary</button>}
         </div>
       </div>
     </Dialog>
+  );
+}
+
+/**
+ * Who an itinerary item is for (v0.84), as checkboxes. Everyone ticked (or nobody) means the whole
+ * group; ticking some people makes it theirs alone, and "Just me" hides it from everyone else.
+ */
+function WhoPicker({ value, onChange }: { value: string[]; onChange: (who: string[]) => void }) {
+  const { people } = useTripCtx();
+  const all = !value.length;
+  const toggle = (id: string) => {
+    const base = all ? people.map((p) => p.id) : value;
+    const next = base.includes(id) ? base.filter((x) => x !== id) : [...base, id];
+    onChange(next.length === people.length ? [] : next);
+  };
+  return (
+    <fieldset className="whopick">
+      <legend className="field-label">Who this is for</legend>
+      <label className="check"><input type="checkbox" checked={all} onChange={() => onChange([])} /> <strong>Everyone</strong></label>
+      <div className="whopick-people">
+        {people.map((p) => (
+          <label key={p.id} className="check"><input type="checkbox" checked={all || value.includes(p.id)} onChange={() => toggle(p.id)} /> {p.name}</label>
+        ))}
+      </div>
+      <p className="muted small">Untick people it doesn't apply to, like a pick-up or a separate meeting time. With "Just me" on, it only shows for the people ticked.</p>
+    </fieldset>
   );
 }
 
@@ -429,12 +463,10 @@ function CustomDialog({ ev, phase, onClose }: { ev: TEvent | 'new' | null; phase
   const [draft, setDraft] = useState<Custom>({ phase, title: '' });
   const [key, setKey] = useState('');
   const [typed, setTyped] = useState('');
-  const [showWho, setShowWho] = useState(false);
   const { people, nameOf } = useTripCtx();
   const k = ev === 'new' ? 'new' : c?.id || '';
-  if (ev && k !== key) { setKey(k); setTyped(c?.title || ''); setShowWho(!!c?.who?.length); setDraft(c ? { phase: c.phase, date: c.date, time: c.time, title: c.title, text: c.text, icon: c.icon, who: c.who } : { phase, title: '' }); }
+  if (ev && k !== key) { setKey(k); setTyped(c?.title || ''); setDraft(c ? { phase: c.phase, date: c.date, time: c.time, title: c.title, text: c.text, icon: c.icon, who: c.who } : { phase, title: '' }); }
   const whoList = draft.who || [];
-  const toggleWho = (id: string) => setDraft((d) => { const w = d.who || []; const next = w.includes(id) ? w.filter((x) => x !== id) : [...w, id]; return { ...d, who: next.length ? next : undefined }; });
   const guess = guessIcon(typed || draft.title);
   const save = () => {
     if (!draft.title.trim()) return;
@@ -455,22 +487,7 @@ function CustomDialog({ ev, phase, onClose }: { ev: TEvent | 'new' | null; phase
           <select value={draft.phase} onChange={(e) => setDraft((d) => ({ ...d, phase: e.target.value as Phase }))}>{PHASES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>
         </label>
         <TextField label="Details" multiline value={draft.text} onSave={(text) => setDraft((d) => ({ ...d, text }))} />
-        <div className="tl-whopick">
-          <button type="button" className={'tl-who-btn' + (showWho ? ' open' : '')} aria-expanded={showWho} onClick={() => setShowWho(!showWho)}>
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><circle cx="17" cy="9" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M16.5 14c2.3.2 4 1.7 4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-            <span>{whoList.length ? `For ${whoList.map((x) => nameOf(x).split(' ')[0]).join(', ')}` : 'For everyone'}</span>
-            <span className="chev" aria-hidden="true" />
-          </button>
-          {showWho && (
-            <div className="tl-who-body">
-              <p className="muted small">Leave everyone unticked and it's for the whole group. Tick people to make it only theirs, like a pick-up or a separate meeting time. With "Just me" on, other paddlers won't see it.</p>
-              <div className="chips">
-                <button type="button" className={'chip' + (!whoList.length ? ' on' : '')} onClick={() => setDraft((d) => ({ ...d, who: undefined }))}>Everyone</button>
-                {people.map((p) => <button key={p.id} type="button" className={'chip' + (whoList.includes(p.id) ? ' on' : '')} aria-pressed={whoList.includes(p.id)} onClick={() => toggleWho(p.id)}>{p.name.split(' ')[0]}</button>)}
-              </div>
-            </div>
-          )}
-        </div>
+        <WhoPicker value={whoList} onChange={(w) => setDraft((d) => ({ ...d, who: w.length ? w : undefined }))} />
         {c && leader && <button className="text-btn danger" onClick={() => { if (confirm(`Delete "${c.title}" from the itinerary for everyone?`)) { store.remove('tlEvent', c.id); onClose(); } }}>Delete from the itinerary</button>}
       </div>
     </Dialog>

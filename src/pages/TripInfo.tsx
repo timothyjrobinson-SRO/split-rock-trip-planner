@@ -125,9 +125,40 @@ export default function TripInfoPage() {
   const editing = INFO_SECTIONS.find((s) => s.id === open);
   // The live Water levels card above holds the gauge and good levels, so the empty section card goes (v0.46).
   const hasGauge = !!(info.gaugeId || river.gauge.stationId || '').trim();
+  const about = INFO_SECTIONS.find((x) => x.id === 'about')!;
+  // One Route info card. About the trip is drawn second from the top (v0.84); the rest sit in the grid.
+  const card = (s: InfoSection) => {
+    const has = sectionFilled(info, s);
+    return (
+      <section key={s.id} className={'card info-card' + (s.wide || s.id === 'maps' ? ' wide' : '') + (has ? '' : ' empty')} id={'info-' + s.id}>
+        <div className="info-head">
+          <h3><span className="info-ic" aria-hidden="true">{s.icon}</span>{s.title}</h3>
+          {has && <button className="icon-btn edit-ic" aria-label={`Edit ${s.title}`} title="Edit" onClick={() => setOpen(s.id)}><EditIcon /></button>}
+        </div>
+        {has ? (
+          <dl className="info-dl">
+            {s.fields.filter((f) => info[f.key]?.trim()).map((f) => (
+              <Fragment key={f.key}>
+                <dt>{f.label}</dt>
+                <dd>{f.type === 'url' ? <RichText text={info[f.key]} /> : f.multiline ? <RichText text={info[f.key]} /> : <RichText text={info[f.key]} className="inline" />}</dd>
+              </Fragment>
+            ))}
+          </dl>
+        ) : (
+          <div className="info-empty">
+            <p className="muted">{s.blurb}</p>
+            <button className="tonal" onClick={() => setOpen(s.id)}>Add {s.title.toLowerCase()}</button>
+          </div>
+        )}
+        {s.id === 'emergency' && <TripEmergencyPlan />}
+        {has && <Comments thread={'info:' + s.id} label={s.title} />}
+      </section>
+    );
+  };
   return (
     <div className="stack infopage">
       <TripDatesCard />
+      {card(about)}
 
       {/* Live conditions (v0.43, moved from Trip Home). */}
       <div className="cond-grid">
@@ -139,34 +170,7 @@ export default function TripInfoPage() {
       <SafetyPage />
 
       <div className="info-grid">
-        {INFO_SECTIONS.filter((s) => s.id !== 'access' && s.id !== 'services' && !(s.id === 'water' && hasGauge)).map((s) => {
-          const has = sectionFilled(info, s);
-          return (
-            <section key={s.id} className={'card info-card' + (s.wide || s.id === 'maps' ? ' wide' : '') + (has ? '' : ' empty')} id={'info-' + s.id}>
-              <div className="info-head">
-                <h3><span className="info-ic" aria-hidden="true">{s.icon}</span>{s.title}</h3>
-                {has && <button className="icon-btn edit-ic" aria-label={`Edit ${s.title}`} title="Edit" onClick={() => setOpen(s.id)}><EditIcon /></button>}
-              </div>
-              {has ? (
-                <dl className="info-dl">
-                  {s.fields.filter((f) => info[f.key]?.trim()).map((f) => (
-                    <Fragment key={f.key}>
-                      <dt>{f.label}</dt>
-                      <dd>{f.type === 'url' ? <RichText text={info[f.key]} /> : f.multiline ? <RichText text={info[f.key]} /> : <RichText text={info[f.key]} className="inline" />}</dd>
-                    </Fragment>
-                  ))}
-                </dl>
-              ) : (
-                <div className="info-empty">
-                  <p className="muted">{s.blurb}</p>
-                  <button className="tonal" onClick={() => setOpen(s.id)}>Add {s.title.toLowerCase()}</button>
-                </div>
-              )}
-              {s.id === 'emergency' && <TripEmergencyPlan />}
-              {has && <Comments thread={'info:' + s.id} label={s.title} />}
-            </section>
-          );
-        })}
+        {INFO_SECTIONS.filter((s) => s.id !== 'about' && s.id !== 'access' && s.id !== 'services' && !(s.id === 'water' && hasGauge)).map(card)}
       </div>
 
       <Dialog open={!!editing} onClose={() => setOpen(null)} title={editing?.title || ''} supporting={editing?.blurb} wide>

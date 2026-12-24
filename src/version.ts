@@ -4,6 +4,11 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.84', date: '2026-12-24', notes: [
+    'Route info: About the trip is now second from the top, right under Trip dates.',
+    'Trip itinerary: every item\'s edit window has "Who this is for" checkboxes, including the items the app adds by itself (meet-ups, rides, the shuttle). Unticked people don\'t see the item with "Just me" on, and the item shows who it\'s for.',
+    'Trip itinerary: all the circles are pink now. The different colours didn\'t mean much.',
+  ] },
   { version: '0.83', date: '2026-12-24', notes: [
     'Offline: "Get ready for offline" (in the ⋮ menu and a new Offline card on the trip home page) saves the trip\'s photos, uploaded maps, PDFs, receipts and crew photos on the device, plus the map along the route. Press it again later and only new files download.',
     'Saved pictures show from the device everywhere in the app, with or without signal.',

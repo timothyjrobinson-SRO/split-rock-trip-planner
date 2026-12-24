@@ -2111,3 +2111,11 @@ select.rsvp-sel.invited { color: #0F1253; background-color: #e9eafc; border-colo
 .pdfview-pages { flex: 1; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); padding: var(--sp-3); -webkit-overflow-scrolling: touch; }
 .pdfview-pages canvas { max-width: 100%; height: auto; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 .pdfview-pages .muted { color: #e4e6ee; }
+
+/* ---------- v0.84 ---------- */
+/* Itinerary: every dot is the same pink; the colours didn't mean enough to be worth learning. */
+.tl-dot, .tl-item.warn .tl-dot, .tl-item.custom .tl-dot { border-color: #EA2088; }
+/* Who an item is for: checkboxes in two columns on wider screens. */
+.whopick { border: 0; padding: 0; margin: 0; display: grid; gap: var(--sp-1); }
+.whopick-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0 var(--sp-4); padding-left: var(--sp-5); }
+.whopick .muted { margin: var(--sp-1) 0 0; }
