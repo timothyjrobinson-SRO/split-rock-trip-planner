@@ -577,6 +577,7 @@ const KINDS: Record<string, { what: string; tab: string; icon: string }> = {
   gear: { what: 'changed the gear list', tab: 'gear', icon: '🎒' },
   gearStatus: { what: 'ticked gear they are bringing', tab: 'gear', icon: '🎒' },
   task: { what: 'added a task', tab: 'pretrip', icon: '✅' },
+  topic: { what: 'started a discussion', tab: 'discussions', icon: '💬' },
   taskDone: { what: 'finished a task', tab: 'pretrip', icon: '✅' },
   receipt: { what: 'added a cost', tab: 'costs', icon: '💵' },
   payment: { what: 'recorded a payment', tab: 'costs', icon: '💵' },

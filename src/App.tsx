@@ -9,6 +9,7 @@ import { isShared, rememberTrip } from './lib/store';
 import TripInfoPage from './pages/TripInfo';
 import Dashboard from './pages/Dashboard';
 import Deckplate, { DecisionsPage } from './pages/Deckplate';
+import DiscussionsPage from './pages/Discussions';
 import { Reservations } from './components/TripExtras';
 import Tents from './pages/Tents';
 import { Review } from './components/Review';
@@ -71,6 +72,7 @@ export const TABS = [
   { id: 'boats', label: 'Boats', icon: '🛶', el: Boats },
   // Trip decisions live in Trip plan (v0.39).
   { id: 'decisions', label: 'Trip decisions', icon: '🧭', el: DecisionsPage },
+  { id: 'discussions', label: 'Discussions', icon: '💬', el: DiscussionsPage },
   { id: 'tents', label: 'Tents', icon: '⛺', el: Tents },
   { id: 'map', label: 'Maps', icon: '🗺', el: MapPage },
   { id: 'travel', label: 'Travel', icon: '', el: TravelPage },
@@ -89,7 +91,7 @@ export const GROUPS = [
   { id: 'home', label: 'Home', icon: '', pages: ['home'] },
   { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate'] },
   { id: 'details', label: 'Trip details', icon: '🏞', pages: ['overview', 'roster', 'reservations', 'boats', 'tents', 'map', 'costs'] },
-  { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['decisions', 'pretrip', 'onriver', 'posttrip', 'itinerary', 'myitinerary', 'report'] },
+  { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['decisions', 'pretrip', 'onriver', 'posttrip', 'itinerary', 'myitinerary', 'discussions', 'report'] },
   { id: 'menu', label: 'Menu', icon: '🍳', pages: ['menu'] },
   { id: 'gear', label: 'Gear', icon: '🎒', pages: ['gear'] },
 ];

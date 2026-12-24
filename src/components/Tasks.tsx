@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Comments, useThreadCount } from './Comments';
 import { useTripCtx } from '../lib/trip';
 import { STAGES, assignees, complete, isDone, setDone, tripTasks, visibleTo, waitingOn, type GroupTask, type Stage } from '../lib/tasks';
 import { go } from '../lib/useHash';
@@ -21,6 +22,16 @@ const EditPencil = () => <svg viewBox="0 0 24 24" width="18" height="18" aria-hi
 function TaskRow({ t }: { t: GroupTask }) {
   const { store, people, nameOf, me } = useTripCtx();
   const [edit, setEdit] = useState(false);
+  const thread = 'task:' + t.id;
+  const { count, unread } = useThreadCount(thread);
+  const [talk, setTalk] = useState(false);
+  // Opened from the bell: expand this task's thread.
+  useEffect(() => {
+    const check = () => { if (sessionStorage.getItem('srtp:openThread') === thread) setTalk(true); };
+    check();
+    window.addEventListener('srtp:openThread', check);
+    return () => window.removeEventListener('srtp:openThread', check);
+  }, [thread]);
   const who = assignees(t, people);
   const done = complete(store, t, people);
   const mine = who.includes(me);
@@ -59,8 +70,14 @@ function TaskRow({ t }: { t: GroupTask }) {
       </div>
       <div className="t2-side">
         {many ? <span className="t2-count">{doneCount} of {who.length}</span> : whoLabel && <span className="t2-who">{whoLabel}</span>}
+        <button type="button" className={'t2-talk' + (talk ? ' on' : '') + (unread ? ' unread' : '')} aria-expanded={talk} onClick={() => setTalk(!talk)}
+          aria-label={`${talk ? 'Hide' : 'Show'} comments on ${t.text}${count ? `: ${count} comment${count === 1 ? '' : 's'}${unread ? `, ${unread} new` : ''}` : ''}`} title={count ? `${count} comment${count === 1 ? '' : 's'}${unread ? `, ${unread} new` : ''}` : 'Comment'}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" /></svg>
+          {count > 0 && <span className="t2-talk-n">{count}</span>}
+        </button>
         {editable && <button type="button" className="icon-btn sm" aria-label={`Edit: ${t.text}`} title="Edit" onClick={() => setEdit(true)}><EditPencil /></button>}
       </div>
+      {talk && <div className="t2-thread"><Comments thread={thread} label={`Task: ${t.text}`} inline /></div>}
       {edit && <TaskEdit t={t} onClose={() => setEdit(false)} />}
     </li>
   );

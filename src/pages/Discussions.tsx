@@ -1,0 +1,347 @@
+/**
+ * Discussions (v0.63): a small forum for the trip, under Trip plan.
+ *
+ * A topic record holds the title. Every post, the opening one included, is a trip comment
+ * (kind "comment", thread "disc:<topic id>"), so posts sync like other comments, show under the
+ * bell, count as unread, and go into the email digests. Posts carry formatted text (bold,
+ * italics and underline only, cleaned before it is saved and again before it is shown) and photos,
+ * which can be uploaded or pasted straight into the box.
+ */
+import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from 'react';
+import { useTripCtx } from '../lib/trip';
+import { go } from '../lib/useHash';
+import { uploadPhoto } from '../lib/store';
+import { imgUrl } from '../lib/safe';
+import { Avatar } from '../components/Avatar';
+import { TextField } from '../components/m3';
+import { findMentions, markSeen, useComments, useSeen, type Comment } from '../components/Comments';
+import { useIsLeader } from './Dashboard';
+
+type Topic = { id: string; title: string; author: string; authorName: string; created: string };
+type Post = Comment & { id: string };
+
+// ---------- Formatted text: only bold, italics, underline and line breaks survive ----------
+const KEEP = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'BR', 'DIV', 'P']);
+export function cleanHtml(html: string): string {
+  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
+  const walk = (el: Element) => {
+    for (const child of [...el.childNodes]) {
+      if (child.nodeType === Node.TEXT_NODE) continue;
+      if (child.nodeType !== Node.ELEMENT_NODE) { child.remove(); continue; }
+      const c = child as Element;
+      if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE', 'SVG', 'MATH', 'IMG', 'VIDEO', 'AUDIO'].includes(c.tagName)) { c.remove(); continue; }
+      walk(c);
+      if (KEEP.has(c.tagName)) {
+        for (const a of [...c.attributes]) c.removeAttribute(a.name);
+      } else {
+        c.replaceWith(...c.childNodes);
+      }
+    }
+  };
+  const root = doc.body.firstElementChild as Element;
+  walk(root);
+  return root.innerHTML.slice(0, 20000);
+}
+const plainOf = (html: string) => {
+  const d = new DOMParser().parseFromString(html.replace(/<(br|\/div|\/p)>/gi, '\n$&'), 'text/html');
+  return (d.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+};
+
+const ago = (iso: string) => {
+  const s = (Date.now() - Date.parse(iso)) / 1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  if (s < 7 * 86400) return `${Math.floor(s / 86400)} d ago`;
+  return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: new Date(iso).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+};
+
+function useTopicParam() {
+  const read = () => new URLSearchParams(location.hash.split('?')[1] || '').get('t') || '';
+  const [t, setT] = useState(read);
+  useEffect(() => {
+    const on = () => setT(read());
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  return t;
+}
+
+export default function DiscussionsPage() {
+  const topicId = useTopicParam();
+  const { store } = useTripCtx();
+  const topic = topicId ? store.get<Omit<Topic, 'id'>>('topic', topicId) : undefined;
+  return topic ? <TopicView topic={{ ...topic, id: topicId }} /> : <TopicList />;
+}
+
+// ---------- The list of discussions ----------
+function TopicList() {
+  const { store, tripId, me, people } = useTripCtx();
+  const { all, isUnread } = useComments();
+  const seen = useSeen(`${tripId}:${me}`);
+  const [starting, setStarting] = useState(false);
+  const meP = people.find((p) => p.id === me) as { id: string; name: string; photo?: string } | undefined;
+  const topics = store.list<Omit<Topic, 'id'>>('topic').map((t) => {
+    const posts = all.filter((c) => c.thread === 'disc:' + t.id && !c.deleted);
+    const last = posts.at(-1);
+    const unread = posts.filter(isUnread).length + (t.author !== me && t.created > (seen['disc:' + t.id] || '') && !posts.length ? 1 : 0);
+    return { ...t, posts, last, unread, at: last?.created || t.created };
+  }).sort((a, b) => b.at.localeCompare(a.at));
+  const photoOf = (id: string) => (people.find((p) => p.id === id) as { photo?: string } | undefined)?.photo;
+  const open = (id: string) => go(`trip/${tripId}/discussions?t=${id}`);
+
+  const start = (title: string, html: string, images: string[]) => {
+    if (!meP) return;
+    const created = new Date().toISOString();
+    const id = store.add('topic', { title, author: meP.id, authorName: meP.name, created });
+    if (typeof id === 'string') {
+      postTo(store, { id, title }, tripId, meP, people, html, images);
+      setStarting(false);
+      open(id);
+    } else setStarting(false);
+  };
+
+  return (
+    <div className="stack disc">
+      <div className="row spread wrap disc-head">
+        <h2>Discussions</h2>
+        {meP && !starting && <button className="filled" onClick={() => setStarting(true)}>+ New discussion</button>}
+      </div>
+      {!meP && <p className="ask-help">To post, choose who you are with the <strong>I am…</strong> button at the top.</p>}
+      {starting && (
+        <section className="card disc-new">
+          <h3>New discussion</h3>
+          <NewTopic onStart={start} onCancel={() => setStarting(false)} />
+        </section>
+      )}
+      {!topics.length && !starting && (
+        <section className="card"><p className="muted">No discussions yet. Start one for anything the crew should talk through: route options, food ideas, photos from last year.</p></section>
+      )}
+      {topics.length > 0 && (
+        <ul className="disc-list">
+          {topics.map((t) => {
+            const first = t.posts[0];
+            const replies = Math.max(0, t.posts.length - 1);
+            const snippet = first ? (first.text || '').replace(/\s+/g, ' ').slice(0, 160) : '';
+            const pics = t.posts.reduce((n, p) => n + (p.images?.length || 0), 0);
+            return (
+              <li key={t.id}>
+                <button className={'disc-item' + (t.unread ? ' unread' : '')} onClick={() => open(t.id)}>
+                  <Avatar name={t.authorName} photo={photoOf(t.author)} size={36} />
+                  <span className="disc-item-main">
+                    <span className="disc-item-title">{t.title}{t.unread > 0 && <span className="cm-new">{t.unread} new</span>}</span>
+                    {snippet && <span className="disc-item-snip">{snippet}{(first?.text || '').length > 160 ? '…' : ''}</span>}
+                    <span className="disc-item-meta">
+                      {t.authorName.split(' ')[0]} · {ago(t.created)}
+                      {' · '}{replies} {replies === 1 ? 'reply' : 'replies'}
+                      {pics > 0 && <> · {pics} photo{pics === 1 ? '' : 's'}</>}
+                      {t.last && replies > 0 && <> · last reply {ago(t.last.created)} by {t.last.authorName.split(' ')[0]}</>}
+                    </span>
+                  </span>
+                  <span className="disc-chev" aria-hidden="true">›</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function postTo(
+  store: ReturnType<typeof useTripCtx>['store'], topic: { id: string; title: string }, tripId: string,
+  meP: { id: string; name: string }, people: unknown[], html: string, images: string[],
+) {
+  const clean = cleanHtml(html);
+  const text = plainOf(clean).slice(0, 4000) || (images.length ? `(${images.length} photo${images.length === 1 ? '' : 's'})` : '');
+  const mentions = findMentions(text, people as { id: string; name: string }[], meP.id);
+  store.add<Comment>('comment', {
+    thread: 'disc:' + topic.id, label: `Discussion: ${topic.title}`, link: `#/trip/${tripId}/discussions?t=${topic.id}`,
+    text, html: clean, images, author: meP.id, authorName: meP.name, created: new Date().toISOString(), ...(mentions.length ? { mentions } : {}),
+  });
+}
+
+function NewTopic({ onStart, onCancel }: { onStart: (title: string, html: string, images: string[]) => void; onCancel: () => void }) {
+  const [title, setTitle] = useState('');
+  return (
+    <div className="stack-s">
+      <TextField label="Title" value={title} onInput={setTitle} onSave={setTitle} placeholder="For example: Which route on day 3?" />
+      <RichComposer actionLabel="Start discussion" needsTitle={!title.trim()} onCancel={onCancel} onPost={(html, images) => onStart(title.trim(), html, images)} placeholder="Write the first post. Paste or add photos if you like." />
+    </div>
+  );
+}
+
+// ---------- One discussion ----------
+function TopicView({ topic }: { topic: Topic }) {
+  const { store, tripId, me, people } = useTripCtx();
+  const leader = useIsLeader();
+  const { all, isUnread } = useComments();
+  const thread = 'disc:' + topic.id;
+  const posts = all.filter((c) => c.thread === thread) as Post[];
+  const meP = people.find((p) => p.id === me) as { id: string; name: string; photo?: string } | undefined;
+  const photoOf = (id: string) => (people.find((p) => p.id === id) as { photo?: string } | undefined)?.photo;
+  const [view, setView] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState(false);
+  const [newTitle, setNewTitle] = useState(topic.title);
+  useEffect(() => { markSeen(`${tripId}:${me}`, [thread]); }, [posts.length, tripId, me, thread]);
+  // Opened from the bell: bring the post into view.
+  useEffect(() => {
+    const cid = sessionStorage.getItem('srtp:openComment');
+    if (sessionStorage.getItem('srtp:openThread') !== thread) return;
+    sessionStorage.removeItem('srtp:openThread');
+    sessionStorage.removeItem('srtp:openComment');
+    setTimeout(() => { const el = cid && document.getElementById('dp-' + cid); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('cm-flash'); setTimeout(() => el.classList.remove('cm-flash'), 2600); } }, 250);
+  }, [thread]);
+  const canManage = leader || topic.author === me;
+  const back = () => go(`trip/${tripId}/discussions`);
+  return (
+    <div className="stack disc">
+      <button className="text-btn disc-back" onClick={back}>‹ All discussions</button>
+      <section className="card disc-topic">
+        <div className="disc-topic-head">
+          {renaming ? (
+            <div className="row wrap grow">
+              <input className="grow" value={newTitle} maxLength={120} onChange={(e) => setNewTitle(e.target.value)} aria-label="Title" />
+              <button className="filled small" onClick={() => { if (newTitle.trim()) store.patch('topic', topic.id, { title: newTitle.trim() }); setRenaming(false); }}>Save</button>
+              <button className="text-btn small" onClick={() => setRenaming(false)}>Cancel</button>
+            </div>
+          ) : <h2>{topic.title}</h2>}
+          {canManage && !renaming && (
+            <span className="row">
+              <button className="text-btn small" onClick={() => { setNewTitle(topic.title); setRenaming(true); }}>Rename</button>
+              <button className="text-btn small danger" onClick={() => { if (confirm('Delete this whole discussion for everyone?')) { store.remove('topic', topic.id); posts.forEach((p) => store.patch('comment', p.id, { deleted: true })); back(); } }}>Delete</button>
+            </span>
+          )}
+        </div>
+        <ol className="disc-posts">
+          {posts.map((p, i) => (
+            <li key={p.id} id={'dp-' + p.id} className={'disc-post' + (i === 0 ? ' first' : '') + (isUnread(p) ? ' unread' : '')}>
+              <Avatar name={p.authorName} photo={photoOf(p.author)} size={36} />
+              <div className="disc-post-main">
+                <div className="disc-post-meta"><strong>{p.authorName}</strong> <span className="muted small">{ago(p.created)}{p.edited ? ' · edited' : ''}</span>
+                  {!p.deleted && (p.author === me || leader) && i > 0 && <button className="text-btn small disc-del" onClick={() => confirm('Delete this post?') && store.patch('comment', p.id, { deleted: true })}>Delete</button>}
+                </div>
+                {p.deleted ? <p className="muted small">Post deleted</p> : (
+                  <>
+                    {p.html ? <div className="disc-text" dangerouslySetInnerHTML={{ __html: cleanHtml(p.html) }} /> : <div className="disc-text pre">{p.text}</div>}
+                    {!!p.images?.length && (
+                      <div className="disc-pics">
+                        {p.images.map((u) => <button key={u} className="disc-pic" onClick={() => setView(u)} aria-label="Open photo"><img src={imgUrl(u, 800)} alt="" loading="lazy" /></button>)}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+        {meP ? (
+          <div className="disc-reply">
+            <RichComposer actionLabel="Post reply" placeholder="Write a reply. Paste or add photos if you like." onPost={(html, images) => postTo(store, topic, tripId, meP, people, html, images)} />
+          </div>
+        ) : <p className="ask-help">To reply, choose who you are with the <strong>I am…</strong> button at the top.</p>}
+      </section>
+      {view && <div className="lightbox" onClick={() => setView(null)}><img src={imgUrl(view)} alt="" /></div>}
+    </div>
+  );
+}
+
+// ---------- The box you write in ----------
+type Pic = { key: string; url?: string; preview: string; failed?: boolean };
+
+export function RichComposer({ onPost, onCancel, actionLabel = 'Post', placeholder, needsTitle }: {
+  onPost: (html: string, images: string[]) => void; onCancel?: () => void; actionLabel?: string; placeholder?: string; needsTitle?: boolean;
+}) {
+  const { tripId } = useTripCtx();
+  const ed = useRef<HTMLDivElement>(null);
+  const [empty, setEmpty] = useState(true);
+  const [pics, setPics] = useState<Pic[]>([]);
+  const [fmt, setFmt] = useState({ bold: false, italic: false, underline: false });
+  const [drag, setDrag] = useState(false);
+  const busy = pics.some((p) => !p.url && !p.failed);
+
+  useEffect(() => {
+    const on = () => {
+      if (!ed.current || !ed.current.contains(document.getSelection()?.anchorNode || null)) return;
+      setFmt({ bold: document.queryCommandState('bold'), italic: document.queryCommandState('italic'), underline: document.queryCommandState('underline') });
+    };
+    document.addEventListener('selectionchange', on);
+    return () => document.removeEventListener('selectionchange', on);
+  }, []);
+
+  const addFiles = (files: File[]) => {
+    const imgs = files.filter((f) => f.type.startsWith('image/')).slice(0, 10);
+    for (const f of imgs) {
+      const key = Math.random().toString(36).slice(2);
+      const preview = URL.createObjectURL(f);
+      setPics((ps) => [...ps, { key, preview }]);
+      uploadPhoto(tripId, f, 'discussions', 1600)
+        .then((url) => setPics((ps) => ps.map((p) => (p.key === key ? { ...p, url } : p))))
+        .catch(() => setPics((ps) => ps.map((p) => (p.key === key ? { ...p, failed: true } : p))));
+    }
+  };
+  const onPaste = (e: ClipboardEvent<HTMLDivElement>) => {
+    const files = [...e.clipboardData.items].filter((i) => i.kind === 'file' && i.type.startsWith('image/')).map((i) => i.getAsFile()).filter(Boolean) as File[];
+    e.preventDefault();
+    if (files.length) { addFiles(files); return; }
+    // Text comes in plain, so pasted pages don't bring their own styles or links.
+    document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+  };
+  const onDrop = (e: DragEvent<HTMLDivElement>) => {
+    const files = [...e.dataTransfer.files].filter((f) => f.type.startsWith('image/'));
+    setDrag(false);
+    if (files.length) { e.preventDefault(); addFiles(files); }
+  };
+  const cmd = (c: 'bold' | 'italic' | 'underline') => { ed.current?.focus(); document.execCommand(c); setFmt((f) => ({ ...f, [c]: document.queryCommandState(c) })); };
+  const check = () => setEmpty(!(ed.current?.textContent || '').trim());
+  const ready = (!empty || pics.some((p) => p.url)) && !busy && !needsTitle;
+  const send = () => {
+    if (!ready || !ed.current) return;
+    onPost(ed.current.innerHTML, pics.filter((p) => p.url).map((p) => p.url!));
+    ed.current.innerHTML = '';
+    pics.forEach((p) => URL.revokeObjectURL(p.preview));
+    setPics([]);
+    setEmpty(true);
+  };
+
+  return (
+    <div className={'rc' + (drag ? ' drag' : '')}>
+      <div className="rc-tools" role="toolbar" aria-label="Formatting">
+        <button type="button" className={'rc-b' + (fmt.bold ? ' on' : '')} aria-pressed={fmt.bold} title="Bold (Ctrl+B)" aria-label="Bold" onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('bold')}><b>B</b></button>
+        <button type="button" className={'rc-b' + (fmt.italic ? ' on' : '')} aria-pressed={fmt.italic} title="Italics (Ctrl+I)" aria-label="Italics" onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('italic')}><i>I</i></button>
+        <button type="button" className={'rc-b' + (fmt.underline ? ' on' : '')} aria-pressed={fmt.underline} title="Underline (Ctrl+U)" aria-label="Underline" onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('underline')}><u>U</u></button>
+        <span className="rc-sep" />
+        <label className="rc-b rc-photo" title="Add photos">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="M4 7h3l1.5-2h7L17 7h3v12H4z" /><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
+          <span>Photo</span>
+          <input type="file" accept="image/*" multiple hidden onChange={(e) => { addFiles([...(e.target.files || [])]); e.target.value = ''; }} />
+        </label>
+        <span className="rc-hint">or paste a picture into the box</span>
+      </div>
+      <div
+        ref={ed} className="rc-ed" contentEditable role="textbox" aria-multiline="true" aria-label={placeholder || 'Message'} data-ph={placeholder || ''} data-empty={empty || undefined}
+        onInput={check} onPaste={onPaste} onDrop={onDrop} onDragOver={(e) => { if ([...e.dataTransfer.items].some((i) => i.kind === 'file')) { e.preventDefault(); setDrag(true); } }} onDragLeave={() => setDrag(false)}
+        onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } }}
+      />
+      {pics.length > 0 && (
+        <div className="rc-pics">
+          {pics.map((p) => (
+            <div key={p.key} className={'rc-pic' + (p.url ? '' : p.failed ? ' failed' : ' loading')}>
+              <img src={p.preview} alt="" />
+              {!p.url && !p.failed && <span className="rc-pic-state">Uploading…</span>}
+              {p.failed && <span className="rc-pic-state">Didn't upload</span>}
+              <button type="button" className="rc-pic-x" aria-label="Remove photo" onClick={() => { URL.revokeObjectURL(p.preview); setPics((ps) => ps.filter((x) => x.key !== p.key)); }}>✕</button>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="rc-foot">
+        {needsTitle && <span className="muted small">Add a title first.</span>}
+        <span className="spacer" />
+        {onCancel && <button type="button" className="text-btn" onClick={onCancel}>Cancel</button>}
+        <button type="button" className="filled" disabled={!ready} onClick={send}>{busy ? 'Uploading…' : actionLabel}</button>
+      </div>
+    </div>
+  );
+}

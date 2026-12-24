@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.63',
+    date: '2026-12-24',
+    notes: [
+      'Each task on the to-do lists has a comment icon showing how many comments it has (pink dot when some are new). Tapping it opens the conversation under the task.',
+      'New Discussions tab under Trip plan: start a discussion with a title, write with bold, italics and underline, and add photos by uploading or pasting them straight into the box. Replies show under the bell like other comments.',
+    ],
+  },
+  {
     version: '0.62',
     date: '2026-12-24',
     notes: [

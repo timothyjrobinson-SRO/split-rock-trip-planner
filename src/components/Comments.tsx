@@ -26,6 +26,9 @@ export type Comment = {
   deleted?: boolean;
   /** People tagged with @Name (v0.33). They get an alert under the bell. */
   mentions?: string[];
+  /** Discussions (v0.63): formatted text (bold, italics, underline only) and photos. `text` stays plain for the bell and emails. */
+  html?: string;
+  images?: string[];
 };
 type C = Comment & { id: string };
 type Person = { id: string; name: string; photo?: string };
@@ -97,7 +100,7 @@ export function markSeen(tripId: string, threads: string[]) {
   try { localStorage.setItem(seenKey(tripId), JSON.stringify(s)); } catch { /* storage full: unread state just won't persist */ }
   listeners.forEach((l) => l());
 }
-function useSeen(tripId: string) {
+export function useSeen(tripId: string) {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => seenSnapshot(tripId));
 }
 
@@ -121,13 +124,25 @@ const ago = (iso: string) => {
 };
 
 // ---------- The thread inside a card ----------
-export function Comments({ thread, label }: { thread: string; label: string }) {
+/** How many live comments a thread has, and how many this person hasn't seen (for icons and badges). */
+export function useThreadCount(thread: string) {
+  const { all, isUnread } = useComments();
+  const list = all.filter((c) => c.thread === thread);
+  return { count: list.filter((c) => !c.deleted).length, unread: list.filter(isUnread).length };
+}
+
+/**
+ * The thread inside a card. `inline` (v0.63) shows just the thread, already open, with no bar:
+ * for rows that have their own comment icon (tasks).
+ */
+export function Comments({ thread, label, inline }: { thread: string; label: string; inline?: boolean }) {
   const { store, tripId, me, people } = useTripCtx();
   const { all, isUnread } = useComments();
   const list = all.filter((c) => c.thread === thread);
   const live = list.filter((c) => !c.deleted);
   const newCount = list.filter(isUnread).length;
-  const [open, setOpen] = useState(false);
+  const [openState, setOpen] = useState(false);
+  const open = inline || openState;
   const box = useRef<HTMLDetailsElement>(null);
   const meP = people.find((p) => p.id === me) as { id: string; name: string; photo?: string } | undefined;
   const photoOf = (id: string) => (people.find((p) => p.id === id) as { photo?: string } | undefined)?.photo;
@@ -166,14 +181,7 @@ export function Comments({ thread, label }: { thread: string; label: string }) {
   };
   const top = list.filter((c) => !c.parentId);
 
-  return (
-    <details ref={box} className="comments" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
-      <summary>
-        <span className="cm-icon" aria-hidden="true">💬</span>
-        <span className="cm-title">{live.length ? `Comments (${live.length})` : 'Comments'}</span>
-        {newCount > 0 && <span className="cm-new" aria-label={`${newCount} new`}>{newCount} new</span>}
-        <span className="chev" aria-hidden="true" />
-      </summary>
+  const body = (
       <div className="cm-body">
         {!top.length && <p className="ask-help">No comments yet. Questions, ideas or a heads-up about this part of the trip go here, and the crew is notified.</p>}
         {top.map((c) => (
@@ -186,6 +194,17 @@ export function Comments({ thread, label }: { thread: string; label: string }) {
         ))}
         {meP ? <Composer onPost={(t) => post(t)} placeholder="Add a comment" who={meP} /> : <p className="ask-help">To comment, choose who you are with the <strong>I am…</strong> button at the top.</p>}
       </div>
+  );
+  if (inline) return <div className="cm-inline">{body}</div>;
+  return (
+    <details ref={box} className="comments" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+      <summary>
+        <span className="cm-icon" aria-hidden="true">💬</span>
+        <span className="cm-title">{live.length ? `Comments (${live.length})` : 'Comments'}</span>
+        {newCount > 0 && <span className="cm-new" aria-label={`${newCount} new`}>{newCount} new</span>}
+        <span className="chev" aria-hidden="true" />
+      </summary>
+      {body}
     </details>
   );
 }
