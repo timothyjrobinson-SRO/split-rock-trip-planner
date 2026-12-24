@@ -21,7 +21,7 @@ type Topic = { id: string; title: string; author: string; authorName: string; cr
 type Post = Comment & { id: string };
 
 // ---------- Formatted text: only bold, italics, underline and line breaks survive ----------
-const KEEP = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'BR', 'DIV', 'P']);
+const KEEP = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'BR', 'DIV', 'P', 'A']);
 export function cleanHtml(html: string): string {
   const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
   const walk = (el: Element) => {
@@ -31,7 +31,13 @@ export function cleanHtml(html: string): string {
       const c = child as Element;
       if (['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE', 'SVG', 'MATH', 'IMG', 'VIDEO', 'AUDIO'].includes(c.tagName)) { c.remove(); continue; }
       walk(c);
-      if (KEEP.has(c.tagName)) {
+      if (c.tagName === 'A') {
+        // Links (v0.67): web and email addresses only; they open in a new tab.
+        const href = (c.getAttribute('href') || '').trim();
+        for (const a of [...c.attributes]) c.removeAttribute(a.name);
+        if (/^(https?:\/\/|mailto:)/i.test(href)) { c.setAttribute('href', href); c.setAttribute('target', '_blank'); c.setAttribute('rel', 'noopener noreferrer'); }
+        else c.replaceWith(...c.childNodes);
+      } else if (KEEP.has(c.tagName)) {
         for (const a of [...c.attributes]) c.removeAttribute(a.name);
       } else {
         c.replaceWith(...c.childNodes);
@@ -42,6 +48,37 @@ export function cleanHtml(html: string): string {
   walk(root);
   return root.innerHTML.slice(0, 20000);
 }
+/** Web addresses typed as plain text become links (in already-cleaned HTML). */
+const URL_RE = /(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])|\b(www\.[^\s<]+[^\s<.,;:!?)\]'"])/gi;
+function linkify(html: string) {
+  if (!/https?:\/\/|www\./i.test(html)) return html;
+  const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
+  const root = doc.body.firstElementChild as Element;
+  const walk = (el: Element) => {
+    for (const n of [...el.childNodes]) {
+      if (n.nodeType === Node.ELEMENT_NODE) { if ((n as Element).tagName !== 'A') walk(n as Element); continue; }
+      if (n.nodeType !== Node.TEXT_NODE) continue;
+      const t = n.textContent || '';
+      URL_RE.lastIndex = 0;
+      if (!URL_RE.test(t)) continue;
+      URL_RE.lastIndex = 0;
+      const frag = doc.createDocumentFragment();
+      let last = 0;
+      for (const m of t.matchAll(URL_RE)) {
+        const i = m.index ?? 0;
+        if (i > last) frag.append(t.slice(last, i));
+        const a = doc.createElement('a');
+        a.href = m[1] || 'https://' + m[2]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = m[0];
+        frag.append(a);
+        last = i + m[0].length;
+      }
+      if (last < t.length) frag.append(t.slice(last));
+      n.replaceWith(frag);
+    }
+  };
+  walk(root);
+  return root.innerHTML;
+}
 const escHtml = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 const escRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Picks out @Name for people on the trip (in already-cleaned HTML). */
@@ -49,7 +86,8 @@ function markMentions(html: string, people: { name: string }[]) {
   const names = people.map((p) => p.name).filter(Boolean).sort((a, b) => b.length - a.length);
   if (!names.length || !html.includes('@')) return html;
   const re = new RegExp('@(' + names.map((n) => escRe(escHtml(n))).join('|') + ')', 'gi');
-  return html.replace(re, (m) => `<span class="cm-mention">${m}</span>`);
+  // Only in text, never inside a tag's attributes.
+  return html.split(/(<[^>]*>)/).map((part) => (part.startsWith('<') ? part : part.replace(re, (m) => `<span class="cm-mention">${m}</span>`))).join('');
 }
 const plainOf = (html: string) => {
   const d = new DOMParser().parseFromString(html.replace(/<(br|\/div|\/p)>/gi, '\n$&'), 'text/html');
@@ -276,7 +314,7 @@ function TopicView({ topic }: { topic: Topic }) {
                     <RichComposer key={p.id} actionLabel="Save" initialHtml={p.html || p.text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!)).replace(/\n/g, '<br>')} initialImages={p.images} onCancel={() => setEditing('')} onPost={(html, images) => saveEdit(p, html, images, i === 0)} /></div>
                 ) : (
                   <>
-                    {p.html ? <div className="disc-text" dangerouslySetInnerHTML={{ __html: markMentions(cleanHtml(p.html), people as { name: string }[]) }} /> : <div className="disc-text pre">{p.text}</div>}
+                    {p.html ? <div className="disc-text" dangerouslySetInnerHTML={{ __html: markMentions(linkify(cleanHtml(p.html)), people as { name: string }[]) }} /> : <div className="disc-text pre">{p.text}</div>}
                     {!!p.images?.length && (
                       <div className="disc-pics">
                         {p.images.map((u) => <button key={u} className="disc-pic" onClick={() => setView(u)} aria-label="Open photo"><img src={imgUrl(u, 800)} alt="" loading="lazy" /></button>)}
@@ -370,8 +408,15 @@ export function RichComposer({ onPost, onCancel, actionLabel = 'Post', placehold
     const files = [...e.clipboardData.items].filter((i) => i.kind === 'file' && i.type.startsWith('image/')).map((i) => i.getAsFile()).filter(Boolean) as File[];
     e.preventDefault();
     if (files.length) { addFiles(files); return; }
-    // Text comes in plain, so pasted pages don't bring their own styles or links.
-    document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+    const text = e.clipboardData.getData('text/plain');
+    // Pasting a web address over selected words links those words (v0.67).
+    const sel = document.getSelection();
+    if (sel && !sel.isCollapsed && /^\s*https?:\/\/\S+\s*$/i.test(text) && !/^\s*https?:\/\//i.test(sel.toString())) {
+      document.execCommand('createLink', false, text.trim());
+      return;
+    }
+    // Text comes in plain, so pasted pages don't bring their own styles.
+    document.execCommand('insertText', false, text);
   };
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
     const files = [...e.dataTransfer.files].filter((f) => f.type.startsWith('image/'));
@@ -396,13 +441,22 @@ export function RichComposer({ onPost, onCancel, actionLabel = 'Post', placehold
         <button type="button" className={'rc-b' + (fmt.bold ? ' on' : '')} aria-pressed={fmt.bold} title="Bold (Ctrl+B)" aria-label="Bold" onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('bold')}><b>B</b></button>
         <button type="button" className={'rc-b' + (fmt.italic ? ' on' : '')} aria-pressed={fmt.italic} title="Italics (Ctrl+I)" aria-label="Italics" onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('italic')}><i>I</i></button>
         <button type="button" className={'rc-b' + (fmt.underline ? ' on' : '')} aria-pressed={fmt.underline} title="Underline (Ctrl+U)" aria-label="Underline" onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('underline')}><u>U</u></button>
+        <button type="button" className="rc-b" title="Link: select words, then tap to add a web address" aria-label="Add a link" onMouseDown={(e) => e.preventDefault()} onClick={() => {
+          const sel = document.getSelection();
+          if (!ed.current || !sel || !ed.current.contains(sel.anchorNode)) { ed.current?.focus(); }
+          const url = window.prompt('Web address for the link', 'https://');
+          if (!url || !/^https?:\/\/\S+$/i.test(url.trim())) return;
+          if (sel && !sel.isCollapsed) document.execCommand('createLink', false, url.trim());
+          else document.execCommand('insertHTML', false, `<a href="${escHtml(url.trim())}">${escHtml(url.trim())}</a>&nbsp;`);
+          check();
+        }}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
         <span className="rc-sep" />
         <label className="rc-b rc-photo" title="Add photos">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="M4 7h3l1.5-2h7L17 7h3v12H4z" /><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
           <span>Photo</span>
           <input type="file" accept="image/*" multiple hidden onChange={(e) => { addFiles([...(e.target.files || [])]); e.target.value = ''; }} />
         </label>
-        <span className="rc-hint">Paste pictures into the box. Type @ to tag someone.</span>
+        <span className="rc-hint">Paste pictures into the box. Paste a link over selected words to link them. Type @ to tag someone.</span>
       </div>
       <div
         ref={ed} className="rc-ed" contentEditable role="textbox" aria-multiline="true" aria-label={placeholder || 'Message'} data-ph={placeholder || ''} data-empty={empty || undefined}

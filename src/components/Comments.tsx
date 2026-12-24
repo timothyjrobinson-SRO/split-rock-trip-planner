@@ -7,7 +7,7 @@
  * Comments are trip records (kind "comment"), so they sync through the shared Sheet, work
  * offline, and feed the email digests sent by the Sheet's script (apps-script/Code.gs).
  */
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
 import { Avatar } from './Avatar';
@@ -40,6 +40,36 @@ export function findMentions(text: string, people: Person[], author?: string) {
   const low = text.toLowerCase();
   return people.filter((p) => p.id !== author && p.name && low.includes('@' + p.name.toLowerCase())).map((p) => p.id);
 }
+/** Links in comments (v0.67): [text](https://…) from pasting a link over selected words, and bare web addresses. */
+const LINK_RE = /\[([^\]\n]{1,200})\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])|\b(www\.[^\s<]+[^\s<.,;:!?)\]'"])/gi;
+function LinkedText({ text, people }: { text: string; people: Person[] }) {
+  const out: ReactNode[] = [];
+  let last = 0;
+  let k = 0;
+  for (const m of text.matchAll(LINK_RE)) {
+    const i = m.index ?? 0;
+    if (i > last) out.push(<MentionText key={k++} text={text.slice(last, i)} people={people} />);
+    const href = m[2] || m[3] || (m[4] ? 'https://' + m[4] : '');
+    const label = m[1] || m[3] || m[4];
+    out.push(<a key={k++} href={href} target="_blank" rel="noopener noreferrer">{label}</a>);
+    last = i + m[0].length;
+  }
+  if (last < text.length) out.push(<MentionText key={k++} text={text.slice(last)} people={people} />);
+  return <>{out}</>;
+}
+/** Pasting a web address over selected words in a plain text box links those words: [words](address). */
+export function pasteLinkOver(el: HTMLTextAreaElement | HTMLInputElement, pasted: string): string | null {
+  const url = pasted.trim();
+  const a = el.selectionStart ?? 0, b = el.selectionEnd ?? 0;
+  if (a === b || !/^https?:\/\/\S+$/i.test(url)) return null;
+  const sel = el.value.slice(a, b);
+  if (/^https?:\/\//i.test(sel.trim())) return null;
+  // Spaces at the edges of the selection stay outside the link.
+  const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(sel)!;
+  if (!m[2]) return null;
+  return el.value.slice(0, a) + m[1] + `[${m[2].replace(/[[\]]/g, '')}](${url})` + m[3] + el.value.slice(b);
+}
+
 /** Comment text with each @Name picked out. */
 function MentionText({ text, people }: { text: string; people: Person[] }) {
   const names = people.map((p) => p.name).filter(Boolean).sort((a, b) => b.length - a.length);
@@ -222,7 +252,7 @@ function CommentItem({ c, photo, mine, unread, onReply }: { c: C; photo?: string
         <div className="cm-meta"><strong>{c.authorName}</strong> <span>{ago(c.created)}{c.edited ? ' · edited' : ''}</span>{unread && <span className="cm-dot" aria-label="new" />}</div>
         {editing
           ? <Composer initial={c.text} actionLabel="Save" onPost={(t) => { const text = t.trim().slice(0, 4000); store.patch<Comment>('comment', c.id, { text, edited: new Date().toISOString(), mentions: [...new Set([...(c.mentions || []), ...findMentions(text, people as Person[], c.author)])] }); setEditing(false); }} onCancel={() => setEditing(false)} />
-          : <p className="cm-text"><MentionText text={c.text} people={people as Person[]} /></p>}
+          : <p className="cm-text"><LinkedText text={c.text} people={people as Person[]} /></p>}
         {!editing && (
           <div className="cm-actions">
             {onReply && <button type="button" className="text-btn small" onClick={() => setReplying(!replying)}>Reply</button>}
@@ -273,6 +303,7 @@ function Composer({ onPost, onCancel, initial = '', placeholder = 'Add a comment
       <div className="cm-input">
         <textarea ref={ta} rows={1} value={t} placeholder={placeholder === 'Add a comment' ? 'Add a comment (type @ to tag someone)' : placeholder} aria-label={placeholder}
           onChange={(e) => { setT(e.target.value); look(e.target.value, e.target.selectionStart); }}
+          onPaste={(e) => { const next = pasteLinkOver(e.currentTarget, e.clipboardData.getData('text/plain')); if (next != null) { e.preventDefault(); setT(next); } }}
           onBlur={() => setTimeout(() => setQ(null), 150)}
           onKeyDown={(e) => {
             if (q && matches.length) {

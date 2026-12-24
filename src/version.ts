@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.67',
+    date: '2026-12-24',
+    notes: [
+      'Links in comments and discussions: web addresses become clickable, and pasting a web address over selected words turns those words into a link.',
+      'Discussions also have a link button: select words, tap it and type the address.',
+    ],
+  },
+  {
     version: '0.66.2',
     date: '2026-12-24',
     notes: ['Trip itinerary: removed the "Open Pre-trip" and similar links from items.'],

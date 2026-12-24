@@ -1933,3 +1933,5 @@ details.card.foldcard[open] > summary { margin-bottom: 12px; }
 .rc-tags button.on, .rc-tags button:hover { background: #fdf0f6; color: #c91a73; }
 .disc-text .cm-mention { color: #c91a73; font-weight: 600; }
 .disc-edit .tf { margin: 6px 0 12px; }
+/* Links in comments and discussions (v0.67) */
+.cm-text a, .disc-text a, .rc-ed a { color: #c91a73; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
