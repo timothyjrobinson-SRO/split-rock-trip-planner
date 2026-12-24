@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.61',
+    date: '2026-12-24',
+    notes: [
+      'Items you add to the timeline get an icon guessed from what you type (canoes, dinner, gas, groceries, camp and more), with a picker to change it.',
+      'Removed the note about automatic items from the timeline edit pop-up.',
+    ],
+  },
+  {
     version: '0.60',
     date: '2026-12-24',
     notes: [

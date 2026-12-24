@@ -42,7 +42,28 @@ export type TEvent = {
 };
 /** A change typed over an automatic item, kept by the item's key. */
 type Override = { title?: string; text?: string; time?: string; date?: string; hidden?: boolean };
-type Custom = { phase: Phase; date?: string; time?: string; title: string; text?: string };
+type Custom = { phase: Phase; date?: string; time?: string; title: string; text?: string; icon?: string };
+
+/** Icons for hand-added timeline items (v0.61): a guess from the words, or the one picked. First match wins. */
+export const TL_ICONS: { icon: string; label: string; words: RegExp }[] = [
+  { icon: '🚐', label: 'Shuttle', words: /shuttle|outfitter|\bvan\b/i },
+  { icon: '🛶', label: 'Paddling', words: /canoe|kayak|boat|paddl|put[- ]?in|take[- ]?out|launch|river|rapid|portage/i },
+  { icon: '⛽', label: 'Fuel', words: /\bgas\b|fuel|fill up/i },
+  { icon: '☕', label: 'Coffee', words: /coffee|tim hortons|timmies|\btims\b|caf[eé]/i },
+  { icon: '🍽', label: 'Food', words: /dinner|lunch|breakfast|supper|brunch|meal|\beat\b|restaurant|pizza|burger|poutine|snack/i },
+  { icon: '🛒', label: 'Shopping', words: /grocer|shop|\bbuy\b|store|costco|walmart|\blcbo\b|\bbeer\b|ice\b/i },
+  { icon: '🔥', label: 'Campfire', words: /campfire|\bfire\b|firewood/i },
+  { icon: '⛺', label: 'Camp', words: /camp|tent|\bsite\b/i },
+  { icon: '🛏', label: 'Sleep', words: /hotel|motel|sleep|\bstay|cabin|lodge|airbnb|cottage|bed\b|night/i },
+  { icon: '🎒', label: 'Packing', words: /pack|load|gear|barrel|unload/i },
+  { icon: '📞', label: 'Call', words: /\bcall|phone|\btext\b|check[- ]?in|satellite|inreach/i },
+  { icon: '📄', label: 'Paperwork', words: /permit|form|waiver|book|reserv|\bpay|ticket|licen[cs]e/i },
+  { icon: '📍', label: 'Meet up', words: /\bmeet|rendezvous|gather|arrive/i },
+  { icon: '🚗', label: 'Driving', words: /drive|driving|\bcar\b|leave|depart|head (out|home)|pick ?up|drop ?off|road/i },
+  { icon: '⏰', label: 'Wake up', words: /alarm|wake|early start/i },
+  { icon: '📌', label: 'Other', words: /$^/ },
+];
+export const guessIcon = (title: string) => TL_ICONS.find((x) => x.words.test(title || ''))?.icon || '📌';
 
 const TAB_NAMES: Record<string, string> = { travel: 'Travel', pretrip: 'Pre-trip', onriver: 'On the river', posttrip: 'Post-trip', route: 'Route planner', reservations: 'Reservations', debrief: 'Post-trip' };
 
@@ -157,7 +178,7 @@ export function useTimeline(): TEvent[] {
   push({ key: 'settle', phase: 'post', date: cal[cal.length - 1]?.iso, sort: '23:00', icon: '💵', title: 'Settle costs and fill in the debrief', tab: 'posttrip' });
 
   // ---- Added by the crew
-  for (const c of store.list<Custom>('tlEvent')) push({ key: 'c:' + c.id, phase: c.phase, date: c.date, time: c.time, sort: sortTime(c.time) || '12:00', icon: '📌', title: c.title, text: c.text, custom: c });
+  for (const c of store.list<Custom>('tlEvent')) push({ key: 'c:' + c.id, phase: c.phase, date: c.date, time: c.time, sort: sortTime(c.time) || '12:00', icon: c.icon || guessIcon(c.title), title: c.title, text: c.text, custom: c });
 
   // ---- Changes typed over the automatic items (v0.42): a pencil on every item.
   const out: TEvent[] = [];
@@ -328,7 +349,6 @@ function AutoDialog({ ev, onClose }: { ev: TEvent; onClose: () => void }) {
           <label className="field"><span className="field-label">Time</span><QuarterTime value={sortTime(d.time)} onChange={(v) => setD((x) => ({ ...x, time: v }))} /></label>
         </div>
         <TextField label="Details" multiline value={d.text} onSave={(text) => setD((x) => ({ ...x, text }))} />
-        <p className="muted small">The app fills this item in from the trip's answers. What you type here replaces it on every timeline{ev.tab ? `; to change the answers themselves, open ${TAB_NAMES[ev.tab] || 'its page'}` : ''}.</p>
         <div className="row wrap">
           {(ev.edited || Object.keys(cur).length > 0) && <button className="text-btn" onClick={() => { store.remove('tlEdit', ev.key); onClose(); }}>Back to automatic</button>}
           <button className="text-btn danger" onClick={() => { store.put('tlEdit', ev.key, { ...cur, hidden: true }); onClose(); }}>Hide from the timeline</button>
@@ -348,17 +368,29 @@ function CustomDialog({ ev, phase, onClose }: { ev: TEvent | 'new' | null; phase
   const c = ev && ev !== 'new' ? ev.custom : undefined;
   const [draft, setDraft] = useState<Custom>({ phase, title: '' });
   const [key, setKey] = useState('');
+  const [typed, setTyped] = useState('');
   const k = ev === 'new' ? 'new' : c?.id || '';
-  if (ev && k !== key) { setKey(k); setDraft(c ? { phase: c.phase, date: c.date, time: c.time, title: c.title, text: c.text } : { phase, title: '' }); }
+  if (ev && k !== key) { setKey(k); setTyped(c?.title || ''); setDraft(c ? { phase: c.phase, date: c.date, time: c.time, title: c.title, text: c.text, icon: c.icon } : { phase, title: '' }); }
+  const guess = guessIcon(typed || draft.title);
+  const shown = draft.icon || guess;
   const save = () => {
     if (!draft.title.trim()) return;
-    if (c) store.patch('tlEvent', c.id, draft); else store.add('tlEvent', draft);
+    const rec = { ...draft, icon: draft.icon && draft.icon !== guessIcon(draft.title) ? draft.icon : undefined };
+    if (c) store.patch('tlEvent', c.id, rec); else store.add('tlEvent', rec);
     onClose();
   };
   return (
     <Dialog open={!!ev} onClose={onClose} title={c ? 'Edit timeline event' : 'Add to the timeline'} actionLabel="Save" action={save}>
       <div className="mealform">
-        <TextField label="What" value={draft.title} onSave={(title) => setDraft((d) => ({ ...d, title }))} supporting="For example: Pick up the rental canoes" />
+        <TextField label="What" value={draft.title} onInput={setTyped} onSave={(title) => setDraft((d) => ({ ...d, title }))} supporting="For example: Pick up the rental canoes" />
+        <div className="field tl-iconpick"><span className="field-label">Icon{!draft.icon ? ' (guessed from what you typed)' : ''}</span>
+          <div className="tl-icons" role="radiogroup" aria-label="Icon">
+            {TL_ICONS.map((x) => (
+              <button key={x.icon} type="button" role="radio" aria-checked={shown === x.icon} title={x.label} aria-label={x.label} className={'tl-ic' + (shown === x.icon ? ' on' : '')}
+                onClick={() => setDraft((d) => ({ ...d, icon: x.icon === guess ? undefined : x.icon }))}>{x.icon}</button>
+            ))}
+          </div>
+        </div>
         <div className="grid2">
           <label className="field"><span className="field-label">Date</span><input type="date" value={draft.date || ''} onChange={(e) => setDraft((d) => ({ ...d, date: e.target.value }))} /></label>
           <label className="field"><span className="field-label">Time</span><QuarterTime value={draft.time} onChange={(v) => setDraft((d) => ({ ...d, time: v }))} /></label>

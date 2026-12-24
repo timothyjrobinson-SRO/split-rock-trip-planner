@@ -162,8 +162,8 @@ export function List({ children, label }: { children: ReactNode; label?: ReactNo
  * Outlined text field with a floating label and supporting text. Saves on blur, so typing is
  * never interrupted; validation shows under the field. Pass `autoComplete` so browsers can fill it.
  */
-export function TextField({ label, value, onSave, type = 'text', supporting, validate, autoComplete, inputMode, required, multiline, placeholder }: {
-  label: string; value?: string | number; onSave: (v: string) => void; type?: string; supporting?: ReactNode;
+export function TextField({ label, value, onSave, onInput, type = 'text', supporting, validate, autoComplete, inputMode, required, multiline, placeholder }: {
+  label: string; value?: string | number; onSave: (v: string) => void; onInput?: (v: string) => void; type?: string; supporting?: ReactNode;
   validate?: (v: string) => string | null; autoComplete?: string; inputMode?: 'text' | 'email' | 'tel' | 'numeric' | 'decimal' | 'url' | 'search';
   required?: boolean; multiline?: boolean; placeholder?: string;
 }) {
@@ -179,7 +179,7 @@ export function TextField({ label, value, onSave, type = 'text', supporting, val
   };
   const common = {
     id, value: v, placeholder: placeholder || ' ', 'aria-invalid': !!err || undefined, 'aria-describedby': supporting || err ? id + '-s' : undefined,
-    autoComplete, onChange: (e: { target: { value: string } }) => { setV(e.target.value); if (err && validate && !validate(e.target.value)) setErr(null); },
+    autoComplete, onChange: (e: { target: { value: string } }) => { setV(e.target.value); onInput?.(e.target.value); if (err && validate && !validate(e.target.value)) setErr(null); },
     onBlur: commit,
   };
   return (
