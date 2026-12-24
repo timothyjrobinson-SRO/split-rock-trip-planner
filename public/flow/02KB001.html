@@ -1,0 +1,232 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Petawawa Seasonal Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600&family=Open+Sans:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+  /* ---- Split Rock colours: swap these to match your site exactly ---- */
+  :root {
+    --srf-bg: #ffffff;
+    --srf-ink: #1c2a2e;
+    --srf-ink-2: #4b5b60;
+    --srf-muted: #7d8c90;
+    --srf-grid: #e4eaeb;
+    --srf-line: #1d6a8f;       /* 2025 line (river blue) */
+    --srf-band: #d6e8ef;       /* typical range band */
+    --srf-typical: #6f8a93;    /* typical-year dashed line */
+    --srf-accent: #EA2088;     /* freshet callout */
+    --srf-card: #f5f8f8;
+    --srf-high: #2f4e5a;
+    --srf-low: #b0752a;
+    color-scheme: light;
+  }
+    :root[data-theme="dark"] {
+    --srf-bg: #13191b; --srf-ink: #e6eeef; --srf-ink-2: #b3c1c4; --srf-muted: #85979b;
+    --srf-grid: #263236; --srf-line: #5fb4d9; --srf-band: #1f3a46; --srf-typical: #8fa8b0;
+    --srf-accent: #ff5aa8; --srf-card: #1a2225; --srf-high: #c9dde3; --srf-low: #e0a354; color-scheme: dark;
+  }
+  body { background: var(--srf-bg); margin: 0; }
+  .srf-flow {
+    font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--srf-ink); background: var(--srf-bg);
+    max-width: 960px; margin: 0 auto; padding: 12px 16px 20px; box-sizing: border-box;
+  }
+  .srf-flow h2 {
+    font-family: "Lexend", "Open Sans", system-ui, sans-serif; font-weight: 600;
+    font-size: clamp(1.25rem, 3.2vw, 1.7rem); line-height: 1.2; margin: 0 0 6px; text-wrap: balance;
+  }
+  .srf-flow .srf-sub { margin: 0 0 16px; color: var(--srf-ink-2); font-size: 0.95rem; line-height: 1.5; max-width: 65ch; }
+  .srf-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.85rem; color: var(--srf-ink-2); margin-bottom: 6px; }
+  .srf-legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .srf-key { display: inline-block; width: 22px; height: 0; }
+  .srf-key.line { border-top: 2.5px solid var(--srf-line); border-radius: 2px; }
+  .srf-key.hi { border-top: 1.5px solid var(--srf-high); }
+  .srf-key.lo { border-top: 1.5px solid var(--srf-low); }
+  .srf-key.band { height: 12px; background: var(--srf-band); border-radius: 3px; }
+  .srf-chart { position: relative; width: 100%; }
+  .srf-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .srf-chart text { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; }
+  .srf-tip {
+    position: absolute; pointer-events: none; background: var(--srf-bg); color: var(--srf-ink);
+    border: 1px solid var(--srf-grid); border-radius: 8px; padding: 8px 10px; font-size: 0.8rem;
+    box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; line-height: 1.5;
+  }
+  .srf-tip b { font-family: "Lexend", sans-serif; font-weight: 500; }
+  .srf-tip .v { font-family: "JetBrains Mono", monospace; }
+  .srf-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 10px; font-size: 0.78rem; color: var(--srf-muted); }
+  .srf-flow details { margin-top: 12px; font-size: 0.85rem; }
+  .srf-flow summary { cursor: pointer; color: var(--srf-ink-2); }
+  .srf-flow summary:focus-visible { outline: 2px solid var(--srf-line); outline-offset: 2px; }
+  .srf-tablewrap { overflow-x: auto; margin-top: 8px; }
+  .srf-flow table { border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 100%; }
+  .srf-flow th, .srf-flow td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--srf-grid); white-space: nowrap; }
+  .srf-flow th:first-child, .srf-flow td:first-child { text-align: left; }
+  .srf-flow td { font-family: "JetBrains Mono", monospace; font-size: 0.8rem; }
+  .srf-flow td:first-child { font-family: "Open Sans", sans-serif; }
+  body { background: transparent !important; }
+  .srf-flow { padding: 0 0 4px !important; max-width: none !important; background: transparent !important; }
+</style>
+
+<div class="srf-flow" id="srf-flow">
+
+  <div class="srf-legend" aria-hidden="true">
+    <span><i class="srf-key line"></i>Median (typical day, 1916–2025)</span>
+    <span><i class="srf-key hi"></i>Record high</span>
+    <span><i class="srf-key lo"></i>Record low</span>
+  </div>
+
+  <div class="srf-chart" id="srf-chart" role="img" aria-label="Line chart of daily discharge in cubic metres per second for the Petawawa River near Petawawa, 1916 to 2025. Median on the 15th of each month: January 30, February 26, March 26, April 108, May 110, June 57, July 36, August 22, September 15, October 18, November 30, December 37. The median peaks at 158 on April 28. Record high 639 on April 28, 2019. Record low 3.75 on September 25, 2005."></div>
+
+  <div class="srf-foot">
+    <span>Discharge in m³/s (cubic metres per second). Median labelled on the 15th of each month, plus its spring peak (pink).</span>
+    <span>Data: Environment Canada, HYDAT, station 02KB001</span>
+  </div>
+
+  <details>
+    <summary>Show the numbers</summary>
+    <div class="srf-tablewrap"><table id="srf-table"></table></div>
+  </details>
+</div>
+<script>
+(function () {
+  var HI = [109.0, 111.0, 110.0, 102.0, 95.6, 103.0, 102.0, 94.4, 87.3, 86.7, 87.4, 87.2, 97.6, 109.0, 117.0, 122.0, 125.0, 125.0, 122.0, 117.0, 111.0, 106.0, 101.0, 95.6, 90.4, 87.0, 83.7, 80.4, 78.2, 76.0, 72.5, 69.4, 68.0, 67.0, 66.3, 65.9, 64.1, 63.8, 66.4, 67.8, 68.6, 69.6, 69.9, 68.8, 67.0, 65.4, 62.9, 60.8, 58.2, 57.8, 57.8, 57.8, 57.2, 67.6, 93.1, 120.0, 138.0, 143.0, 145.0, 144.0, 141.0, 134.0, 127.0, 121.0, 116.0, 111.0, 107.0, 107.0, 107.0, 105.0, 101.0, 97.2, 93.8, 90.9, 87.2, 84.3, 103.0, 135.0, 178.0, 232.0, 287.0, 328.0, 343.0, 338.0, 319.0, 292.0, 267.0, 243.0, 222.0, 203.0, 197.0, 294.0, 366.0, 399.0, 409.0, 400.0, 378.0, 351.0, 325.0, 300.0, 320.0, 325.0, 314.0, 334.0, 354.0, 360.0, 401.0, 439.0, 435.0, 416.0, 403.0, 393.0, 394.0, 460.0, 508.0, 538.0, 613.0, 639.0, 607.0, 560.0, 515.0, 491.0, 475.0, 457.0, 436.0, 418.0, 401.0, 403.0, 383.0, 358.0, 337.0, 320.0, 300.0, 280.0, 272.0, 282.0, 281.0, 270.0, 255.0, 242.0, 228.0, 228.0, 225.0, 219.0, 197.0, 189.0, 187.0, 186.0, 187.0, 183.0, 179.0, 169.0, 169.0, 167.0, 164.0, 161.0, 161.0, 163.0, 166.0, 165.0, 161.0, 160.0, 160.0, 159.0, 157.0, 155.0, 164.0, 164.0, 161.0, 157.0, 151.0, 142.0, 135.0, 129.0, 139.0, 166.0, 173.0, 171.0, 167.0, 164.0, 160.0, 153.0, 142.0, 134.0, 133.0, 134.0, 134.0, 134.0, 160.0, 197.0, 202.0, 195.0, 190.0, 187.0, 180.0, 171.0, 159.0, 146.0, 134.0, 124.0, 116.0, 107.0, 98.6, 102.0, 108.0, 112.0, 116.0, 122.0, 122.0, 121.0, 119.0, 113.0, 110.0, 106.0, 101.0, 96.0, 94.3, 92.9, 89.8, 89.8, 96.8, 91.7, 94.9, 84.1, 81.8, 76.0, 77.0, 77.0, 67.2, 69.4, 84.4, 95.4, 95.4, 89.8, 85.0, 77.9, 72.8, 68.2, 69.9, 71.9, 74.5, 75.0, 75.9, 79.0, 80.7, 78.4, 76.5, 71.9, 70.2, 78.8, 85.8, 88.7, 93.0, 98.3, 104.0, 109.0, 111.0, 111.0, 109.0, 107.0, 105.0, 104.0, 101.0, 98.1, 94.4, 90.5, 85.8, 81.5, 77.7, 76.8, 76.7, 76.9, 76.8, 76.4, 77.2, 78.6, 80.1, 80.6, 80.8, 83.9, 88.8, 94.5, 99.4, 101.0, 102.0, 101.0, 99.5, 97.8, 96.1, 92.5, 91.1, 90.3, 98.3, 108.0, 115.0, 116.0, 116.0, 116.0, 116.0, 116.0, 116.0, 116.0, 115.0, 111.0, 111.0, 111.0, 111.0, 111.0, 110.0, 108.0, 110.0, 110.0, 110.0, 114.0, 116.0, 114.0, 110.0, 107.0, 115.0, 120.0, 123.0, 122.0, 120.0, 119.0, 125.0, 131.0, 134.0, 137.0, 139.0, 139.0, 137.0, 135.0, 135.0, 131.0, 131.0, 126.0, 126.0, 126.0, 122.0, 119.0, 117.0, 121.0, 128.0, 138.0, 143.0, 143.0, 143.0, 141.0, 137.0, 133.0, 128.0, 125.0, 118.0, 112.0, 108.0, 104.0, 103.0, 102.0, 99.2, 97.9, 94.4, 91.6, 88.0, 96.6, 104.0], HIY = [1983, 1983, 1983, 1983, 1983, 1983, 1983, 1983, 2007, 2007, 1983, 1983, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2008, 2013, 2013, 2013, 2013, 2013, 2013, 2013, 2013, 2013, 2013, 2013, 2013, 1929, 1929, 1929, 1929, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 2017, 2017, 2017, 2017, 2017, 2017, 2017, 2017, 2017, 2017, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1991, 1991, 1991, 1951, 1951, 1951, 2017, 2017, 2017, 2017, 2017, 2017, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2017, 2017, 2017, 2019, 2019, 2019, 2019, 1974, 1974, 1974, 1974, 1974, 1972, 1972, 1923, 1923, 1923, 1923, 1947, 1947, 1947, 2011, 2011, 1947, 2011, 1947, 1947, 1947, 1947, 1947, 1947, 1947, 1947, 1947, 1947, 1947, 1947, 1947, 1947, 1947, 1947, 1947, 1947, 1947, 1947, 1947, 1947, 2025, 2025, 2025, 2025, 2025, 2025, 2025, 2025, 2025, 1973, 1957, 1957, 1957, 1957, 2025, 2025, 2025, 2025, 2025, 2025, 2025, 2025, 2025, 2025, 2025, 2025, 2025, 2025, 2025, 1917, 1917, 1927, 1927, 1927, 1927, 1927, 1927, 1927, 1927, 1927, 1927, 1927, 1927, 1927, 1935, 1935, 1917, 1917, 1926, 1917, 1917, 2008, 1926, 1926, 2008, 1928, 1928, 1928, 1928, 1928, 1928, 1928, 1928, 1972, 1972, 1972, 1972, 1972, 1928, 1928, 1928, 1928, 1928, 1928, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1981, 1928, 1928, 1928, 1928, 1928, 1928, 1928, 1928, 1928, 1928, 1928, 1928, 1928, 1928, 1928, 1928, 2012, 1967, 1967, 1967, 1967, 1972, 1972, 1972, 1972, 1967, 1992, 1992, 1992, 1992, 1992, 2003, 2003, 2003, 2003, 2003, 2003, 2003, 2003, 2003, 2003, 2003, 2003, 2003, 1966, 1966, 1966, 1966, 1966, 1966, 1966, 1966, 1966, 1966, 1966, 1966, 1966, 1966, 1966, 1966, 1966, 1966, 1966, 2006, 2006, 2006, 2006, 2006, 2006, 2006, 2006, 1982, 1982], LO = [7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.93, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.65, 7.36, 7.36, 7.19, 6.43, 6.09, 6.17, 6.17, 6.17, 6.17, 6.34, 6.43, 6.74, 6.74, 6.74, 6.74, 6.97, 7.08, 7.08, 7.08, 7.08, 7.08, 7.08, 7.08, 7.19, 7.22, 7.22, 7.22, 7.22, 7.22, 7.22, 7.22, 8.07, 8.67, 9.12, 9.91, 10.4, 11.3, 12.1, 13.3, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.5, 13.8, 13.8, 13.8, 14.0, 15.6, 19.1, 27.2, 36.0, 36.0, 37.4, 39.6, 41.6, 42.8, 42.8, 43.6, 43.6, 44.2, 43.9, 43.9, 43.9, 42.8, 42.8, 42.8, 43.5, 43.1, 42.2, 40.6, 39.0, 37.5, 35.6, 33.7, 32.2, 31.4, 30.1, 29.1, 28.9, 28.4, 29.2, 29.7, 28.4, 26.8, 25.4, 24.5, 23.2, 22.1, 21.2, 20.8, 21.3, 20.6, 19.7, 18.8, 18.3, 18.0, 17.3, 16.5, 15.8, 15.3, 16.7, 17.5, 19.3, 18.7, 18.1, 18.1, 18.4, 17.8, 16.9, 16.4, 15.5, 14.6, 14.1, 15.2, 17.2, 16.5, 15.9, 14.9, 14.2, 13.5, 12.9, 12.4, 11.8, 11.2, 10.6, 10.0, 9.4, 8.9, 8.46, 8.05, 7.71, 7.37, 7.09, 6.94, 6.74, 6.43, 6.02, 5.66, 5.4, 5.13, 5.02, 4.99, 4.77, 4.64, 4.55, 4.44, 4.37, 4.32, 4.44, 4.67, 4.63, 4.52, 4.35, 4.47, 4.36, 4.3, 4.57, 4.97, 5.51, 6.38, 6.19, 5.95, 5.72, 5.51, 5.3, 5.25, 5.02, 4.87, 4.96, 4.92, 4.76, 4.63, 4.51, 4.41, 4.66, 4.97, 5.05, 5.23, 5.42, 5.81, 5.53, 5.37, 5.23, 5.32, 5.1, 5.07, 5.22, 5.25, 5.16, 5.11, 5.23, 5.09, 5.12, 5.1, 5.07, 4.94, 4.79, 4.58, 4.4, 4.27, 4.11, 4.01, 3.94, 3.79, 3.75, 4.35, 4.83, 4.91, 4.82, 5.05, 5.25, 5.24, 5.12, 4.96, 4.89, 4.87, 4.8, 4.66, 4.58, 4.51, 4.59, 4.66, 4.76, 4.65, 4.59, 4.7, 4.79, 4.92, 5.07, 5.37, 5.71, 5.91, 6.02, 6.05, 6.17, 6.17, 6.17, 6.17, 6.17, 6.43, 6.43, 6.43, 6.43, 6.43, 6.43, 6.43, 6.37, 6.37, 6.17, 5.92, 5.92, 5.92, 6.17, 6.17, 6.29, 6.43, 6.29, 6.43, 6.43, 6.68, 6.94, 7.22, 7.22, 7.22, 7.36, 7.79, 8.64, 8.5, 8.35, 8.35, 8.64, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38, 8.38], LOY = [1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1963, 1963, 1963, 1963, 1963, 1963, 1963, 1963, 1963, 1963, 1963, 1963, 1963, 1963, 1963, 1963, 1963, 1963, 1963, 1963, 1963, 1963, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1926, 1926, 1926, 1926, 1926, 1926, 1926, 1926, 1926, 1926, 1926, 1926, 1926, 1926, 1926, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 2010, 2010, 1931, 1931, 1931, 1931, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1999, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 1998, 2021, 2021, 2021, 2021, 2021, 1988, 2021, 2021, 2021, 2021, 2021, 2021, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2012, 2001, 2001, 2001, 2001, 2001, 2005, 2005, 2001, 2001, 2001, 2001, 2001, 2001, 2001, 2001, 2001, 2001, 2001, 2001, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 1990, 1990, 1990, 2002, 2005, 2005, 2005, 2005, 2005, 2005, 2005, 2005, 2005, 2005, 1998, 2002, 2002, 2002, 2002, 2002, 2002, 2015, 2015, 2015, 2015, 2015, 2015, 1989, 1989, 1989, 1989, 1989, 1989, 1989, 1989, 1989, 1989, 1989, 2004, 2004, 2004, 2004, 2004, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1964, 1964, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1931, 1949, 1949, 1949, 1949, 1949, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930, 1930], MED = [33.3, 33.5, 33.0, 32.6, 32.4, 31.4, 31.0, 31.2, 30.8, 31.0, 30.6, 30.9, 30.9, 30.8, 30.3, 30.6, 30.8, 30.6, 31.0, 30.7, 30.4, 29.7, 29.7, 29.4, 29.3, 29.6, 29.2, 28.9, 28.8, 28.9, 28.9, 28.9, 28.7, 28.4, 28.1, 27.7, 27.4, 27.4, 27.2, 26.9, 26.6, 26.4, 26.1, 26.0, 25.7, 25.6, 25.6, 25.6, 25.4, 25.4, 25.1, 24.9, 24.5, 24.8, 24.5, 24.5, 24.5, 24.6, 24.4, 24.5, 24.6, 24.4, 24.5, 24.9, 24.8, 24.3, 24.2, 24.2, 25.1, 24.9, 24.9, 25.1, 25.5, 25.5, 26.8, 27.1, 27.5, 28.0, 28.7, 29.5, 29.7, 30.1, 30.6, 31.1, 30.8, 31.4, 33.1, 33.7, 34.6, 35.3, 37.5, 40.8, 44.5, 49.4, 54.4, 57.5, 60.4, 65.7, 71.8, 76.3, 84.0, 93.9, 99.5, 104.0, 108.5, 115.5, 123.0, 128.0, 136.5, 135.5, 148.5, 149.5, 146.0, 143.5, 147.0, 151.5, 153.5, 157.5, 156.0, 155.0, 149.5, 149.0, 151.0, 151.5, 148.5, 143.0, 134.5, 132.0, 125.0, 128.0, 123.5, 122.0, 119.5, 114.5, 110.0, 107.5, 103.5, 101.0, 100.5, 100.5, 99.9, 97.7, 96.2, 93.7, 94.1, 89.9, 89.2, 89.9, 87.3, 83.7, 81.0, 80.2, 78.8, 76.9, 74.2, 72.3, 70.3, 69.1, 67.6, 65.5, 64.5, 63.3, 62.7, 60.6, 58.8, 57.0, 58.1, 58.0, 56.4, 54.9, 53.2, 52.4, 50.0, 49.2, 48.5, 47.2, 47.8, 47.1, 46.7, 47.1, 47.6, 46.5, 45.9, 45.3, 43.8, 43.0, 41.8, 41.2, 39.8, 38.1, 38.7, 38.1, 37.5, 37.3, 36.8, 35.9, 35.8, 35.0, 33.4, 32.8, 32.1, 31.9, 32.8, 31.8, 31.4, 30.0, 28.6, 27.5, 26.5, 26.3, 25.5, 25.4, 25.2, 25.0, 24.9, 24.6, 24.2, 23.9, 23.6, 22.5, 21.9, 22.2, 21.8, 21.7, 21.8, 21.5, 21.6, 21.4, 20.9, 20.8, 20.1, 20.1, 19.7, 19.4, 18.9, 18.4, 19.1, 18.4, 17.7, 17.6, 17.4, 17.1, 17.1, 16.5, 16.2, 16.1, 15.8, 15.5, 15.0, 15.3, 15.3, 15.5, 15.1, 14.8, 14.9, 14.9, 14.9, 14.7, 14.7, 14.9, 14.6, 14.7, 14.6, 14.6, 14.6, 14.9, 15.1, 14.9, 14.9, 15.1, 15.2, 15.4, 15.1, 15.1, 15.2, 15.2, 15.1, 15.3, 15.2, 15.5, 15.9, 15.9, 16.2, 16.6, 16.7, 16.8, 17.4, 17.5, 17.6, 17.6, 17.9, 18.5, 18.7, 19.4, 20.0, 20.1, 20.2, 20.5, 21.1, 21.8, 22.8, 22.8, 22.9, 22.9, 22.8, 22.7, 22.9, 24.1, 24.2, 24.4, 24.3, 24.1, 24.2, 25.0, 26.1, 26.5, 27.1, 28.9, 29.6, 30.1, 30.7, 31.0, 31.6, 31.2, 33.0, 33.6, 34.8, 35.5, 35.9, 36.0, 35.7, 35.1, 35.1, 36.6, 36.9, 37.0, 36.0, 36.0, 37.6, 36.5, 36.2, 35.0, 35.5, 36.3, 35.3, 35.3, 35.5, 35.7, 37.4, 36.6, 36.2, 36.2, 35.7, 34.8, 34.3, 34.5, 34.5, 35.0, 34.9, 34.3, 33.7, 33.7, 33.6, 33.3, 33.3];
+  var M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var FULL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var MLEN = [31,28,31,30,31,30,31,31,30,31,30,31], MSTART = [];
+  for (var a = 0, s = 0; a < 12; a++) { MSTART.push(s); s += MLEN[a]; }
+  var YMAX = 700, TICKS = [0,100,200,300,400,500,600,700];
+
+  function fmt(v) { return v < 100 ? (Math.round(v * 10) / 10).toString().replace(/\.0$/, "") : Math.round(v).toLocaleString("en-CA"); }
+  function dayName(i) { var mo = 0; while (mo < 11 && i >= MSTART[mo + 1]) mo++; return M[mo] + " " + (i - MSTART[mo] + 1); }
+  function mOf(i) { var mo = 0; while (mo < 11 && i >= MSTART[mo + 1]) mo++; return mo; }
+  function argmax(arr) { var b = 0; for (var i = 1; i < arr.length; i++) if (arr[i] > arr[b]) b = i; return b; }
+  function argmin(arr) { var b = 0; for (var i = 1; i < arr.length; i++) if (arr[i] < arr[b]) b = i; return b; }
+
+  var t = document.getElementById("srf-table");
+  var h = "<thead><tr><th>Month</th><th>Median (15th)</th><th>Record high</th><th>Record low</th></tr></thead><tbody>";
+  for (var mo = 0; mo < 12; mo++) {
+    var sl = function (arr) { return arr.slice(MSTART[mo], MSTART[mo] + MLEN[mo]); };
+    var hx = MSTART[mo] + argmax(sl(HI)), lx = MSTART[mo] + argmin(sl(LO));
+    h += "<tr><td>" + FULL[mo] + "</td><td>" + fmt(MED[MSTART[mo] + 14]) + "</td><td>" + fmt(HI[hx]) + " (" + dayName(hx) + ", " + HIY[hx] + ")</td><td>" + fmt(LO[lx]) + " (" + dayName(lx) + ", " + LOY[lx] + ")</td></tr>";
+  }
+  t.innerHTML = h + "</tbody>";
+
+  var root = document.getElementById("srf-flow");
+  var host = document.getElementById("srf-chart");
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  var tip = document.createElement("div");
+  tip.className = "srf-tip"; tip.hidden = true;
+
+  function draw() {
+    var W = Math.max(300, host.clientWidth || 700);
+    var narrow = W < 560;
+    var H = narrow ? 320 : 400;
+    var m = { t: 26, r: 14, b: 30, l: narrow ? 40 : 50 };
+    var iw = W - m.l - m.r, ih = H - m.t - m.b;
+    function x(i) { return m.l + (i + 0.5) * iw / 365; }
+    function y(v) { return m.t + ih - (v / YMAX) * ih; }
+    var fs = narrow ? 10 : 12;
+
+    host.innerHTML = "";
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, "aria-hidden": "true" }, host);
+    var cs = getComputedStyle(root);
+    function c(n) { return cs.getPropertyValue(n).trim(); }
+
+    TICKS.forEach(function (tv) {
+      el("line", { x1: m.l, x2: W - m.r, y1: y(tv), y2: y(tv), stroke: c("--srf-grid"), "stroke-width": 1 }, svg);
+      if (narrow && tv % 200 !== 0) return;
+      var tx = el("text", { x: m.l - 6, y: y(tv) + 4, "text-anchor": "end", "font-size": fs - 1, fill: c("--srf-muted") }, svg);
+      tx.textContent = tv.toLocaleString("en-CA");
+    });
+    var ut = el("text", { x: m.l - 6, y: m.t - 12, "text-anchor": "end", "font-size": fs - 1, fill: c("--srf-muted") }, svg);
+    ut.textContent = "m³/s";
+
+    for (var mo = 0; mo < 12; mo++) {
+      if (mo > 0) el("line", { x1: m.l + MSTART[mo] * iw / 365, x2: m.l + MSTART[mo] * iw / 365, y1: y(0), y2: y(0) + 5, stroke: c("--srf-muted"), "stroke-width": 1 }, svg);
+      var tx = el("text", { x: x(MSTART[mo] + MLEN[mo] / 2), y: H - 8, "text-anchor": "middle", "font-size": fs, fill: c("--srf-ink-2"), style: "font-family:'Open Sans',sans-serif" }, svg);
+      tx.textContent = narrow ? M[mo].charAt(0) : M[mo];
+    }
+
+    function line(arr) { var d = ""; for (var i = 0; i < arr.length; i++) d += (i ? " L" : "M") + x(i).toFixed(1) + "," + y(arr[i]).toFixed(1); return d; }
+    var band = line(HI);
+    for (var j = LO.length - 1; j >= 0; j--) band += " L" + x(j).toFixed(1) + "," + y(LO[j]).toFixed(1);
+    el("path", { d: band + " Z", fill: c("--srf-band"), opacity: 0.55, stroke: "none" }, svg);
+    el("path", { d: line(HI), fill: "none", stroke: c("--srf-high"), "stroke-width": 1.5, "stroke-linejoin": "round" }, svg);
+    el("path", { d: line(LO), fill: "none", stroke: c("--srf-low"), "stroke-width": 1.5, "stroke-linejoin": "round" }, svg);
+
+    var cross = el("line", { x1: 0, x2: 0, y1: m.t, y2: y(0), stroke: c("--srf-muted"), "stroke-width": 1, opacity: 0 }, svg);
+    el("path", { d: line(MED), fill: "none", stroke: c("--srf-line"), "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+
+    function halo(xx, yy, txt, anchor, color, size, weight) {
+      var tx = el("text", { x: xx, y: yy, "text-anchor": anchor, "font-size": size, fill: color,
+        stroke: c("--srf-bg"), "stroke-width": 3, "paint-order": "stroke", style: "font-weight:" + weight }, svg);
+      tx.textContent = txt; return tx;
+    }
+
+    // median labels on the 15th of each month
+    for (var mo = 0; mo < 12; mo++) {
+      var k = MSTART[mo] + 14, v = MED[k];
+      el("circle", { cx: x(k), cy: y(v), r: narrow ? 3.5 : 4.5, fill: c("--srf-line"), stroke: c("--srf-bg"), "stroke-width": 2 }, svg);
+      if (mo === 4) halo(x(k) + 8, y(v) + 4, Math.round(v).toLocaleString("en-CA"), "start", c("--srf-ink"), narrow ? 9.5 : fs, 600);
+      else halo(x(k), y(v) - (narrow ? 8 : 10), Math.round(v).toLocaleString("en-CA"), "middle", c("--srf-ink"), narrow ? 9.5 : fs, 600);
+    }
+
+    // median freshet peak
+    var mx = argmax(MED);
+    el("circle", { cx: x(mx), cy: y(MED[mx]), r: narrow ? 4 : 5, fill: c("--srf-accent"), stroke: c("--srf-bg"), "stroke-width": 2 }, svg);
+    halo(x(mx) - 8, y(MED[mx]) - (narrow ? 8 : 10), Math.round(MED[mx]) + (narrow ? "" : " · " + dayName(mx)), "end", c("--srf-accent"), narrow ? 9.5 : fs, 600);
+
+    // record high & low callouts
+    var hx = argmax(HI);
+    el("circle", { cx: x(hx), cy: y(HI[hx]), r: 3.5, fill: c("--srf-high") }, svg);
+    halo(x(hx) + 8, y(HI[hx]) + 4, "Record high " + fmt(HI[hx]) + (narrow ? "" : " · " + FULL[mOf(hx)] + " " + (hx - MSTART[mOf(hx)] + 1) + ", " + HIY[hx]), "start", c("--srf-high"), fs - 1, 600);
+    var lx = argmin(LO);
+    el("circle", { cx: x(lx), cy: y(LO[lx]), r: 3.5, fill: c("--srf-low") }, svg);
+    var ly = y(0) - (narrow ? 44 : 52);
+    el("line", { x1: x(lx), x2: x(lx), y1: y(LO[lx]) - 4, y2: ly + 4, stroke: c("--srf-low"), "stroke-width": 1 }, svg);
+    halo(x(lx) - 5, ly - (narrow ? 0 : 12), "Record low " + fmt(LO[lx]), "end", c("--srf-low"), fs - 1, 600);
+    if (!narrow) halo(x(lx) - 5, ly + 2, M[mOf(lx)] + " " + (lx - MSTART[mOf(lx)] + 1) + ", " + LOY[lx], "end", c("--srf-low"), fs - 2, 500);
+
+    var dot = el("circle", { r: 5, fill: c("--srf-line"), stroke: c("--srf-bg"), "stroke-width": 2, opacity: 0 }, svg);
+    var hit = el("rect", { x: m.l, y: m.t, width: iw, height: ih, fill: "transparent", style: "cursor:crosshair" }, svg);
+    function move(clientX) {
+      var r = svg.getBoundingClientRect(), scale = r.width / W;
+      var i = Math.round(((clientX - r.left) / scale - m.l) / (iw / 365) - 0.5);
+      i = Math.max(0, Math.min(364, i));
+      cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", 0.6);
+      dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(MED[i])); dot.setAttribute("opacity", 1);
+      tip.innerHTML = "<b>" + dayName(i) + "</b><br>Median: <span class='v'>" + fmt(MED[i]) + " m³/s</span><br>Record high: <span class='v'>" + fmt(HI[i]) + " (" + HIY[i] + ")</span><br>Record low: <span class='v'>" + fmt(LO[i]) + " (" + LOY[i] + ")</span>";
+      tip.hidden = false;
+      var hw = host.clientWidth, tw = tip.offsetWidth, left = x(i) * scale + 14;
+      if (left + tw > hw) left = x(i) * scale - tw - 14;
+      tip.style.left = Math.max(0, left) + "px";
+      tip.style.top = Math.max(0, Math.min(y(MED[i]) * scale - 40, (H - 120) * scale)) + "px";
+    }
+    function hide() { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); tip.hidden = true; }
+    hit.addEventListener("mousemove", function (e) { move(e.clientX); });
+    hit.addEventListener("mouseleave", hide);
+    hit.addEventListener("touchmove", function (e) { move(e.touches[0].clientX); }, { passive: true });
+    hit.addEventListener("touchstart", function (e) { move(e.touches[0].clientX); }, { passive: true });
+    host.appendChild(tip);
+  }
+
+  draw();
+  var rt;
+  window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(draw, 120); });
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", draw);
+  }
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
+
+<script>(function(){function s(){parent.postMessage({srfFlow:"02KB001",height:Math.ceil(document.documentElement.scrollHeight)},"*")}if(window.ResizeObserver)new ResizeObserver(s).observe(document.body);window.addEventListener("load",s);setTimeout(s,300)})();</script>
+</body></html>

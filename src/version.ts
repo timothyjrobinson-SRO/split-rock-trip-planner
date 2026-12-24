@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.80.0', date: '2026-12-24', notes: [
+    'Trip details, Water levels: the Split Rock seasonal flow chart (daily median, record high and record low over the gauge\'s whole record) for trips on the Petawawa, Missinaibi, Madawaska, Nith and Saugeen. The card goes full width when it has one.',
+  ] },
   { version: '0.79.1', date: '2026-12-24', notes: ['Roster card: only your own name has the confirmation dropdown. Roster page: leaders change someone else\'s status with a small pencil.'] },
   { version: '0.79.0', date: '2026-12-24', notes: [
     'Roster card and Roster page: set confirmation status right there: TBD, Confirmed or Declined. Everyone sets their own; leaders and editors can set anyone\'s.',

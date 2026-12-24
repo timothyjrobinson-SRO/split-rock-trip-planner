@@ -748,6 +748,36 @@ export function FireCard({ here }: { here?: boolean } = {}) {
   );
 }
 
+/**
+ * Seasonal flow charts made for the Split Rock route pages (v0.80): the daily median, record high
+ * and record low over each gauge's whole record (Environment Canada HYDAT). Rivers with one show it
+ * on the Trip details Water levels card. To add a river: put its chart in public/flow/<station>.html
+ * (with the height message at the end, like the others) and add the station here.
+ */
+export const FLOW_CHARTS: Record<string, { river: string; years: string }> = {
+  '02KB001': { river: 'Petawawa River near Petawawa', years: '1916–2025' },
+  '04LJ001': { river: 'Missinaibi River at Mattice', years: '1920–2025' },
+  '02KD004': { river: 'Madawaska River at Palmer Rapids', years: '1930–2025' },
+  '02GA010': { river: 'Nith River near Canning', years: '1913–2025' },
+  '02FC002': { river: 'Saugeen River near Walkerton', years: '1914–2025' },
+};
+
+function FlowChart({ station }: { station: string }) {
+  const [h, setH] = useState(520);
+  useEffect(() => {
+    const on = (e: MessageEvent) => { const d = e.data as { srfFlow?: string; height?: number }; if (d && d.srfFlow === station && d.height) setH(d.height); };
+    window.addEventListener('message', on);
+    return () => window.removeEventListener('message', on);
+  }, [station]);
+  const c = FLOW_CHARTS[station];
+  return (
+    <div className="flowchart">
+      <h3 className="flowchart-h">Seasonal flow <span className="muted small">· a typical year, {c.years}</span></h3>
+      <iframe title={`Seasonal flow of the ${c.river}: daily median, record high and record low`} src={`${import.meta.env.BASE_URL}flow/${station}.html`} style={{ height: h }} loading="lazy" />
+    </div>
+  );
+}
+
 export function WaterCard({ here, onEdit }: { here?: boolean; onEdit?: () => void } = {}) {
   const { river, tripId } = useTripCtx();
   const { info } = useTripInfo();
@@ -757,7 +787,7 @@ export function WaterCard({ here, onEdit }: { here?: boolean; onEdit?: () => voi
   const flow = g.data?.latest?.flow;
   const level = g.data?.latest?.level;
   return (
-    <SideCard title="Water levels" to={here ? undefined : page(tripId, 'overview')} className="watercard" onEdit={onEdit}>
+    <SideCard title="Water levels" to={here ? undefined : page(tripId, 'overview')} className={'watercard' + (here && FLOW_CHARTS[st] ? ' has-flow' : '')} onEdit={onEdit}>
       {!g.data && !g.error && <Loader />}
       {g.data?.latest ? (
         <div className="water-now">
@@ -768,6 +798,7 @@ export function WaterCard({ here, onEdit }: { here?: boolean; onEdit?: () => voi
       <p className="tiny muted">{info.gaugeName || `Station ${st}`}{g.at ? ` · ${ago(g.at)}` : ''}</p>
       {here && info.goodLevel?.trim() && <div className="water-good"><strong className="small">Good levels</strong><RichText text={info.goodLevel} /></div>}
       {here && info.gaugeUrl?.trim() && <p className="small"><a href={info.gaugeUrl} target="_blank" rel="noreferrer">Open the gauge</a></p>}
+      {here && FLOW_CHARTS[st] && <FlowChart station={st} />}
     </SideCard>
   );
 }
