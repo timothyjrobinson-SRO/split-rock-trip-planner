@@ -4,6 +4,7 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.81.2', date: '2026-12-24', notes: ['Seasonal flow chart: always loads the chart that matches the app version, so changes to the chart show straight away.'] },
   { version: '0.81.1', date: '2026-12-24', notes: [
     'Trip home: the Details links on Weather, Water level and Fire danger, "All tasks", and the Pre-trip tasks tile take you straight to that card on its page, which flashes once.',
     'Seasonal flow chart: the current flow is a bigger, pink, double-ripple pulse; the median\'s spring peak is now green.',

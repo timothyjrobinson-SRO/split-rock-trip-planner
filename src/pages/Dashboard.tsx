@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../version';
 import { RS_TEXT, RsvpControl, useRsvpStatus } from '../components/Rsvp';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTripCtx, type Meta } from '../lib/trip';
@@ -778,7 +779,8 @@ function FlowChart({ station, now }: { station: string; now?: number | null }) {
   // Today's flow goes on the chart as a pulsing dot (v0.81).
   const today = new Date();
   const d = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-  const url = `${import.meta.env.BASE_URL}flow/${station}.html${now != null && isFinite(now) ? `?now=${Math.round(now * 100) / 100}&d=${d}` : ''}`;
+  // ?v= makes each app version load the chart fresh, never an older saved copy (v0.81.2).
+  const url = `${import.meta.env.BASE_URL}flow/${station}.html?v=${APP_VERSION}${now != null && isFinite(now) ? `&now=${Math.round(now * 100) / 100}&d=${d}` : ''}`;
   const c = FLOW_CHARTS[station];
   return (
     <div className="flowchart">
