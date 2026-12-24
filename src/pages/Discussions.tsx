@@ -80,13 +80,26 @@ function TopicList() {
   const { all, isUnread } = useComments();
   const seen = useSeen(`${tripId}:${me}`);
   const [starting, setStarting] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [q, setQ] = useState('');
   const meP = people.find((p) => p.id === me) as { id: string; name: string; photo?: string } | undefined;
-  const topics = store.list<Omit<Topic, 'id'>>('topic').map((t) => {
+  const allTopics = store.list<Omit<Topic, 'id'>>('topic').map((t) => {
     const posts = all.filter((c) => c.thread === 'disc:' + t.id && !c.deleted);
     const last = posts.at(-1);
     const unread = posts.filter(isUnread).length + (t.author !== me && t.created > (seen['disc:' + t.id] || '') && !posts.length ? 1 : 0);
     return { ...t, posts, last, unread, at: last?.created || t.created };
   }).sort((a, b) => b.at.localeCompare(a.at));
+  // Search (v0.64): titles, every post's text, and who wrote it.
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = (t: string) => words.every((w) => t.toLowerCase().includes(w));
+  const topics = words.length
+    ? allTopics.map((t) => {
+      const inTitle = hit(t.title);
+      const post = t.posts.find((p) => hit(`${p.text} ${p.authorName}`));
+      return inTitle || post ? { ...t, match: !inTitle && post ? post : undefined } : null;
+    }).filter(Boolean) as (typeof allTopics[number] & { match?: Post })[]
+    : allTopics as (typeof allTopics[number] & { match?: Post })[];
+  const closeSearch = () => { setSearching(false); setQ(''); };
   const photoOf = (id: string) => (people.find((p) => p.id === id) as { photo?: string } | undefined)?.photo;
   const open = (id: string) => go(`trip/${tripId}/discussions?t=${id}`);
 
@@ -105,8 +118,22 @@ function TopicList() {
     <div className="stack disc">
       <div className="row spread wrap disc-head">
         <h2>Discussions</h2>
-        {meP && !starting && <button className="filled" onClick={() => setStarting(true)}>+ New discussion</button>}
+        <span className={'row disc-head-tools' + (searching ? ' searching' : '')}>
+          {searching ? (
+            <span className="disc-search">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M15 15l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+              <input type="search" autoFocus value={q} placeholder="Search discussions" aria-label="Search discussions" onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') closeSearch(); }} />
+              <button type="button" className="disc-search-x" aria-label="Close search" onClick={closeSearch}>✕</button>
+            </span>
+          ) : allTopics.length > 0 && (
+            <button type="button" className="icon-btn disc-search-btn" aria-label="Search discussions" title="Search" onClick={() => setSearching(true)}>
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M15 15l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            </button>
+          )}
+          {meP && !starting && <button className="filled disc-new-btn" onClick={() => setStarting(true)}>+ New discussion</button>}
+        </span>
       </div>
+      {words.length > 0 && <p className="muted small disc-results">{topics.length ? `${topics.length} discussion${topics.length === 1 ? '' : 's'} found` : `Nothing found for "${q.trim()}".`}</p>}
       {!meP && <p className="ask-help">To post, choose who you are with the <strong>I am…</strong> button at the top.</p>}
       {starting && (
         <section className="card disc-new">
@@ -114,7 +141,7 @@ function TopicList() {
           <NewTopic onStart={start} onCancel={() => setStarting(false)} />
         </section>
       )}
-      {!topics.length && !starting && (
+      {!allTopics.length && !starting && (
         <section className="card"><p className="muted">No discussions yet. Start one for anything the crew should talk through: route options, food ideas, photos from last year.</p></section>
       )}
       {topics.length > 0 && (
@@ -122,7 +149,8 @@ function TopicList() {
           {topics.map((t) => {
             const first = t.posts[0];
             const replies = Math.max(0, t.posts.length - 1);
-            const snippet = first ? (first.text || '').replace(/\s+/g, ' ').slice(0, 160) : '';
+            const src = t.match || first;
+            const snippet = src ? (t.match ? `${t.match.authorName.split(' ')[0]}: ` : '') + (src.text || '').replace(/\s+/g, ' ').slice(0, 160) : '';
             const pics = t.posts.reduce((n, p) => n + (p.images?.length || 0), 0);
             return (
               <li key={t.id}>
@@ -130,7 +158,7 @@ function TopicList() {
                   <Avatar name={t.authorName} photo={photoOf(t.author)} size={36} />
                   <span className="disc-item-main">
                     <span className="disc-item-title">{t.title}{t.unread > 0 && <span className="cm-new">{t.unread} new</span>}</span>
-                    {snippet && <span className="disc-item-snip">{snippet}{(first?.text || '').length > 160 ? '…' : ''}</span>}
+                    {snippet && <span className="disc-item-snip">{snippet}{(src?.text || '').length > 160 ? '…' : ''}</span>}
                     <span className="disc-item-meta">
                       {t.authorName.split(' ')[0]} · {ago(t.created)}
                       {' · '}{replies} {replies === 1 ? 'reply' : 'replies'}

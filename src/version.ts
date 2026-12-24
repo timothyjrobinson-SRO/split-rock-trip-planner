@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.64',
+    date: '2026-12-24',
+    notes: ['Discussions: a magnifying glass opens a search box that finds discussions by title, by anything written in them, or by who wrote it.'],
+  },
+  {
     version: '0.63.1',
     date: '2026-12-24',
     notes: [
