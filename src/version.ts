@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.61.1',
+    date: '2026-12-24',
+    notes: ['Timeline icons: a train (guessed from train, Via Rail, Ontario Northland, station) and a hammock for rest days (used on rest days on the river, and guessed from rest day, layover, relax).'],
+  },
+  {
     version: '0.61',
     date: '2026-12-24',
     notes: [

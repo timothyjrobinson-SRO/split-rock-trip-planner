@@ -47,6 +47,8 @@ type Custom = { phase: Phase; date?: string; time?: string; title: string; text?
 /** Icons for hand-added timeline items (v0.61): a guess from the words, or the one picked. First match wins. */
 export const TL_ICONS: { icon: string; label: string; words: RegExp }[] = [
   { icon: '🚐', label: 'Shuttle', words: /shuttle|outfitter|\bvan\b/i },
+  { icon: '🚆', label: 'Train', words: /train|\brail|via rail|ontario northland|polar bear express|station/i },
+  { icon: 'hammock', label: 'Rest day', words: /rest day|layover|day off|relax|chill|hammock|lay[- ]?over/i },
   { icon: '🛶', label: 'Paddling', words: /canoe|kayak|boat|paddl|put[- ]?in|take[- ]?out|launch|river|rapid|portage/i },
   { icon: '⛽', label: 'Fuel', words: /\bgas\b|fuel|fill up/i },
   { icon: '☕', label: 'Coffee', words: /coffee|tim hortons|timmies|\btims\b|caf[eé]/i },
@@ -63,6 +65,19 @@ export const TL_ICONS: { icon: string; label: string; words: RegExp }[] = [
   { icon: '⏰', label: 'Wake up', words: /alarm|wake|early start/i },
   { icon: '📌', label: 'Other', words: /$^/ },
 ];
+/** Draws a timeline icon: an emoji, or one of our own line drawings where there is no emoji (a hammock). */
+export function TlIcon({ icon }: { icon: string }) {
+  if (icon === 'hammock') return (
+    <svg className="tl-svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 22V6.5M21 22V6.5" />
+      <path d="M3 6.5C2.2 4.6.9 4.2.5 5M3 6.5c.8-1.9 2.1-2.3 2.5-1.5M3 6.5C3 4.4 2.4 3 1.6 2.6M3 6.5c0-2.1.6-3.5 1.4-3.9" />
+      <path d="M21 6.5c-.8-1.9-2.1-2.3-2.5-1.5M21 6.5c.8-1.9 2.1-2.3 2.5-1.5M21 6.5c0-2.1-.6-3.5-1.4-3.9M21 6.5c0-2.1.6-3.5 1.4-3.9" />
+      <path d="M3 10l3 3M21 10l-3 3" />
+      <path d="M6 13c2.5 5 9.5 5 12 0c-3 1.8-9 1.8-12 0z" fill="currentColor" />
+    </svg>
+  );
+  return <>{icon}</>;
+}
 export const guessIcon = (title: string) => TL_ICONS.find((x) => x.words.test(title || ''))?.icon || '📌';
 
 const TAB_NAMES: Record<string, string> = { travel: 'Travel', pretrip: 'Pre-trip', onriver: 'On the river', posttrip: 'Post-trip', route: 'Route planner', reservations: 'Reservations', debrief: 'Post-trip' };
@@ -155,7 +170,7 @@ export function useTimeline(): TEvent[] {
     const r = store.get<RiverDay & { dayTitle?: string; dayText?: string }>('riverDay', String(i)) || {};
     const d = days[i];
     const auto = d ? (d.layover ? `Rest day at ${d.from?.name || 'camp'}` : d.from?.name || d.to?.name ? `${d.from?.name ? d.from.name + ' ' : ''}to ${d.open ? 'an open campsite' : d.to?.name || 'camp not chosen'}${d.dist ? ` (${d.dist.toFixed(1)} km)` : ''}` : '') : '';
-    push({ key: `river:${i}`, phase: 'river', date: c.iso, sort: '08:00', icon: d?.layover ? '⛺' : '🛶', title: r.dayTitle || `Day ${i + 1}${auto ? `: ${auto}` : ''}`, text: r.dayText || r.notes, riverDay: i, tab: 'onriver' });
+    push({ key: `river:${i}`, phase: 'river', date: c.iso, sort: '08:00', icon: d?.layover ? 'hammock' : '🛶', title: r.dayTitle || `Day ${i + 1}${auto ? `: ${auto}` : ''}`, text: r.dayText || r.notes, riverDay: i, tab: 'onriver' });
   });
 
   // ---- Coming home
@@ -316,7 +331,7 @@ function DayList({ items, render, onOrder }: { items: TEvent[]; render: (e: TEve
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M9 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm0 7a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm-1.5 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM18 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Zm-1.5 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM18 19a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" /></svg>
               </button>
             )}
-            <span className="tl-dot" aria-hidden="true">{e.icon}</span>
+            <span className="tl-dot" aria-hidden="true"><TlIcon icon={e.icon} /></span>
             {render(e)}
           </li>
         );
@@ -387,7 +402,7 @@ function CustomDialog({ ev, phase, onClose }: { ev: TEvent | 'new' | null; phase
           <div className="tl-icons" role="radiogroup" aria-label="Icon">
             {TL_ICONS.map((x) => (
               <button key={x.icon} type="button" role="radio" aria-checked={shown === x.icon} title={x.label} aria-label={x.label} className={'tl-ic' + (shown === x.icon ? ' on' : '')}
-                onClick={() => setDraft((d) => ({ ...d, icon: x.icon === guess ? undefined : x.icon }))}>{x.icon}</button>
+                onClick={() => setDraft((d) => ({ ...d, icon: x.icon === guess ? undefined : x.icon }))}><TlIcon icon={x.icon} /></button>
             ))}
           </div>
         </div>

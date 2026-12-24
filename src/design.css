@@ -1804,3 +1804,4 @@ details.card.foldcard[open] > summary { margin-bottom: 12px; }
 .tl-ic { width: 40px; height: 40px; border-radius: 10px; border: 1px solid #e4e6ee; background: #fff; font-family: var(--font-body); font-size: 20px; line-height: 1; display: grid; place-items: center; cursor: pointer; padding: 0; color: #1d1f2b; }
 .tl-ic:hover { background: #f7f8fa; }
 .tl-ic.on { border: 2px solid #EA2088; background: #fdf0f6; }
+.tl-svg { display: block; width: 1.1em; height: 1.1em; }
