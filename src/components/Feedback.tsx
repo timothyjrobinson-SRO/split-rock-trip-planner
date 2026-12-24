@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState, type ClipboardEvent } from 'react';
 import { Dialog } from './m3';
 import { go, useHash } from '../lib/useHash';
-import { FB_SEV, fbAdd, fbContext, type FbType } from '../lib/feedback';
+import { FB_SEV, fbAdd, fbContext, isFbStaff, type FbType } from '../lib/feedback';
 
 /** A picture of the part of the page you're looking at, as a JPEG data URL (or null if it can't be drawn). */
 export async function capturePage(): Promise<string | null> {
@@ -87,7 +87,7 @@ export function FeedbackButton() {
       {toast && (
         <div className="fb-toast fb-skip" role="status">
           Thanks! Sent as <strong>{toast.id}</strong>.
-          {!onBoard && <button type="button" className="text-btn" onClick={() => { setToast(null); go('feedback'); }}>See the board</button>}
+          {!onBoard && isFbStaff() && <button type="button" className="text-btn" onClick={() => { setToast(null); go('feedback'); }}>See the board</button>}
         </div>
       )}
     </>

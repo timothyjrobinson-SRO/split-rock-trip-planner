@@ -2007,3 +2007,17 @@ body:has(.fab-wrap) .fbfab { bottom: calc(max(16px, env(safe-area-inset-bottom))
 /* v0.74.2: landing page trip cards fill by available width rather than screen-size rules, so tablets
    (including older iPads) get two across: 1 on phones, 2 on tablets, 3 on wide screens. */
 .home ul.tripcards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)) !important; }
+/* v0.75: less space between a page's title and its tabs (12px for both kinds of tab row). */
+.page-head { padding-bottom: var(--sp-3); }
+.page:has(> .tabscroll:first-child), .page:has(> .stack:first-child > .tabscroll:first-child), .page:has(> div:first-child > .tabscroll:first-child) { padding-top: 0; }
+/* v0.75: link chips (like the "Remind by email" pills) centre their text and icon vertically. */
+a.chip { display: inline-flex; align-items: center; gap: 6px; line-height: 1; }
+a.chip .chip-ic { display: inline-block; font-size: 15px; line-height: 1; transform: translateY(-.5px); }
+/* v0.75: the merged Boats card lists who is paddling each boat. */
+.boatrow-crew { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--on-surface); margin-top: 2px; }
+.boatrow-crew > span:not(:last-child)::after { content: ''; }
+.geartable .itemtop .tentrow-acts { display: inline-flex; gap: 2px; margin-left: auto; }
+/* v0.75: small number fields (like a tent's "Sleeps") are wide enough for their outlined label. */
+.field:has(> input.tiny) { min-width: 92px; }
+.field > input.tiny { width: 100%; }
+.dlg .form-row { align-items: flex-end; }

@@ -13,13 +13,52 @@ export function useOwnTents() {
   const tents = store.list<Tent>('tent');
   useEffect(() => {
     for (const p of people as { id: string; ownTent?: boolean }[]) {
-      if (!p.ownTent || tents.some((t) => t.ownerId === p.id && t.capacity === 1)) continue;
+      if (!p.ownTent || tents.some((t) => t.ownerId === p.id && t.capacity === 1) || store.get('tentNoAuto', p.id)) continue;
       // Take them out of any shared tent first.
       tents.filter((t) => t.occupants.includes(p.id)).forEach((t) => store.patch('tent', t.id, { occupants: t.occupants.filter((o) => o !== p.id) }));
       store.add('tent', { ownerId: p.id, capacity: 1, occupants: [p.id], own: true });
     }
   }, [people.length, tents.length]); // eslint-disable-line react-hooks/exhaustive-deps
   return tents;
+}
+
+/** Removes a tent. A removed "own tent" is not added back automatically for that person (v0.75). */
+export function removeTent(store: ReturnType<typeof useTripCtx>['store'], t: Tent & { own?: boolean }) {
+  store.remove('tent', t.id);
+  if (t.own || t.capacity === 1) store.put('tentNoAuto', t.ownerId, { at: Date.now() });
+}
+
+/** A leader's quick edit of a tent from outside the Tents page (the Shared gear list). */
+export function TentEditDialog({ t, onClose }: { t: Tent | null; onClose: () => void }) {
+  const { store, people, nameOf } = useTripCtx();
+  const [name, setName] = useState('');
+  const [owner, setOwner] = useState('');
+  const [cap, setCap] = useState(2);
+  useEffect(() => { if (t) { setName(t.name || ''); setOwner(t.ownerId); setCap(t.capacity); } }, [t]);
+  const save = () => {
+    if (!t) return;
+    store.patch('tent', t.id, { name: name.trim() || undefined, ownerId: owner, capacity: cap, occupants: t.occupants.slice(0, cap) });
+    onClose();
+  };
+  return (
+    <Dialog open={!!t} onClose={onClose} title="Edit tent" actionLabel="Save" action={save}>
+      <div className="boatform">
+        <label className="field"><span className="field-label">Tent name</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t ? `${nameOf(t.ownerId)}'s tent` : ''} maxLength={60} />
+        </label>
+        <div className="form-row">
+          <label className="field grow"><span className="field-label">Whose tent</span>
+            <select value={owner} onChange={(e) => setOwner(e.target.value)}>
+              {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </label>
+          <label className="field"><span className="field-label">Sleeps</span>
+            <input className="tiny" type="number" min={1} max={8} value={cap} onChange={(e) => setCap(Math.max(1, Math.min(8, +e.target.value || 1)))} />
+          </label>
+        </div>
+      </div>
+    </Dialog>
+  );
 }
 
 /** A simple line tent, in the app's black-and-white icon style. */
@@ -86,7 +125,7 @@ function TentCard({ t, assign }: { t: Tent; assign: (t: Tent, spot: number, who:
             </label>
           ))}
           <div className="row spread wrap">
-            <button type="button" className="text-btn danger" onClick={() => store.remove('tent', t.id)}>Remove tent</button>
+            <button type="button" className="text-btn danger" onClick={() => removeTent(store, t)}>Remove tent</button>
             <button type="button" className="filled" onClick={() => setEdit(false)}>Done</button>
           </div>
         </div>

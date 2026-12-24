@@ -2,10 +2,12 @@ import { ScrollTabs } from '../components/ScrollTabs';
 import { useEffect, useState, type ReactNode } from 'react';
 import { GEAR_SECTIONS, PERSONAL_CATEGORIES, migrateGear, migrateGear17 } from '../data/template';
 import { ruleFor } from '../data/gearRules';
-import type { Tent } from './Tents';
+import { type Tent, TentEditDialog, removeTent } from './Tents';
+import { useIsLeader } from './Dashboard';
+import { Dialog } from '../components/m3';
 import { boatName, useBoats } from './Boats';
 import { go } from '../lib/useHash';
-import { Editable } from '../components/ui';
+import { Editable, EditIcon } from '../components/ui';
 import { useTripCtx } from '../lib/trip';
 import { useMenuGear } from './Menu';
 import { More, Section } from '../components/ui';
@@ -20,6 +22,9 @@ const GEAR_ICONS: Record<string, string> = { 'Camp Gear': '⛺', 'Kitchen Gear':
 
 export default function Gear() {
   const { store, people, me, nameOf, meta, tripId } = useTripCtx();
+  const leader = useIsLeader();
+  const [tentEdit, setTentEdit] = useState<Tent | null>(null);
+  const [tentDel, setTentDel] = useState<Tent | null>(null);
   const rescuePfds = people.filter((p: any) => p.rescuePfd).map((p) => p.name);
   // Boats live in the same tab row (v0.70.1); coming back from Boats opens the tab that was tapped.
   const [view, setViewState] = useState<'list' | 'mine' | 'grid' | 'borrow'>(() => {
@@ -205,8 +210,16 @@ export default function Gear() {
         return (
           <tr key={gid} className={h.length ? 'covered' : ''}>
             <td className="itemcell">
-              <div className="itemtop"><span className="gitem">⛺ {label}</span><span className="tag auto">from Tents</span></div>
-              <div className="muted small">Sleeps {t.capacity}. Change or remove it on Tents; one of the people in it ticks who brings it.</div>
+              <div className="itemtop">
+                <span className="gitem">⛺ {label}</span><span className="tag auto">from Tents</span>
+                {leader && (
+                  <span className="tentrow-acts">
+                    <button type="button" className="icon-btn sm" aria-label={`Edit ${label}`} title="Edit" onClick={() => setTentEdit(t)}><EditIcon /></button>
+                    <button type="button" className="icon-btn sm" aria-label={`Remove ${label}`} title="Remove" onClick={() => setTentDel(t)}>✕</button>
+                  </span>
+                )}
+              </div>
+              <div className="muted small">Sleeps {t.capacity}. {leader ? 'One of the people in it ticks who brings it.' : 'Change or remove it on Tents; one of the people in it ticks who brings it.'}</div>
             </td>
             <td className="recnum"><span className="recfixed">1</span><div className="small muted">{h.length} of 1</div></td>
             {cols.map((c) => tickCell(gid, c, label, { show: crew.includes(c.id), full: h.length >= 1 }))}
@@ -271,11 +284,15 @@ export default function Gear() {
 
   return (
     <div className={'stack gearpage' + (editing ? ' gear-editing' : '')}>
+      <TentEditDialog t={tentEdit} onClose={() => setTentEdit(null)} />
+      <Dialog open={!!tentDel} onClose={() => setTentDel(null)} title="Remove this tent?" actionLabel="Remove" action={() => { if (tentDel) removeTent(store, tentDel); setTentDel(null); }}>
+        <p>{tentDel ? (tentDel.name || `${nameOf(tentDel.ownerId)}'s tent`) : ''} comes off the Tents page and the gear list. Anyone sleeping in it will need a new spot.</p>
+      </Dialog>
       <ScrollTabs className="sectabs" role="tablist" aria-label="Gear sections">
+        <button role="tab" aria-selected={false} onClick={() => go(`trip/${tripId}/boats`)}>Boats</button>
         <button role="tab" aria-selected={view === 'list'} className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>Shared gear list</button>
         <button role="tab" aria-selected={view === 'mine'} className={view === 'mine' ? 'active' : ''} onClick={() => setView('mine')}>Personal gear</button>
         <button role="tab" aria-selected={view === 'borrow'} className={view === 'borrow' ? 'active' : ''} onClick={() => setView('borrow')}>Borrow / lend {unmatched > 0 && <span className="badge">{unmatched}</span>}</button>
-        <button role="tab" aria-selected={false} onClick={() => go(`trip/${tripId}/boats`)}>Boats</button>
       </ScrollTabs>
 
       {view === 'mine' && !me && <section className="card"><p>Pick your name at the top (“I am…”) to tick off your gear.</p></section>}

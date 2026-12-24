@@ -152,28 +152,20 @@ export default function Boats() {
   const seatsTotal = plan.boats.reduce((s, b) => s + seatsOf(b.type).length, 0);
   const seated = plan.boats.reduce((s, b) => s + Object.keys(b.seats).length, 0);
   const { tripId } = useTripCtx();
+  void order;
   const toGear = (v: string) => { sessionStorage.setItem('srtp:gearView', v); go(`trip/${tripId}/gear`); };
   return (
     <div className="stack">
       {/* Same tab row as the Gear page (v0.70.1): Boats is one of Gear's sections. */}
       <ScrollTabs className="sectabs" role="tablist" aria-label="Gear sections">
+        <button role="tab" aria-selected className="active">Boats</button>
         <button role="tab" aria-selected={false} onClick={() => toGear('list')}>Shared gear list</button>
         <button role="tab" aria-selected={false} onClick={() => toGear('mine')}>Personal gear</button>
         <button role="tab" aria-selected={false} onClick={() => toGear('borrow')}>Borrow / lend</button>
-        <button role="tab" aria-selected className="active">Boats</button>
       </ScrollTabs>
-      <section className="card">
-        <h2>Boats</h2>
-        <p className="muted small">{plan.boats.length} boat{plan.boats.length === 1 ? '' : 's'} · {seated} of {seatsTotal} seats filled · {people.length} paddlers</p>
-        <More label="How seating works"><p className="muted small">Each paddler's seat comes from the boat owners and the bow/stern preference in each profile. Change a seat with the pencil beside Stern or Bow under a boat, and tap the numbered spaces in a canoe to say what's packed where.</p></More>
-        {plan.elsewhere.length > 0 && <p className="small">Paddling with someone not listed: {plan.elsewhere.map((e) => `${nameOf(e.id)} (${e.text})`).join(', ')}</p>}
-        <Lendable />
-        <Comments thread="boats" label="Boat plan" />
-      </section>
+      <BoatsList />
 
       {plan.boats.map((b) => <BoatDiagram key={b.key} boat={b} />)}
-
-      <BoatsList />
 
       {free.length > 0 && (
         <section className="card needsride-card">
@@ -474,8 +466,11 @@ function draftFor(r: BoatRec): Draft {
 const blankDraft = (owner: string): Draft => ({ owner, fleetBoatId: '', model: '', boatType: '', cages: false, floatBags: false, kneelingPads: false, thighStraps: false, inspected: false, needRepairs: false, repairs: [], lend: [] });
 
 /** The boats on the trip, and "Add a boat". */
+/** The one Boats card (v0.75): the summary, every boat with who is paddling it, the lending list and the boat plan comments. */
 function BoatsList() {
-  const { nameOf, me, plan, boatRecs, putBoat, store, setAns } = useBoats();
+  const { nameOf, me, plan, boatRecs, putBoat, store, setAns, people } = useBoats();
+  const seatsTotal = plan.boats.reduce((s, b) => s + seatsOf(b.type).length, 0);
+  const seated = plan.boats.reduce((s, b) => s + Object.keys(b.seats).length, 0);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [del, setDel] = useState<BoatRec | null>(null);
   const remove = (r: BoatRec) => {
@@ -488,6 +483,9 @@ function BoatsList() {
         <h2>Boats</h2>
         <button className="filled" onClick={() => setDraft(blankDraft(me || ''))}>+ Add a boat</button>
       </div>
+      <p className="muted small">{plan.boats.length} boat{plan.boats.length === 1 ? '' : 's'} · {seated} of {seatsTotal} seats filled · {people.length} paddlers</p>
+      <More label="How seating works"><p className="muted small">Each paddler's seat comes from the boat owners and the bow/stern preference in each profile. Change a seat with the pencil beside Stern or Bow under a boat, and tap the numbered spaces in a canoe to say what's packed where.</p></More>
+      {plan.elsewhere.length > 0 && <p className="small">Paddling with someone not listed: {plan.elsewhere.map((e) => `${nameOf(e.id)} (${e.text})`).join(', ')}</p>}
       {!boatRecs.length && <p className="muted">No boats yet. Add each boat coming on the trip.</p>}
       <ul className="boatlist">
         {boatRecs.map((r) => {
@@ -501,6 +499,15 @@ function BoatsList() {
               <div className="boatrow-main">
                 <strong>{name}</strong>
                 <span className="muted small">{a.model && !a.fleetBoatId ? `${a.model} · ` : ''}{a.boatType}</span>
+                {b && (
+                  <span className="boatrow-crew small">
+                    {(['stern', 'bow', 'solo'] as const).filter((st) => seatsOf(b.type).includes(st as any)).map((st) => {
+                      const who = b.seats[st as keyof typeof b.seats];
+                      const lbl = st === 'solo' ? '' : ` (${st})`;
+                      return <span key={st} className={who ? '' : 'muted'}>{who ? nameOf(who).split(' ')[0] : 'Open seat'}{lbl}</span>;
+                    })}
+                  </span>
+                )}
               </div>
               <div className="boatrow-tags">
                 {isCanoe(a.boatType) && <span className={'tag' + (outfit === 4 ? ' ok' : ' warn')}>{outfit === 4 ? 'Fully outfitted' : `Outfitting ${outfit} of 4`}</span>}
@@ -513,6 +520,8 @@ function BoatsList() {
           );
         })}
       </ul>
+      <Lendable />
+      <Comments thread="boats" label="Boat plan" />
       <BoatDialog draft={draft} setDraft={setDraft} />
       <Dialog open={!!del} onClose={() => setDel(null)} title="Remove this boat?" actionLabel="Remove" action={() => { if (del) remove(del); setDel(null); }}>
         <p>{del ? `${nameOf(del.ownerId)}'s ${del.a.model || 'boat'}` : ''} comes off the boat plan, along with its repairs.</p>

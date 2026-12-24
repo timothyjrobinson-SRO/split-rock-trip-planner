@@ -6,7 +6,8 @@
  * the script) changes statuses, edits or deletes. Without the Sheet (the demo), cards are kept in this
  * browser so the board can still be tried out.
  */
-import { authOn, callSheet } from './store';
+import { authOn, callSheet, knownTrips } from './store';
+import { cachedAccess } from './membership';
 import { account } from './auth';
 import { APP_VERSION } from '../version';
 
@@ -126,4 +127,17 @@ export function fbContext(): { ver: string; page: string; where: string; device:
   const br = /Edg\//.test(u) ? 'Edge' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : '';
   const app = matchMedia('(display-mode: standalone)').matches ? 'installed app' : '';
   return { ver: 'v' + APP_VERSION, page, where: '#/' + hash, device: [os, br, app, `${innerWidth}×${innerHeight}`].filter(Boolean).join(' · ') };
+}
+
+/**
+ * Who sees links to the board (v0.75): trip leaders and editors, and the app's owner. Everyone can still send
+ * an idea or bug with the floating button. Leaders are known from the trips this device has opened and from
+ * the Sheet's trip list (lib/auth.ts refreshMyTrips); the owner from the board's own answer.
+ */
+const STAFF = 'srtp:fbStaff';
+export const setFbStaff = (on: boolean) => { try { if (on) localStorage.setItem(STAFF, '1'); else localStorage.removeItem(STAFF); } catch { /* storage off */ } };
+export function isFbStaff() {
+  if (!authOn) return true;
+  try { if (localStorage.getItem(STAFF) === '1') return true; } catch { /* storage off */ }
+  return knownTrips().some((t) => { const a = cachedAccess(t.id)?.access; return a === 'leader' || a === 'editor'; });
 }

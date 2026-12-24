@@ -12,8 +12,7 @@ import { Dialog } from '../components/m3';
 import { APP_VERSION } from '../version';
 import {
   FB_CLOSED, FB_SEV, FB_STATUS, fbBulk, fbComment, fbDelete, fbImage, fbList, fbOnline, fbSetDigest, fbUpdate, fbVote, headOf, statusOf,
-  type FbCard, type FbStatus,
-} from '../lib/feedback';
+  type FbCard, type FbStatus, setFbStaff } from '../lib/feedback';
 import { account } from '../lib/auth';
 
 const ago = (ms: number) => {
@@ -44,7 +43,7 @@ export default function FeedbackBoard() {
   const me = account()?.name || localStorage.getItem('srtp:fbName') || '';
 
   const load = async () => {
-    try { const r = await fbList(); setItems(r.items); setOwner(r.owner); setDigest(r.digest); setErr(''); }
+    try { const r = await fbList(); setItems(r.items); setOwner(r.owner); if (r.owner) setFbStaff(true); setDigest(r.digest); setErr(''); }
     catch (e) { setErr((e as Error).message); }
     setLoading(false);
   };

@@ -4,6 +4,13 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.75.0', date: '2026-12-24', notes: [
+    'Less space between page titles and their section tabs.',
+    'Gear: Boats is the first tab. The two Boats cards are now one card at the top, and it lists who is paddling each boat.',
+    'Leaders can edit or remove a tent right from the Shared gear list. A removed "own tent" is not added back automatically.',
+    'The "Remind by email" pills on Group decisions are centred properly.',
+    'Links to the Ideas & bugs board (menu, home page footer, the "See the board" button after sending) show only for trip leaders, editors and the app owner. Everyone still has the floating button to send ideas and bugs.',
+  ] },
   { version: '0.74.2', date: '2026-12-24', notes: ['Landing page: trip cards sit two across on tablets, including older iPads.'] },
   { version: '0.74.1', date: '2026-12-24', notes: ['Roster: more space above the note about trip leaders and editors.'] },
   {

@@ -326,7 +326,7 @@ function GroupDecisions({ decisions, crew }: { decisions: Decision[]; crew: Crew
       {planner && waiting.some((p) => emailOf(p)) && (
         <div className="gdec-mail">
           <span className="small muted">Remind by email:</span>
-          {waiting.filter((p) => emailOf(p)).map((p) => <a key={p.id} className="chip small" href={mail(p)} title={`Email ${p.name} about ${pending(p.id).length} decision${pending(p.id).length === 1 ? '' : 's'}`}>✉ {p.name.split(' ')[0]}</a>)}
+          {waiting.filter((p) => emailOf(p)).map((p) => <a key={p.id} className="chip small" href={mail(p)} title={`Email ${p.name} about ${pending(p.id).length} decision${pending(p.id).length === 1 ? '' : 's'}`}><span aria-hidden="true" className="chip-ic">✉</span>{p.name.split(' ')[0]}</a>)}
         </div>
       )}
       {planner && waiting.some((p) => !emailOf(p)) && <p className="muted small gdec-legend">No email on file for {waiting.filter((p) => !emailOf(p)).map((p) => p.name.split(' ')[0]).join(', ')}.</p>}

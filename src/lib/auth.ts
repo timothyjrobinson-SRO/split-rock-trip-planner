@@ -141,6 +141,8 @@ export async function refreshMyTrips() {
     const j = await callSheet({ action: 'whoami' });
     setAccount({ ...account()!, ...(j.account as Account) });
     const known = new Set(knownTrips().map((t) => t.id));
+    // Leaders and editors on any trip see the Ideas & bugs board links (v0.75).
+    if (((j.trips || []) as ServerTrip[]).some((t) => t.role === 'leader' || t.role === 'editor')) { try { localStorage.setItem('srtp:fbStaff', '1'); } catch { /* storage off */ } }
     for (const t of (j.trips || []) as ServerTrip[]) {
       if (!t.name) continue;
       // The trip's photo and river come with the list, so cards look right before the trip is opened here (v0.48).
