@@ -1,4 +1,5 @@
 import exampleCover from '../assets/example-cover.jpg';
+import { localCopy } from './offlineFiles';
 /**
  * Guards for addresses that come from trip data. Anyone with a trip link can edit the trip,
  * so links and images entered by others are only used if they are ordinary web, email,
@@ -26,6 +27,9 @@ export function escapeHtml(s: string): string {
 export function imgUrl(u?: string | null, width = 1600): string | undefined {
   const safe = safeUrl(u);
   if (!safe) return undefined;
+  // A copy saved by "Get this trip ready for offline" (v0.83) wins: it works with no signal.
+  const saved = localCopy(safe);
+  if (saved) return saved;
   const m = safe.match(/^https:\/\/(?:drive|docs)\.google\.com\/(?:thumbnail\?(?:.*&)?id=|uc\?(?:.*&)?id=|open\?id=|file\/d\/)([\w-]{20,})/);
   return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w${width}` : safe;
 }

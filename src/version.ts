@@ -4,6 +4,11 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.83', date: '2026-12-24', notes: [
+    'Offline: "Get ready for offline" (in the ⋮ menu and a new Offline card on the trip home page) saves the trip\'s photos, uploaded maps, PDFs, receipts and crew photos on the device, plus the map along the route. Press it again later and only new files download.',
+    'Saved pictures show from the device everywhere in the app, with or without signal.',
+    'Uploaded PDF maps that are saved on the device open inside the app, page by page, so they work on the river.',
+  ] },
   { version: '0.82', date: '2026-12-24', notes: [
     'Trip details: Roster is now the first tab, and "Trip info" is now "Route info".',
     'Tents: each card keeps its own height and the cards flow down the columns, with no gaps from lining up rows.',

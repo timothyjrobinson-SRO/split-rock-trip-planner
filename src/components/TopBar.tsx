@@ -8,6 +8,7 @@ import { useOnline } from '../lib/store';
 import { Menu } from './m3';
 import { NotificationBell } from './Comments';
 import { myProfileId } from '../lib/profile';
+import { OfflineDialog, openOffline } from './Offline';
 
 export function shareLink(tripId: string) {
   return `${location.origin}${location.pathname}#/trip/${tripId}`;
@@ -65,10 +66,12 @@ export function TopBar() {
       <Menu label="Trip actions" className="icon-btn more-btn" icon={<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor" /><circle cx="12" cy="12" r="2" fill="currentColor" /><circle cx="12" cy="19" r="2" fill="currentColor" /></svg>} items={[
         { icon: '🔗', label: 'Share the trip link', onSelect: share },
         { icon: '👤', label: 'My profile', onSelect: openProfile },
+        { icon: '⬇', label: 'Get ready for offline', onSelect: openOffline },
         ...(isFbStaff() ? [{ icon: '💬', label: 'Ideas & bugs', onSelect: () => go('feedback') }] : []),
         { icon: '🏠', label: 'All trips', onSelect: () => go('') },
       ]} />
       {toast && <div className="snackbar" role="status">{toast}</div>}
+      <OfflineDialog />
     </header>
   );
 }

@@ -20,6 +20,7 @@ import { safeUrl, imgUrl, coverFor } from '../lib/safe';
 import { useMyRole } from '../lib/membership';
 import type { Rec } from '../lib/store';
 import { useOwnTents, type Tent } from './Tents';
+import { OfflineCardBody } from '../components/Offline';
 import type { Receipt } from './Costs';
 
 /**
@@ -47,7 +48,7 @@ export function useIsLeader() {
   return !!me && (me === meta.plannerId || /lead|planner|organi[sz]er/i.test(p?.role || ''));
 }
 
-type WId = 'announce' | 'progress' | 'todo' | 'crew' | 'recent' | 'weather' | 'fire' | 'water' | 'glance';
+type WId = 'announce' | 'progress' | 'todo' | 'crew' | 'recent' | 'weather' | 'fire' | 'water' | 'glance' | 'offline';
 const WIDGETS: { id: WId; title: string; col: 'main' | 'side'; El: () => ReactNode }[] = [
   { id: 'announce', title: 'Announcements', col: 'main', El: Announcements },
   { id: 'progress', title: 'Planning progress', col: 'main', El: ProgressTiles },
@@ -58,6 +59,7 @@ const WIDGETS: { id: WId; title: string; col: 'main' | 'side'; El: () => ReactNo
   { id: 'water', title: 'Water level', col: 'side', El: () => <WaterCard /> },
   { id: 'fire', title: 'Fire danger', col: 'side', El: () => <FireCard /> },
   { id: 'glance', title: 'At a glance', col: 'side', El: AtAGlance },
+  { id: 'offline', title: 'Offline', col: 'side', El: () => <SideCard title="Offline" className="offlinecard"><OfflineCardBody /></SideCard> },
 ];
 type Layout = { order: WId[]; hidden: WId[]; min: WId[] };
 const LAYOUT_KEY = 'srtp:homeLayout';

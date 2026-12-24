@@ -195,7 +195,7 @@ function doPost(e) {
     if (body.action === 'push') return json_(push_(String(body.trip || ''), body.rows || [], body.keys || {}, body));
     if (body.action === 'upload') return json_(upload_(body));
     if (body.action === 'pull') return json_(pull_(String(body.trip || ''), String(body.since || ''), String(body.ids || ''), body.own || '', body));
-    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_, fbList: fbList_, fbAdd: fbAdd_, fbVote: fbVote_, fbComment: fbComment_, fbImage: fbImage_, fbUpdate: fbUpdate_, fbBulk: fbBulk_, fbDelete: fbDelete_, fbSetDigest: fbSetDigest_, leaveTrip: leaveTrip_, boatShare: boatShare_, boatShares: boatShares_ };
+    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_, fbList: fbList_, fbAdd: fbAdd_, fbVote: fbVote_, fbComment: fbComment_, fbImage: fbImage_, fbUpdate: fbUpdate_, fbBulk: fbBulk_, fbDelete: fbDelete_, fbSetDigest: fbSetDigest_, leaveTrip: leaveTrip_, boatShare: boatShare_, boatShares: boatShares_, fileData: fileData_ };
     if (acts[body.action]) return json_(acts[body.action](body));
     if (body.action === 'emailStatus') return json_(emailStatus_(body));
     if (body.action === 'emailCode') return json_(emailCode_(body));
@@ -384,6 +384,41 @@ function upload_(b) {
   // lh3.googleusercontent.com/d/ID is the address Drive pictures load from inside other sites.
   var url = type.indexOf('image/') === 0 ? 'https://lh3.googleusercontent.com/d/' + id + '=w1600' : 'https://drive.google.com/uc?export=download&id=' + id;
   return { ok: true, id: id, url: url };
+}
+
+/**
+ * One of the app's own Drive files, as base64 (v0.83), so a phone can keep a copy for use with no
+ * signal. Only for people who can open the trip, and only files inside the app's own files folder.
+ */
+function fileData_(b) {
+  var trip = String(b.trip || '');
+  checkTrip_(trip);
+  tripGate_(trip, b, false);
+  var id = String(b.id || '');
+  if (!/^[\w-]{20,}$/.test(id)) throw new Error('Not a file');
+  var file;
+  try { file = DriveApp.getFileById(id); } catch (e) { throw new Error('File not found'); }
+  if (!inFilesFolder_(file)) throw new Error('Not one of the planner\'s files');
+  var blob = file.getBlob();
+  var bytes = blob.getBytes();
+  if (bytes.length > MAX_UPLOAD_BYTES) throw new Error('File too large');
+  return { ok: true, type: blob.getContentType(), name: file.getName(), base64: Utilities.base64Encode(bytes) };
+}
+
+/** True if the file sits somewhere under "Split Rock Trip Planner files" (up to four folders down). */
+function inFilesFolder_(file) {
+  var level = file.getParents();
+  for (var depth = 0; depth < 5; depth++) {
+    var next = [];
+    while (level.hasNext()) {
+      var f = level.next();
+      if (f.getName() === FILES_FOLDER) return true;
+      next.push(f);
+    }
+    if (!next.length) return false;
+    level = next[0].getParents();
+  }
+  return false;
 }
 
 /** Checks the first bytes, so nothing else can be hosted under a photo or PDF name. */

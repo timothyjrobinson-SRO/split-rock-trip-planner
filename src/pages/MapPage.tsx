@@ -7,6 +7,8 @@ import { uploadPhoto, uploadFile, uid } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { saveTilesForOffline } from '../lib/offlineTiles';
 import { escapeHtml, safeUrl, imgUrl } from '../lib/safe';
+import { localCopy, savedBytes } from '../lib/offlineFiles';
+import { PdfViewer } from '../components/PdfViewer';
 import { Menu, Dialog } from '../components/m3';
 import { Comments } from '../components/Comments';
 import { useIsLeader } from './Dashboard';
@@ -513,15 +515,6 @@ function CampPhotos({ campId }: { campId: string }) {
 /** An uploaded map: a picture, or (v0.82) a PDF such as a guidebook map or a printed route sheet. */
 type MapImage = { id: string; url: string; title?: string; type?: string; by: string; byName?: string; created: string };
 const isPdf = (m: MapImage) => m.type === 'application/pdf';
-/** A PDF added with no signal is kept inside the trip data; browsers won't open those links directly, so it opens as a temporary file. */
-function openLocalPdf(e: { preventDefault(): void }, url: string) {
-  if (!url.startsWith('data:')) return;
-  e.preventDefault();
-  const bin = atob(url.slice(url.indexOf(',') + 1));
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  window.open(URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), '_blank', 'noopener');
-}
 /** Drive's download link saves the file; its viewer link opens it to read, which suits a map. */
 const pdfHref = (u: string) => { const m = u.match(/^https:\/\/drive\.google\.com\/uc\?(?:.*&)?id=([\w-]{20,})/); return m ? `https://drive.google.com/file/d/${m[1]}/view` : safeUrl(u); };
 
@@ -532,6 +525,13 @@ function MapImages() {
   const [view, setView] = useState<MapImage | null>(null);
   const [edit, setEdit] = useState<MapImage | null>(null);
   const [title, setTitle] = useState('');
+  const [pdf, setPdf] = useState<MapImage | null>(null);
+  // A PDF saved on this device (v0.83) opens inside the app, so it works with no signal.
+  const openPdf = (e: { preventDefault(): void }, m: MapImage) => {
+    const saved = localCopy(m.url);
+    if (saved || m.url.startsWith('data:')) { e.preventDefault(); setPdf(m); return; }
+    if (!navigator.onLine) { e.preventDefault(); alert('This PDF isn\'t saved on this device yet. Use "Get ready for offline" in the ⋮ menu next time you have signal.'); }
+  };
   const imgs = store.list<MapImage>('mapimage').sort((a, b) => a.created.localeCompare(b.created));
   const upload = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -568,7 +568,7 @@ function MapImages() {
           {imgs.map((m) => (
             <figure key={m.id}>
               {isPdf(m) ? (
-                <a className="mapimg-thumb mapimg-pdf" href={pdfHref(m.url)} target="_blank" rel="noopener noreferrer" onClick={(e) => openLocalPdf(e, m.url)} aria-label={'Open ' + (m.title || 'map') + ' (PDF)'}>
+                <a className="mapimg-thumb mapimg-pdf" href={pdfHref(m.url)} target="_blank" rel="noopener noreferrer" onClick={(e) => openPdf(e, m)} aria-label={'Open ' + (m.title || 'map') + ' (PDF)'}>
                   <svg viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v32a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#fff" stroke="#0F1253" strokeWidth="2" /><path d="M26 2v10h10" fill="none" stroke="#0F1253" strokeWidth="2" /><rect x="0" y="26" width="30" height="13" rx="3" fill="#EA2088" /><text x="15" y="35.5" textAnchor="middle" fontSize="9" fontWeight="700" fill="#fff" fontFamily="Lexend, sans-serif">PDF</text></svg>
                 </a>
               ) : (
@@ -589,6 +589,11 @@ function MapImages() {
           <img src={imgUrl(view.url)} alt={view.title || ''} />
         </div>
       )}
+      {pdf && <PdfViewer title={pdf.title || 'Map'} onClose={() => setPdf(null)} load={async () => {
+        if (!pdf.url.startsWith('data:')) return savedBytes(pdf.url);
+        const bin = atob(pdf.url.slice(pdf.url.indexOf(',') + 1));
+        return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      }} />}
       {edit && (
         <Dialog open title="Edit uploaded map" onClose={() => setEdit(null)} footer={<>
           <button className="text-btn" onClick={() => { if (confirm('Remove this map for everyone?')) { store.remove('mapimage', edit.id); setEdit(null); } }}>Remove</button>

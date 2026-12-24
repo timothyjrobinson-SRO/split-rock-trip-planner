@@ -462,6 +462,13 @@ async function uploadToDrive(tripId: string, folder: string, blob: Blob, name: s
   return j.url as string;
 }
 
+/** A Drive file's bytes, through the Apps Script (v0.83), so it can be kept on the device for offline use. */
+export async function fetchDriveFile(tripId: string, id: string): Promise<{ base64: string; type: string; name: string }> {
+  if (!isShared) throw new Error('No shared Sheet');
+  const j = await sheetApi(null, { action: 'fileData', trip: tripId, id });
+  return { base64: j.base64, type: j.type, name: j.name };
+}
+
 /**
  * Returns a URL for the stored photo. Shared mode saves it to Drive (in the Sheet owner's
  * "Split Rock Trip Planner files" folder). With no signal, or in demo mode, a small copy is

@@ -2089,3 +2089,25 @@ select.rsvp-sel.invited { color: #0F1253; background-color: #e9eafc; border-colo
 /* Uploaded maps: a PDF shows as a document icon in the same tile as a picture. */
 .mapimg-thumb.mapimg-pdf { display: grid; place-items: center; cursor: pointer; background: #fdf0f6; }
 .mapimg-thumb.mapimg-pdf svg { width: 30%; max-width: 72px; height: auto; }
+
+/* ---------- v0.83 ---------- */
+/* Offline: the dialog's checklist and the trip home card. */
+.offline-list { list-style: none; margin: 0 0 var(--sp-3); padding: 0; display: grid; gap: var(--sp-2); }
+.offline-list li { display: flex; gap: var(--sp-2); align-items: baseline; flex-wrap: wrap; }
+.ok-dot { width: 10px; height: 10px; border-radius: 50%; background: #2e8b57; flex: none; transform: translateY(1px); }
+.ok-dot.todo { background: #fff; border: 2px solid #EA2088; }
+.offline-maps { border: 0; padding: 0; margin: 0 0 var(--sp-3); display: flex; gap: var(--sp-4); flex-wrap: wrap; }
+.offline-maps legend { width: 100%; margin-bottom: var(--sp-1); }
+.offline-prog progress { width: 100%; height: 8px; accent-color: #EA2088; }
+.offline-dlg .banner { margin-top: var(--sp-3); }
+.banner.warn { background: #fff6e0; color: #4d2f00; }
+.offline-card { display: grid; gap: var(--sp-3); justify-items: start; }
+.offline-card p { margin: 0; }
+/* A saved PDF, page after page, over the whole screen. */
+.pdfview { position: fixed; inset: 0; z-index: 1000; background: #3a3d4a; display: flex; flex-direction: column; }
+.pdfview-bar { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); padding-top: max(var(--sp-2), env(safe-area-inset-top)); background: #0F1253; color: #fff; }
+.pdfview-bar .muted { color: #c9cbe0; }
+.pdfview-bar .icon-btn { color: #fff; font-size: 26px; }
+.pdfview-pages { flex: 1; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); padding: var(--sp-3); -webkit-overflow-scrolling: touch; }
+.pdfview-pages canvas { max-width: 100%; height: auto; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.pdfview-pages .muted { color: #e4e6ee; }

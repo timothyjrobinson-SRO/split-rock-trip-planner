@@ -6,9 +6,12 @@ import '@fontsource/noto-emoji/400.css';
 import './styles.css';
 import './design.css';
 import App from './App';
+import { loadLocalFiles } from './lib/offlineFiles';
 
-createRoot(document.getElementById('root')!).render(
+// Files saved for offline (v0.83) are looked up before the first paint, so pictures show from the device straight away.
+const start = () => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
   </StrictMode>,
 );
+Promise.race([loadLocalFiles(), new Promise((r) => setTimeout(r, 1500))]).finally(start);
