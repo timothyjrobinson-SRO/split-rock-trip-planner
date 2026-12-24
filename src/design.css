@@ -294,6 +294,8 @@ button.li:focus-visible { box-shadow: inset var(--focus); }
   .dlg-supporting { padding: var(--sp-4) var(--sp-4) 0; margin: 0; }
   .dlg-body { padding: var(--sp-4) var(--sp-4) calc(var(--sp-12) + env(safe-area-inset-bottom)); flex: 1; }
   .dlg-foot { display: none; }
+  /* Pop-ups with their own buttons (Save, Delete, Send...) keep them on phones, pinned to the bottom (v0.73). */
+  .dlg-foot.custom { display: flex; flex-wrap: wrap; position: sticky; bottom: 0; background: var(--surface-card, #fff); padding: var(--sp-3) var(--sp-4) max(var(--sp-3), env(safe-area-inset-bottom)); }
 }
 
 /* ---------- Progress and stepper ---------- */
@@ -1939,3 +1941,65 @@ details.card.foldcard[open] > summary { margin-bottom: 12px; }
 @media (min-width: 960px) { .shell .dash-hero { padding-top: 16px; padding-bottom: 40px; } }
 .restore-card { border-left: 4px solid #EA2088; }
 .restore-card h3 { margin: 0 0 6px; }
+
+/* ---------- v0.73: Ideas & bugs ---------- */
+.fbfab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 55; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #EA2088; box-shadow: 0 2px 10px rgba(15,18,83,.22); display: grid; place-items: center; cursor: pointer; transition: transform .15s, background .15s; }
+.fbfab:hover { background: #fdf0f6; transform: scale(1.05); }
+.fbfab:focus-visible { outline: 2px solid #EA2088; outline-offset: 2px; }
+@media (min-width: 600px) { .fbfab { right: 24px; bottom: 24px; } }
+/* Home's pink + sits in the same corner: stack above it. */
+body:has(.fab-wrap) .fbfab { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 68px); right: calc(max(16px, env(safe-area-inset-right)) + 6px); }
+@media (min-width: 600px) { body:has(.fab-wrap) .fbfab { bottom: 92px; right: 30px; } }
+.fbfab-spin { width: 18px; height: 18px; border: 2.5px solid #fdf0f6; border-top-color: #EA2088; border-radius: 50%; animation: fbspin .8s linear infinite; }
+@keyframes fbspin { to { transform: rotate(360deg); } }
+.fb-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 90; background: #0F1253; color: #fff; padding: 10px 16px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.2); display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.fb-toast .text-btn { color: #f7a8cf; }
+.fbbox { display: grid; gap: 14px; }
+.fb-type button { padding: 8px 18px; font-size: 14px; }
+.fb-sev { display: flex; gap: 6px; flex-wrap: wrap; }
+.fbbox textarea { width: 100%; min-height: 110px; resize: vertical; }
+.fb-pic { display: grid; gap: 6px; justify-items: start; }
+.fb-pic img { max-width: 100%; max-height: 200px; border: 1px solid #e4e6ee; border-radius: 8px; }
+.fb-pic img.off { opacity: .35; }
+.fb-ctx, .fb-keys { margin: 0; }
+.fbboard .fb-head h1 { margin: 0; }
+.fbboard .eyebrow { margin: 0; font: 600 12px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: #EA2088; }
+.fb-bar { display: grid; gap: 10px; }
+.fb-filters { gap: 8px; align-items: center; }
+.fb-search { min-width: 160px; flex: 1; max-width: 320px; }
+.fb-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
+.fb-col { background: #f4f5f9; border-radius: 12px; padding: 10px; display: grid; gap: 8px; }
+.fb-col h3 { margin: 2px 4px 4px; font-size: 14px; }
+.fb-empty { margin: 4px; }
+.fb-tile { display: grid; gap: 4px; text-align: left; width: 100%; padding: 10px 12px; background: #fff; border: 1px solid #e4e6ee; border-left: 4px solid #EA2088; border-radius: 10px; cursor: pointer; font: inherit; color: inherit; }
+.fb-tile.bug { border-left-color: #d12c4a; }
+.fb-tile:hover { border-color: #EA2088; }
+.fb-tile-top { display: flex; gap: 6px; align-items: center; font-size: 12px; color: #8a939b; }
+.fb-tile-title { font-size: 14px; line-height: 1.35; }
+.fb-tile-meta { font-size: 12px; color: #5d6275; }
+.fb-sevdot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.mono { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; }
+.fb-pill { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.fb-table td, .fb-table th { vertical-align: top; }
+.fb-row { cursor: pointer; }
+.fb-row:hover td { background: #fdf0f6; }
+.fb-selbar { gap: 10px; align-items: center; margin-bottom: 10px; }
+.fb-panel { display: grid; gap: 10px; }
+.fb-ptitle { margin: 0; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.fb-ptext { white-space: pre-wrap; margin: 0; }
+.fb-ppic { padding: 0; border: 1px solid #e4e6ee; border-radius: 8px; overflow: hidden; background: #f7f8fa; cursor: zoom-in; justify-self: start; }
+.fb-ppic img { display: block; max-width: 100%; max-height: 260px; }
+.fb-owner { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 12px; border-radius: 10px; background: #f7f8fa; }
+.fb-panel h4 { margin: 6px 0 0; }
+.fb-comments { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fb-comments li { font-size: 14px; }
+.fb-comments li.works div { color: #18794e; }
+.fb-comments li.broken div { color: #a12d2d; }
+.fb-ownertag { font-size: 11px; font-weight: 600; color: #fff; background: #0F1253; border-radius: 999px; padding: 1px 7px; margin-left: 6px; }
+.fb-say input { flex: 1; min-width: 0; }
+.fb-copy { display: grid; gap: 12px; }
+.fb-copy h2, .fb-copy h3 { margin: 0; }
+.fb-out { width: 100%; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; }
+.fb-fixbox { border-top: 1px solid #e4e6ee; padding-top: 12px; display: grid; gap: 8px; }
+.fb-ver { width: 100px; }
+@media print { .fbfab { display: none; } }

@@ -60,6 +60,7 @@ function setup() {
   getFolder_(FILES_FOLDER);
   getFolder_(OVERFLOW_FOLDER);
   getNotifySheet_();
+  tab_(FB_SHEET, FB_HEADERS); // ideas & bugs board (v0.73)
   tab_(ACCOUNTS, ACCOUNT_HEADERS); tab_(SESSIONS, SESSION_HEADERS); tab_(MEMBERS, MEMBER_HEADERS); tab_(INVITES, INVITE_HEADERS); tab_(APPROVALS, APPROVAL_HEADERS);
   // Google sign-in checks tokens with Google: ask for that permission now.
   UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=x', { muteHttpExceptions: true });
@@ -193,7 +194,7 @@ function doPost(e) {
     if (body.action === 'push') return json_(push_(String(body.trip || ''), body.rows || [], body.keys || {}, body));
     if (body.action === 'upload') return json_(upload_(body));
     if (body.action === 'pull') return json_(pull_(String(body.trip || ''), String(body.since || ''), String(body.ids || ''), body.own || '', body));
-    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_ };
+    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_, fbList: fbList_, fbAdd: fbAdd_, fbVote: fbVote_, fbComment: fbComment_, fbImage: fbImage_, fbUpdate: fbUpdate_, fbBulk: fbBulk_, fbDelete: fbDelete_, fbSetDigest: fbSetDigest_ };
     if (acts[body.action]) return json_(acts[body.action](body));
     if (body.action === 'emailStatus') return json_(emailStatus_(body));
     if (body.action === 'emailCode') return json_(emailCode_(body));
@@ -1112,4 +1113,210 @@ function revokeInvite_(b) {
 function myTrips_(a) {
   return rows_(MEMBERS, MEMBER_HEADERS).filter(function (m) { return m.sub === a.sub && m.role !== 'removed' && m.role !== 'declined'; })
     .map(function (m) { var tm = tripMeta_(m.trip_id); return { id: m.trip_id, name: tm.name, dates: tm.startDate, role: m.role, cover: tm.cover, riverId: tm.riverId, customRiver: tm.customRiver }; });
+}
+
+
+/* =====================================================================================================
+ * Ideas & bugs board (v0.73), ported from the Catch that eddy board.
+ *
+ * Anyone signed in can send a bug or an idea (with a picture), vote "me too", comment and check fixes.
+ * Only the owner of this script (the account that deployed it) can change a card's status, edit or delete
+ * it. Cards live in the "Feedback" tab; comments are JSON in their column. Pictures go in a Drive folder
+ * "SRO Trip planner · feedback pictures" and stay private: the app fetches them through fbImage.
+ * ===================================================================================================== */
+var FB_SHEET = 'Feedback';
+var FB_HEADERS = ['ID', 'Type', 'Status', 'Title', 'Text', 'Severity', 'Votes', 'From', 'Created', 'Updated',
+  'Version', 'Page', 'Where', 'Device', 'Picture', 'Fixed in', 'Duplicate of', 'Comments', 'From email'];
+var FB_STATUS = ['new', 'planned', 'maybe', 'info', 'check', 'done', 'rejected', 'dup'];
+var FB_SEV = ['', 'breaking', 'annoying', 'small'];
+var FB_FOLDER_NAME = 'SRO Trip planner · feedback pictures';
+
+function fbOwner_(a) {
+  var me = '';
+  try { me = Session.getEffectiveUser().getEmail(); } catch (e) { /* no email scope */ }
+  return !!(a && me && String(a.email || '').toLowerCase() === me.toLowerCase());
+}
+function fbNeedOwner_(b) { var a = needAccount_(b); if (!fbOwner_(a)) throw new Error('Only the app owner can do that'); return a; }
+
+function fbList_(b) {
+  var a = needAccount_(b);
+  return { ok: true, items: fbRead_().map(function (it) { var o = fbPublic_(it); return o; }), owner: fbOwner_(a), digest: fbDigestOn_(), me: a.name || '' };
+}
+
+function fbAdd_(b) {
+  var a = needAccount_(b);
+  rateLimit_(2);
+  var item = b.item || {};
+  var type = item.type === 'idea' ? 'idea' : 'bug';
+  var text = fbClean_(item.text, 5000, true), title = fbClean_(item.title, 120);
+  if (!text && !title) throw new Error('Nothing to send: write something first.');
+  var pic = item.img ? fbSavePic_(item.img, type) : '';
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var sh = fbSheet_(), all = fbRead_(), pre = type === 'bug' ? 'B-' : 'I-';
+    var n = all.reduce(function (m, it) { return it.id.indexOf(pre) === 0 ? Math.max(m, parseInt(it.id.slice(2), 10) || 0) : m; }, 0) + 1;
+    var now = String(Date.now());
+    var row = [pre + n, type, 'new', title, text, FB_SEV.indexOf(item.sev) > 0 ? item.sev : '', '', fbName_(a.name), now, now,
+      fbClean_(item.ver, 30), fbClean_(item.page, 120), fbClean_(item.where, 200), fbClean_(item.device, 160), pic, '', '', '[]', String(a.email || '')];
+    sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setValues([row]);
+    return { ok: true, item: fbPublic_(fbRow_(row)) };
+  } finally { lock.releaseLock(); }
+}
+
+function fbVote_(b) {
+  var a = needAccount_(b), name = fbName_(a.name);
+  return { ok: true, item: fbPublic_(fbEdit_(String(b.id), function (it) {
+    var v = it.votes.filter(function (x) { return x.toLowerCase() !== name.toLowerCase(); });
+    if (v.length === it.votes.length) v.push(name);
+    it.votes = v;
+  })) };
+}
+
+function fbComment_(b) {
+  var a = needAccount_(b);
+  rateLimit_(1);
+  var kind = b.kind === 'works' || b.kind === 'broken' ? b.kind : 'comment';
+  var text = fbClean_(b.text, 1000, true);
+  if (!text && kind === 'comment') throw new Error('Write a comment first.');
+  var owner = fbOwner_(a);
+  return { ok: true, item: fbPublic_(fbEdit_(String(b.id), function (it) { it.comments.push({ by: fbName_(a.name), at: Date.now(), text: text, kind: kind, owner: owner }); })) };
+}
+
+function fbImage_(b) {
+  needAccount_(b);
+  var id = String(b.file || '');
+  // Only pictures that belong to a card can be fetched.
+  if (!id || !fbRead_().some(function (it) { return it.pic === id; })) throw new Error('No such picture');
+  var blob = DriveApp.getFileById(id).getBlob();
+  return { ok: true, data: 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(blob.getBytes()) };
+}
+
+function fbUpdate_(b) { fbNeedOwner_(b); return { ok: true, item: fbPublic_(fbEdit_(String(b.id), function (it) { fbPatch_(it, b.patch); })) }; }
+
+function fbBulk_(b) {
+  fbNeedOwner_(b);
+  var want = {}; (b.ids || []).forEach(function (x) { want[String(x).trim().toUpperCase()] = 1; });
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var sh = fbSheet_(), rows = fbRows_(sh), out = [];
+    rows.forEach(function (r, i) {
+      if (!want[String(r[0]).toUpperCase()]) return;
+      var it = fbRow_(r); fbPatch_(it, b.patch); it.updated = Date.now();
+      sh.getRange(i + 2, 1, 1, FB_HEADERS.length).setValues([fbToRow_(it)]); out.push(fbPublic_(it));
+    });
+    return { ok: true, items: out };
+  } finally { lock.releaseLock(); }
+}
+
+function fbDelete_(b) {
+  fbNeedOwner_(b);
+  var want = {}; (b.ids || [b.id]).forEach(function (x) { want[String(x).trim()] = 1; });
+  var lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    var sh = fbSheet_(), rows = fbRows_(sh), out = [];
+    for (var i = rows.length - 1; i >= 0; i--) if (want[String(rows[i][0])]) {
+      if (rows[i][14]) { try { DriveApp.getFileById(rows[i][14]).setTrashed(true); } catch (e) { /* already gone */ } }
+      sh.deleteRow(i + 2); out.push(String(rows[i][0]));
+    }
+    return { ok: true, ids: out };
+  } finally { lock.releaseLock(); }
+}
+
+function fbSetDigest_(b) {
+  fbNeedOwner_(b);
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'fbDigest') ScriptApp.deleteTrigger(t); });
+  if (b.on) ScriptApp.newTrigger('fbDigest').timeBased().everyDays(1).atHour(7).create();
+  return { ok: true, digest: fbDigestOn_() };
+}
+
+/** Run by the daily trigger: emails the owner what came in on the board in the last day, if anything. */
+function fbDigest() {
+  var since = Date.now() - 24 * 3600 * 1000, items = fbRead_();
+  var fresh = items.filter(function (it) { return it.created > since; });
+  var talk = items.filter(function (it) { return it.created <= since && it.comments.some(function (c) { return c.at > since && !c.owner; }); });
+  if (!fresh.length && !talk.length) return;
+  var h = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var nb = fresh.filter(function (it) { return it.type === 'bug'; }).length, ni = fresh.length - nb;
+  var pl = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
+  var parts = []; if (ni) parts.push(pl(ni, 'new idea')); if (nb) parts.push(pl(nb, 'new bug')); if (talk.length) parts.push(pl(talk.length, 'comment thread'));
+  var url = APP_URL + '#/feedback';
+  var card = function (it, cms) {
+    var bug = it.type === 'bug';
+    var c = '<div style="border:1px solid #e4e6ee;border-radius:12px;padding:14px 16px;margin:0 0 12px;background:#fff">' +
+      '<div style="margin-bottom:6px"><span style="display:inline-block;background:' + (bug ? '#fdecea' : '#fdf0f6') + ';color:' + (bug ? '#c62828' : '#c91a73') + ';border-radius:999px;padding:2px 9px;font-size:11px;font-weight:bold;margin-right:6px">' + (bug ? 'Bug' : 'Idea') + '</span>' +
+      '<span style="font-family:Consolas,Menlo,monospace;font-size:12px;color:#8a8fa3">' + h(it.id) + '</span></div>' +
+      '<div style="font-weight:bold;font-size:15px;color:#0F1253;margin-bottom:4px">' + h(fbHead_(it)) + '</div>' +
+      (it.text && it.text !== it.title ? '<div style="white-space:pre-wrap;margin:0 0 6px">' + h(it.text.slice(0, 600)) + '</div>' : '') +
+      '<div style="color:#5d6275;font-size:12px">' + h([it.from && 'From ' + it.from, it.page, it.ver].filter(Boolean).join(' · ')) + '</div>';
+    (cms || []).forEach(function (m) { c += '<div style="margin-top:8px;border-top:1px solid #e4e6ee;padding-top:6px"><b>' + h(m.by) + '</b><div style="white-space:pre-wrap">' + h(m.text) + '</div></div>'; });
+    return c + '</div>';
+  };
+  var html = '<div style="background:#f4f5f9;padding:18px 0"><div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.45;color:#1d1f2b;max-width:600px;margin:0 auto">' +
+    '<div style="background:#0F1253;color:#fff;border-radius:12px 12px 0 0;padding:14px 18px"><div style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#f7a8cf">Split Rock Outdoors</div>' +
+    '<div style="font-size:19px;font-weight:bold">Trip planner · ideas &amp; bugs</div></div><div style="background:#fff;border:1px solid #e4e6ee;border-top:0;border-radius:0 0 12px 12px;padding:16px 18px">' +
+    '<p style="margin:0 0 14px;font-size:15px">New on the board: <b>' + h(parts.join(', ')) + '</b>.</p>';
+  fresh.forEach(function (it) { html += card(it); });
+  talk.forEach(function (it) { html += card(it, it.comments.filter(function (c) { return c.at > since && !c.owner; })); });
+  html += '<p style="margin:18px 0 6px"><a href="' + h(url) + '" style="background:#EA2088;color:#fff;text-decoration:none;padding:10px 20px;border-radius:999px;font-weight:bold;display:inline-block">Open the board</a></p>' +
+    '<p style="color:#8a8fa3;font-size:12px">You get this once a day, only when there\u2019s something new. To stop it, untick \u201cEmail me new cards once a day\u201d on the board.</p></div></div></div>';
+  var text = 'Trip planner ideas & bugs: ' + parts.join(', ') + '\n\n' + fresh.concat(talk).map(function (it) { return it.id + '  ' + fbHead_(it); }).join('\n') + '\n\nOpen the board: ' + url;
+  MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), subject: 'Trip planner: ' + parts.join(', '), body: text, htmlBody: html, name: 'SRO Trip planner' });
+}
+
+function fbSheet_() { return tab_(FB_SHEET, FB_HEADERS); }
+function fbRows_(sh) { var n = sh.getLastRow() - 1; return n > 0 ? sh.getRange(2, 1, n, FB_HEADERS.length).getValues() : []; }
+function fbRead_() { return fbRows_(fbSheet_()).filter(function (r) { return r[0]; }).map(fbRow_); }
+function fbRow_(r) {
+  var comments = []; try { comments = JSON.parse(r[17] || '[]'); } catch (e) { comments = []; }
+  var t = function (v) { return v instanceof Date ? v.getTime() : (Number(v) || 0); };
+  return { id: String(r[0]), type: String(r[1]) === 'idea' ? 'idea' : 'bug', status: FB_STATUS.indexOf(String(r[2])) >= 0 ? String(r[2]) : 'new',
+    title: String(r[3] || ''), text: String(r[4] || ''), sev: String(r[5] || ''), votes: String(r[6] || '').split('|').filter(String),
+    from: String(r[7] || ''), created: t(r[8]), updated: t(r[9]), ver: String(r[10] || ''), page: String(r[11] || ''), where: String(r[12] || ''),
+    device: String(r[13] || ''), pic: String(r[14] || ''), fixedIn: String(r[15] || ''), dupOf: String(r[16] || ''), comments: comments, email: String(r[18] || '') };
+}
+/** What the app sees: everything but the sender's email address. */
+function fbPublic_(it) { var o = {}; for (var k in it) if (k !== 'email') o[k] = it[k]; return o; }
+function fbToRow_(it) {
+  return [it.id, it.type, it.status, it.title, it.text, it.sev, it.votes.join('|'), it.from, String(it.created), String(it.updated || Date.now()),
+    it.ver, it.page, it.where, it.device, it.pic, it.fixedIn, it.dupOf, JSON.stringify(it.comments), it.email || ''];
+}
+function fbEdit_(id, fn) {
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var sh = fbSheet_(), rows = fbRows_(sh);
+    for (var i = 0; i < rows.length; i++) if (String(rows[i][0]) === id) {
+      var it = fbRow_(rows[i]); fn(it); it.updated = Date.now();
+      sh.getRange(i + 2, 1, 1, FB_HEADERS.length).setValues([fbToRow_(it)]);
+      return it;
+    }
+    throw new Error('That card is gone (it may have been deleted).');
+  } finally { lock.releaseLock(); }
+}
+function fbPatch_(it, p) {
+  p = p || {};
+  if (p.status != null && FB_STATUS.indexOf(p.status) >= 0) it.status = p.status;
+  if (p.type === 'bug' || p.type === 'idea') it.type = p.type;
+  if (p.sev != null && FB_SEV.indexOf(p.sev) >= 0) it.sev = p.sev;
+  if (p.title != null) it.title = fbClean_(p.title, 120);
+  if (p.text != null) it.text = fbClean_(p.text, 5000, true);
+  if (p.fixedIn != null) it.fixedIn = fbClean_(p.fixedIn, 30);
+  if (p.dupOf != null) it.dupOf = fbClean_(p.dupOf, 12).toUpperCase();
+}
+function fbClean_(v, max, multi) {
+  var s = String(v == null ? '' : v).replace(/\r/g, '');
+  s = multi ? s.replace(/\n{4,}/g, '\n\n\n') : s.replace(/\s+/g, ' ');
+  return s.trim().slice(0, max);
+}
+function fbName_(v) { return fbClean_(v, 40).replace(/[<>|]/g, '') || 'Someone'; }
+function fbHead_(it) { return it.title || (it.text.split('\n')[0] || '').slice(0, 90); }
+function fbSavePic_(dataUrl, type) {
+  var m = /^data:(image\/(png|jpeg|webp));base64,(.+)$/.exec(String(dataUrl));
+  if (!m) return '';
+  var bytes = Utilities.base64Decode(m[3]);
+  if (bytes.length > 4 * 1024 * 1024) throw new Error('That picture is too big (4 MB at most).');
+  var name = 'srtp-' + type + '-' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd-HHmmss') + '.' + (m[2] === 'jpeg' ? 'jpg' : m[2]);
+  return getFolder_(FB_FOLDER_NAME).createFile(Utilities.newBlob(bytes, m[1], name)).getId();
+}
+function fbDigestOn_() {
+  try { return ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'fbDigest'; }); } catch (e) { return false; }
 }

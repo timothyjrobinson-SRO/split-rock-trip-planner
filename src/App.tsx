@@ -18,6 +18,8 @@ import MapPage from './pages/MapPage';
 import { PostTripPage, PreTripPage, TravelPage } from './pages/Itinerary';
 import TripItinerary from './pages/FullItinerary';
 import { TodoPage } from './components/TodoPage';
+import FeedbackBoard from './pages/FeedbackBoard';
+import { FeedbackButton } from './components/Feedback';
 import RoutePage from './pages/Route';
 import Boats, { RepairNudge } from './pages/Boats';
 import { FleetReminder, MedsPrompt } from './components/Reminders';
@@ -117,7 +119,7 @@ function FindTrips() {
 }
 
 export default function App() {
-  return <><Splash /><MoveBanner /><Gated />{REVIEW_ON && <Review />}</>;
+  return <><Splash /><MoveBanner /><Gated /><FeedbackButton />{REVIEW_ON && <Review />}</>;
 }
 
 /** On the old github.io address: offer to move to planner.splitrockoutdoors.ca, once it's live. */
@@ -178,6 +180,7 @@ function Routes() {
   if (parts[0] === 'join') return <JoinTrip />;
   if (parts[0] === 'find-trips') return <FindTrips />;
   if (parts[0] === 'todo') return <TodoPage />;
+  if (parts[0] === 'feedback') return <FeedbackBoard />;
   if (parts[0]?.startsWith('profile')) {
     const [id, query] = (parts[1] || '').split('?');
     const q = new URLSearchParams(query || '');

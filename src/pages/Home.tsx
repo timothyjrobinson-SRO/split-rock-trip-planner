@@ -127,6 +127,7 @@ export default function Home() {
 
       <footer className="muted foot small">
         <span>Split Rock Outdoors Trip planner {VERSION_LABEL} · Last updated {lastUpdated()}</span> {'·'}{' '}
+        <a href="#/feedback">Ideas & bugs</a> {'·'}{' '}
         <a href="https://www.splitrockoutdoors.ca/handbook" target="_blank" rel="noreferrer">Whitewater Handbook</a> {'·'}{' '}
         <a href="https://www.splitrockoutdoors.ca" target="_blank" rel="noreferrer">splitrockoutdoors.ca</a>
         <Credit text={CREDIT_TEXT} />

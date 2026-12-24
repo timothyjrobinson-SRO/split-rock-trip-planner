@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.73',
+    date: '2026-12-24',
+    notes: [
+      'Ideas & bugs: a small speech-bubble button in the bottom-right corner of every page sends a bug or an idea, with a picture of the page attached automatically (or your own, pasted or picked).',
+      'New Ideas & bugs board (⋮ menu, or the landing page footer): cards by status, a list, "me too" votes, comments, "Works now / Still broken" checks, and for the owner: statuses, Copy for Claude, After a fix, and a daily email.',
+      'Fixed: on phones, pop-ups with their own buttons (Save, Delete...) hid those buttons.',
+    ],
+  },
+  {
     version: '0.72',
     date: '2026-12-24',
     notes: ['My profile: if a trip still has your phone, address, emergency contact, photo or boats and your profile doesn\'t, a "Bring back your details?" card offers to restore them. Only empty answers are filled in.'],

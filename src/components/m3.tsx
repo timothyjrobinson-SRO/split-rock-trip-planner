@@ -66,7 +66,7 @@ export function Dialog({ open, onClose, title, children, action, actionLabel = '
         </header>
         {supporting && <p className="dlg-supporting">{supporting}</p>}
         <div className="dlg-body">{children}</div>
-        {footer ? <footer className="dlg-foot">{footer}</footer> : (
+        {footer ? <footer className="dlg-foot custom">{footer}</footer> : (
           <footer className="dlg-foot">
             {action && <button type="button" className="text-btn" onClick={onClose}>Cancel</button>}
             <button type="button" className="filled" onClick={confirm}>{actionLabel}</button>

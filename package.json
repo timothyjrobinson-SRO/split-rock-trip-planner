@@ -1,7 +1,7 @@
 {
   "name": "split-rock-trip-planner",
   "private": true,
-  "version": "0.72",
+  "version": "0.73",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,6 +13,7 @@
   "dependencies": {
     "@fontsource/noto-emoji": "^5.3.3",
     "leaflet": "^1.9.4",
+    "modern-screenshot": "^4.7.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
