@@ -67,7 +67,7 @@ export const TABS = [
   { id: 'critical', label: 'Critical', icon: '⚠', el: Critical },
   { id: 'deckplate', label: 'My details', icon: '🛶', el: Deckplate },
   { id: 'roster', label: 'Roster', icon: '👥', el: Roster },
-  { id: 'overview', label: 'Trip info', icon: '🏞', el: TripInfoPage },
+  { id: 'overview', label: 'Route info', icon: '🏞', el: TripInfoPage },
   { id: 'route', label: 'Route planner', icon: '〰', el: RoutePage },
   { id: 'reservations', label: 'Reservations', icon: '📋', el: Reservations },
   { id: 'boats', label: 'Boats', icon: '🛶', el: Boats },
@@ -89,7 +89,7 @@ export const TABS = [
 export const GROUPS = [
   { id: 'home', label: 'Home', icon: '', pages: ['home'] },
   { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate'] },
-  { id: 'details', label: 'Trip details', icon: '🏞', pages: ['overview', 'roster', 'reservations', 'tents', 'map', 'costs'] },
+  { id: 'details', label: 'Trip details', icon: '🏞', pages: ['roster', 'overview', 'reservations', 'tents', 'map', 'costs'] },
   { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['decisions', 'pretrip', 'itinerary', 'posttrip', 'discussions', 'report'] },
   { id: 'menu', label: 'Menu', icon: '🍳', pages: ['menu'] },
   { id: 'gear', label: 'Gear', icon: '🎒', pages: ['boats', 'gear'] },

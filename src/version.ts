@@ -4,6 +4,12 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.82', date: '2026-12-24', notes: [
+    'Trip details: Roster is now the first tab, and "Trip info" is now "Route info".',
+    'Tents: each card keeps its own height and the cards flow down the columns, with no gaps from lining up rows.',
+    'Maps: the "Map images" card is now "Uploaded maps" and takes PDFs as well as pictures. A PDF opens in a new tab.',
+    'Offline: photos and map pictures from the shared Google Drive are kept on the device once they have been seen.',
+  ] },
   { version: '0.81.4', date: '2026-12-24', notes: [
     'Tents: fixed own tents multiplying. Changing your automatic own tent to sleep more people made the app add another one; now it only adds one for someone who has no tent at all.',
     'Seasonal flow chart: a small, steady pink dot marks the exact current flow, with the pulse rippling out around it.',

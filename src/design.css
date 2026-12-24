@@ -2081,3 +2081,11 @@ select.rsvp-sel.invited { color: #0F1253; background-color: #e9eafc; border-colo
 [id^="card-"], [id^="checklist-"] { scroll-margin-top: 140px; }
 @keyframes scrollFlash { 0% { box-shadow: 0 0 0 0 rgba(234, 32, 136, .55); } 100% { box-shadow: 0 0 0 14px rgba(234, 32, 136, 0); } }
 .scroll-flash { animation: scrollFlash 1.2s ease-out 2; }
+
+/* ---------- v0.82 ---------- */
+/* Tents: cards keep their own height and simply flow down the columns, no rows to line up. */
+.tentgrid { display: block; columns: 300px; column-gap: var(--sp-4); }
+.tentgrid > * { break-inside: avoid; margin: 0 0 var(--sp-4); display: block; width: 100%; }
+/* Uploaded maps: a PDF shows as a document icon in the same tile as a picture. */
+.mapimg-thumb.mapimg-pdf { display: grid; place-items: center; cursor: pointer; background: #fdf0f6; }
+.mapimg-thumb.mapimg-pdf svg { width: 30%; max-width: 72px; height: auto; }

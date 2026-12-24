@@ -166,7 +166,7 @@ export default function PlanTrip() {
                   <label className="field"><span className="field-label">Put-in</span><input value={a.customPutIn || ''} placeholder="Where you start" onChange={(e) => set({ customPutIn: e.target.value })} /></label>
                   <label className="field"><span className="field-label">Take-out (if different)</span><input value={a.customTakeOut || ''} placeholder="Where you finish" onChange={(e) => set({ customTakeOut: e.target.value })} /></label>
                 </div>
-                <p className="muted small">River guide details (rapids, campsites, water levels) aren't available for places typed in by hand. You can add your own notes in Trip info.</p>
+                <p className="muted small">River guide details (rapids, campsites, water levels) aren't available for places typed in by hand. You can add your own notes in Route info.</p>
               </div>
             )}
             {river && (

@@ -37,6 +37,12 @@ export default defineConfig(({ mode }) => ({
             options: { cacheName: 'map-tiles', cacheableResponse: { statuses: [0, 200] }, expiration: { maxEntries: 20000, maxAgeSeconds: 60 * 60 * 24 * 90 } },
           },
           {
+            // Photos and map pictures kept in the shared Google Drive: once seen, they stay on the device.
+            urlPattern: ({ url }) => url.host === 'lh3.googleusercontent.com',
+            handler: 'CacheFirst',
+            options: { cacheName: 'drive-images', cacheableResponse: { statuses: [0, 200] }, expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 120 } },
+          },
+          {
             urlPattern: ({ url }) => /api\.weather\.gc\.ca|api\.open-meteo\.com|cwfis\.cfs\.nrcan\.gc\.ca/.test(url.host),
             handler: 'NetworkFirst',
             options: { cacheName: 'conditions', networkTimeoutSeconds: 8 },

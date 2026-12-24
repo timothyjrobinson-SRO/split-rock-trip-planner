@@ -321,7 +321,7 @@ function useProgress() {
     { id: 'gear', label: 'Group gear covered', pct: pct(covered, gear.length), detail: gear.length ? `${covered} of ${gear.length} items` : 'No group gear yet', to: page(tripId, 'gear') },
     { id: 'tasks', label: 'Pre-trip tasks done', pct: pct(tasksDone, tasks.length), detail: tasks.length ? `${tasksDone} of ${tasks.length} tasks` : 'No tasks yet', to: page(tripId, 'pretrip'), anchor: 'checklist-pre' },
     { id: 'tents', label: 'Paddlers in a tent', pct: pct(Math.min(housed, people.length), people.length), detail: `${Math.min(housed, people.length)} of ${people.length} paddlers`, to: page(tripId, 'tents') },
-    { id: 'info', label: 'Trip info filled in', pct: pct(infoDone, INFO_SECTIONS.length), detail: `${infoDone} of ${INFO_SECTIONS.length} sections`, to: page(tripId, 'overview') },
+    { id: 'info', label: 'Route info filled in', pct: pct(infoDone, INFO_SECTIONS.length), detail: `${infoDone} of ${INFO_SECTIONS.length} sections`, to: page(tripId, 'overview') },
   ];
 }
 

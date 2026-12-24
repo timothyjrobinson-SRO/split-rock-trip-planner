@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CampsiteSeed, LatLng, PoiSeed, RapidSeed } from '../data/rivers';
 import { Editable } from '../components/ui';
 import { chainage, fmtKm, haversine, locate, parseLatLng } from '../lib/geo';
-import { uploadPhoto, uid } from '../lib/store';
+import { uploadPhoto, uploadFile, uid } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { saveTilesForOffline } from '../lib/offlineTiles';
 import { escapeHtml, safeUrl, imgUrl } from '../lib/safe';
@@ -510,7 +510,20 @@ function CampPhotos({ campId }: { campId: string }) {
   );
 }
 
-type MapImage = { id: string; url: string; title?: string; by: string; byName?: string; created: string };
+/** An uploaded map: a picture, or (v0.82) a PDF such as a guidebook map or a printed route sheet. */
+type MapImage = { id: string; url: string; title?: string; type?: string; by: string; byName?: string; created: string };
+const isPdf = (m: MapImage) => m.type === 'application/pdf';
+/** A PDF added with no signal is kept inside the trip data; browsers won't open those links directly, so it opens as a temporary file. */
+function openLocalPdf(e: { preventDefault(): void }, url: string) {
+  if (!url.startsWith('data:')) return;
+  e.preventDefault();
+  const bin = atob(url.slice(url.indexOf(',') + 1));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  window.open(URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), '_blank', 'noopener');
+}
+/** Drive's download link saves the file; its viewer link opens it to read, which suits a map. */
+const pdfHref = (u: string) => { const m = u.match(/^https:\/\/drive\.google\.com\/uc\?(?:.*&)?id=([\w-]{20,})/); return m ? `https://drive.google.com/file/d/${m[1]}/view` : safeUrl(u); };
 
 function MapImages() {
   const { store, me, nameOf, tripId } = useTripCtx();
@@ -525,8 +538,14 @@ function MapImages() {
     setBusy(true);
     try {
       for (const file of Array.from(files)) {
-        const url = await uploadPhoto(tripId, file, 'maps', 2400);
-        store.add('mapimage', { url, title: file.name.replace(/\.[^.]+$/, ''), by: me || '', byName: nameOf(me) || 'Guest', created: new Date().toISOString() });
+        const title = file.name.replace(/\.[^.]+$/, '');
+        const base = { title, by: me || '', byName: nameOf(me) || 'Guest', created: new Date().toISOString() };
+        if (file.type === 'application/pdf') {
+          const f = await uploadFile(tripId, file, 'maps');
+          store.add('mapimage', { ...base, url: f.url, type: 'application/pdf' });
+        } else {
+          store.add('mapimage', { ...base, url: await uploadPhoto(tripId, file, 'maps', 2400) });
+        }
       }
     } catch (e: any) {
       alert('Upload failed: ' + e.message);
@@ -537,18 +556,24 @@ function MapImages() {
   return (
     <section className="card mapimages">
       <div className="row spread">
-        <h2>Map images</h2>
+        <h2>Uploaded maps</h2>
         <label className={'button filled small' + (busy ? ' disabled' : '')}>
           {busy ? 'Uploading…' : '+ Upload a map'}
-          <input type="file" accept="image/*" multiple hidden disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
+          <input type="file" accept="image/*,application/pdf" multiple hidden disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
         </label>
       </div>
-      {!imgs.length && <p className="muted">Photos or scans of your own maps for this trip: guidebook pages you've marked up, hand-drawn route sketches, screenshots.</p>}
+      {!imgs.length && <p className="muted">Photos, scans or PDFs of your own maps for this trip: guidebook pages you've marked up, hand-drawn route sketches, screenshots.</p>}
       {imgs.length > 0 && (
         <div className="mapimg-grid">
           {imgs.map((m) => (
             <figure key={m.id}>
-              <button className="mapimg-thumb" onClick={() => setView(m)} aria-label={'Open ' + (m.title || 'map')}><img src={imgUrl(m.url)} alt={m.title || 'Map'} loading="lazy" /></button>
+              {isPdf(m) ? (
+                <a className="mapimg-thumb mapimg-pdf" href={pdfHref(m.url)} target="_blank" rel="noopener noreferrer" onClick={(e) => openLocalPdf(e, m.url)} aria-label={'Open ' + (m.title || 'map') + ' (PDF)'}>
+                  <svg viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v32a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#fff" stroke="#0F1253" strokeWidth="2" /><path d="M26 2v10h10" fill="none" stroke="#0F1253" strokeWidth="2" /><rect x="0" y="26" width="30" height="13" rx="3" fill="#EA2088" /><text x="15" y="35.5" textAnchor="middle" fontSize="9" fontWeight="700" fill="#fff" fontFamily="Lexend, sans-serif">PDF</text></svg>
+                </a>
+              ) : (
+                <button className="mapimg-thumb" onClick={() => setView(m)} aria-label={'Open ' + (m.title || 'map')}><img src={imgUrl(m.url)} alt={m.title || 'Map'} loading="lazy" /></button>
+              )}
               <figcaption>
                 <span><strong>{m.title || 'Map'}</strong><br /><span className="muted small">{m.byName || nameOf(m.by)}</span></span>
                 {canChange(m) && <button className="icon-btn edit-pencil" aria-label="Edit" onClick={() => { setEdit(m); setTitle(m.title || ''); }}>✎</button>}
@@ -557,16 +582,16 @@ function MapImages() {
           ))}
         </div>
       )}
-      <p className="fine-print">Only upload images you have permission to share, such as your own photos and sketches. Don't upload pages from copyrighted guidebooks or maps unless their owner allows it.</p>
-      <Comments thread="mapimages" label="Map images" />
+      <p className="fine-print">Only upload maps you have permission to share, such as your own photos and sketches. Don't upload pages from copyrighted guidebooks or maps unless their owner allows it.</p>
+      <Comments thread="mapimages" label="Uploaded maps" />
       {view && (
         <div className="lightbox" onClick={() => setView(null)}>
           <img src={imgUrl(view.url)} alt={view.title || ''} />
         </div>
       )}
       {edit && (
-        <Dialog open title="Edit map image" onClose={() => setEdit(null)} footer={<>
-          <button className="text-btn" onClick={() => { if (confirm('Remove this map image for everyone?')) { store.remove('mapimage', edit.id); setEdit(null); } }}>Remove</button>
+        <Dialog open title="Edit uploaded map" onClose={() => setEdit(null)} footer={<>
+          <button className="text-btn" onClick={() => { if (confirm('Remove this map for everyone?')) { store.remove('mapimage', edit.id); setEdit(null); } }}>Remove</button>
           <span className="spacer" />
           <button className="filled" onClick={() => { store.patch('mapimage', edit.id, { title: title.trim() }); setEdit(null); }}>Save</button>
         </>}>
