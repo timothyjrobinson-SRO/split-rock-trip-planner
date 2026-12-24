@@ -2004,3 +2004,6 @@ body:has(.fab-wrap) .fbfab { bottom: calc(max(16px, env(safe-area-inset-bottom))
 .fb-ver { width: 100px; }
 @media print { .fbfab { display: none; } }
 .roles-note { margin-top: 16px; }
+/* v0.74.2: landing page trip cards fill by available width rather than screen-size rules, so tablets
+   (including older iPads) get two across: 1 on phones, 2 on tablets, 3 on wide screens. */
+.home ul.tripcards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)) !important; }
