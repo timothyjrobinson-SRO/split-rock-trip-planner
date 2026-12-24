@@ -4,6 +4,10 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.81.1', date: '2026-12-24', notes: [
+    'Trip home: the Details links on Weather, Water level and Fire danger, "All tasks", and the Pre-trip tasks tile take you straight to that card on its page, which flashes once.',
+    'Seasonal flow chart: the current flow is a bigger, pink, double-ripple pulse; the median\'s spring peak is now green.',
+  ] },
   { version: '0.81.0', date: '2026-12-24', notes: [
     'Seasonal flow chart: today\'s flow from the gauge is a labelled, pulsing green dot on today\'s date, and it\'s in the legend ("Current flow, Dec 24").',
     'Boat names include the colour, so look-alike boats are easy to tell apart: "SRO\'s Green Esquif Canyon". The trip\'s Boats list and boat cards use the fleet\'s name as it is now.',

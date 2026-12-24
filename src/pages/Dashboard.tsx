@@ -2,7 +2,7 @@ import { RS_TEXT, RsvpControl, useRsvpStatus } from '../components/Rsvp';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTripCtx, type Meta } from '../lib/trip';
 import { tripCalendar, calendarRange } from '../lib/calendar';
-import { go } from '../lib/useHash';
+import { go, goTo } from '../lib/useHash';
 import { FIRE_CLASSES, FIRE_COLORS, ago, fetchFire, useLive, type Fire } from '../lib/live';
 import { WMO, fetchGauge, fetchWeather, type Day } from './Conditions';
 import { useItin } from '../lib/useItin';
@@ -317,7 +317,7 @@ function useProgress() {
   return [
     { id: 'menu', label: 'Meals planned', pct: pct(planned, slots), detail: `${planned} of ${slots} meals`, to: page(tripId, 'menu') },
     { id: 'gear', label: 'Group gear covered', pct: pct(covered, gear.length), detail: gear.length ? `${covered} of ${gear.length} items` : 'No group gear yet', to: page(tripId, 'gear') },
-    { id: 'tasks', label: 'Pre-trip tasks done', pct: pct(tasksDone, tasks.length), detail: tasks.length ? `${tasksDone} of ${tasks.length} tasks` : 'No tasks yet', to: page(tripId, 'pretrip') },
+    { id: 'tasks', label: 'Pre-trip tasks done', pct: pct(tasksDone, tasks.length), detail: tasks.length ? `${tasksDone} of ${tasks.length} tasks` : 'No tasks yet', to: page(tripId, 'pretrip'), anchor: 'checklist-pre' },
     { id: 'tents', label: 'Paddlers in a tent', pct: pct(Math.min(housed, people.length), people.length), detail: `${Math.min(housed, people.length)} of ${people.length} paddlers`, to: page(tripId, 'tents') },
     { id: 'info', label: 'Trip info filled in', pct: pct(infoDone, INFO_SECTIONS.length), detail: `${infoDone} of ${INFO_SECTIONS.length} sections`, to: page(tripId, 'overview') },
   ];
@@ -336,7 +336,7 @@ function ProgressTiles() {
         <p className="small muted">{overall >= 100 ? 'Everything is ready.' : overall >= 70 ? 'Nearly there.' : overall >= 30 ? 'Coming along.' : 'Just getting started.'}</p>
       </div>
       {tiles.map((t) => (
-        <button key={t.id} className="prog-tile" onClick={() => go(t.to)}>
+        <button key={t.id} className="prog-tile" onClick={() => ((t as { anchor?: string }).anchor ? goTo(t.to, (t as { anchor?: string }).anchor!) : go(t.to))}>
           <Ring pct={t.pct} />
           <span className="pt-text"><strong>{t.label}</strong><span className="small muted">{t.detail}</span></span>
         </button>
@@ -542,7 +542,7 @@ function TodoCard() {
       </div>
       <div className="todo-sub">
         <span className="tag">{open.length} open</span>
-        <button className="text-btn small" onClick={() => go(page(tripId, 'pretrip'))}>All tasks</button>
+        <button className="text-btn small" onClick={() => goTo(page(tripId, 'pretrip'), 'checklist-pre')}>All tasks</button>
       </div>
       {shown.length ? (
         <ul className="todo">
@@ -657,13 +657,15 @@ function usePoint(): [number, number] {
   return setup.putIn && hasCoords(setup.putIn) ? [setup.putIn.lat!, setup.putIn.lng!] : river.weatherPoint;
 }
 
+/** A side card's id, the same on the trip home and on Trip details, so Details can land on it. */
+const cardId = (title: string) => 'card-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function SideCard({ title, to, children, className = '', onEdit }: { title: string; to?: string; children: ReactNode; className?: string; onEdit?: () => void }) {
   return (
-    <section className={'card dash-card side ' + className}>
+    <section id={to ? undefined : cardId(title)} className={'card dash-card side ' + className}>
       <div className="dc-head">
         <h2>{title}</h2>
         <span className="spacer" />
-        {to && <button className="text-btn" onClick={() => go(to)}>Details</button>}
+        {to && <button className="text-btn" onClick={() => goTo(to, cardId(title))}>Details</button>}
         {onEdit && <button className="icon-btn edit-ic" aria-label={`Edit ${title.toLowerCase()}`} title="Edit" onClick={onEdit}><EditIcon /></button>}
         <WToggle />
       </div>

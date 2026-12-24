@@ -122,7 +122,7 @@ export function StageChecklist({ stage, title, compact, top }: { stage: Stage; t
   };
   const left = list.filter((t) => !complete(store, t, people)).length;
   return (
-    <section className="card checklist-card">
+    <section className="card checklist-card" id={'checklist-' + stage}>
       <div className="t2-head"><h2>{title || S.label}</h2><span className="t2-progress">{list.length - left} of {list.length} done</span></div>
       <ul className="t2-list">{top}{list.map((t) => <TaskRow key={t.id} t={t} />)}</ul>
       {!compact && (
