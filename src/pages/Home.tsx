@@ -92,7 +92,7 @@ export default function Home() {
             <AccountButton />
           </div>
           <div className="home-hero-copy">
-            <p className="home-hero-kicker">Split Rock Outdoors</p>
+            <p className="home-hero-kicker">Backcountry canoe</p>
             <h1 className="home-hero-title">Trip planner</h1>
             <p className="home-hero-sub">Collaboratively plan your backcountry canoe trips with your crew.</p>
             <div className="home-hero-ctas">
@@ -126,19 +126,9 @@ export default function Home() {
       <MyProfileCard />
 
       <footer className="muted foot small">
-        <span>Split Rock Outdoors Trip planner {VERSION_LABEL}</span> {'·'}{' '}
+        <span>Split Rock Outdoors Trip planner {VERSION_LABEL} · Last updated {lastUpdated()}</span> {'·'}{' '}
         <a href="https://www.splitrockoutdoors.ca/handbook" target="_blank" rel="noreferrer">Whitewater Handbook</a> {'·'}{' '}
         <a href="https://www.splitrockoutdoors.ca" target="_blank" rel="noreferrer">splitrockoutdoors.ca</a>
-        <details className="whatsnew">
-          <summary>What's new</summary>
-          {CHANGELOG.map((c) => (
-            <div key={c.version} className="small">
-              <h4>v{c.version} <span className="muted">· {c.date}</span></h4>
-              <ul>{c.notes.map((n) => <li key={n}>{n}</li>)}</ul>
-            </div>
-          ))}
-          <p className="small"><button className="linkish" onClick={() => go('todo')}>To do</button> <span className="muted">· what's still to build, by page</span></p>
-        </details>
         <Credit text={CREDIT_TEXT} />
       </footer>
       <StartFab onExample={openExample} />
@@ -280,10 +270,17 @@ function TripsTable({ trips, onForget }: { trips: TripSummary[]; onForget: (id: 
   );
 }
 
+const MONTHS: Record<string, string> = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Sept: 'September', Oct: 'October', Nov: 'November', Dec: 'December' };
+/** Dates on the trip cards in full ("June 12, 2027"), including older saved date text with short month names. */
 const prettyDate = (iso?: string) => {
   if (!iso) return '';
   const d = new Date(iso + 'T12:00:00');
-  return isNaN(+d) ? iso : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  if (!isNaN(+d)) return d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+  return iso.replace(/\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.?(?=\s|$|,)/g, (m) => MONTHS[m.replace('.', '')] || m);
+};
+const lastUpdated = () => {
+  const d = new Date((CHANGELOG[0]?.date || '') + 'T12:00:00');
+  return isNaN(+d) ? CHANGELOG[0]?.date || '' : d.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
 };
 
 function inviteCount(): number {

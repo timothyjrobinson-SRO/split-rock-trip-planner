@@ -1935,3 +1935,5 @@ details.card.foldcard[open] > summary { margin-bottom: 12px; }
 .disc-edit .tf { margin: 6px 0 12px; }
 /* Links in comments and discussions (v0.67) */
 .cm-text a, .disc-text a, .rc-ed a { color: #c91a73; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+/* v0.70: same space above and below the trip photo in the header band (the band also covers the 24px page gap above). */
+@media (min-width: 960px) { .shell .dash-hero { padding-top: 16px; padding-bottom: 40px; } }

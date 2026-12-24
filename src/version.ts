@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.70',
+    date: '2026-12-24',
+    notes: [
+      'Landing page: "Backcountry canoe" above the title, full month names on trip cards, and "Last updated" with the date beside the version (What\'s new removed).',
+      'Trip home: equal space above and below the trip photo.',
+      'Fixed: saving a record could tuck a copy of itself inside, so some records kept growing.',
+    ],
+  },
+  {
     version: '0.69',
     date: '2026-12-24',
     notes: [

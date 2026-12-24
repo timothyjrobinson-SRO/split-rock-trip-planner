@@ -161,6 +161,13 @@ class TripStore {
   }
 
   put<T>(kind: string, id: string, data: T) {
+    // list() adds id and _rec to each item; saving one back used to nest _rec inside _rec, making
+    // records grow every save (a person record reached 175 KB). Strip them here, for every caller (v0.70).
+    if (data && typeof data === 'object' && !Array.isArray(data) && ('_rec' in (data as object) || 'id' in (data as object))) {
+      const { _rec, id: _id, ...rest } = data as Record<string, unknown>;
+      void _rec; void _id;
+      data = rest as T;
+    }
     const rec: Rec<T> = { id, kind, data, updated_at: now(), updated_by: this.me };
     this.apply(rec);
     this.persist();
