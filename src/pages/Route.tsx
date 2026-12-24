@@ -247,24 +247,44 @@ function RoutePrompt({ ed }: { ed: ReturnType<typeof useRouteEditing> }) {
 
 /** On the river (v0.57): the route totals, the "check your itinerary" prompt, and adding or removing days. */
 export function RouteBar() {
-  const ed = useRouteEditing();
-  const { days, meta, change, prompt, nameOf, addDay, removeDay, mapped } = ed;
-  const { river } = useTripCtx();
-  const km = days.reduce((t, d) => t + d.dist, 0);
   return (
     <section className="card route-bar">
       <div className="dc-head"><h2>Route</h2></div>
-      <p className="muted small">{river.name} · {meta.days} day{meta.days === 1 ? '' : 's'} on the water{km ? ` · ${km.toFixed(1)} km` : ''}{days.some((d) => d.layover) ? ` · ${days.filter((d) => d.layover).length} rest day${days.filter((d) => d.layover).length === 1 ? '' : 's'}` : ''}</p>
-      <p className="small">Use the pencil on each day below to set where it starts and ends, the distance and the plans.{mapped ? ' This river has a map in the app, so you can also pick places from it.' : ''}</p>
+      <RouteTop />
+      <RouteBottom />
+    </section>
+  );
+}
+
+/** The route summary shown at the top of Day by day (v0.59). */
+export function RouteTop() {
+  const ed = useRouteEditing();
+  const { days, meta, change, prompt, nameOf } = ed;
+  const { river } = useTripCtx();
+  const km = days.reduce((t, d) => t + d.dist, 0);
+  const rest = days.filter((d) => d.layover).length;
+  return (
+    <div className="route-top">
+      <p className="small route-sum"><strong>{river.name}</strong> · {meta.days} day{meta.days === 1 ? '' : 's'} on the water{km ? ` · ${km.toFixed(1)} km` : ''}{rest ? ` · ${rest} rest day${rest === 1 ? '' : 's'}` : ''}</p>
       {change?.pending && !prompt && <RouteChangeBanner />}
-      <div className="row wrap">
+      {change && !change.pending && change.by && <p className="muted small">Last route change confirmed by {nameOf(change.by)}.</p>}
+    </div>
+  );
+}
+
+/** Add or remove river days, the route-change prompt and the route comments (v0.59). */
+export function RouteBottom() {
+  const ed = useRouteEditing();
+  const { meta, addDay, removeDay } = ed;
+  return (
+    <>
+      <div className="row wrap route-days-btns">
         <button className="tonal small" onClick={addDay}>+ Add a day</button>
         {meta.days > 1 && <button className="text-btn small" onClick={removeDay}>Remove the last day</button>}
       </div>
-      {change && !change.pending && change.by && <p className="muted small">Last route change confirmed by {nameOf(change.by)}.</p>}
       <RoutePrompt ed={ed} />
       <Comments thread="route" label="Route plan" />
-    </section>
+    </>
   );
 }
 

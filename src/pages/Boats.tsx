@@ -1,5 +1,5 @@
 import { Avatar } from '../components/Avatar';
-import { boatSummary, boatTitle, catalogOf, fleetFor, kindOf, makeModel, okForTrip, tripKind } from '../components/Fleet';
+import { boatSummary, boatTitle, catalogOf, fleetFor, kindOf, makeModel, okForTrip, outfitOf, tripKind } from '../components/Fleet';
 import { BoatLayout, CanyonTop, LoadEditor, MERGE_PAIRS, ZONE_KIND_LABEL, useWide, zonesWith } from '../components/BoatLayout';
 import { EditIcon } from '../components/ui';
 import { Dialog } from '../components/m3';
@@ -320,6 +320,18 @@ const OUTFIT_CHECKS: { id: 'cages' | 'floatBags' | 'kneelingPads' | 'thighStraps
 ];
 const yn = (b: boolean): YN => (b ? 'yes' : 'no');
 
+/** Everything the fleet already knows about a boat (v0.59), so picking it is enough to add it. */
+function fromFleet(fb: FleetBoat, ownerName: string): Partial<Draft> {
+  const type = tripKind(fb) as BoatType;
+  const o = outfitOf(fb);
+  const list = (/solo/i.test(type) ? o.solo : o.tandem) || [];
+  const has = (x: string) => list.some((y) => y.toLowerCase() === x.toLowerCase());
+  return {
+    fleetBoatId: fb.id, boatType: type, model: boatTitle(ownerName, fb),
+    cages: has('Floatation Cage'), kneelingPads: has('Kneeling Pads'), thighStraps: has('Thigh straps') || fb.dedThighStraps === 'yes', floatBags: fb.dedFloatBags === 'yes',
+  };
+}
+
 /** Add a boat (v0.32): who owns it and what it is, then simple checkboxes. Replaces "Are you bringing a boat?". */
 function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Draft | null) => void }) {
   const { people, store, setAns, ans, nameOf } = useBoats();
@@ -335,6 +347,7 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
   const ok = !!d.owner && !!d.boatType;
   const save = () => {
     if (!ok) return;
+    if (chosen) Object.assign(d, fromFleet(chosen, person?.name || ''));
     const data: BoatAnswers = {
       bringing: 'yes', boatType: d.boatType as BoatType, model: d.model.trim() || undefined, fleetBoatId: d.fleetBoatId || undefined,
       cages: yn(d.cages), floatBags: yn(d.floatBags), kneelingPads: yn(d.kneelingPads), thighStraps: yn(d.thighStraps),
@@ -368,7 +381,7 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
           <div className="field"><span className="field-label">Pick from {nameOf(d.owner).split(' ')[0]}'s fleet</span>
             <div className="chips">
               {fleet.map((fb) => { const ok = okForTrip(fb, tripPaddling); return (
-                <button key={fb.id} type="button" disabled={!ok} className={'chip' + (d.fleetBoatId === fb.id ? ' on' : '')} onClick={() => set(d.fleetBoatId === fb.id ? { fleetBoatId: '' } : { fleetBoatId: fb.id, boatType: tripKind(fb) as BoatType, model: boatTitle(person?.name || '', fb) })}>
+                <button key={fb.id} type="button" disabled={!ok} className={'chip' + (d.fleetBoatId === fb.id ? ' on' : '')} onClick={() => set(d.fleetBoatId === fb.id ? { fleetBoatId: '', model: '', boatType: '' } : fromFleet(fb, person?.name || ''))}>
                   {boatTitle(person?.name || '', fb)}{!ok ? ' (flat water boat)' : ''}
                 </button>
               ); })}
@@ -376,7 +389,13 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
             </div>
           </div>
         )}
-        <div className="form-row">
+        {chosen && (
+          <div className="fleet-picked">
+            <p><strong>{boatTitle(person?.name || '', chosen)}</strong><br /><span className="muted small">{boatSummary(chosen) || d.boatType}</span></p>
+            <p className="muted small">The make, model, type and outfitting come from {nameOf(d.owner).split(' ')[0]}'s fleet. Press <strong>{d.editing ? 'Save' : 'Add boat'}</strong>, or add repairs below if it needs work before this trip.</p>
+          </div>
+        )}
+        {!chosen && <div className="form-row">
           <label className="field grow"><span className="field-label">Make and model</span>
             <input value={d.model} onChange={(e) => set({ model: e.target.value })} placeholder="e.g. Esquif Canyon" maxLength={80} disabled={!!chosen} />
           </label>
@@ -386,8 +405,8 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
               {BOAT_TYPES.map((b) => <option key={b.id} value={b.id}>{b.id}</option>)}
             </select>
           </label>
-        </div>
-        {canoe && (
+        </div>}
+        {canoe && !chosen && (
           <fieldset className="checkset">
             <legend>Outfitting</legend>
             {OUTFIT_CHECKS.map((o) => <label key={o.id} className="check"><input type="checkbox" checked={d[o.id]} onChange={(e) => set({ [o.id]: e.target.checked } as Partial<Draft>)} /> {o.label}</label>)}

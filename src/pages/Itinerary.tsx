@@ -10,7 +10,7 @@ import { useItin } from '../lib/useItin';
 import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
 import { ComingAndGoing, ProposedDates, ReservationCard, useReservations } from '../components/TripExtras';
-import { RouteBar, useRiverPlaces } from './Route';
+import { RouteTop, RouteBottom, useRiverPlaces } from './Route';
 import { ReservationForm } from './PlanTrip';
 import { useTripSteps, type Step } from '../components/TripPrompts';
 import { VehiclePicker, vehicleLabel } from '../components/Vehicles';
@@ -556,8 +556,7 @@ function StopsCard() {
 export function OnRiverPage() {
   return (
     <div className="stack">
-      <RouteBar />
-      <Timeline phases={['river']} title="Day by day" addPhase="river" editRiver intro="Each day on the water. Tap the pencil to set where it starts and ends, the distance and the plans." empty="Set the trip dates and number of days first." />
+      <Timeline phases={['river']} title="Day by day" addPhase="river" editRiver top={<RouteTop />} bottom={<RouteBottom />} intro="Each day on the water. Tap the pencil to set where it starts and ends, the distance and the plans." empty="Set the trip dates and number of days first." />
     </div>
   );
 }

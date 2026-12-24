@@ -157,7 +157,6 @@ export default function Costs() {
         <Comments thread="costs" label="Trip costs" />
       </section>
 
-      <div className="row"><button className="filled" onClick={() => setAdding(true)}>+ Add a receipt</button></div>
       <Dialog open={adding || !!editId} onClose={() => { setEditId(null); setAdding(false); setR(blank()); setAmt(''); }} title={editId ? 'Edit receipt' : 'Add a receipt'} actionLabel={editId ? 'Save' : 'Add'} action={save}>
         <div className="form">
           <label>What for<input value={r.desc} placeholder="e.g. groceries at No Frills" onChange={(e) => setR({ ...r, desc: e.target.value })} /></label>
@@ -187,7 +186,7 @@ export default function Costs() {
       </Dialog>
 
       <section className="card">
-        <h2>Receipts ({receipts.length})</h2>
+        <div className="row spread"><h2>Receipts ({receipts.length})</h2><button className="filled small" onClick={() => setAdding(true)}>+ Add a receipt</button></div>
         <ul className="receipts">
           {receipts.map((x) => (
             <li key={x.id}>

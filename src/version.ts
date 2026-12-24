@@ -5,6 +5,20 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.59',
+    date: '2026-12-24',
+    notes: [
+      'Map is now Maps. The interactive map sits in an "SRO Maps" card, with details beside it on wide screens.',
+      'New "Map images" card: upload photos or scans of your own maps (only ones you have permission to share).',
+      'Rapids, campsites and points on the map use the same Comments bar as the rest of the app. Older notes still show above it.',
+      'Campsites and Distance planner fold away and start closed.',
+      'Costs: "Add a receipt" is inside the Receipts card.',
+      'On the river: the Route card is merged into Day by day.',
+      'Trip decisions is the first tab in Trip plan.',
+      'Adding a boat from a paddler\'s fleet: tap the boat, then Add boat. Make, model, type and outfitting come from the fleet.',
+    ],
+  },
+  {
     version: '0.58.7',
     date: '2026-12-23',
     notes: ['The Roster widget says "Confirmed" instead of "Coming".', 'The browser tab icon is now the round app logo.'],

@@ -192,7 +192,7 @@ const dayHead = (iso: string) => {
   return isNaN(+d) ? iso : d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 };
 
-export function Timeline({ phases, title, intro, addPhase, empty, person }: { phases: Phase[]; title?: string; intro?: ReactNode; addPhase?: Phase; editRiver?: boolean; empty?: string; person?: string }) {
+export function Timeline({ phases, title, intro, addPhase, empty, person, top, bottom }: { phases: Phase[]; title?: string; intro?: ReactNode; addPhase?: Phase; editRiver?: boolean; empty?: string; person?: string; top?: ReactNode; bottom?: ReactNode }) {
   const { tripId, store } = useTripCtx();
   const here = location.hash.split('?')[0].split('/')[3] || '';
   const all = useTimeline().filter((e) => !person || !e.who || e.who.includes(person));
@@ -204,6 +204,7 @@ export function Timeline({ phases, title, intro, addPhase, empty, person }: { ph
   return (
     <section className="card timeline-card">
       {title && <div className="dc-head"><h2>{title}</h2></div>}
+      {top}
       {intro && <p className="muted small tl-intro">{intro}</p>}
       {phases.map((ph) => {
         const events = all.filter((e) => e.phase === ph);
@@ -235,6 +236,7 @@ export function Timeline({ phases, title, intro, addPhase, empty, person }: { ph
         );
       })}
       {addPhase && <button className="text-btn tl-add" onClick={() => setEditing('new')}>+ Add to the timeline</button>}
+      {bottom}
       <EventDialog ev={editing} phase={addPhase || phases[0]} onClose={() => setEditing(null)} />
       <RiverDayEditor day={riverEdit} onClose={() => setRiverEdit(null)} />
     </section>

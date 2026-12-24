@@ -72,7 +72,7 @@ export const TABS = [
   // Trip decisions live in Trip plan (v0.39).
   { id: 'decisions', label: 'Trip decisions', icon: '🧭', el: DecisionsPage },
   { id: 'tents', label: 'Tents', icon: '⛺', el: Tents },
-  { id: 'map', label: 'Map', icon: '🗺', el: MapPage },
+  { id: 'map', label: 'Maps', icon: '🗺', el: MapPage },
   { id: 'travel', label: 'Travel', icon: '', el: TravelPage },
   { id: 'itinerary', label: 'Full itinerary', icon: '🧭', el: TripItinerary },
   { id: 'myitinerary', label: 'My itinerary', icon: '', el: MyItinerary },
@@ -89,7 +89,7 @@ export const GROUPS = [
   { id: 'home', label: 'Home', icon: '', pages: ['home'] },
   { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate'] },
   { id: 'details', label: 'Trip details', icon: '🏞', pages: ['overview', 'roster', 'reservations', 'boats', 'tents', 'map', 'costs'] },
-  { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['pretrip', 'decisions', 'onriver', 'posttrip', 'itinerary', 'myitinerary', 'report'] },
+  { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['decisions', 'pretrip', 'onriver', 'posttrip', 'itinerary', 'myitinerary', 'report'] },
   { id: 'menu', label: 'Menu', icon: '🍳', pages: ['menu'] },
   { id: 'gear', label: 'Gear', icon: '🎒', pages: ['gear'] },
 ];

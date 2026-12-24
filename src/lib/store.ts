@@ -438,10 +438,10 @@ async function uploadToDrive(tripId: string, folder: string, blob: Blob, name: s
  * "Split Rock Trip Planner files" folder). With no signal, or in demo mode, a small copy is
  * kept inside the trip data instead, so taking photos on the river still works.
  */
-export async function uploadPhoto(tripId: string, file: File, folder: string): Promise<string> {
+export async function uploadPhoto(tripId: string, file: File, folder: string, maxSize = 1280): Promise<string> {
   if (isShared && navigator.onLine) {
     try {
-      const blob = await shrinkImage(file);
+      const blob = await shrinkImage(file, maxSize, maxSize > 1280 ? 0.82 : 0.75);
       return await uploadToDrive(tripId, folder, blob, `${uid()}.jpg`, 'image/jpeg');
     } catch (e) {
       // fall through to a local copy

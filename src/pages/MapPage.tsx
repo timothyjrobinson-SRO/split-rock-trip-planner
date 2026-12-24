@@ -7,7 +7,9 @@ import { uploadPhoto, uid } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { saveTilesForOffline } from '../lib/offlineTiles';
 import { escapeHtml, safeUrl, imgUrl } from '../lib/safe';
-import { Menu } from '../components/m3';
+import { Menu, Dialog } from '../components/m3';
+import { Comments } from '../components/Comments';
+import { useIsLeader } from './Dashboard';
 
 type Rapid = RapidSeed & { id: string };
 type Camp = CampsiteSeed & { id: string };
@@ -167,6 +169,10 @@ export default function MapPage() {
     if (follow && !pos.manual) map.current?.setView(pos.p, Math.max(map.current.getZoom(), 14));
   }, [pos, follow]);
 
+  // The side panel changes the map's width: let Leaflet re-measure.
+  const sideOpen = !!pos || !!selected;
+  useEffect(() => { const t = setTimeout(() => map.current?.invalidateSize(), 60); return () => clearTimeout(t); }, [sideOpen]);
+
   // ---- where am I on the river?
   const here = pos ? locate(line, pos.p) : null;
   const ahead = here ? rapids.map((r) => ({ r, km: kmOf(r.pos) - here.km })).filter((x) => x.km > -0.05).sort((a, b) => a.km - b.km) : [];
@@ -197,6 +203,8 @@ export default function MapPage() {
 
   return (
     <div className="mapwrap">
+      <section className="card sromaps">
+      <h2>SRO Maps</h2>
       <div className="maptools">
         <button className={tracking ? 'filled' : 'tonal'} onClick={() => { setTracking(!tracking); setFollow(true); }}>
           {tracking ? '◉ Tracking GPS' : '◎ Track my GPS'}
@@ -225,7 +233,9 @@ export default function MapPage() {
       {editMode && !adding && <div className="hint">Drag markers to move them. Grey-ringed markers are approximate and still need checking against satellite view or a guidebook.</div>}
       {offline && <div className="hint">{offline}</div>}
 
+      <div className={'map-body' + (here || sel ? ' has-side' : '')}>
       <div ref={mapEl} className="map" />
+      {(here || sel) && <div className="map-side">
 
       {here && (
         <section className="card here">
@@ -247,6 +257,11 @@ export default function MapPage() {
       {sel && (
         <FeatureSheet key={sel.f.id} feature={sel} edit={editMode} km={kmOf(sel.f.pos)} distFromMe={here ? kmOf(sel.f.pos) - here.km : null} onClose={() => setSelected(null)} />
       )}
+      </div>}
+      </div>
+      </section>
+
+      <MapImages />
 
       <section className="card">
         <h2>Rapids, downstream order</h2>
@@ -270,8 +285,8 @@ export default function MapPage() {
 
       <DistancePlanner rapids={rapids} camps={camps} pois={pois} kmOf={kmOf} total={total} />
 
-      <section className="card">
-        <h2>Campsites</h2>
+      <details className="card foldcard">
+        <summary><h2>Campsites</h2><span className="chev" aria-hidden="true" /></summary>
         <ul className="info">
           {camps.sort((a, b) => kmOf(a.pos) - kmOf(b.pos)).map((c) => {
             const n = riverStore.list<Photo>('photo').filter((p) => p.campsiteId === c.id).length;
@@ -284,7 +299,7 @@ export default function MapPage() {
             );
           })}
         </ul>
-      </section>
+      </details>
       <p className="muted small">
         Map positions marked "approx." were placed by hand and still need checking. Turn on Edit map and drag them into place using the satellite view, or paste coordinates from Google Maps into a rapid's details.
         {me ? '' : ' Pick your name at the top so your edits and photos are credited.'} Trip: {meta.name}. Signed in as {nameOf(me) || 'guest'}.
@@ -308,8 +323,8 @@ function DistancePlanner({ rapids, camps, pois, kmOf, total }: { rapids: Rapid[]
   const B = opts.find((o) => o.id === b);
   const d = A && B ? Math.abs(B.km - A.km) : 0;
   return (
-    <section className="card">
-      <h2>Distance planner</h2>
+    <details className="card foldcard">
+      <summary><h2>Distance planner</h2><span className="chev" aria-hidden="true" /></summary>
       <p className="muted">River distance between any two points. The map's river line is still simplified ({total.toFixed(1)} km vs about {route.paddleKm} km actually paddled), so distances read short until the line is traced properly.</p>
       <div className="row wrap">
         <select value={a} onChange={(e) => setA(e.target.value)}>{opts.map((o) => <option key={o.id} value={o.id}>{o.label} (km {o.km.toFixed(1)})</option>)}</select>
@@ -320,17 +335,16 @@ function DistancePlanner({ rapids, camps, pois, kmOf, total }: { rapids: Rapid[]
         <strong>{d.toFixed(1)} km</strong> {'·'} about {(d / speed).toFixed(1)} hours of paddling at{' '}
         <input className="tiny" type="number" min={1} max={10} step={0.5} value={speed} onChange={(e) => setSpeed(+e.target.value || 4)} /> km/h (not counting scouting and portages)
       </p>
-    </section>
+    </details>
   );
 }
 
 function FeatureSheet({ feature, edit, km, distFromMe, onClose }: { feature: Feature; edit: boolean; km: number; distFromMe: number | null; onClose: () => void }) {
-  const { riverStore, nameOf, me, meta, tripId } = useTripCtx();
+  const { riverStore } = useTripCtx();
   const f = feature.f as any;
   const set = (p: any) => riverStore.patch(feature.kind, f.id, p);
   const [coord, setCoord] = useState('');
   const comments = riverStore.list<{ targetId: string; text: string; by: string; created: string }>('comment').filter((c) => c.targetId === f.id).sort((a, b) => a.created.localeCompare(b.created));
-  const [comment, setComment] = useState('');
   const field = (label: string, key: string, multiline = false) =>
     edit ? (
       <label>
@@ -415,17 +429,17 @@ function FeatureSheet({ feature, edit, km, distFromMe, onClose }: { feature: Fea
 
       {feature.kind === 'campsite' && <CampPhotos campId={f.id} />}
 
-      <h3>Beta and comments</h3>
-      <ul className="comments">
-        {comments.map((c) => (
-          <li key={c.id}><strong>{c.by}</strong> <span className="muted">{new Date(c.created).toLocaleDateString()}</span><div>{c.text}</div></li>
-        ))}
-        {!comments.length && <li className="muted">No comments yet. Add water level, lines run, hazards spotted, etc.</li>}
-      </ul>
-      <div className="row">
-        <input value={comment} placeholder="Add a comment for future trips" onChange={(e) => setComment(e.target.value)} />
-        <button disabled={!comment.trim()} onClick={() => { riverStore.add('comment', { targetId: f.id, text: comment.trim(), by: nameOf(me) || 'Guest', trip: meta.name, tripId, created: new Date().toISOString() }); setComment(''); }}>Post</button>
-      </div>
+      {comments.length > 0 && (
+        <>
+          <h3>Notes from earlier trips</h3>
+          <ul className="comments-old">
+            {comments.map((c) => (
+              <li key={c.id}><strong>{c.by}</strong> <span className="muted">{new Date(c.created).toLocaleDateString()}</span><div>{c.text}</div></li>
+            ))}
+          </ul>
+        </>
+      )}
+      <Comments thread={'map:' + f.id} label={f.name} />
     </section>
   );
 }
@@ -493,6 +507,73 @@ function CampPhotos({ campId }: { campId: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+type MapImage = { id: string; url: string; title?: string; by: string; byName?: string; created: string };
+
+function MapImages() {
+  const { store, me, nameOf, tripId } = useTripCtx();
+  const leader = useIsLeader();
+  const [busy, setBusy] = useState(false);
+  const [view, setView] = useState<MapImage | null>(null);
+  const [edit, setEdit] = useState<MapImage | null>(null);
+  const [title, setTitle] = useState('');
+  const imgs = store.list<MapImage>('mapimage').sort((a, b) => a.created.localeCompare(b.created));
+  const upload = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setBusy(true);
+    try {
+      for (const file of Array.from(files)) {
+        const url = await uploadPhoto(tripId, file, 'maps', 2400);
+        store.add('mapimage', { url, title: file.name.replace(/\.[^.]+$/, ''), by: me || '', byName: nameOf(me) || 'Guest', created: new Date().toISOString() });
+      }
+    } catch (e: any) {
+      alert('Upload failed: ' + e.message);
+    }
+    setBusy(false);
+  };
+  const canChange = (m: MapImage) => leader || (!!me && m.by === me);
+  return (
+    <section className="card mapimages">
+      <div className="row spread">
+        <h2>Map images</h2>
+        <label className={'button filled small' + (busy ? ' disabled' : '')}>
+          {busy ? 'Uploading…' : '+ Upload a map'}
+          <input type="file" accept="image/*" multiple hidden disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
+        </label>
+      </div>
+      {!imgs.length && <p className="muted">Photos or scans of your own maps for this trip: guidebook pages you've marked up, hand-drawn route sketches, screenshots.</p>}
+      {imgs.length > 0 && (
+        <div className="mapimg-grid">
+          {imgs.map((m) => (
+            <figure key={m.id}>
+              <button className="mapimg-thumb" onClick={() => setView(m)} aria-label={'Open ' + (m.title || 'map')}><img src={imgUrl(m.url)} alt={m.title || 'Map'} loading="lazy" /></button>
+              <figcaption>
+                <span><strong>{m.title || 'Map'}</strong><br /><span className="muted small">{m.byName || nameOf(m.by)}</span></span>
+                {canChange(m) && <button className="icon-btn edit-pencil" aria-label="Edit" onClick={() => { setEdit(m); setTitle(m.title || ''); }}>✎</button>}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+      <p className="fine-print">Only upload images you have permission to share, such as your own photos and sketches. Don't upload pages from copyrighted guidebooks or maps unless their owner allows it.</p>
+      <Comments thread="mapimages" label="Map images" />
+      {view && (
+        <div className="lightbox" onClick={() => setView(null)}>
+          <img src={imgUrl(view.url)} alt={view.title || ''} />
+        </div>
+      )}
+      {edit && (
+        <Dialog open title="Edit map image" onClose={() => setEdit(null)} footer={<>
+          <button className="text-btn" onClick={() => { if (confirm('Remove this map image for everyone?')) { store.remove('mapimage', edit.id); setEdit(null); } }}>Remove</button>
+          <span className="spacer" />
+          <button className="filled" onClick={() => { store.patch('mapimage', edit.id, { title: title.trim() }); setEdit(null); }}>Save</button>
+        </>}>
+          <label>Title<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+        </Dialog>
+      )}
+    </section>
   );
 }
 
