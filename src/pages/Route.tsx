@@ -1,3 +1,4 @@
+import { IconPicker } from '../components/Timeline';
 import { Dialog, TextField } from '../components/m3';
 import { QuarterTime, timeLabel } from '../components/TimePick';
 import { useEffect, useMemo, useState } from 'react';
@@ -309,6 +310,7 @@ export function RiverDayEditor({ day, onClose }: { day: number | null; onClose: 
         {d && (
           <div className="stack-s river-day-form">
             <TextField label="Title" value={r?.dayTitle} onSave={(dayTitle) => setText({ dayTitle })} supporting="For example: Big water day: Rollway to Crooked Chute. Leave it blank to use the start and end." />
+            <IconPicker value={store.get<{ icon?: string }>('tlIcon', 'river:' + d.i)?.icon} auto={d.layover ? 'hammock' : '🛶'} note="automatic" onChange={(icon) => icon ? store.put('tlIcon', 'river:' + d.i, { icon }) : store.remove('tlIcon', 'river:' + d.i)} />
             {!d.last && d.i > 0 && (
               <label className="check"><input type="checkbox" checked={!!d.layover} onChange={(e) => setDay(d.i, { layover: e.target.checked })} /> Rest day (stay at camp)</label>
             )}

@@ -21,6 +21,8 @@ import { RichText } from './RichText';
 export type Phase = 'plan' | 'pre' | 'river' | 'post';
 export type TEvent = {
   key: string;
+  /** The icon the app would use, before anyone picked another (v0.61.2). */
+  autoIcon?: string;
   phase: Phase;
   date?: string; // YYYY-MM-DD
   time?: string; // shown as-is
@@ -77,6 +79,21 @@ export function TlIcon({ icon }: { icon: string }) {
     </svg>
   );
   return <>{icon}</>;
+}
+/** The row of icons to pick from. `auto` is the icon used when nothing is picked. */
+export function IconPicker({ value, auto, note, onChange }: { value?: string; auto: string; note?: string; onChange: (icon: string | undefined) => void }) {
+  const shown = value || auto;
+  const list = TL_ICONS.some((x) => x.icon === auto) ? TL_ICONS : [{ icon: auto, label: 'Automatic', words: /$^/ }, ...TL_ICONS];
+  return (
+    <div className="field tl-iconpick"><span className="field-label">Icon{!value && note ? ` (${note})` : ''}</span>
+      <div className="tl-icons" role="radiogroup" aria-label="Icon">
+        {list.map((x) => (
+          <button key={x.icon} type="button" role="radio" aria-checked={shown === x.icon} title={x.label} aria-label={x.label} className={'tl-ic' + (shown === x.icon ? ' on' : '')}
+            onClick={() => onChange(x.icon === auto ? undefined : x.icon)}><TlIcon icon={x.icon} /></button>
+        ))}
+      </div>
+    </div>
+  );
 }
 export const guessIcon = (title: string) => TL_ICONS.find((x) => x.words.test(title || ''))?.icon || '📌';
 
@@ -201,6 +218,8 @@ export function useTimeline(): TEvent[] {
     if (e.custom) { out.push(e); continue; }
     const o = store.get<Override>('tlEdit', e.key);
     if (o?.hidden) continue;
+    const ic = store.get<{ icon?: string }>('tlIcon', e.key)?.icon;
+    if (ic) { e.autoIcon = e.icon; e.icon = ic; } else e.autoIcon = e.icon;
     out.push(o ? { ...e, auto: { title: e.title, text: e.text, time: e.time, date: e.date }, title: o.title || e.title, text: o.text ?? e.text, time: o.time ?? e.time, date: o.date ?? e.date, sort: o.time ? sortTime(o.time) : e.sort, edited: true } : { ...e, auto: { title: e.title, text: e.text, time: e.time, date: e.date } });
   }
   return out;
@@ -345,7 +364,10 @@ function AutoDialog({ ev, onClose }: { ev: TEvent; onClose: () => void }) {
   const { store } = useTripCtx();
   const cur = store.get<Override>('tlEdit', ev.key) || {};
   const [d, setD] = useState<Override>({ title: ev.title, text: ev.text, time: ev.time, date: ev.date });
+  const auto = ev.autoIcon || ev.icon;
+  const [icon, setIcon] = useState<string | undefined>(ev.icon !== auto ? ev.icon : undefined);
   const save = () => {
+    if (icon) store.put('tlIcon', ev.key, { icon }); else if (store.get('tlIcon', ev.key)) store.remove('tlIcon', ev.key);
     const a = ev.auto || { title: ev.title };
     const o: Override = {};
     if (d.title && d.title !== a.title) o.title = d.title;
@@ -359,13 +381,14 @@ function AutoDialog({ ev, onClose }: { ev: TEvent; onClose: () => void }) {
     <Dialog open onClose={onClose} title="Edit timeline item" actionLabel="Save" action={save}>
       <div className="mealform">
         <TextField label="What" value={d.title} onSave={(title) => setD((x) => ({ ...x, title }))} />
+        <IconPicker value={icon} auto={auto} note="automatic" onChange={setIcon} />
         <div className="grid2">
           <label className="field"><span className="field-label">Date</span><input type="date" value={d.date || ''} onChange={(e) => setD((x) => ({ ...x, date: e.target.value }))} /></label>
           <label className="field"><span className="field-label">Time</span><QuarterTime value={sortTime(d.time)} onChange={(v) => setD((x) => ({ ...x, time: v }))} /></label>
         </div>
         <TextField label="Details" multiline value={d.text} onSave={(text) => setD((x) => ({ ...x, text }))} />
         <div className="row wrap">
-          {(ev.edited || Object.keys(cur).length > 0) && <button className="text-btn" onClick={() => { store.remove('tlEdit', ev.key); onClose(); }}>Back to automatic</button>}
+          {(ev.edited || Object.keys(cur).length > 0 || ev.icon !== auto) && <button className="text-btn" onClick={() => { store.remove('tlEdit', ev.key); store.remove('tlIcon', ev.key); onClose(); }}>Back to automatic</button>}
           <button className="text-btn danger" onClick={() => { store.put('tlEdit', ev.key, { ...cur, hidden: true }); onClose(); }}>Hide from the timeline</button>
         </div>
       </div>
@@ -387,7 +410,6 @@ function CustomDialog({ ev, phase, onClose }: { ev: TEvent | 'new' | null; phase
   const k = ev === 'new' ? 'new' : c?.id || '';
   if (ev && k !== key) { setKey(k); setTyped(c?.title || ''); setDraft(c ? { phase: c.phase, date: c.date, time: c.time, title: c.title, text: c.text, icon: c.icon } : { phase, title: '' }); }
   const guess = guessIcon(typed || draft.title);
-  const shown = draft.icon || guess;
   const save = () => {
     if (!draft.title.trim()) return;
     const rec = { ...draft, icon: draft.icon && draft.icon !== guessIcon(draft.title) ? draft.icon : undefined };
@@ -398,14 +420,7 @@ function CustomDialog({ ev, phase, onClose }: { ev: TEvent | 'new' | null; phase
     <Dialog open={!!ev} onClose={onClose} title={c ? 'Edit timeline event' : 'Add to the timeline'} actionLabel="Save" action={save}>
       <div className="mealform">
         <TextField label="What" value={draft.title} onInput={setTyped} onSave={(title) => setDraft((d) => ({ ...d, title }))} supporting="For example: Pick up the rental canoes" />
-        <div className="field tl-iconpick"><span className="field-label">Icon{!draft.icon ? ' (guessed from what you typed)' : ''}</span>
-          <div className="tl-icons" role="radiogroup" aria-label="Icon">
-            {TL_ICONS.map((x) => (
-              <button key={x.icon} type="button" role="radio" aria-checked={shown === x.icon} title={x.label} aria-label={x.label} className={'tl-ic' + (shown === x.icon ? ' on' : '')}
-                onClick={() => setDraft((d) => ({ ...d, icon: x.icon === guess ? undefined : x.icon }))}><TlIcon icon={x.icon} /></button>
-            ))}
-          </div>
-        </div>
+        <IconPicker value={draft.icon} auto={guess} note="guessed from what you typed" onChange={(icon) => setDraft((d) => ({ ...d, icon }))} />
         <div className="grid2">
           <label className="field"><span className="field-label">Date</span><input type="date" value={draft.date || ''} onChange={(e) => setDraft((d) => ({ ...d, date: e.target.value }))} /></label>
           <label className="field"><span className="field-label">Time</span><QuarterTime value={draft.time} onChange={(v) => setDraft((d) => ({ ...d, time: v }))} /></label>
