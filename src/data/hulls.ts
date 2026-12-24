@@ -1,7 +1,7 @@
 /**
  * Canoe hulls drawn from above for the boat plan's pack spaces (v0.76), in the style of the Split Rock
  * Esquif Canyon line drawing: hull, gunwales, deck plates, carry handles, float bags laced to D-rings,
- * knee pads, thigh straps, webbed seats, a thwart behind the bow seat, the portage yoke, and painters
+ * knee pads, thigh straps, webbed seats, the portage yoke, each model's own thwarts (v0.76.1), and painters
  * coiled on the bags and tied to grab loops.
  *
  * Every hull is drawn at the same scale as the original Canyon drawing (1.6 drawing units per cm,
@@ -37,6 +37,14 @@ export type Hull = {
   widestAft?: number;
   /** What the outline is based on, in plain words. */
   basis: string;
+  /**
+   * Thwarts as the boat comes from the maker (v0.76.1), besides the centre yoke. `bow`: a thwart just
+   * behind the bow seat. `stern`: 'mid' for one halfway between the yoke and the stern seat, or a
+   * distance in cm behind the yoke. Missing means a bow thwart only, as in the Canyon.
+   */
+  thwarts?: { bow?: boolean; stern?: 'mid' | number };
+  /** Where the thwart layout comes from, and how sure it is. */
+  thwartNote?: string;
 };
 
 const CANYON: HullEnd = { p: 2.75, q: 0.9 };
@@ -45,46 +53,55 @@ export const HULLS: Hull[] = [
   {
     id: 'esquif-canyon', maker: 'Esquif', model: 'Canyon', catalogIds: ['esquif-canyon'], match: /(^|\s)canyon/i,
     lengthCm: 500.4, widthCm: 88.9, spec: { length: '16′5″', width: '35″' }, bow: CANYON, stern: CANYON,
+    thwarts: { bow: true }, thwartNote: 'Yoke and one thwart; owners report the thwart sits 10 to 12 inches behind the bow seat.',
     basis: 'The original Split Rock Canyon drawing. Esquif: 5.02 m by 88.9 cm, 11.4 cm (4.5″) of rocker at each end, symmetrical.',
   },
   {
     id: 'esquif-pocket-canyon', maker: 'Esquif', model: 'Pocket Canyon', catalogIds: ['esquif-pocket-canyon'], match: /pocket\s*canyon/i,
     lengthCm: 442, widthCm: 87.6, spec: { length: '14′6″', width: '34.5″' }, bow: CANYON, stern: CANYON,
+    thwarts: { bow: true }, thwartNote: 'Esquif lists a yoke and one thwart but not where the thwart goes. Drawn like the Canyon (behind the bow seat); not confirmed.',
     basis: 'Esquif: 4.42 m by 87.6 cm, 10.2 cm (4″) of rocker at each end, 40.6 cm deep. Esquif calls it a smaller Canyon, so it keeps the Canyon’s lines: nearly the same width on a hull 58 cm shorter gives it fuller ends.',
   },
   {
     id: 'esquif-prospecteur-16', maker: 'Esquif', model: 'Prospecteur 16', catalogIds: ['esquif-prospecteur-16'], match: /prospect(eu|o)r\s*16|prospecteur(?!\s*1[57])/i,
     lengthCm: 487.7, widthCm: 88.9, spec: { length: '16′', width: '35″' }, bow: { p: 3.0, q: 1.0 }, stern: { p: 3.0, q: 1.0 },
+    thwarts: { stern: 'mid' }, thwartNote: 'Esquif lists a yoke and one thwart. Esquif’s 16 and 17 ft Prospecteurs come from the Trailhead Prospector moulds, and the Esquif-built Trailhead 17 had a single stern thwart and no bow thwart, so it is drawn between the yoke and the stern seat. Likely, not confirmed for the 16.',
     basis: 'Esquif: 4.9 m by 89 cm, 7 cm (2.75″) of rocker, 35.6 cm deep, with the lines of the Chestnut Prospector: symmetrical, sharp stems that fill out quickly into full, flared shoulders.',
   },
   {
     id: 'esquif-prospecteur-15', maker: 'Esquif', model: 'Prospecteur 15', catalogIds: ['esquif-prospecteur-15'], match: /prospect(eu|o)r\s*15/i,
     lengthCm: 457.2, widthCm: 88.9, spec: { length: '15′', width: '35″' }, bow: { p: 3.0, q: 1.0 }, stern: { p: 3.0, q: 1.0 },
+    thwarts: {}, thwartNote: 'An owner reports two seats and a yoke, with no thwarts.',
     basis: 'Esquif: 4.57 m by 88.9 cm, 2.75″ of rocker. Drawn with the Prospecteur 16’s Chestnut Prospector lines on the shorter hull.',
   },
   {
     id: 'esquif-prospecteur-17', maker: 'Esquif', model: 'Prospecteur 17', catalogIds: ['esquif-prospecteur-17'], match: /prospect(eu|o)r\s*17/i,
     lengthCm: 518.2, widthCm: 88.9, spec: { length: '17′', width: '35″' }, bow: { p: 3.0, q: 1.0 }, stern: { p: 3.0, q: 1.0 },
+    thwarts: { stern: 'mid' }, thwartNote: 'Yoke and a single stern thwart, no bow thwart (review of the Esquif-built Royalex 17 ft Prospector).',
     basis: 'Esquif: 5.18 m by 88.9 cm, 3.5″ of rocker, 39.4 cm deep. Drawn with the Prospecteur 16’s Chestnut Prospector lines on the longer hull.',
   },
   {
     id: 'dagger-legend-16', maker: 'Dagger', model: 'Legend 16', catalogIds: ['dagger-legend-16', 'mad-river-legend-16'], match: /legend/i,
     lengthCm: 487.7, widthCm: 88.9, spec: { length: '16′', width: '35″' }, bow: { p: 3.3, q: 0.8 }, stern: { p: 3.3, q: 0.8 },
+    thwarts: { stern: 'mid' }, thwartNote: 'Owners describe a centre yoke and one more thwart about midway between the yoke and the stern seat.',
     basis: 'Dagger Legend 16 (now made by Mad River from the same moulds): 16′, 35″ at the gunwales, 2″ of rocker, 14.5″ deep in the middle and 22″ at the bow. Symmetrical, with a straight midsection and blunt, rounded, flared ends.',
   },
   {
     id: 'old-town-appalachian', maker: 'Old Town', model: 'Appalachian', catalogIds: ['old-town-appalachian'], match: /appalachian/i,
     lengthCm: 487.7, widthCm: 88.9, spec: { length: '16′', width: '35″' }, bow: { p: 3.0, q: 0.85 }, stern: { p: 3.0, q: 0.85 },
+    thwarts: { stern: 'mid' }, thwartNote: 'Old Town lists an ash yoke and thwart; Old Town’s manual names it the aft thwart, between the yoke and the stern seat.',
     basis: 'Old Town: 16′ by 35″ at the widest, 33.5″ at the 4″ waterline, 23″ deep at the stems and 15″ in the middle. A whitewater tripper with flared ends for dryness and lots of rocker: full, flared ends on a symmetrical hull.',
   },
   {
     id: 'swift-dumoine', maker: 'Swift', model: 'Dumoine', catalogIds: ['swift-dumoine'], match: /dumoine/i,
     lengthCm: 497.8, widthCm: 94, spec: { length: '16′4″', width: '37″' }, bow: { p: 2.6, q: 1.0 }, stern: { p: 3.0, q: 0.88 }, widestAft: 0.05,
+    thwarts: { stern: 91 }, thwartNote: 'Yoke and a kneeling thwart, standard and structural (Swift); an owner puts it about 3 ft behind the yoke. No bow thwart.',
     basis: 'Swift (John Winters design): 16′4″, 37″ at the gunwales, 33.5″ at the waterline, 3″ of bow rocker and 2″ at the stern, 23″ at the bow, 20″ at the stern. Asymmetrical (Swede form): widest behind the middle, with a finer bow and a fuller stern.',
   },
   {
     id: 'evergreen-starburst', maker: 'Evergreen', model: 'Starburst', catalogIds: ['evergreen-starburst'], match: /starburst|moisie|cumberland/i,
     lengthCm: 502.9, widthCm: 85.1, spec: { length: '16′6″', width: '33.5″' }, bow: { p: 2.5, q: 1.0 }, stern: { p: 2.5, q: 1.0 },
+    thwarts: { bow: true, stern: 'mid' }, thwartNote: 'Owners mention a yoke and two thwarts; the Moisie (its successor) has barrel room between the yoke and the stern thwart. Bow thwart drawn behind the bow seat; not confirmed.',
     basis: 'Steve Scarborough’s Blue Hole Cumberland, built by Evergreen as the Starburst (and later by Nova Craft as the Moisie): 16′6″ by 33.5″, 4 to 4.5″ of rocker, 15.75″ deep, very round bottom. Narrower than the Canyon, with finer, less blunt ends.',
   },
 ];
@@ -118,7 +135,7 @@ const f = (n: number) => (Math.round(n * 10) / 10).toString();
 
 const cache = new Map<string, HullDrawing>();
 
-/** Draws a hull from above, with its pack spaces fitted between the seats, thwart and yoke. */
+/** Draws a hull from above, with its pack spaces fitted between the seats, thwarts and yoke. */
 export function drawHull(h: Hull): HullDrawing {
   const hit = cache.get(h.id);
   if (hit) return hit;
@@ -152,7 +169,12 @@ export function drawHull(h: Hull): HullDrawing {
   const tuck = (500.4 - h.lengthCm) * 0.35;
   const bowSeat = xb + (143.75 - tuck) * S;
   const sternSeat = xs - (131.25 - tuck) * S;
-  const thwart = bowSeat + 31;
+  const tw = h.thwarts ?? { bow: true };
+  const kneeStartAt = (seat: number) => seat - 50 - 17;
+  const bowThwart = tw.bow ? bowSeat + 31 : undefined;
+  const sternThwart = tw.stern == null ? undefined
+    : tw.stern === 'mid' ? Math.min((CX + sternSeat) / 2, kneeStartAt(sternSeat) - 12)
+    : Math.min(CX + tw.stern * S, kneeStartAt(sternSeat) - 12);
   const yoke = CX;
   const seatHalf = (x: number) => hw(x) - 3.7;
   const out: string[] = [STYLE];
@@ -193,8 +215,11 @@ export function drawHull(h: Hull): HullDrawing {
   for (const sx of [bowSeat, sternSeat]) { const sh = seatHalf(sx); out.push(`<path class="b-seat" d="M${f(sx - 20)},${f(CY - sh)} H${f(sx + 20)} V${f(CY + sh)} H${f(sx - 20)} Z"/>`); }
   const yh = hw(yoke) - 7;
   out.push(`<path class="b-wood" d="M${yoke - 5},${f(CY - yh)} L${yoke - 5},${CY - 56} C${yoke - 5},${CY - 42} ${yoke - 13},${CY - 36} ${yoke - 13},${CY - 23} C${yoke - 13},${CY - 12} ${yoke - 7},${CY - 9} ${yoke - 7},${CY} C${yoke - 7},${CY + 9} ${yoke - 13},${CY + 12} ${yoke - 13},${CY + 23} C${yoke - 13},${CY + 36} ${yoke - 5},${CY + 42} ${yoke - 5},${CY + 56} L${yoke - 5},${f(CY + yh)} L${yoke + 5},${f(CY + yh)} L${yoke + 5},${CY + 56} C${yoke + 5},${CY + 32} ${yoke + 13},${CY + 24} ${yoke + 13},${CY} C${yoke + 13},${CY - 24} ${yoke + 5},${CY - 32} ${yoke + 5},${CY - 56} L${yoke + 5},${f(CY - yh)} Z"/>`);
-  const th = hw(thwart) - 6.9;
-  out.push(`<rect class="b-wood" x="${f(thwart - 5)}" y="${f(CY - th)}" width="10" height="${f(th * 2)}" rx="2"/>`);
+  for (const t of [bowThwart, sternThwart]) {
+    if (t == null) continue;
+    const th = hw(t) - 6.9;
+    out.push(`<rect class="b-wood" x="${f(t - 5)}" y="${f(CY - th)}" width="10" height="${f(th * 2)}" rx="2"/>`);
+  }
   // Gunwales over everything inside, then the deck plates at the stems.
   out.push(`<path class="b-gunwale" d="${hull} ${inner}" fill-rule="evenodd"/>`);
   const deck = (end: number, dir: 1 | -1) => {
@@ -221,24 +246,33 @@ export function drawHull(h: Hull): HullDrawing {
     out.push(`<path class="b-loop" d="M${f(end + 1 * dir)},${CY - 3} C${f(end - 14 * dir)},${CY - 11} ${f(end - 25 * dir)},${CY - 7} ${f(end - 25 * dir)},${CY} C${f(end - 25 * dir)},${CY + 7} ${f(end - 14 * dir)},${CY + 11} ${f(end + 1 * dir)},${CY + 3}"/>`);
   }
 
-  // Pack spaces, numbered bow to stern: 1 a boat bag behind the thwart; 2-3 and 4-5 large spaces
-  // either side of the yoke; 6 a boat bag ahead of the stern paddler's knees; 7 a boat bag behind the
-  // stern seat. On short hulls 6 is folded into 4-5 when there isn't room for both.
+  // Pack spaces, numbered bow to stern: 1 a boat bag behind the bow seat (or its thwart); 2-3 and 4-5
+  // large spaces either side of the yoke (4-5 stop at a stern thwart); 6 a boat bag ahead of the stern
+  // paddler's knees (behind a stern thwart when there is one); 7 a boat bag behind the stern seat.
+  // On short hulls 6 is folded into 4-5 when there isn't room for both.
   const zones: PackZoneDef[] = [];
   const minHw = (a: number, b: number) => Math.min(hw(a), hw(b));
-  const z1x = thwart + 8;
+  const z1x = bowThwart != null ? bowThwart + 8 : bowSeat + 25;
   zones.push({ n: 1, kind: 'bag', x: z1x, y: CY - (minHw(z1x, z1x + 24) - 16), w: 24, h: 2 * (minHw(z1x, z1x + 24) - 16) });
   const l1a = z1x + 29, l1b = yoke - 17;
-  const kneeStart = kneeC(sternSeat) - 17;
-  let l2b = kneeStart - 32;
-  const six = l2b - (yoke + 17) >= 56;
-  if (!six) l2b = kneeStart - 4;
+  const kneeStart = kneeStartAt(sternSeat);
+  let l2b: number, six: boolean, z6a = 0;
+  if (sternThwart != null) {
+    l2b = sternThwart - 9;
+    z6a = sternThwart + 9;
+    six = kneeStart - 4 - z6a >= 14;
+  } else {
+    l2b = kneeStart - 32;
+    six = l2b - (yoke + 17) >= 56;
+    if (!six) l2b = kneeStart - 4;
+    z6a = l2b + 6;
+  }
   for (const [n, a, b] of [[2, l1a, l1b], [4, yoke + 17, l2b]] as const) {
     const top = minHw(a, b) - 10;
     zones.push({ n, kind: 'large', x: a, y: CY - top, w: b - a, h: top - 3 });
     zones.push({ n: n + 1, kind: 'large', x: a, y: CY + 3, w: b - a, h: top - 3 });
   }
-  if (six) { const a = l2b + 6, b = kneeStart - 4; const t = minHw(a, b) - 16; zones.push({ n: 6, kind: 'bag', x: a, y: CY - t, w: b - a, h: 2 * t }); }
+  if (six) { const a = z6a, b = kneeStart - 4; const t = minHw(a, b) - 16; zones.push({ n: 6, kind: 'bag', x: a, y: CY - t, w: b - a, h: 2 * t }); }
   const z7a = sternSeat + 25, z7b = sternBagIn - 24;
   if (z7b - z7a >= 14) { const t = minHw(z7a, z7b) - 10; zones.push({ n: 7, kind: 'bag', x: z7a, y: CY - t, w: z7b - z7a, h: 2 * t }); }
   zones.sort((a, b) => a.n - b.n);

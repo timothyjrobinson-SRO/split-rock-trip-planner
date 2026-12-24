@@ -351,7 +351,7 @@ function HullPicker({ value, onChange, solo }: { value: string; onChange: (id: s
         </select>
       </label>
       {h && <CanyonTop hull={h} label={`Overhead drawing of an ${hullName(h)}`} />}
-      {h && <p className="muted small">{hullSize(h)}. {h.basis}</p>}
+      {h && <p className="muted small">{hullSize(h)}. {h.basis}{h.thwartNote ? ` Thwarts: ${h.thwartNote}` : ''}</p>}
     </div>
   );
 }

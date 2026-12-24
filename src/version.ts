@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.76.1', date: '2026-12-24', notes: [
+    'Hull drawings show each model’s own thwarts: behind the bow seat (Canyon, Pocket Canyon), between the yoke and the stern seat (Prospecteur 16 and 17, Dagger Legend, Old Town Appalachian), a kneeling thwart behind the yoke (Swift Dumoine), both (Starburst) or none (Prospecteur 15). Pack spaces move to fit.',
+  ] },
   { version: '0.76.0', date: '2026-12-24', notes: [
     'Boat plan drawings for nine hulls: Esquif Canyon, Pocket Canyon and Prospecteur 15, 16 and 17, Dagger Legend 16, Old Town Appalachian, Swift Dumoine and Evergreen Starburst. Each is drawn at its real length and width with the same outfitting as the Canyon (float bags laced to D-rings, knee pads, thigh straps, seats, thwart, yoke, deck plates, painters and grab loops), and the pack spaces are fitted to each hull.',
     'Add a boat: choose the hull for the drawing and see it, with its size and what the shape is based on. It is picked for you from the fleet boat or the make and model you type.',
