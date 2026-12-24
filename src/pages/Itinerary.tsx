@@ -90,7 +90,6 @@ export function PreTripPage() {
     <div className="stack">
       <WelcomePrompt />
       <SetupCard />
-      <Timeline phases={['pre']} title="Pre-trip timeline" addPhase="pre" intro="Built from the trip set-up, everyone's travel answers, reservations and rides. Add anything else that applies." />
       <ShuttleCard />
       <PreTrip />
       <StageChecklist stage="pre" title="Prep to-do list" top={<PrepPrompts match={/dates|crew|Pre-trip|getting there|boats/i} />} />
@@ -585,7 +584,6 @@ export function PostTripPage() {
   const takeOutName = places[places.length - 1]?.name;
   return (
     <div className="stack">
-      <Timeline phases={['post']} title="Going home" addPhase="post" intro="Built from the trip set-up, the last day on the river and everyone's return trip answers." />
       <section className="card">
         <h2>Take-out</h2>
         <dl className="facts">

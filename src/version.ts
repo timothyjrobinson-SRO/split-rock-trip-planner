@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.65',
+    date: '2026-12-24',
+    notes: ['One itinerary: "Full itinerary" is now "Trip itinerary", and the separate timeline cards on Pre-trip and Post-trip are gone. Everything they showed is in the Trip itinerary.'],
+  },
+  {
     version: '0.64',
     date: '2026-12-24',
     notes: ['Discussions: a magnifying glass opens a search box that finds discussions by title, by anything written in them, or by who wrote it.'],

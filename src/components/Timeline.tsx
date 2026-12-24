@@ -13,7 +13,7 @@ import { EditIcon } from './ui';
 import { RichText } from './RichText';
 
 /**
- * Trip timeline (v0.25). Pre-trip, On the river and the Full itinerary all draw from the same
+ * Trip timeline (v0.25). On the river, My itinerary and the Trip itinerary all draw from the same
  * events: the answers on the Itinerary pages, reservations, rides, river days, and anything the
  * crew adds by hand.
  */
@@ -97,7 +97,7 @@ export function IconPicker({ value, auto, note, onChange }: { value?: string; au
 }
 export const guessIcon = (title: string) => TL_ICONS.find((x) => x.words.test(title || ''))?.icon || '📌';
 
-const TAB_NAMES: Record<string, string> = { travel: 'Travel', pretrip: 'Pre-trip', onriver: 'On the river', posttrip: 'Post-trip', route: 'Route planner', reservations: 'Reservations', debrief: 'Post-trip' };
+const TAB_NAMES: Record<string, string> = { itinerary: 'Trip itinerary', travel: 'Travel', pretrip: 'Pre-trip', onriver: 'On the river', posttrip: 'Post-trip', route: 'Route planner', reservations: 'Reservations', debrief: 'Post-trip' };
 
 export const PHASES: { id: Phase; label: string }[] = [
   { id: 'plan', label: 'Planning' },

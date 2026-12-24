@@ -76,7 +76,7 @@ export const TABS = [
   { id: 'tents', label: 'Tents', icon: '⛺', el: Tents },
   { id: 'map', label: 'Maps', icon: '🗺', el: MapPage },
   { id: 'travel', label: 'Travel', icon: '', el: TravelPage },
-  { id: 'itinerary', label: 'Full itinerary', icon: '🧭', el: TripItinerary },
+  { id: 'itinerary', label: 'Trip itinerary', icon: '🧭', el: TripItinerary },
   { id: 'myitinerary', label: 'My itinerary', icon: '', el: MyItinerary },
   { id: 'pretrip', label: 'Pre-trip', icon: '🚗', el: PreTripPage },
   { id: 'onriver', label: 'On the river', icon: '🛶', el: OnRiverPage },

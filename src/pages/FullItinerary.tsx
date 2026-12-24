@@ -98,7 +98,7 @@ export function useFullItinerary(): { title: string; key: string; sections: Sec[
   if (boatPlan.needsRide.length) boatLines.push({ label: 'Needs a seat', text: boatPlan.needsRide.map((n) => nameOf(n.id)).join(', '), warn: true });
   S.push({ title: 'Boats', lines: boatLines.length ? boatLines : [{ text: 'No boats yet' }] });
 
-  return { title: `${meta.name}: Full itinerary`, key, sections: S };
+  return { title: `${meta.name}: Trip itinerary`, key, sections: S };
 }
 
 export function itineraryText(it: { title: string; key: string; sections: Sec[] }) {
@@ -112,17 +112,14 @@ export function itineraryText(it: { title: string; key: string; sections: Sec[] 
   return L.join('\n');
 }
 
-/** Trip plan › Full itinerary (v0.42): the whole trip as one timeline, everyone's travel included. */
+/**
+ * Trip plan › Trip itinerary (v0.65): the one itinerary for the whole trip, everyone's travel included.
+ * Pre-trip and Post-trip no longer carry their own timeline cards; On the river keeps Day by day (the route).
+ */
 export default function FullItinerary() {
-  const { meta } = useTripCtx();
   return (
     <div className="stack">
-      <section className="card itinerary-doc">
-        <h1>Full itinerary</h1>
-        <p className="muted">This is the entire timeline for the trip including all paddlers' travel plans.</p>
-        <p className="small muted">{meta.name}</p>
-      </section>
-      <Timeline phases={['plan', 'pre', 'river', 'post']} addPhase="pre" />
+      <Timeline phases={['plan', 'pre', 'river', 'post']} title="Trip itinerary" addPhase="pre" intro="The whole trip in order, including everyone's travel plans. Use the pencil to change an item, or add anything else that applies." />
     </div>
   );
 }
