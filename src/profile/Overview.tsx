@@ -7,7 +7,7 @@ import { getStore, knownTrips } from '../lib/store';
 import { deviceLink, encodeProfile, missingCore, profileLink, skillSummary, trainingList, type Profile } from '../lib/profile';
 import { MY_GEAR } from '../data/myGear';
 import { Avatar } from '../components/Avatar';
-import { boatTitle } from '../components/Fleet';
+import { FleetList, useSharedBoats } from '../components/Fleet';
 import { EditIcon } from '../components/ui';
 import { SURVEY_QS, surveyProgress } from '../data/paddlerSurvey';
 import { ROLES, TRIP_PREFS } from '../data/profile';
@@ -26,6 +26,8 @@ export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string;
     return TOPICS.find((x) => x.id === t) || null;
   });
   const [toast, setToast] = useState('');
+  // Boats other owners have shared with this paddler (v0.77).
+  useSharedBoats(editable ? id : '', p, set);
   const left = missingCore(p).length;
   const flash = (t: string) => { setToast(t); setTimeout(() => setToast(''), 2600); };
 
@@ -100,7 +102,7 @@ export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string;
                     {miss.length > 0 && <span className="tag warn">{miss.length} left</span>}
                     {editable && <button className="icon-btn edit-ic" aria-label={`Edit ${t.title}`} title="Edit" onClick={() => setOpen(t)}><EditIcon /></button>}
                   </div>
-                  <TopicBody t={t} id={id} p={p} owner={editable} />
+                  <TopicBody t={t} id={id} p={p} owner={editable} onEdit={() => setOpen(t)} />
                 </article>
               );
             })}
@@ -129,7 +131,7 @@ function Stat({ n, label }: { n: number; label: string }) {
 }
 
 /** What a topic says, laid out for reading. */
-function TopicBody({ t, id, p, owner }: { t: Topic; id: string; p: Profile; owner: boolean }) {
+function TopicBody({ t, id, p, owner, onEdit }: { t: Topic; id: string; p: Profile; owner: boolean; onEdit?: () => void }) {
   const empty = <p className="muted">{owner ? 'Not filled in yet.' : 'Not shared.'}</p>;
   switch (t.id) {
     case 'contact':
@@ -154,7 +156,7 @@ function TopicBody({ t, id, p, owner }: { t: Topic; id: string; p: Profile; owne
       return yes.length ? <div className="chips">{yes.map((g) => <span key={g.id} className="chip static">{g.id === 'pfd' && p.rescuePfd === 'yes' ? 'Rescue PFD' : g.label.replace(/ \(.*\)/, '')}</span>)}</div> : empty;
     }
     case 'fleet':
-      return p.fleet?.length ? <ul className="ps-list">{p.fleet.map((b, i) => <li key={i}>{boatTitle(p.name, b)}</li>)}</ul> : empty;
+      return <FleetList p={p} owner={owner} onEdit={onEdit} />;
     case 'roles': {
       const roles = (p.roles || []).map((r) => ROLES.find((x) => x.id === r)?.label || r);
       return roles.length ? <div className="chips">{roles.map((r) => <span key={r} className="chip static">{r}</span>)}</div> : empty;

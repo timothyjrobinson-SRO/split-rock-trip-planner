@@ -31,6 +31,10 @@ export type FleetBoat = {
   /** The owner's answer when the catalogue doesn't say (or the boat isn't listed). */
   water?: 'whitewater' | 'flatwater';
   condition?: string;
+  /** Everyone who owns this boat, the owner included, when it is co-owned (v0.77). */
+  owners?: { pid: string; name: string }[];
+  /** When this copy last came from the shared record. */
+  sharedAt?: string;
 };
 
 export type Cert = { has: boolean; level?: string; expires?: string; notes?: string };

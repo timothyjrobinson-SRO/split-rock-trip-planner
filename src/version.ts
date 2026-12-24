@@ -4,6 +4,10 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.77.0', date: '2026-12-24', notes: [
+    'Profile, My boats: tap a boat to see its details: make, size, colour, condition, outfitting, dedicated gear, any repairs (to do and done) from your trips, and which trips it is on.',
+    'Co-owned boats: add a co-owner to a boat in My boats. The boat then shows in their My boats too ("Tim and Bill\'s Starburst"), changes by either owner reach the other, and removing it only takes it out of your own fleet. Needs the updated Apps Script.',
+  ] },
   { version: '0.76.2', date: '2026-12-24', notes: [
     'Swift Dumoine drawing: much gentler asymmetry. Widest 3% behind the middle, with a bow only a little finer than the stern.',
   ] },

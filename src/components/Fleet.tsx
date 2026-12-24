@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Choice, Field, Q, YesNo } from './itin';
 import { interiorLitres, type Outfit } from './BoatSchematic';
 import { CANOES } from '../data/canoes';
 import type { BoatKind, CatalogBoat } from '../data/canoeTypes';
-import { profileStore, type FleetBoat, type Profile } from '../lib/profile';
-import { uid } from '../lib/store';
+import { myProfileId, profileStore, type FleetBoat, type Profile } from '../lib/profile';
+import { authOn, callSheet, getStore, knownTrips, uid } from '../lib/store';
+import { account } from '../lib/auth';
+import { hullFor, hullName, hullSize } from '../data/hulls';
+import { Dialog } from './m3';
 import { safeUrl } from '../lib/safe';
 
 export const KINDS: BoatKind[] = ['Tandem canoe', 'Solo canoe', 'Kayak'];
@@ -28,7 +31,12 @@ export const modelName = (b: FleetBoat) => b.model || catalogOf(b)?.model || b.k
 export const makerName = (b: FleetBoat) => { const m = b.maker && b.maker !== OTHER ? b.maker : catalogOf(b)?.maker || ''; return m.trim(); };
 /** "Evergreen Starburst": maker and hull model (v0.46). */
 export const makeModel = (b: FleetBoat) => { const mk = makerName(b); const md = modelName(b); return mk && !md.toLowerCase().startsWith(mk.toLowerCase()) ? `${mk} ${md}` : md; };
-export const defaultBoatName = (owner: string, b: FleetBoat) => `${owner.split(' ')[0]}'s ${makeModel(b)}`;
+/** "Tim's Evergreen Starburst", or "Tim and Bill's …" for a co-owned boat (v0.77). */
+export const defaultBoatName = (owner: string, b: FleetBoat) => {
+  const names = b.owners && b.owners.length > 1 ? b.owners.map((o) => o.name.split(' ')[0]) : [owner.split(' ')[0]];
+  const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
+  return `${who}'s ${makeModel(b)}`;
+};
 export const boatTitle = (owner: string, b: FleetBoat) => b.name || defaultBoatName(owner, b);
 /** On a whitewater trip, a boat outfitted only for solo paddling is a solo boat. */
 export const tripKind = (b: FleetBoat): BoatKind => {
@@ -60,16 +68,86 @@ export function boatSummary(b: FleetBoat) {
   return bits.filter(Boolean).join(' · ');
 }
 
+/* ---------- Co-owned boats (v0.77) ---------- */
+
+/** Paddlers this device knows (from trip crews and the profiles it holds) who could co-own a boat. */
+export function coOwnerCandidates(selfPid: string): { pid: string; name: string }[] {
+  const out = new Map<string, string>();
+  for (const t of knownTrips()) {
+    try {
+      for (const x of getStore(t.id).list<{ profileId?: string; name?: string; placeholder?: boolean }>('person')) {
+        if (x.profileId && x.name && !x.placeholder && x.profileId !== selfPid) out.set(x.profileId, x.name);
+      }
+    } catch { /* trip not on this device */ }
+  }
+  try {
+    for (const x of profileStore().list<Profile & { id: string }>('profile')) if (x.id !== selfPid && x.name && !out.has(x.id)) out.set(x.id, x.name);
+  } catch { /* no profiles */ }
+  return [...out].map(([pid, name]) => ({ pid, name })).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Sends a co-owned boat (or a change to its owners) to the Sheet. */
+export async function shareBoat(b: FleetBoat, owners: { pid: string; name: string }[]) {
+  if (!authOn || !account()) return false;
+  const { sharedAt, ...boat } = b;
+  void sharedAt;
+  try { await callSheet({ action: 'boatShare', boat: { ...boat, owners }, owners }); return true; } catch { return false; }
+}
+
+/**
+ * Brings in boats other owners have shared with this paddler, and their changes; drops a boat when
+ * this paddler has been taken off its owners. Runs when the profile is open.
+ */
+export function useSharedBoats(pid: string, p: Profile, set: (x: Partial<Profile>) => void) {
+  const latest = useRef(p);
+  latest.current = p;
+  useEffect(() => {
+    if (!authOn || !account() || !pid || pid !== myProfileId()) return;
+    let gone = false;
+    callSheet({ action: 'boatShares' }).then((j) => {
+      if (gone) return;
+      const shares = (j.shares || []) as { boat: FleetBoat; owners: { pid: string; name: string }[]; at: string }[];
+      const fleet = [...(latest.current.fleet || [])];
+      let changed = false;
+      for (const sh of shares) {
+        const i = fleet.findIndex((x) => x.id === sh.boat.id);
+        const next = { ...sh.boat, owners: sh.owners, sharedAt: sh.at };
+        if (i < 0) { fleet.push(next); changed = true; }
+        else if (!fleet[i].sharedAt || sh.at > fleet[i].sharedAt!) { fleet[i] = next; changed = true; }
+      }
+      const kept = fleet.filter((x) => !(x.sharedAt && !shares.some((sh) => sh.boat.id === x.id)));
+      if (kept.length !== fleet.length) changed = true;
+      if (changed) set({ fleet: kept });
+    }).catch(() => { /* offline: try again next time */ });
+    return () => { gone = true; };
+  }, [pid]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 /** My fleet: the boats you own, each with its own boat profile. */
 export function MyFleet({ p, set }: { p: Profile; set: (x: Partial<Profile>) => void }) {
   const fleet = p.fleet || [];
   const [open, setOpen] = useState<string | null>(null);
-  const save = (id: string, x: Partial<FleetBoat>) => set({ fleet: (p.fleet || []).map((b) => (b.id === id ? { ...b, ...x } : b)), fleetStep: 'started' });
+  const timers = useRef<Record<string, number>>({});
+  const save = (id: string, x: Partial<FleetBoat>) => {
+    const next = (p.fleet || []).map((b) => (b.id === id ? { ...b, ...x } : b));
+    set({ fleet: next, fleetStep: 'started' });
+    // A co-owned boat's changes go to the other owners too (a moment later, so typing isn't sent letter by letter).
+    const b = next.find((y) => y.id === id);
+    if (b && ((b.owners?.length || 0) > 1 || 'owners' in x)) {
+      window.clearTimeout(timers.current[id]);
+      timers.current[id] = window.setTimeout(() => { shareBoat(b, b.owners || []); }, 1200);
+    }
+  };
   const add = () => { const id = uid(); set({ fleet: [...fleet, { id }], fleetStep: 'started' }); setOpen(id); };
+  const remove = (b: FleetBoat) => {
+    // Leaving a co-owned boat takes you off its owners; the others keep it.
+    if ((b.owners?.length || 0) > 1) { const me = myProfileId(); shareBoat(b, (b.owners || []).filter((o) => o.pid !== me)); }
+    set({ fleet: fleet.filter((x) => x.id !== b.id) });
+  };
   return (
     <section className="card">
       <h2>My fleet</h2>
-      <p className="muted small">Your boats. On a trip you pick which one you're bringing, and can offer the others to borrow.</p>
+      <p className="muted small">Your boats, including ones you own with someone else. On a trip you pick which one you're bringing, and can offer the others to borrow.</p>
       {fleet.map((b) => (
         <div key={b.id} className={'fleetboat' + (open === b.id ? ' open' : '')}>
           <button className="travelhead" onClick={() => setOpen(open === b.id ? null : b.id)}>
@@ -77,12 +155,133 @@ export function MyFleet({ p, set }: { p: Profile; set: (x: Partial<Profile>) => 
             <span className="muted small">{boatSummary(b)}</span>
             <span className="muted">{open === b.id ? '▾' : '▸'}</span>
           </button>
-          {open === b.id && <BoatForm owner={p.name} b={b} save={(x) => save(b.id, x)} remove={() => set({ fleet: fleet.filter((x) => x.id !== b.id) })} />}
+          {open === b.id && <BoatForm owner={p.name} b={b} save={(x) => save(b.id, x)} remove={() => remove(b)} />}
         </div>
       ))}
       <button className="primary" onClick={add}>+ Add a boat</button>
       {!fleet.length && <p className="muted small">No boats? That's fine, leave this empty.</p>}
     </section>
+  );
+}
+
+/** Co-owners of a boat: shown as chips, with a picker for adding someone. */
+function CoOwners({ owner, b, save }: { owner: string; b: FleetBoat; save: (x: Partial<FleetBoat>) => void }) {
+  const me = myProfileId();
+  const owners = b.owners && b.owners.length ? b.owners : [{ pid: me, name: owner }];
+  const others = owners.filter((o) => o.pid !== me);
+  const pool = coOwnerCandidates(me).filter((c) => !owners.some((o) => o.pid === c.pid));
+  const setOwners = (list: { pid: string; name: string }[]) => save({ owners: list.length > 1 ? list : undefined, ...(list.length > 1 ? {} : { sharedAt: undefined }) });
+  return (
+    <Q label="Do you own this boat with someone else?" hint="A co-owner gets this boat in their own My boats too, and either of you can update it.">
+      {others.length > 0 && (
+        <div className="chips">
+          {others.map((o) => (
+            <span key={o.pid} className="chip on">{o.name}
+              <button type="button" className="ghost small" aria-label={`Remove ${o.name} as a co-owner`} onClick={() => setOwners(owners.filter((x) => x.pid !== o.pid))}>✕</button>
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="row wrap">
+        <select aria-label="Add a co-owner" value="" onChange={(e) => { const c = pool.find((x) => x.pid === e.target.value); if (c) setOwners([...owners.filter((o) => o.pid !== me), { pid: me, name: owner }, c].sort((x, y) => (x.pid === me ? -1 : y.pid === me ? 1 : 0))); }}>
+          <option value="">{pool.length ? '+ Add a co-owner…' : 'No other paddlers known yet'}</option>
+          {pool.map((c) => <option key={c.pid} value={c.pid}>{c.name}</option>)}
+        </select>
+      </div>
+      {!authOn && others.length > 0 && <p className="muted small">Co-owners get the boat once sign-in is on.</p>}
+      {pool.length === 0 && <p className="muted small">Co-owners are picked from paddlers on your trips.</p>}
+    </Q>
+  );
+}
+
+/* ---------- Boat details (v0.77) ---------- */
+
+type TripUse = { trip: string; tripId: string; bringing: boolean; repairs: { text: string; done?: boolean; by?: string; doer?: string }[]; inspected?: string };
+/** Where this boat is planned on trips this device knows, with any repairs listed there. */
+function boatOnTrips(b: FleetBoat): TripUse[] {
+  const out: TripUse[] = [];
+  for (const t of knownTrips()) {
+    try {
+      const st = getStore(t.id);
+      const recs = [...st.list<Record<string, any>>('boatAns'), ...st.list<Record<string, any>>('boat')].filter((r) => r.fleetBoatId === b.id);
+      const lent = st.list<Record<string, any>>('boatAns').some((r) => (r.lend || []).includes(b.id));
+      if (!recs.length && !lent) continue;
+      const nameOf = (id?: string) => (id ? st.get<{ name?: string }>('person', id)?.name || '' : '');
+      out.push({
+        trip: t.name || 'A trip', tripId: t.id, bringing: recs.some((r) => r.bringing === 'yes'), inspected: recs.find((r) => r.inspected)?.inspected,
+        repairs: recs.flatMap((r) => (r.needRepairs === 'yes' ? r.repairs || [] : [])).map((x: any) => ({ text: x.text, done: x.done, by: x.by, doer: nameOf(x.doer) })),
+      });
+    } catch { /* trip not on this device */ }
+  }
+  return out;
+}
+
+const yn = (v?: string) => (v === 'yes' ? 'Yes' : v === 'no' ? 'No' : '—');
+/** Everything about one boat, for reading: tapping a boat in the profile's My boats card opens this. */
+export function BoatDetails({ owner, b, onClose, onEdit }: { owner: string; b: FleetBoat; onClose: () => void; onEdit?: () => void }) {
+  const cat = catalogOf(b);
+  const hull = hullFor(b.catalogId, makeModel(b));
+  const water = boatWater(b);
+  const uses = boatOnTrips(b);
+  const open = uses.flatMap((u) => u.repairs.filter((r) => !r.done).map((r) => ({ ...r, trip: u.trip })));
+  const done = uses.flatMap((u) => u.repairs.filter((r) => r.done).map((r) => ({ ...r, trip: u.trip })));
+  const others = (b.owners || []).filter((o) => o.pid !== myProfileId());
+  const outfit = b.outfitted === 'yes' ? (b.outfitFor || []).map((x) => `${x === 'tandem' ? 'Tandem' : 'Solo'}: ${((x === 'tandem' ? b.outfitTandem : b.outfitSolo) || []).join(', ') || 'nothing ticked'}`) : [];
+  return (
+    <Dialog open onClose={onClose} title={boatTitle(owner, b)} supporting={[kindOf(b), water === 'whitewater' ? 'whitewater boat' : water === 'flatwater' ? 'flat water boat' : ''].filter(Boolean).join(' · ')} actionLabel={onEdit ? 'Edit' : undefined} action={onEdit}>
+      <div className="boatdetails">
+        <dl className="ps-dl">
+          <dt>Make and model</dt><dd>{makeModel(b) || '—'}{b.material ? ` · ${b.material}` : ''}</dd>
+          {(hull || cat?.lengthCm) && <><dt>Size</dt><dd>{hull ? hullSize(hull) : `${Math.round(cat!.lengthCm!)} × ${Math.round(cat!.widthCm || 0)} cm`}</dd></>}
+          {hull && <><dt>Boat plan drawing</dt><dd>{hullName(hull)}</dd></>}
+          <dt>Colour</dt><dd>{(b.colour === 'Other' ? b.colourOther : b.colour) || '—'}</dd>
+          {others.length > 0 && <><dt>Co-owned with</dt><dd>{others.map((o) => o.name).join(', ')}</dd></>}
+          <dt>Condition</dt><dd>{b.condition || '—'}</dd>
+          {water !== 'flatwater' && kindOf(b) !== 'Kayak' && <><dt>Outfitted</dt><dd>{b.outfitted === 'yes' ? outfit.join('; ') || 'Yes' : b.outfitted === 'no' ? (b.planOutfit === 'yes' ? 'No, planned' : 'No') : b.outfitted === 'unsure' ? 'Not sure' : '—'}</dd></>}
+          {water !== 'flatwater' && <><dt>Float bags</dt><dd>{yn(b.dedFloatBags)}</dd><dt>Thigh straps</dt><dd>{yn(b.dedThighStraps)}</dd></>}
+          <dt>Painters</dt><dd>{yn(b.dedPainters)}</dd>
+          <dt>Bailer and sponge</dt><dd>{yn(b.dedBailer)}</dd>
+          <dt>Spray deck</dt><dd>{yn(b.sprayDeck)}</dd>
+        </dl>
+        <h3 className="bd-h">Repairs</h3>
+        {open.length || done.length || b.planOutfit === 'yes' ? (
+          <ul className="bd-repairs">
+            {b.outfitted === 'no' && b.planOutfit === 'yes' && <li className="warn">Outfit the canoe <span className="muted small">(planned)</span></li>}
+            {open.map((r, i) => <li key={'o' + i}><span className="tag warn">To do</span> {r.text || 'A repair'}<span className="muted small">{[r.doer && ` · ${r.doer}`, r.by && ` · by ${r.by}`, ` · ${r.trip}`].filter(Boolean).join('')}</span></li>)}
+            {done.map((r, i) => <li key={'d' + i}><span className="tag ok">Done</span> {r.text || 'A repair'}<span className="muted small"> · {r.trip}</span></li>)}
+          </ul>
+        ) : <p className="muted small">No repairs listed on any of your trips.</p>}
+        <h3 className="bd-h">Trips</h3>
+        {uses.length ? (
+          <ul className="bd-trips">{uses.map((u) => <li key={u.tripId}><a href={`#/trip/${u.tripId}/boats`} onClick={onClose}>{u.trip}</a> <span className="muted small">· {u.bringing ? 'coming on this trip' : 'offered to borrow'}{u.inspected ? ` · ${u.inspected === 'yes' ? 'inspected' : 'not inspected yet'}` : ''}</span></li>)}</ul>
+        ) : <p className="muted small">Not planned on any trip yet.</p>}
+      </div>
+    </Dialog>
+  );
+}
+
+/** The profile's My boats card: one row per boat; tap a boat for its details. */
+export function FleetList({ p, owner, onEdit }: { p: Profile; owner: boolean; onEdit?: () => void }) {
+  const [open, setOpen] = useState<FleetBoat | null>(null);
+  const fleet = p.fleet || [];
+  if (!fleet.length) return <p className="muted">{owner ? 'Not filled in yet.' : 'Not shared.'}</p>;
+  return (
+    <>
+      <ul className="ps-list fleetlist">
+        {fleet.map((b) => {
+          const others = (b.owners || []).filter((o) => o.pid !== myProfileId());
+          return (
+            <li key={b.id}>
+              <button type="button" className="fleetlist-row" onClick={() => setOpen(b)}>
+                <span>{boatTitle(p.name, b)}{others.length > 0 && <span className="muted small"> · with {others.map((o) => o.name.split(' ')[0]).join(', ')}</span>}</span>
+                <span aria-hidden="true" className="muted">›</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {open && <BoatDetails owner={p.name} b={open} onClose={() => setOpen(null)} onEdit={owner && onEdit ? () => { setOpen(null); onEdit(); } : undefined} />}
+    </>
   );
 }
 
@@ -215,6 +414,8 @@ function BoatForm({ owner, b, save, remove }: { owner: string; b: FleetBoat; sav
             </div>
           </Q>
 
+          <CoOwners owner={owner} b={b} save={save} />
+
           <Q label="Boat profile name" hint="Shown on trips. Change it if you like.">
             <Field value={b.name || defaultBoatName(owner, b)} onSave={(name) => save({ name: name.trim() && name.trim() !== defaultBoatName(owner, b) ? name.trim() : undefined })} />
           </Q>
@@ -224,7 +425,7 @@ function BoatForm({ owner, b, save, remove }: { owner: string; b: FleetBoat; sav
           </div>
         </>
       )}
-      <button className="danger small" onClick={() => confirm('Remove this boat from your fleet?') && remove()}>Remove boat</button>
+      <button className="danger small" onClick={() => confirm((b.owners?.length || 0) > 1 ? 'Remove this boat from your fleet? The other owners keep it.' : 'Remove this boat from your fleet?') && remove()}>Remove boat</button>
     </div>
   );
 }

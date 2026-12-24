@@ -61,6 +61,7 @@ function setup() {
   getFolder_(OVERFLOW_FOLDER);
   getNotifySheet_();
   tab_(FB_SHEET, FB_HEADERS); // ideas & bugs board (v0.73)
+  tab_(BOAT_SHARES, BOAT_SHARE_HEADERS); // co-owned boats (v0.77)
   tab_(ACCOUNTS, ACCOUNT_HEADERS); tab_(SESSIONS, SESSION_HEADERS); tab_(MEMBERS, MEMBER_HEADERS); tab_(INVITES, INVITE_HEADERS); tab_(APPROVALS, APPROVAL_HEADERS);
   // Google sign-in checks tokens with Google: ask for that permission now.
   UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=x', { muteHttpExceptions: true });
@@ -194,7 +195,7 @@ function doPost(e) {
     if (body.action === 'push') return json_(push_(String(body.trip || ''), body.rows || [], body.keys || {}, body));
     if (body.action === 'upload') return json_(upload_(body));
     if (body.action === 'pull') return json_(pull_(String(body.trip || ''), String(body.since || ''), String(body.ids || ''), body.own || '', body));
-    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_, fbList: fbList_, fbAdd: fbAdd_, fbVote: fbVote_, fbComment: fbComment_, fbImage: fbImage_, fbUpdate: fbUpdate_, fbBulk: fbBulk_, fbDelete: fbDelete_, fbSetDigest: fbSetDigest_ };
+    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_, fbList: fbList_, fbAdd: fbAdd_, fbVote: fbVote_, fbComment: fbComment_, fbImage: fbImage_, fbUpdate: fbUpdate_, fbBulk: fbBulk_, fbDelete: fbDelete_, fbSetDigest: fbSetDigest_, boatShare: boatShare_, boatShares: boatShares_ };
     if (acts[body.action]) return json_(acts[body.action](body));
     if (body.action === 'emailStatus') return json_(emailStatus_(body));
     if (body.action === 'emailCode') return json_(emailCode_(body));
@@ -1336,4 +1337,63 @@ function fbSavePic_(dataUrl, type) {
 }
 function fbDigestOn_() {
   try { return ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'fbDigest'; }); } catch (e) { return false; }
+}
+
+
+// ---------- Co-owned boats (v0.77) ----------
+// A boat in someone's My boats can have co-owners. The shared copy lives here, one row per boat,
+// and each owner's app adds it to their own fleet. Only a signed-in owner can change or leave it.
+var BOAT_SHARES = 'boat_shares';
+var BOAT_SHARE_HEADERS = ['boat_id', 'owners', 'data', 'updated_at', 'updated_by'];
+
+function boatOwners_(list) {
+  var out = [], seen = {};
+  (Array.isArray(list) ? list : []).slice(0, 8).forEach(function (o) {
+    var pid = String(o && o.pid || '');
+    if (!ID_RE.test(pid) || seen[pid]) return;
+    seen[pid] = true;
+    out.push({ pid: pid, name: String(o.name || '').slice(0, 80) });
+  });
+  return out;
+}
+
+/** Save a shared boat, or change its owners. An owner who leaves sends the list without themselves. */
+function boatShare_(b) {
+  var a = needAccount_(b);
+  var me = String(a.profile_id || '');
+  if (!ID_RE.test(me)) throw new Error('Finish your profile first');
+  var boat = b.boat || {};
+  var id = String(boat.id || '');
+  if (!ID_RE.test(id)) throw new Error('Unknown boat');
+  var owners = boatOwners_(b.owners);
+  var text = JSON.stringify(boat);
+  if (text.length > 20000) throw new Error('That boat is too big to share');
+  var cur = rows_(BOAT_SHARES, BOAT_SHARE_HEADERS).filter(function (r) { return r.boat_id === id; })[0];
+  var isOwner = function (list) { return list.some(function (o) { return o.pid === me; }); };
+  if (cur && !isOwner(JSON.parse(cur.owners || '[]'))) throw new Error('Only an owner can change this boat');
+  if (!cur && !isOwner(owners)) throw new Error('Only an owner can share this boat');
+  var row = cur || {};
+  row.boat_id = id;
+  row.owners = JSON.stringify(owners.length > 1 ? owners : []);
+  row.data = owners.length > 1 ? text : '';
+  row.updated_at = new Date().toISOString();
+  row.updated_by = firstName_(a.name);
+  put_(BOAT_SHARES, BOAT_SHARE_HEADERS, row);
+  return { ok: true, at: row.updated_at };
+}
+
+/** Every boat the signed-in paddler co-owns. */
+function boatShares_(b) {
+  var a = needAccount_(b);
+  var me = String(a.profile_id || '');
+  var out = [];
+  rows_(BOAT_SHARES, BOAT_SHARE_HEADERS).forEach(function (r) {
+    var owners = [];
+    try { owners = JSON.parse(r.owners || '[]'); } catch (e) { owners = []; }
+    if (!r.data || !owners.some(function (o) { return o.pid === me; })) return;
+    var boat = null;
+    try { boat = JSON.parse(r.data); } catch (e) { return; }
+    out.push({ boat: boat, owners: owners, at: r.updated_at, by: r.updated_by });
+  });
+  return { ok: true, shares: out };
 }
