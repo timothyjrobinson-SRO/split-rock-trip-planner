@@ -94,9 +94,9 @@ export const HULLS: Hull[] = [
   },
   {
     id: 'swift-dumoine', maker: 'Swift', model: 'Dumoine', catalogIds: ['swift-dumoine'], match: /dumoine/i,
-    lengthCm: 497.8, widthCm: 94, spec: { length: '16′4″', width: '37″' }, bow: { p: 2.6, q: 1.0 }, stern: { p: 3.0, q: 0.88 }, widestAft: 0.05,
+    lengthCm: 497.8, widthCm: 94, spec: { length: '16′4″', width: '37″' }, bow: { p: 2.8, q: 0.95 }, stern: { p: 2.9, q: 0.9 }, widestAft: 0.03,
     thwarts: { stern: 91 }, thwartNote: 'Yoke and a kneeling thwart, standard and structural (Swift); an owner puts it about 3 ft behind the yoke. No bow thwart.',
-    basis: 'Swift (John Winters design): 16′4″, 37″ at the gunwales, 33.5″ at the waterline, 3″ of bow rocker and 2″ at the stern, 23″ at the bow, 20″ at the stern. Asymmetrical (Swede form): widest behind the middle, with a finer bow and a fuller stern.',
+    basis: 'Swift (John Winters design): 16′4″, 37″ at the gunwales, 33.5″ at the waterline, 3″ of bow rocker and 2″ at the stern, 23″ at the bow, 20″ at the stern. Asymmetrical (Swede form), but only mildly: owners describe the widest point behind the middle and a slightly narrower bow with no flare, and Winters wrote that the most efficient touring shape widens to a point 1 to 5% of the length behind the middle. Drawn widest 3% behind the middle, with a bow only a little finer than the stern.',
   },
   {
     id: 'evergreen-starburst', maker: 'Evergreen', model: 'Starburst', catalogIds: ['evergreen-starburst'], match: /starburst|moisie|cumberland/i,

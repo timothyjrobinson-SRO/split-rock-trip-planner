@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.76.2', date: '2026-12-24', notes: [
+    'Swift Dumoine drawing: much gentler asymmetry. Widest 3% behind the middle, with a bow only a little finer than the stern.',
+  ] },
   { version: '0.76.1', date: '2026-12-24', notes: [
     'Hull drawings show each model’s own thwarts: behind the bow seat (Canyon, Pocket Canyon), between the yoke and the stern seat (Prospecteur 16 and 17, Dagger Legend, Old Town Appalachian), a kneeling thwart behind the yoke (Swift Dumoine), both (Starburst) or none (Prospecteur 15). Pack spaces move to fit.',
   ] },
