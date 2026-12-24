@@ -749,7 +749,7 @@ function MealCell({ meal, title, slot, recipes, oneCook, canRoad, set, clear, op
         <p>The meal, its groceries, notes and cooks are cleared. The slot stays, ready for a new meal.</p>
       </Dialog>
       <button type="button" className={'mealcell' + (name ? '' : ' empty')} onClick={() => setOpen(true)} aria-label={`${title}: ${name || 'add a meal'}`}>
-        {name ? <strong className="mc-name">{name}</strong> : <span className="mc-add">+ Add meal</span>}
+        {name ? <strong className="mc-name">{name}</strong> : <span className="mc-add">+ Add {slotLabel(slot).toLowerCase()}</span>}
         {(name || cook || planner) && (
           <span className="mc-roles small muted">
             {cook ? `Cook: ${nameOf(cook).split(' ')[0]}` : 'No cook yet'}{planner && planner !== cook ? ` · Plans: ${nameOf(planner).split(' ')[0]}` : ''}

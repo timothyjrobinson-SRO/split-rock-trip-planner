@@ -88,11 +88,11 @@ const PICKUP_LABEL: Record<string, string> = { driver: "at the driver's house", 
 export function PreTripPage() {
   return (
     <div className="stack">
+      <StageChecklist stage="pre" title="Prep to-do list" top={<PrepPrompts match={/dates|crew|Pre-trip|getting there|boats/i} />} />
       <WelcomePrompt />
       <SetupCard />
       <ShuttleCard />
       <PreTrip />
-      <StageChecklist stage="pre" title="Prep to-do list" top={<PrepPrompts match={/dates|crew|Pre-trip|getting there|boats/i} />} />
       <PlanNotes keys={['resources']} />
       <DogsCard />
       <SkillsReview />
