@@ -1654,7 +1654,7 @@ html, body { overflow-x: clip; }
 .widget .dc-head h2::before { font-family: 'Noto Emoji', sans-serif; font-variant-emoji: text; font-weight: 400; margin-right: .45em; color: #1d1f2b; }
 .widget[data-widget="announce"] .dc-head h2::before { content: '📣'; }
 .widget[data-widget="progress"] .dc-head h2::before { content: '📈'; }
-.widget[data-widget="todo"] .dc-head h2::before { content: '✅'; }
+.widget[data-widget="todo"] .dc-head h2::before { content: '☑'; }
 .widget[data-widget="recent"] .dc-head h2::before { content: '🕑'; }
 .widget[data-widget="crew"] .dc-head h2::before { content: '👥'; }
 .widget[data-widget="weather"] .dc-head h2::before { content: '⛅'; }
@@ -2119,3 +2119,8 @@ select.rsvp-sel.invited { color: #0F1253; background-color: #e9eafc; border-colo
 .whopick { border: 0; padding: 0; margin: 0; display: grid; gap: var(--sp-1); }
 .whopick-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0 var(--sp-4); padding-left: var(--sp-5); }
 .whopick .muted { margin: var(--sp-1) 0 0; }
+
+/* ---------- v0.85 ---------- */
+/* Lighter outline icon for to-do lists, and one for the Offline card. */
+.widget[data-widget="offline"] .dc-head h2::before { content: '📥'; }
+.todo-more { margin-top: var(--sp-1); }

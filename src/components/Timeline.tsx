@@ -141,7 +141,7 @@ export function useTimeline(): TEvent[] {
   }
   const tasks = tripTasks(store, people, nameOf).filter((t) => t.stage === 'pre');
   const open = tasks.filter((t) => !complete(store, t, people)).length;
-  if (tasks.length) push({ key: 'tasks', phase: 'plan', icon: '✅', title: open ? `${open} pre-trip task${open === 1 ? '' : 's'} still open` : 'All pre-trip tasks done', tab: 'pretrip', warn: open > 0 });
+  if (tasks.length) push({ key: 'tasks', phase: 'plan', icon: '☑', title: open ? `${open} pre-trip task${open === 1 ? '' : 's'} still open` : 'All pre-trip tasks done', tab: 'pretrip', warn: open > 0 });
 
   // ---- Getting there
   cal.forEach((c: CalDay, k) => {

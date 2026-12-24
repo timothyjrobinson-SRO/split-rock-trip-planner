@@ -4,6 +4,10 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.85', date: '2026-12-24', notes: [
+    'Group to do list: "And 2 more" (or however many) is now a link to the full task list.',
+    'A lighter outline check-box icon for to-do lists, closer in weight to the other icons. The Offline card has an icon too.',
+  ] },
   { version: '0.84', date: '2026-12-24', notes: [
     'Route info: About the trip is now second from the top, right under Trip dates.',
     'Trip itinerary: every item\'s edit window has "Who this is for" checkboxes, including the items the app adds by itself (meet-ups, rides, the shuttle). Unticked people don\'t see the item with "Just me" on, and the item shows who it\'s for.',

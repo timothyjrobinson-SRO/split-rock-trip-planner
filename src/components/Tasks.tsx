@@ -168,7 +168,7 @@ export function MyToDo() {
   const fmt = (d: string) => new Date(d + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   return (
     <section className="card mytodo">
-      <h3>✅ My to do <span className="muted small">({mine.length + openOwn.length})</span></h3>
+      <h3>☑ My to do <span className="muted small">({mine.length + openOwn.length})</span></h3>
       {mine.length > 0 && (
         <ul className="tasks">
           {mine.map((t) => (

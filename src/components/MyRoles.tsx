@@ -112,7 +112,7 @@ export function MyRoles() {
         <Tile icon="🛒" title="Shopping" to="menu" empty={!buying}>
           {buying ? `${buying} item${buying === 1 ? '' : 's'} to buy` : 'Nothing to buy'}
         </Tile>
-        <Tile icon="✅" title={`My tasks (${tasks.length})`} to="pretrip" empty={!tasks.length}>
+        <Tile icon="☑" title={`My tasks (${tasks.length})`} to="pretrip" empty={!tasks.length}>
           {tasks.length ? <ul className="rt-list">{tasks.slice(0, 4).map((t) => <li key={t.id}>{t.text}</li>)}{tasks.length > 4 && <li>and {tasks.length - 4} more</li>}</ul> : 'All done'}
         </Tile>
         <Tile icon="💵" title="Costs" to="costs" empty={!share && !paid}>

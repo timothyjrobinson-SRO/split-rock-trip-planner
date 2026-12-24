@@ -564,7 +564,7 @@ function TodoCard() {
           })}
         </ul>
       ) : <p className="muted empty-note">{tasks.length ? 'All caught up. Nice work.' : 'No tasks yet.'}</p>}
-      {open.length > shown.length && <p className="small muted">And {open.length - shown.length} more.</p>}
+      {open.length > shown.length && <button className="text-btn small todo-more" onClick={() => goTo(page(tripId, 'pretrip'), 'checklist-pre')}>And {open.length - shown.length} more</button>}
       {/* v0.70.1: just an Add button until tapped; then the box, and Add (or Enter) saves it. */}
       <form className={'todo-add' + (adding ? ' open' : '')} onSubmit={(e) => { e.preventDefault(); if (!adding) { setAdding(true); return; } if (text.trim()) add(); setAdding(false); }}>
         {adding && <input autoFocus value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { setText(''); setAdding(false); } }} placeholder="Add a task for the group" aria-label="New task" />}
@@ -583,9 +583,9 @@ const KINDS: Record<string, { what: string; tab: string; icon: string }> = {
   shopExtra: { what: 'updated the shopping list', tab: 'menu', icon: '🛒' },
   gear: { what: 'changed the gear list', tab: 'gear', icon: '🎒' },
   gearStatus: { what: 'ticked gear they are bringing', tab: 'gear', icon: '🎒' },
-  task: { what: 'added a task', tab: 'pretrip', icon: '✅' },
+  task: { what: 'added a task', tab: 'pretrip', icon: '☑' },
   topic: { what: 'started a discussion', tab: 'discussions', icon: '💬' },
-  taskDone: { what: 'finished a task', tab: 'pretrip', icon: '✅' },
+  taskDone: { what: 'finished a task', tab: 'pretrip', icon: '☑' },
   receipt: { what: 'added a cost', tab: 'costs', icon: '💵' },
   payment: { what: 'recorded a payment', tab: 'costs', icon: '💵' },
   tent: { what: 'changed the tents', tab: 'tents', icon: '⛺' },
