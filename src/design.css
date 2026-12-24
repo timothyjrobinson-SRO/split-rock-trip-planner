@@ -1805,3 +1805,28 @@ details.card.foldcard[open] > summary { margin-bottom: 12px; }
 .tl-ic:hover { background: #f7f8fa; }
 .tl-ic.on { border: 2px solid #EA2088; background: #fdf0f6; }
 .tl-svg { display: block; width: 1.1em; height: 1.1em; }
+
+/* ---------- v0.62: Prep to-do list rows ---------- */
+.t2-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.t2-head h2 { margin: 0; }
+.t2-progress { font-size: 14px; color: #5d6275; }
+.t2-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.t2 { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; padding: 14px 0; border-top: 1px solid #e4e6ee; }
+.t2:first-child { border-top: 0; }
+.t2-tick { display: flex; justify-content: center; padding-top: 2px; }
+.t2-tick input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: #EA2088; }
+.t2-ring { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #c9ccd6; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; box-sizing: border-box; }
+.t2-ring.done { background: #2e7d32; border-color: #2e7d32; }
+.t2.prompt .t2-ring { border-style: dashed; border-color: #EA2088; }
+.t2-title { font: 600 16px/1.35 var(--font-body); color: #1d1f2b; }
+.t2-detail { font-size: 14px; line-height: 1.45; color: #5d6275; margin-top: 2px; }
+.t2.done .t2-title { color: #8a939b; text-decoration: line-through; font-weight: 500; }
+.t2-people { margin-top: 8px; }
+.t2-people .gdec-p > button { font-size: 13px; min-height: 28px; }
+.t2-side { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.t2-who, .t2-count { font-size: 12px; font-weight: 600; color: #5d6275; background: #f4f4f6; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.t2-go { white-space: nowrap; }
+@media (max-width: 600px) {
+  .t2 { grid-template-columns: 28px minmax(0, 1fr); }
+  .t2-side { grid-column: 2; justify-content: flex-start; flex-wrap: wrap; }
+}

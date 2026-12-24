@@ -9,6 +9,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Choice, Field, PlaceField, YesNo } from '../components/itin';
 import { EditIcon } from '../components/ui';
 import { Dialog } from '../components/m3';
+import { Comments } from '../components/Comments';
 import { useItin } from '../lib/useItin';
 import { fmtTime, type Setup, type Car, type Travel } from '../lib/itinerary';
 import type { Place } from '../lib/places';
@@ -277,6 +278,7 @@ export function ShuttleCard() {
       {Number(setup.shuttleCost) > 0 && <p className="muted small">The cost is in Trip details › Costs, split with everyone.</p>}
       <ShuttleExtraDialog open={extra} onClose={() => setExtra(false)} />
       {one && <EditOne step={one} onClose={() => setOne(null)} />}
+      <Comments thread="shuttle" label="Shuttle" />
     </section>
   );
 }

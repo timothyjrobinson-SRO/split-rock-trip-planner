@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.62',
+    date: '2026-12-24',
+    notes: [
+      'Prep to-do list redesigned: every row has the same layout (tick, task and note, who it is for), name tags show who has done everyone-tasks, and a pencil opens a pop-up to reword, reassign or delete a task.',
+      'The Shuttle card has a Comments bar.',
+    ],
+  },
+  {
     version: '0.61.3',
     date: '2026-12-24',
     notes: ['Removed the "Back to automatic" button from timeline items, so edits can\'t be undone by accident.'],

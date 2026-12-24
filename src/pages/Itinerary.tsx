@@ -33,13 +33,27 @@ function PrepPrompts({ match }: { match: RegExp }) {
   const { tripId } = useTripCtx();
   const steps = useTripSteps().filter((s: Step) => match.test(s.text) && !s.done);
   if (!steps.length) return null;
+  // Same row layout as the tasks below (v0.62). "Planner:" / "Everyone:" become the who label.
   return (
-    <ul className="promptlist prep-prompts">
-      {steps.map((s) => (
-        <li key={s.text}><span className="pmark">○</span><span className="ptext"><strong>{s.text}</strong>{s.detail && <span className="muted small"> {s.detail}</span>}</span>
-          <button className="small" onClick={() => go(`trip/${tripId}/${s.tab}`)}>{s.button}</button></li>
-      ))}
-    </ul>
+    <>
+      {steps.map((s) => {
+        const m = /^(Planner|Everyone|Leader):\s*/i.exec(s.text);
+        const title = m ? s.text.slice(m[0].length) : s.text;
+        return (
+          <li key={s.text} className="t2 prompt">
+            <div className="t2-tick"><span className="t2-ring" aria-hidden="true" /></div>
+            <div className="t2-main">
+              <div className="t2-title">{title.charAt(0).toUpperCase() + title.slice(1)}</div>
+              {s.detail && <div className="t2-detail">{s.detail}</div>}
+            </div>
+            <div className="t2-side">
+              {m && <span className="t2-who">{m[1] === 'Everyone' ? 'Everyone' : 'Trip leader'}</span>}
+              <button className="outlined small t2-go" onClick={() => go(`trip/${tripId}/${s.tab}`)}>{s.button} ›</button>
+            </div>
+          </li>
+        );
+      })}
+    </>
   );
 }
 
