@@ -4,6 +4,10 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.81.3', date: '2026-12-24', notes: [
+    'Tents: someone who isn\'t coming (declined, or following as an observer) no longer gets an automatic tent, and loses the one made for them. This removes the "Unknown\'s tent".',
+    'Names of people who are now observers show properly instead of "Unknown".',
+  ] },
   { version: '0.81.2', date: '2026-12-24', notes: ['Seasonal flow chart: always loads the chart that matches the app version, so changes to the chart show straight away.'] },
   { version: '0.81.1', date: '2026-12-24', notes: [
     'Trip home: the Details links on Weather, Water level and Fire danger, "All tasks", and the Pre-trip tasks tile take you straight to that card on its page, which flashes once.',

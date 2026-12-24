@@ -19,7 +19,7 @@ import { INFO_SECTIONS, sectionFilled, useTripInfo } from './TripInfo';
 import { safeUrl, imgUrl, coverFor } from '../lib/safe';
 import { useMyRole } from '../lib/membership';
 import type { Rec } from '../lib/store';
-import type { Tent } from './Tents';
+import { useOwnTents, type Tent } from './Tents';
 import type { Receipt } from './Costs';
 
 /**
@@ -311,7 +311,8 @@ function useProgress() {
   const tasks = tripTasks(store, people, nameOf).filter((t) => t.stage === 'pre');
   const tasksDone = tasks.filter((t) => complete(store, t, people)).length;
   // Tents: everyone has a spot.
-  const tents = store.list<Tent>('tent');
+  // Also keeps tents tidy: no automatic tent for anyone who isn't coming (v0.81.3).
+  const tents = useOwnTents();
   const housed = new Set(tents.flatMap((t) => [t.ownerId, ...t.occupants])).size;
   const infoDone = INFO_SECTIONS.filter((s) => sectionFilled(info, s)).length;
   const pct = (a: number, b: number) => (b ? Math.round((a * 100) / b) : 0);

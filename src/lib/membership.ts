@@ -29,6 +29,11 @@ export const canUse = (a?: Access) => a === 'leader' || a === 'editor' || a === 
 export async function leaveTrip(trip: string, personId: string, observe: boolean) {
   const st = getStore(trip);
   if (personId) st.patch('person', personId, { rsvp: 'no', committed: false, observer: observe || undefined, left: !observe || undefined });
+  // Their automatic own tent goes, and they come out of any tent spot (v0.81.3).
+  if (personId) for (const t of st.list<{ ownerId: string; occupants: string[]; capacity: number; own?: boolean }>('tent')) {
+    if (t.own && t.capacity === 1 && t.ownerId === personId) st.remove('tent', t.id);
+    else if (t.occupants.includes(personId)) st.patch('tent', t.id, { occupants: t.occupants.filter((o) => o !== personId) });
+  }
   await st.flush();
   if (authOn) {
     try {

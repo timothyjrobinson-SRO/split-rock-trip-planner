@@ -7,18 +7,30 @@ import { Dialog } from '../components/m3';
 
 export type Tent = { id: string; ownerId: string; capacity: number; occupants: string[]; name?: string };
 
-/** Everyone who asked for their own tent (profile: "I need my own tent") gets one. */
+/**
+ * Everyone who asked for their own tent (profile: "I need my own tent") gets one. Someone who isn't
+ * coming (declined, or following as an observer) gets none, and loses the one made for them (v0.81.3).
+ */
 export function useOwnTents() {
   const { store, people } = useTripCtx();
-  const tents = store.list<Tent>('tent');
+  const tents = store.list<Tent & { own?: boolean }>('tent');
+  const coming = (p: { id: string; rsvp?: string }) => p.rsvp !== 'no';
+  const crew = new Set((people as { id: string; rsvp?: string }[]).filter(coming).map((p) => p.id));
   useEffect(() => {
-    for (const p of people as { id: string; ownTent?: boolean }[]) {
-      if (!p.ownTent || tents.some((t) => t.ownerId === p.id && t.capacity === 1) || store.get('tentNoAuto', p.id)) continue;
+    if (store.readOnly) return;
+    // Not coming: their automatic own tent goes, and they come out of any tent spot.
+    for (const t of tents) {
+      if (t.own && t.capacity === 1 && !crew.has(t.ownerId)) { store.remove('tent', t.id); continue; }
+      const occ = t.occupants.filter((o) => crew.has(o));
+      if (occ.length !== t.occupants.length) store.patch('tent', t.id, { occupants: occ });
+    }
+    for (const p of people as { id: string; ownTent?: boolean; rsvp?: string }[]) {
+      if (!p.ownTent || !coming(p) || tents.some((t) => t.ownerId === p.id && t.capacity === 1) || store.get('tentNoAuto', p.id)) continue;
       // Take them out of any shared tent first.
       tents.filter((t) => t.occupants.includes(p.id)).forEach((t) => store.patch('tent', t.id, { occupants: t.occupants.filter((o) => o !== p.id) }));
       store.add('tent', { ownerId: p.id, capacity: 1, occupants: [p.id], own: true });
     }
-  }, [people.length, tents.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [people.length, tents.length, [...crew].join()]); // eslint-disable-line react-hooks/exhaustive-deps
   return tents;
 }
 

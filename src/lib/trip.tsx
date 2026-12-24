@@ -103,7 +103,8 @@ export function TripProvider({ tripId, children }: { tripId: string; children: R
         localStorage.setItem('srtp:me:' + tripId, id);
         store.emit();
       },
-      nameOf: (id?: string) => people.find((p) => p.id === id)?.name || (id ? 'Unknown' : ''),
+      // Someone off the crew (an observer, v0.79) still has a name: their record is kept (v0.81.3).
+      nameOf: (id?: string) => people.find((p) => p.id === id)?.name || (id ? store.get<{ name?: string }>('person', id)?.name || 'Unknown' : ''),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [store.version, riverStore.version, me],
