@@ -490,6 +490,32 @@ export const CANOES: CatalogBoat[] = [
   "materials": []
  },
  {
+  "id": "dagger-legend-16",
+  "maker": "Dagger",
+  "model": "Legend 16",
+  "kinds": [
+   "Tandem canoe",
+   "Solo canoe"
+  ],
+  "lengthCm": 487.7,
+  "widthCm": 88.9,
+  "depthCm": 36.8,
+  "bowDepthCm": 55.9,
+  "rocker": "2\" bow and stern",
+  "use": "Royalex river tripper; symmetrical with blunt, rounded, flared ends. Mad River now builds it from the same moulds.",
+  "paddling": "whitewater",
+  "spec": {
+   "length": "16'",
+   "width": "35\" at the gunwales"
+  },
+  "note": "Discontinued around 2000. Specs from the Mad River Legend 16, built from the original moulds.",
+  "materials": [
+   {
+    "name": "Royalex"
+   }
+  ]
+ },
+ {
   "id": "dagger-rival",
   "maker": "Dagger",
   "model": "Rival",
@@ -1781,8 +1807,19 @@ export const CANOES: CatalogBoat[] = [
   "kinds": [
    "Tandem canoe"
   ],
-  "note": "Specs not found yet; the drawing uses typical proportions. Not fetched within the shared page budget: madrivercanoe.com blocks automated reading and the Paddling Magazine buyer's guide returned errors. Specs not verified; fill from another source.",
-  "materials": []
+  "note": "Specs from Paddling Magazine’s review and Mad River’s listing on Playak.",
+  "materials": [],
+  "lengthCm": 487.7,
+  "widthCm": 88.9,
+  "depthCm": 36.8,
+  "bowDepthCm": 55.9,
+  "rocker": "2\" bow and stern",
+  "use": "Whitewater river runner and tripper, made from the original Dagger Legend moulds.",
+  "paddling": "whitewater",
+  "spec": {
+   "length": "16'",
+   "width": "35\" at the gunwales"
+  }
  },
  {
   "id": "mad-river-revelation",
@@ -2694,8 +2731,19 @@ export const CANOES: CatalogBoat[] = [
   "kinds": [
    "Tandem canoe"
   ],
-  "note": "Specs not found yet; the drawing uses typical proportions. Not looked up: the shared web-fetch budget ran out before this model was reached. Specs not verified; fill in later.",
-  "materials": []
+  "note": "Specs from Old Town listings (iboats, Playak) and an owner’s measurements on canoetripping.net. Royalex; no longer made.",
+  "materials": [],
+  "lengthCm": 487.7,
+  "widthCm": 88.9,
+  "depthCm": 38.1,
+  "bowDepthCm": 58.4,
+  "rocker": "Lots (Old Town: \"maximum rocker\")",
+  "use": "Whitewater tripping canoe with flared ends for dryness and buoyancy.",
+  "paddling": "whitewater",
+  "spec": {
+   "length": "16'",
+   "width": "35\" (33.5\" at the 4\" waterline)"
+  }
  },
  {
   "id": "old-town-discovery-158",
@@ -3045,9 +3093,18 @@ export const CANOES: CatalogBoat[] = [
   ],
   "use": "Tandem whitewater tripper that designer John Winters called 'the modern Prospector'.",
   "url": "https://paddling.com/gear/swift-canoe-kayak-dumoine-canoe",
-  "note": "Specs not found yet; the drawing uses typical proportions. Not on Swift's current canoe list. Paddling.com says it is no longer stocked in stores but can be special-ordered, and publishes no dimensions or weights. A user review gives rocker of 4.25\" bow and 2.5\" stern for a Royalex boat; not recorded as a spec.",
+  "note": "Specs from Swift’s listing on Playak (Royalex). Asymmetrical hull. No longer stocked; special order.",
   "materials": [],
-  "paddling": "whitewater"
+  "paddling": "whitewater",
+  "lengthCm": 497.8,
+  "widthCm": 94.0,
+  "depthCm": 38.1,
+  "bowDepthCm": 58.4,
+  "rocker": "3\" bow, 2\" stern",
+  "spec": {
+   "length": "16'4\"",
+   "width": "37\" at the gunwales (33.5\" waterline)"
+  }
  },
  {
   "id": "swift-keewaydin-15",

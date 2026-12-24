@@ -2021,3 +2021,9 @@ a.chip .chip-ic { display: inline-block; font-size: 15px; line-height: 1; transf
 .field:has(> input.tiny) { min-width: 92px; }
 .field > input.tiny { width: 100%; }
 .dlg .form-row { align-items: flex-end; }
+/* v0.76: each canoe's hull drawing. The boat card names the hull and its size; Add a boat previews it. */
+.boatcard-hull { flex-basis: 100%; margin: 2px 0 0; color: var(--on-surface-variant); }
+.boatcard-hull strong { color: var(--on-surface); font-weight: 600; }
+.hullpick { display: grid; gap: var(--sp-2); }
+.hullpick .canyontop { margin: 0; background: #eceef3; border-radius: 12px; padding: 6px 0; }
+.hullpick p { margin: 0; }

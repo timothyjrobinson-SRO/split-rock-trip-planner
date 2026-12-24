@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { CANYON_TOP } from '../data/canyonTop';
+import { HULLS, drawHull, hullById, hullName, type Hull, type PackZoneDef } from '../data/hulls';
 import { ITEMS, LAYOUTS, LOADOUTS, halfWidthAt, packZone, type BoatLoad, type ItemKind, type LayoutKind, type LoadItem } from '../data/loadout';
 
 /** Every boat is drawn on the same 600 cm wide canvas, so boats compare at the same scale. */
@@ -185,13 +185,13 @@ export const ZONE_KIND_LABEL = { bag: '20 L boat bag', large: 'Large: 60 L barre
 export const MERGE_PAIRS: Record<number, number> = { 2: 3, 3: 2, 4: 5, 5: 4 };
 export type Zone = { n: number; name: string; kind: 'bag' | 'large'; x: number; y: number; w: number; h: number; merged?: boolean };
 /** The spaces as drawn, with merged pairs joined. A merged pair is known by its first number. */
-export function zonesWith(merged: number[] = []): Zone[] {
+export function zonesWith(merged: number[] = [], base: PackZoneDef[] = PACK_ZONES): Zone[] {
   const out: Zone[] = [];
-  for (const z of PACK_ZONES) {
+  for (const z of base) {
     const lead = Math.min(z.n, MERGE_PAIRS[z.n] ?? z.n);
     if (MERGE_PAIRS[z.n] && merged.includes(lead)) {
       if (z.n !== lead) continue;
-      const o = PACK_ZONES.find((q) => q.n === MERGE_PAIRS[z.n])!;
+      const o = base.find((q) => q.n === MERGE_PAIRS[z.n])!;
       out.push({ ...z, name: `${z.n}–${o.n}`, y: z.y, h: o.y + o.h - z.y, merged: true });
     } else out.push({ ...z, name: String(z.n) });
   }
@@ -213,9 +213,9 @@ export function useWide(q = '(min-width: 700px)') {
 }
 
 const TOP_ROW = new Set([1, 2, 4, 6]);
-/** With labels beside it, the boat is drawn 25% smaller: the view is this much wider than the boat's 860. */
-const CALL_W = 860 / 0.75;
-const CALL_X0 = 500 - CALL_W / 2;
+/** With labels beside it, the boat is drawn 25% smaller: the view is this much wider than the boat (860 for the Canyon). */
+let CALL_W = 860 / 0.75;
+let CALL_X0 = 500 - CALL_W / 2;
 type Callout = { z: Zone; text: string; top: boolean; ax: number; ay: number; left: number; w: number };
 /** Place the labels in a row above and a row below the boat, in the same order as their spaces. `fs` is the text size in drawing units. */
 function layoutCallouts(zones: Zone[], labels: Record<number, string>, fs: number): Callout[] {
@@ -249,33 +249,41 @@ function layoutCallouts(zones: Zone[], labels: Record<number, string>, fs: numbe
   return out;
 }
 
+/** The drawing used for a solo boat with no hull chosen, and for any other canoe. */
+export const defaultHull = (solo?: boolean) => hullById(solo ? 'esquif-pocket-canyon' : 'esquif-canyon')!;
+
 /**
- * The boat plan's drawing (v0.29): the Esquif Canyon line drawing from the Split Rock canoe
- * diagrams, with no paddlers. Solo boats are drawn as an Esquif Pocket Canyon, scaled from the
- * published sizes: 14 ft 6 in x 34.5 in against the Canyon's 16 ft 5 in x 35 in.
+ * The boat plan's drawing (v0.29): a canoe seen from above in the style of the Split Rock canoe
+ * diagrams, with no paddlers. Since v0.76 each hull (data/hulls.ts) is drawn at its real length and
+ * width with the same outfitting; boats with no hull chosen are drawn as a Canyon, or a Pocket Canyon
+ * when paddled solo.
  * With `labels`/`onZone`, the pack spaces are shaded and numbered; tap one to say what goes there.
  * With `callouts`, labelled spaces are named in rows above and below the boat, joined by lines.
  */
-export function CanyonTop({ solo, label, labels, merged, onZone, callouts, pxWidth }: { solo?: boolean; label?: string; labels?: Record<number, string>; merged?: number[]; onZone?: (n: number) => void; callouts?: boolean; pxWidth?: number }) {
-  const sx = solo ? 442 / 500 : 1;
-  const sy = solo ? 34.5 / 35 : 1;
+export function CanyonTop({ solo, hull, label, labels, merged, onZone, callouts, pxWidth }: { solo?: boolean; hull?: Hull; label?: string; labels?: Record<number, string>; merged?: number[]; onZone?: (n: number) => void; callouts?: boolean; pxWidth?: number }) {
+  const h = hull || defaultHull(solo);
+  const d = drawHull(h);
   const cid = useId().replace(/:/g, '');
-  const zones = zonesWith(merged);
+  const zones = zonesWith(merged, d.zones);
   const withCalls = !!(labels && callouts);
+  // The boat with its grab loops, never narrower than the Canyon's 860 so every boat is drawn at the same scale.
+  const span = Math.max(860, d.x1 - d.x0 + 64);
+  CALL_W = span / 0.75;
+  CALL_X0 = 500 - CALL_W / 2;
   // Text in the labels is shown at the page's regular size (14 px), whatever the drawing's width.
   const scale = withCalls && pxWidth ? pxWidth / CALL_W : 1.25;
   const fs = 14 / scale;
   const calls = withCalls ? layoutCallouts(zones, labels!, fs) : [];
-  // Map a point drawn on the unscaled boat to where it lands on a scaled (solo) boat.
-  const px = (x: number) => 500 + (x - 500) * sx;
-  const py = (y: number) => 520 + (y - 520) * sy;
+  const px = (x: number) => x;
+  const py = (y: number) => y;
   // Room above and below the boat only for the rows that have labels.
   const top = calls.some((c) => c.top), bottom = calls.some((c) => !c.top);
+  const yTop = 520 - d.halfMax - 5, yBot = 520 + d.halfMax + 5;
   // Label rows sit well clear of the hull, with a little room beyond them.
   const gapY = fs * 2.9;
-  const topRow = 444 - gapY, botRow = 596 + gapY;
-  const y0 = top ? topRow - fs * 1.1 : 444, y1 = bottom ? botRow + fs * 1.1 : 596;
-  const view = withCalls ? `${CALL_X0} ${y0} ${CALL_W} ${y1 - y0}` : `70 ${y0} 860 ${y1 - y0}`;
+  const topRow = yTop - gapY, botRow = yBot + gapY;
+  const y0 = top ? topRow - fs * 1.1 : yTop, y1 = bottom ? botRow + fs * 1.1 : yBot;
+  const view = withCalls ? `${CALL_X0} ${y0} ${CALL_W} ${y1 - y0}` : `${500 - span / 2} ${y0} ${span} ${y1 - y0}`;
   const badge = (z: Zone, cx: number, cy: number, r = 8.5) => {
     const w = z.name.length > 1 ? 30 : r * 2;
     return (
@@ -286,13 +294,13 @@ export function CanyonTop({ solo, label, labels, merged, onZone, callouts, pxWid
     );
   };
   return (
-    <svg className={'canyontop' + (calls.length ? ' tall' : '')} viewBox={view} role="img" aria-label={label || (solo ? 'Overhead drawing of a Pocket Canyon canoe' : 'Overhead drawing of a Canyon canoe')}>
-      <g transform={`translate(500 520) scale(${sx} ${sy}) translate(-500 -520)`}>
-        <g dangerouslySetInnerHTML={{ __html: CANYON_TOP }} />
+    <svg className={'canyontop' + (calls.length ? ' tall' : '')} viewBox={view} role="img" aria-label={label || `Overhead drawing of an ${hullName(h)} canoe`}>
+      <g>
+        <g dangerouslySetInnerHTML={{ __html: d.svg }} />
         {labels && (
           <>
             <defs>
-              <clipPath id={'hull' + cid}><path d="M112,520 C205,468 340,457 500,457 C660,457 795,468 888,520 C795,572 660,583 500,583 C340,583 205,572 112,520 Z" /></clipPath>
+              <clipPath id={'hull' + cid}><path d={d.clip} /></clipPath>
             </defs>
             <g clipPath={`url(#hull${cid})`}>
               {zones.map((z) => {
@@ -334,3 +342,5 @@ export function CanyonTop({ solo, label, labels, merged, onZone, callouts, pxWid
     </svg>
   );
 }
+
+export { HULLS };

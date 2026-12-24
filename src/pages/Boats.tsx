@@ -1,11 +1,13 @@
 import { ScrollTabs } from '../components/ScrollTabs';
 import { Avatar } from '../components/Avatar';
 import { boatSummary, boatTitle, catalogOf, fleetFor, kindOf, makeModel, okForTrip, outfitOf, tripKind } from '../components/Fleet';
-import { BoatLayout, CanyonTop, LoadEditor, MERGE_PAIRS, ZONE_KIND_LABEL, useWide, zonesWith } from '../components/BoatLayout';
+import { BoatLayout, CanyonTop, LoadEditor, MERGE_PAIRS, ZONE_KIND_LABEL, defaultHull, useWide, zonesWith } from '../components/BoatLayout';
+import { drawHull } from '../data/hulls';
 import { EditIcon } from '../components/ui';
 import { Dialog } from '../components/m3';
 import { LAYOUTS, type BoatLoad, type LayoutKind } from '../data/loadout';
 import { CANOES } from '../data/canoes';
+import { HULLS, hullById, hullFor, hullName, hullSize, type Hull } from '../data/hulls';
 import { colourHex } from '../components/BoatSchematic';
 import type { FleetBoat } from '../lib/profile';
 import { useEffect, useRef, useState } from 'react';
@@ -29,6 +31,8 @@ export type BoatAnswers = {
   lend?: string[];
   boatType?: BoatType;
   model?: string;
+  /** Which hull drawing to use (data/hulls.ts), v0.76. Missing: guessed from the fleet boat or the make and model. */
+  hull?: string;
   outfitted?: YN;
   cages?: YN;
   floatBags?: YN;
@@ -195,15 +199,21 @@ export default function Boats() {
 }
 
 /** The boat's real length and width (from the catalog), and how it's laid out on this trip. */
-function boatShape(type: BoatType, fb?: FleetBoat, model?: string) {
+/** The hull drawing for a boat: the one chosen, else the fleet boat's catalogue model, else the make and model typed. */
+export function hullOf(a: BoatAnswers | undefined, fb?: FleetBoat): Hull | undefined {
+  if (!a || !isCanoe(a.boatType)) return undefined;
+  if (a.hull) return hullById(a.hull);
+  return hullFor(fb?.catalogId, fb ? makeModel(fb) : a.model);
+}
+function boatShape(type: BoatType, fb?: FleetBoat, model?: string, hull?: Hull) {
   const cat = (fb && catalogOf(fb)) || (model ? CANOES.find((c) => model.toLowerCase().includes(c.model.toLowerCase())) : undefined);
   const kayak = type === 'Kayak';
-  const L = cat?.lengthCm || (kayak ? 300 : type === 'Solo canoe' ? 440 : 490);
-  const W = cat?.widthCm || (kayak ? 70 : type === 'Solo canoe' ? 76 : 88);
+  const L = hull?.lengthCm || cat?.lengthCm || (kayak ? 300 : type === 'Solo canoe' ? 440 : 490);
+  const W = hull?.widthCm || cat?.widthCm || (kayak ? 70 : type === 'Solo canoe' ? 76 : 88);
   // A tandem hull paddled solo (e.g. a Pocket Canyon) keeps its yoke and front seat as load spaces.
   const tandemHull = cat ? cat.kinds.includes('Tandem canoe') : (fb ? kindOf(fb) === 'Tandem canoe' : false);
   const layout: LayoutKind = kayak ? 'kayak' : type === 'Tandem canoe' ? 'tandem' : tandemHull ? 'soloInTandem' : 'solo';
-  return { L, W, layout, measured: !!cat?.lengthCm && !!cat?.widthCm, cat };
+  return { L, W, layout, measured: !!hull || (!!cat?.lengthCm && !!cat?.widthCm), cat };
 }
 
 /** Overhead view of the boat, to scale, with each paddler in their seat and the load laid out. */
@@ -213,7 +223,8 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
   const seats = seatsOf(boat.type);
   const fb = fleetFor(store.get<{ profileId?: string; fleet?: FleetBoat[] }>('person', boat.ownerId)).find((x) => x.id === boatRecs.find((r) => r.key === boat.key)?.a.fleetBoatId);
   const tint = fb?.colour ? colourHex(fb.colour, fb.colourOther) : undefined;
-  const shape = boatShape(boat.type, fb, boat.model);
+  const hull = hullOf(boatRecs.find((r) => r.key === boat.key)?.a, fb);
+  const shape = boatShape(boat.type, fb, boat.model, hull);
   const load = store.get<BoatLoad>('boatLoad', boat.key) || { zones: {} };
   const loadNow: BoatLoad = load.layout && load.layout !== shape.layout ? { zones: {} } : load;
   const dogNames = store.list<{ name: string }>('dog').map((d) => d.name).filter(Boolean);
@@ -262,9 +273,14 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
             </>
           )}
         </h3>
+        {canoe && (
+          <p className="boatcard-hull small">
+            {hull ? <><strong>{hullName(hull)}</strong> hull · {hullSize(hull)}</> : <span className="muted">Hull not listed: drawn as {seats.length === 1 ? 'a Pocket Canyon' : 'a Canyon'}. Choose its hull with the pencil in the Boats list.</span>}
+          </p>
+        )}
       </div>
       {canoe
-        ? <PackSpaces ownerId={boat.key} solo={seats.length === 1} />
+        ? <PackSpaces ownerId={boat.key} solo={seats.length === 1} hull={hull} />
         : <BoatLayout L={shape.L} W={shape.W} layout={shape.layout} colour={tint} paddlers={[]} load={loadNow} />}
       <div className="seatlines">
         {[...seats].reverse().map((s) => {
@@ -314,7 +330,7 @@ function RepairRow({ rec, repair }: { rec: BoatRec; repair: Repair & { who: stri
 }
 
 type Draft = {
-  editing?: string; extra?: boolean; owner: string; fleetBoatId: string; model: string; boatType: BoatType | '';
+  editing?: string; extra?: boolean; owner: string; fleetBoatId: string; model: string; boatType: BoatType | ''; hull: string;
   cages: boolean; floatBags: boolean; kneelingPads: boolean; thighStraps: boolean; inspected: boolean; needRepairs: boolean; repairs: Repair[]; lend: string[];
 };
 const OUTFIT_CHECKS: { id: 'cages' | 'floatBags' | 'kneelingPads' | 'thighStraps'; label: string }[] = [
@@ -323,13 +339,30 @@ const OUTFIT_CHECKS: { id: 'cages' | 'floatBags' | 'kneelingPads' | 'thighStraps
 const yn = (b: boolean): YN => (b ? 'yes' : 'no');
 
 /** Everything the fleet already knows about a boat (v0.59), so picking it is enough to add it. */
+/** Which hull the boat plan draws (v0.76): each is drawn to its real length and width, with the same outfitting. */
+function HullPicker({ value, onChange, solo }: { value: string; onChange: (id: string) => void; solo: boolean }) {
+  const h = hullById(value);
+  return (
+    <div className="hullpick">
+      <label className="field"><span className="field-label">Hull for the pack-space drawing</span>
+        <select value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value="">Not listed (drawn as {solo ? 'a Pocket Canyon' : 'a Canyon'})</option>
+          {HULLS.map((x) => <option key={x.id} value={x.id}>{hullName(x)} · {x.spec.length} × {x.spec.width}</option>)}
+        </select>
+      </label>
+      {h && <CanyonTop hull={h} label={`Overhead drawing of an ${hullName(h)}`} />}
+      {h && <p className="muted small">{hullSize(h)}. {h.basis}</p>}
+    </div>
+  );
+}
+
 function fromFleet(fb: FleetBoat, ownerName: string): Partial<Draft> {
   const type = tripKind(fb) as BoatType;
   const o = outfitOf(fb);
   const list = (/solo/i.test(type) ? o.solo : o.tandem) || [];
   const has = (x: string) => list.some((y) => y.toLowerCase() === x.toLowerCase());
   return {
-    fleetBoatId: fb.id, boatType: type, model: boatTitle(ownerName, fb),
+    fleetBoatId: fb.id, boatType: type, model: boatTitle(ownerName, fb), hull: hullFor(fb.catalogId, makeModel(fb))?.id || '',
     cages: has('Floatation Cage'), kneelingPads: has('Kneeling Pads'), thighStraps: has('Thigh straps') || fb.dedThighStraps === 'yes', floatBags: fb.dedFloatBags === 'yes',
   };
 }
@@ -349,9 +382,9 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
   const ok = !!d.owner && !!d.boatType;
   const save = () => {
     if (!ok) return;
-    if (chosen) Object.assign(d, fromFleet(chosen, person?.name || ''));
+    if (chosen) { const keep = d.hull; Object.assign(d, fromFleet(chosen, person?.name || '')); if (keep) d.hull = keep; }
     const data: BoatAnswers = {
-      bringing: 'yes', boatType: d.boatType as BoatType, model: d.model.trim() || undefined, fleetBoatId: d.fleetBoatId || undefined,
+      bringing: 'yes', boatType: d.boatType as BoatType, model: d.model.trim() || undefined, fleetBoatId: d.fleetBoatId || undefined, hull: isCanoe(d.boatType as BoatType) ? d.hull : '',
       cages: yn(d.cages), floatBags: yn(d.floatBags), kneelingPads: yn(d.kneelingPads), thighStraps: yn(d.thighStraps),
       outfitted: yn(d.cages && d.floatBags && d.kneelingPads && d.thighStraps), inspected: yn(d.inspected),
       needRepairs: yn(d.needRepairs && d.repairs.some((r) => r.text.trim())), repairs: d.needRepairs ? d.repairs.filter((r) => r.text.trim()) : [],
@@ -399,7 +432,7 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
         )}
         {!chosen && <div className="form-row">
           <label className="field grow"><span className="field-label">Make and model</span>
-            <input value={d.model} onChange={(e) => set({ model: e.target.value })} placeholder="e.g. Esquif Canyon" maxLength={80} disabled={!!chosen} />
+            <input value={d.model} onChange={(e) => { const g = hullFor(undefined, e.target.value); set({ model: e.target.value, ...(g && (!d.hull || d.hull === hullFor(undefined, d.model)?.id) ? { hull: g.id } : {}) }); }} placeholder="e.g. Esquif Canyon" maxLength={80} disabled={!!chosen} />
           </label>
           <label className="field"><span className="field-label">Type</span>
             <select value={d.boatType} onChange={(e) => set({ boatType: e.target.value as BoatType })} disabled={!!chosen}>
@@ -408,6 +441,7 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
             </select>
           </label>
         </div>}
+        {canoe && <HullPicker value={d.hull} onChange={(hull) => set({ hull })} solo={d.boatType === 'Solo canoe'} />}
         {canoe && !chosen && (
           <fieldset className="checkset">
             <legend>Outfitting</legend>
@@ -458,12 +492,12 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
 function draftFor(r: BoatRec): Draft {
   const a = r.a, id = r.ownerId;
   return {
-    editing: r.key, extra: r.extra, owner: id, fleetBoatId: a.fleetBoatId || '', model: a.model || '', boatType: a.boatType || '',
+    editing: r.key, extra: r.extra, owner: id, fleetBoatId: a.fleetBoatId || '', model: a.model || '', boatType: a.boatType || '', hull: a.hull || '',
     cages: a.cages === 'yes' || a.outfitted === 'yes', floatBags: a.floatBags === 'yes' || a.outfitted === 'yes', kneelingPads: a.kneelingPads === 'yes' || a.outfitted === 'yes', thighStraps: a.thighStraps === 'yes' || a.outfitted === 'yes',
     inspected: a.inspected === 'yes', needRepairs: a.needRepairs === 'yes', repairs: (a.repairs || []).map((r) => ({ ...r, doer: r.doer || id })), lend: a.lend || [],
   };
 }
-const blankDraft = (owner: string): Draft => ({ owner, fleetBoatId: '', model: '', boatType: '', cages: false, floatBags: false, kneelingPads: false, thighStraps: false, inspected: false, needRepairs: false, repairs: [], lend: [] });
+const blankDraft = (owner: string): Draft => ({ owner, fleetBoatId: '', model: '', boatType: '', hull: '', cages: false, floatBags: false, kneelingPads: false, thighStraps: false, inspected: false, needRepairs: false, repairs: [], lend: [] });
 
 /** The boats on the trip, and "Add a boat". */
 /** The one Boats card (v0.75): the summary, every boat with who is paddling it, the lending list and the boat plan comments. */
@@ -498,7 +532,7 @@ function BoatsList() {
             <li key={r.key} className="boatrow">
               <div className="boatrow-main">
                 <strong>{name}</strong>
-                <span className="muted small">{a.model && !a.fleetBoatId ? `${a.model} · ` : ''}{a.boatType}</span>
+                <span className="muted small">{(() => { const fbR = fleetFor(store.get<{ profileId?: string; fleet?: FleetBoat[] }>('person', r.ownerId)).find((x) => x.id === a.fleetBoatId); const hl = hullOf(a, fbR); return hl ? `${hullName(hl)} · ${hullSize(hl)}` : `${a.model && !a.fleetBoatId ? `${a.model} · ` : ''}${a.boatType}`; })()}</span>
                 {b && (
                   <span className="boatrow-crew small">
                     {(['stern', 'bow', 'solo'] as const).filter((st) => seatsOf(b.type).includes(st as any)).map((st) => {
@@ -572,7 +606,7 @@ const SUGGEST: Record<'bag' | 'large', string[]> = {
   bag: [],
   large: ['Personal dry bag', 'Large dry bag', '60L Barrel'],
 };
-function PackSpaces({ ownerId, solo }: { ownerId: string; solo: boolean }) {
+function PackSpaces({ ownerId, solo, hull }: { ownerId: string; solo: boolean; hull?: Hull }) {
   const { store } = useTripCtx();
   const wide = useWide();
   const box = useRef<HTMLDivElement>(null);
@@ -588,7 +622,7 @@ function PackSpaces({ ownerId, solo }: { ownerId: string; solo: boolean }) {
   const rec = store.get<PackLabels>('packZones', ownerId) || { labels: {} };
   const labels = rec.labels || {};
   const merged = rec.merged || [];
-  const zones = zonesWith(merged);
+  const zones = zonesWith(merged, drawHull(hull || defaultHull(solo)).zones);
   const [open, setOpen] = useState<number | null>(null);
   const [text, setText] = useState('');
   const [merge, setMerge] = useState(false);
@@ -620,7 +654,7 @@ function PackSpaces({ ownerId, solo }: { ownerId: string; solo: boolean }) {
   const kindName = (k: 'bag' | 'large') => (k === 'bag' ? 'Boat bag (20–30 L)' : 'Large pack');
   return (
     <div className="packspaces" ref={box}>
-      <CanyonTop solo={solo} labels={labels} merged={merged} onZone={pick} callouts={wide} pxWidth={pxWidth} />
+      <CanyonTop solo={solo} hull={hull} labels={labels} merged={merged} onZone={pick} callouts={wide} pxWidth={pxWidth} />
       {!wide && <ol className="pz-legend">
         {zones.map((z) => (
           <li key={z.n}>

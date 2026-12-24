@@ -4,6 +4,12 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.76.0', date: '2026-12-24', notes: [
+    'Boat plan drawings for nine hulls: Esquif Canyon, Pocket Canyon and Prospecteur 15, 16 and 17, Dagger Legend 16, Old Town Appalachian, Swift Dumoine and Evergreen Starburst. Each is drawn at its real length and width with the same outfitting as the Canyon (float bags laced to D-rings, knee pads, thigh straps, seats, thwart, yoke, deck plates, painters and grab loops), and the pack spaces are fitted to each hull.',
+    'Add a boat: choose the hull for the drawing and see it, with its size and what the shape is based on. It is picked for you from the fleet boat or the make and model you type.',
+    'Each boat card and the Boats list show the hull name and its length and width.',
+    'Boat catalogue: sizes added for the Old Town Appalachian, Swift Dumoine and Mad River Legend 16, and the Dagger Legend 16 added.',
+  ] },
   { version: '0.75.0', date: '2026-12-24', notes: [
     'Less space between page titles and their section tabs.',
     'Gear: Boats is the first tab. The two Boats cards are now one card at the top, and it lists who is paddling each boat.',
