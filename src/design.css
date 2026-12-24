@@ -2003,3 +2003,4 @@ body:has(.fab-wrap) .fbfab { bottom: calc(max(16px, env(safe-area-inset-bottom))
 .fb-fixbox { border-top: 1px solid #e4e6ee; padding-top: 12px; display: grid; gap: 8px; }
 .fb-ver { width: 100px; }
 @media print { .fbfab { display: none; } }
+.roles-note { margin-top: 16px; }

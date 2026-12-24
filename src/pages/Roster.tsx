@@ -210,7 +210,7 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
           </tbody>
         </table>
       </div>
-      {leader && <p className="muted small">Trip leaders lead the actual trip. Editors can change anything in the planner but aren't leading the trip. Use the pencil to change someone's role.</p>}
+      {leader && <p className="muted small roles-note">Trip leaders lead the actual trip. Editors can change anything in the planner but aren't leading the trip. Use the pencil to change someone's role.</p>}
       <div className="roster-foot"><button className="filled" onClick={() => setInviting(true)}>Invite</button></div>
       <RoleDialog member={editing} onClose={() => setEditing(null)} setRole={crewList.setRole} />
       <InviteDialog open={inviting} onClose={() => setInviting(false)} leader={leader} />
