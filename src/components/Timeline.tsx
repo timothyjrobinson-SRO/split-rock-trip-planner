@@ -388,7 +388,6 @@ function AutoDialog({ ev, onClose }: { ev: TEvent; onClose: () => void }) {
         </div>
         <TextField label="Details" multiline value={d.text} onSave={(text) => setD((x) => ({ ...x, text }))} />
         <div className="row wrap">
-          {(ev.edited || Object.keys(cur).length > 0 || ev.icon !== auto) && <button className="text-btn" onClick={() => { store.remove('tlEdit', ev.key); store.remove('tlIcon', ev.key); onClose(); }}>Back to automatic</button>}
           <button className="text-btn danger" onClick={() => { store.put('tlEdit', ev.key, { ...cur, hidden: true }); onClose(); }}>Hide from the timeline</button>
         </div>
       </div>

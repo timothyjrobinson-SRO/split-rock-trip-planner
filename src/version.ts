@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.61.3',
+    date: '2026-12-24',
+    notes: ['Removed the "Back to automatic" button from timeline items, so edits can\'t be undone by accident.'],
+  },
+  {
     version: '0.61.2',
     date: '2026-12-24',
     notes: ['The icon picker is in every timeline edit pop-up, including the app\'s own items and days on the river. "Back to automatic" restores the original icon too.'],
