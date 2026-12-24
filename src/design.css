@@ -2076,3 +2076,4 @@ select.rsvp-sel.invited { color: #0F1253; background-color: #e9eafc; border-colo
 .flowchart { margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--outline-variant); }
 .flowchart-h { margin: 0 0 var(--sp-2); font: 600 16px/1.3 var(--font-head); }
 .flowchart iframe { display: block; width: 100%; border: 0; background: transparent; }
+.water-lbl { font-size: 14px; color: var(--on-surface-variant); align-self: center; }

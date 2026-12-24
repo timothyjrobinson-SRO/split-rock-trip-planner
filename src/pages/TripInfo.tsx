@@ -47,7 +47,7 @@ export const INFO_SECTIONS: InfoSection[] = [
     ],
   },
   {
-    id: 'water', title: 'Water levels', icon: '🌊',
+    id: 'water', title: 'Water level', icon: '🌊',
     blurb: 'Where to check the level and what is a good level.',
     fields: [
       { key: 'gaugeName', label: 'Gauge name', hint: 'For example: Petawawa River near Petawawa' },

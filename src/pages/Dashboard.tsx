@@ -54,7 +54,7 @@ const WIDGETS: { id: WId; title: string; col: 'main' | 'side'; El: () => ReactNo
   { id: 'recent', title: 'Recent updates', col: 'main', El: RecentUpdates },
   { id: 'crew', title: 'Roster', col: 'side', El: CrewWidget },
   { id: 'weather', title: 'Weather', col: 'side', El: () => <WeatherCard /> },
-  { id: 'water', title: 'Water levels', col: 'side', El: () => <WaterCard /> },
+  { id: 'water', title: 'Water level', col: 'side', El: () => <WaterCard /> },
   { id: 'fire', title: 'Fire danger', col: 'side', El: () => <FireCard /> },
   { id: 'glance', title: 'At a glance', col: 'side', El: AtAGlance },
 ];
@@ -764,16 +764,22 @@ export const FLOW_CHARTS: Record<string, { river: string; years: string }> = {
 
 function FlowChart({ station }: { station: string }) {
   const [h, setH] = useState(520);
+  // The chart says how tall it is once it has drawn. If it never does, offer it in a tab of its own.
+  const [heard, setHeard] = useState(false);
+  const [late, setLate] = useState(false);
   useEffect(() => {
-    const on = (e: MessageEvent) => { const d = e.data as { srfFlow?: string; height?: number }; if (d && d.srfFlow === station && d.height) setH(d.height); };
+    const on = (e: MessageEvent) => { const d = e.data as { srfFlow?: string; height?: number }; if (d && d.srfFlow === station && d.height) { setH(d.height); setHeard(true); } };
     window.addEventListener('message', on);
-    return () => window.removeEventListener('message', on);
+    const t = window.setTimeout(() => setLate(true), 6000);
+    return () => { window.removeEventListener('message', on); window.clearTimeout(t); };
   }, [station]);
+  const url = `${import.meta.env.BASE_URL}flow/${station}.html`;
   const c = FLOW_CHARTS[station];
   return (
     <div className="flowchart">
       <h3 className="flowchart-h">Seasonal flow <span className="muted small">· a typical year, {c.years}</span></h3>
-      <iframe title={`Seasonal flow of the ${c.river}: daily median, record high and record low`} src={`${import.meta.env.BASE_URL}flow/${station}.html`} style={{ height: h }} loading="lazy" />
+      <iframe title={`Seasonal flow of the ${c.river}: daily median, record high and record low`} src={url} style={{ height: h }} />
+      {late && !heard && <p className="small muted">Chart not showing? <a href={url} target="_blank" rel="noreferrer">Open it on its own</a>.</p>}
     </div>
   );
 }
@@ -787,10 +793,11 @@ export function WaterCard({ here, onEdit }: { here?: boolean; onEdit?: () => voi
   const flow = g.data?.latest?.flow;
   const level = g.data?.latest?.level;
   return (
-    <SideCard title="Water levels" to={here ? undefined : page(tripId, 'overview')} className={'watercard' + (here && FLOW_CHARTS[st] ? ' has-flow' : '')} onEdit={onEdit}>
+    <SideCard title="Water level" to={here ? undefined : page(tripId, 'overview')} className={'watercard' + (here && FLOW_CHARTS[st] ? ' has-flow' : '')} onEdit={onEdit}>
       {!g.data && !g.error && <Loader />}
       {g.data?.latest ? (
         <div className="water-now">
+          <span className="water-lbl">Current flow:</span>
           <span className="water-num">{flow != null ? flow.toFixed(1) : level != null ? level.toFixed(2) : '—'}</span>
           <span className="small muted">{flow != null ? 'm³/s' : 'm'}{flow != null && level != null ? ` · ${level.toFixed(2)} m` : ''}</span>
         </div>

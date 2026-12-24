@@ -25,6 +25,8 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         navigateFallback: 'index.html',
+        // The seasonal flow charts (v0.80) are pages of their own, shown in a frame: never swap them for the app.
+        navigateFallbackDenylist: [/\/flow\//],
         // The black-and-white emoji font (about 1 MB) is cached so icons stay monochrome offline.
         globPatterns: ['**/*.{js,css,html,woff2,png,svg,jpg}'],
         runtimeCaching: [

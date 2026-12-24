@@ -4,6 +4,10 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.80.1', date: '2026-12-24', notes: [
+    'Water level card (renamed from Water levels): the number reads "Current flow:".',
+    'Seasonal flow chart: fixed a blank chart on some devices (the offline cache could answer the chart\'s page with the app instead). If it still doesn\'t draw, a link opens it on its own.',
+  ] },
   { version: '0.80.0', date: '2026-12-24', notes: [
     'Trip details, Water levels: the Split Rock seasonal flow chart (daily median, record high and record low over the gauge\'s whole record) for trips on the Petawawa, Missinaibi, Madawaska, Nith and Saugeen. The card goes full width when it has one.',
   ] },
