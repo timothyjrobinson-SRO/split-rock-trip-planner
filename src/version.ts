@@ -4,6 +4,7 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.80.2', date: '2026-12-24', notes: ['My boats: Royalex and Royalex Lite are in the material list for every canoe (no longer made, but plenty of older boats are), and "Something else" lets you type any material.'] },
   { version: '0.80.1', date: '2026-12-24', notes: [
     'Water level card (renamed from Water levels): the number reads "Current flow:".',
     'Seasonal flow chart: fixed a blank chart on some devices (the offline cache could answer the chart\'s page with the app instead). If it still doesn\'t draw, a link opens it on its own.',

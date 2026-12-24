@@ -347,19 +347,13 @@ function BoatForm({ owner, b, save, remove }: { owner: string; b: FleetBoat; sav
                 <option value={OTHER}>Not listed (type it)</option>
               </select>
             )}
-            {cat && cat.materials.length > 1 && (
-              <select value={b.material || ''} onChange={(e) => save({ material: e.target.value || undefined })}>
-                <option value="">Material…</option>
-                {cat.materials.map((m) => <option key={m.name} value={m.name}>{m.name}{m.weight ? ` (${m.weight})` : ''}</option>)}
-              </select>
-            )}
-            {cat && cat.materials.length === 0 && <Field value={b.material} placeholder="Material (not listed by the maker)" onSave={(material) => save({ material })} />}
+            {cat && <MaterialPick b={b} cat={cat} save={save} />}
           </div>
           {custom && (
             <div className="row wrap">
               {makerCustom && <Field value={b.maker === OTHER ? '' : b.maker} placeholder="Maker, e.g. Dagger" onSave={(maker) => save({ maker: maker.trim() || OTHER })} />}
               <Field value={b.model} placeholder="Model, e.g. Legend" onSave={(model) => save({ model: model.trim() || undefined })} />
-              <Field value={b.material} placeholder="Material" onSave={(material) => save({ material })} />
+              <MaterialPick b={b} save={save} />
             </div>
           )}
           {cat && (
@@ -453,6 +447,29 @@ function BoatForm({ owner, b, save, remove }: { owner: string; b: FleetBoat; sav
       )}
       <button className="danger small" onClick={() => confirm((b.owners?.length || 0) > 1 ? 'Remove this boat from your fleet? The other owners keep it.' : 'Remove this boat from your fleet?') && remove()}>Remove boat</button>
     </div>
+  );
+}
+
+/**
+ * Material (v0.80.2): the maker's current materials, plus Royalex and Royalex Lite, which aren't
+ * made any more but are in many older boats, plus anything else typed in.
+ */
+const LEGACY_MATERIALS = ['Royalex', 'Royalex Lite'];
+const MAT_OTHER = '__othermat';
+function MaterialPick({ b, cat, save }: { b: FleetBoat; cat?: CatalogBoat; save: (x: Partial<FleetBoat>) => void }) {
+  const listed = (cat?.materials || []).map((m) => ({ name: m.name, note: m.weight }));
+  for (const n of LEGACY_MATERIALS) if (!listed.some((m) => m.name.toLowerCase() === n.toLowerCase())) listed.push({ name: n, note: 'no longer made' });
+  const known = !b.material || listed.some((m) => m.name === b.material);
+  const [typing, setTyping] = useState(!known);
+  return (
+    <>
+      <select aria-label="Material" value={typing ? MAT_OTHER : b.material || ''} onChange={(e) => { if (e.target.value === MAT_OTHER) { setTyping(true); return; } setTyping(false); save({ material: e.target.value || undefined }); }}>
+        <option value="">Material…</option>
+        {listed.map((m) => <option key={m.name} value={m.name}>{m.name}{m.note ? ` (${m.note})` : ''}</option>)}
+        <option value={MAT_OTHER}>Something else (type it)</option>
+      </select>
+      {typing && <Field value={b.material} placeholder="Material" onSave={(material) => save({ material: material.trim() || undefined })} />}
+    </>
   );
 }
 
