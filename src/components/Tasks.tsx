@@ -144,15 +144,32 @@ export function StageChecklist({ stage, title, compact, top }: { stage: Stage; t
   );
 }
 
-/** My Deckplate: the checklist items still on my list. */
+/** A paddler's own task (v0.78): only they see it in the app. Kept with the trip's records as 'myTask'. */
+type MyTask = { id: string; owner: string; text: string; done?: boolean; by?: string; order?: number };
+
+/** My Deckplate: the checklist items still on my list, plus my own private tasks (v0.78). */
 export function MyToDo() {
   const { tasks, store, me, tripId, people } = useTasks();
+  const [adding, setAdding] = useState(false);
+  const [text, setText] = useState('');
+  const [by, setBy] = useState('');
+  const [editing, setEditing] = useState<MyTask | null>(null);
+  const [showDone, setShowDone] = useState(false);
   if (!me) return null;
   const mine = tasks.filter((t) => assignees(t, people).includes(me) && !isDone(store, t, me));
+  const own = store.list<MyTask>('myTask').filter((t) => t.owner === me);
+  const openOwn = own.filter((t) => !t.done).sort((a, b) => (a.by || '9999').localeCompare(b.by || '9999') || (a.order ?? 0) - (b.order ?? 0));
+  const doneOwn = own.filter((t) => t.done);
+  const add = () => {
+    if (!text.trim()) return;
+    store.add('myTask', { owner: me, text: text.trim(), done: false, ...(by ? { by } : {}), order: own.length + 1 });
+    setText(''); setBy(''); setAdding(false);
+  };
+  const fmt = (d: string) => new Date(d + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   return (
-    <section className="card">
-      <h3>✅ My to do <span className="muted small">({mine.length})</span></h3>
-      {mine.length ? (
+    <section className="card mytodo">
+      <h3>✅ My to do <span className="muted small">({mine.length + openOwn.length})</span></h3>
+      {mine.length > 0 && (
         <ul className="tasks">
           {mine.map((t) => (
             <li key={t.id} className="taskrow">
@@ -161,8 +178,70 @@ export function MyToDo() {
             </li>
           ))}
         </ul>
-      ) : <p className="muted small">Nothing on your list right now.</p>}
+      )}
+      <div className="mytodo-own">
+        <h4 className="mytodo-h">Just for me <span className="muted small">· only you see these</span></h4>
+        {openOwn.length > 0 ? (
+          <ul className="tasks">
+            {openOwn.map((t) => (
+              <li key={t.id} className="taskrow mytask">
+                <label className="check"><input type="checkbox" checked={false} onChange={() => store.patch('myTask', t.id, { done: true })} /> {t.text}</label>
+                {t.by && <span className={'small ' + (t.by < new Date().toISOString().slice(0, 10) ? 'warn' : 'muted')}>by {fmt(t.by)}</span>}
+                <button type="button" className="icon-btn sm" aria-label={`Edit: ${t.text}`} title="Edit" onClick={() => setEditing(t)}><EditPencil /></button>
+              </li>
+            ))}
+          </ul>
+        ) : !adding && <p className="muted small">Add your own reminders for this trip. Nobody else sees them.</p>}
+        {doneOwn.length > 0 && (
+          <>
+            <button type="button" className="text-btn small" onClick={() => setShowDone(!showDone)}>{showDone ? 'Hide' : 'Show'} done ({doneOwn.length})</button>
+            {showDone && (
+              <ul className="tasks done">
+                {doneOwn.map((t) => (
+                  <li key={t.id} className="taskrow mytask done">
+                    <label className="check"><input type="checkbox" checked onChange={() => store.patch('myTask', t.id, { done: false })} /> <s>{t.text}</s></label>
+                    <button type="button" className="icon-btn sm" aria-label={`Delete: ${t.text}`} title="Delete" onClick={() => store.remove('myTask', t.id)}>✕</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+        {adding ? (
+          <div className="mytodo-add">
+            <label className="field grow"><span className="field-label">Task</span>
+              <input autoFocus value={text} maxLength={200} placeholder="e.g. Buy new thigh straps" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') add(); if (e.key === 'Escape') { setAdding(false); setText(''); } }} />
+            </label>
+            <label className="field"><span className="field-label">By (optional)</span>
+              <input type="date" value={by} onChange={(e) => setBy(e.target.value)} />
+            </label>
+            <div className="row">
+              <button type="button" className="text-btn" onClick={() => { setAdding(false); setText(''); setBy(''); }}>Cancel</button>
+              <button type="button" className="filled" disabled={!text.trim()} onClick={add}>Add</button>
+            </div>
+          </div>
+        ) : <button type="button" className="tonal add-task" onClick={() => setAdding(true)}>+ Add a task for me</button>}
+      </div>
       <button className="linkish small" onClick={() => go(`trip/${tripId}/pretrip`)}>All trip checklists</button>
+      {editing && <MyTaskEdit t={editing} onClose={() => setEditing(null)} />}
     </section>
+  );
+}
+
+function MyTaskEdit({ t, onClose }: { t: MyTask; onClose: () => void }) {
+  const { store } = useTripCtx();
+  const [text, setText] = useState(t.text);
+  const [by, setBy] = useState(t.by || '');
+  const save = () => { if (!text.trim()) return; store.patch('myTask', t.id, { text: text.trim(), by: by || undefined }); onClose(); };
+  return (
+    <Dialog open onClose={onClose} title="Edit my task" footer={<>
+      <button className="text-btn danger" onClick={() => { store.remove('myTask', t.id); onClose(); }}>Delete task</button>
+      <span className="spacer" />
+      <button className="text-btn" onClick={onClose}>Cancel</button>
+      <button className="filled" onClick={save}>Save</button>
+    </>}>
+      <label className="field"><span className="field-label">Task</span><input value={text} maxLength={200} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') save(); }} /></label>
+      <label className="field"><span className="field-label">By (optional)</span><input type="date" value={by} onChange={(e) => setBy(e.target.value)} /></label>
+    </Dialog>
   );
 }

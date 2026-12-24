@@ -779,10 +779,14 @@ function AtAGlance() {
   const receipts = store.list<Receipt>('receipt');
   const total = receipts.reduce((a, r) => a + (Number(r.amount) || 0), 0);
   const myShare = receipts.reduce((a, r) => a + (r.split?.includes(me) ? (Number(r.amount) || 0) / Math.max(1, r.split.length) : 0), 0);
-  const committed = (people as { committed?: boolean }[]).filter((p) => p.committed !== false).length;
+  // Same count as the Roster card (v0.78): a "yes" to "Are you coming?" (the trip planner counts as yes).
+  const plannerId = store.get<{ plannerId?: string }>('meta', 'trip')?.plannerId;
+  const crewNow = (people as { id: string; rsvp?: string; placeholder?: boolean }[]).filter((p) => !p.placeholder);
+  const committed = crewNow.filter((p) => p.rsvp === 'yes' || (!p.rsvp && p.id === plannerId)).length;
+  const noAnswer = crewNow.filter((p) => !p.rsvp && p.id !== plannerId).length;
   const money = (n: number) => n.toLocaleString(undefined, { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
   const rows: { label: string; value: string; to: string }[] = [
-    { label: 'Crew', value: `${committed} committed${people.length > committed ? `, ${people.length - committed} maybe` : ''}`, to: 'roster' },
+    { label: 'Crew', value: `${committed} confirmed${noAnswer ? `, ${noAnswer} not answered yet` : ''}`, to: 'roster' },
     { label: 'Route', value: [info.putIn, info.takeOut].filter(Boolean).join(' → ') || 'Not set', to: 'itinerary' },
     { label: 'Costs so far', value: total ? `${money(total)}${me && myShare ? ` · your share ${money(myShare)}` : ''}` : 'None yet', to: 'costs' },
   ];

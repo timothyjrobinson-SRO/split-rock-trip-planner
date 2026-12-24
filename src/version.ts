@@ -4,6 +4,11 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.78.0', date: '2026-12-24', notes: [
+    'My to do (My details): a "Just for me" list. Add your own tasks with an optional date, tick them, edit or delete them. Nobody else sees them in the app.',
+    'At a glance: the crew line now counts the same way as the Roster card ("1 confirmed, 5 not answered yet").',
+    'Clean-up: trip records saved before v0.70 that held copies of themselves are saved again without the copies (one person record was 1.5 MB).',
+  ] },
   { version: '0.77.1', date: '2026-12-24', notes: [
     'Trip home page on tablets and large phones: the two columns of widgets stack independently, so a short card no longer leaves an empty gap beside a tall one.',
   ] },

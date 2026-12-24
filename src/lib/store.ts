@@ -333,6 +333,7 @@ class TripStore {
       }
       if (newest) localStorage.setItem(sinceKey(this.tripId), newest);
       this.setStatus('online');
+      this.unnest();
     } catch (e) {
       if (e instanceof AccessError) this.setDenied(e.reason);
       this.setStatus('offline');
@@ -340,6 +341,22 @@ class TripStore {
       this.pulling = false;
     }
   };
+
+  /**
+   * Records saved before v0.70 can hold copies of themselves nested inside (_rec in _rec, one person
+   * reached 1.5 MB). Once per visit, save any such record again: put() strips the copies (v0.78).
+   */
+  private unnested = false;
+  private unnest() {
+    if (this.unnested || this.tripId === PROFILES) return;
+    this.unnested = true;
+    for (const [kind, bucket] of Object.entries(this.cache)) {
+      for (const r of Object.values(bucket)) {
+        if (r.deleted || !r.data || typeof r.data !== 'object' || Array.isArray(r.data)) continue;
+        if ('_rec' in (r.data as object)) this.put(kind, r.id, r.data);
+      }
+    }
+  }
 
   private connect() {
     this.pull();
