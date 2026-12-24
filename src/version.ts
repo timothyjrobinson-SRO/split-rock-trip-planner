@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.63.1',
+    date: '2026-12-24',
+    notes: [
+      'Discussions: you can edit your own posts (text and photos) and rename discussions you started. Only the person who wrote something can edit it; they and trip leaders can delete it.',
+      'Group decisions: email reminders use a paddler\'s Google account email when the roster has none.',
+      'Opening a profile (from the Roster or anywhere else) starts at the top of the page.',
+    ],
+  },
+  {
     version: '0.63',
     date: '2026-12-24',
     notes: [

@@ -1860,7 +1860,8 @@ details.card.foldcard[open] > summary { margin-bottom: 12px; }
 .disc-post.first { border-top: 0; padding-top: 6px; }
 .disc-post.unread .disc-post-meta strong::after { content: 'new'; margin-left: 8px; font: 600 11px/1 var(--font-body); color: #fff; background: #EA2088; padding: 2px 6px; border-radius: 999px; vertical-align: 2px; }
 .disc-post-meta { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.disc-del { margin-left: auto; }
+.disc-acts { margin-left: auto; display: flex; gap: 4px; }
+.disc-edit { margin-top: 8px; }
 .disc-text { margin-top: 4px; font-size: 15px; line-height: 1.55; color: #1d1f2b; overflow-wrap: anywhere; }
 .disc-text.pre { white-space: pre-wrap; }
 .disc-text p, .disc-text div { margin: 0; }

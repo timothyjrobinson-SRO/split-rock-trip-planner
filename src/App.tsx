@@ -157,6 +157,9 @@ function Gated() {
 
 function Routes() {
   const parts = useHash();
+  // A different page (a profile, a trip, home) starts at the top; tabs inside a trip handle their own.
+  const where = `${parts[0] || ''}/${(parts[1] || '').split('?')[0]}`;
+  useEffect(() => { window.scrollTo(0, 0); }, [where]);
   if (parts[0] === 'trip' && parts[1]) {
     // Links from comment emails end in ?thread=<card>: open that card's comments on arrival.
     const qi = location.hash.indexOf('?');

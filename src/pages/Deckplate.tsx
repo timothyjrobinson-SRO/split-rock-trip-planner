@@ -13,6 +13,8 @@ import { useTripCtx, type Meta } from '../lib/trip';
 import { tripCalendar } from '../lib/calendar';
 import { missingCore, myProfileId, profileStore, type Profile } from '../lib/profile';
 import { go } from '../lib/useHash';
+import { useCrewList } from '../lib/membership';
+import { authOn } from '../lib/auth';
 import { CalendarList } from './PlanTrip';
 import { DatePollCard, RentalDecision, TentDecision, type DatePoll, type RentalRec } from './Decisions';
 import { useOwnTents } from './Tents';
@@ -271,6 +273,8 @@ function GroupDecisions({ decisions, crew }: { decisions: Decision[]; crew: Crew
   const [rec, setRec] = useState<{ d: Decision; p: Crew } | null>(null);
   const list = decisions.filter((d) => d.group);
   const [nudged, setNudged] = useState('');
+  // Email: from the trip roster, or else from the person's Google account on the trip's member list (v0.63.1).
+  const { members } = useCrewList(tripId, authOn && planner);
   if (!list.length) return <p className="muted">No open group decisions. Each one drops off once every paddler has answered.</p>;
   const nudge = (d: Decision) => {
     const all = store.get<Record<string, unknown>>('nudge', 'all') || {};
@@ -278,7 +282,8 @@ function GroupDecisions({ decisions, crew }: { decisions: Decision[]; crew: Crew
     setNudged(d.id);
   };
   const pending = (pid: string) => list.filter((d) => !d.mark(pid)).map((d) => d.ask);
-  const mail = (p: Crew) => `mailto:${encodeURIComponent(p.email || '')}?subject=${encodeURIComponent(`${meta.name}: trip decisions`)}&body=${encodeURIComponent(`Hi ${p.name.split(' ')[0]},\n\nA few trip decisions are waiting on you:\n${pending(p.id).map((x) => `- ${x}`).join('\n')}\n\nOpen the trip: ${location.origin}${location.pathname}#/trip/${tripId}/deckplate\n`)}`;
+  const emailOf = (p: Crew) => p.email || members?.find((m) => (m.profileId && m.profileId === (p as { profileId?: string }).profileId) || (!!m.name && m.name.toLowerCase() === p.name.toLowerCase()))?.email || '';
+  const mail = (p: Crew) => `mailto:${encodeURIComponent(emailOf(p))}?subject=${encodeURIComponent(`${meta.name}: trip decisions`)}&body=${encodeURIComponent(`Hi ${p.name.split(' ')[0]},\n\nA few trip decisions are waiting on you:\n${pending(p.id).map((x) => `- ${x}`).join('\n')}\n\nOpen the trip: ${location.origin}${location.pathname}#/trip/${tripId}/deckplate\n`)}`;
   // One block per decision with everyone as a pill (v0.60), instead of a wide people-by-decision table.
   const STATUS: Record<string, string> = { done: 'Answered', yes: 'Yes', maybe: 'Maybe', no: 'No', '': 'Waiting' };
   const waiting = crew.filter((p) => pending(p.id).length > 0 && p.id !== me);
@@ -318,13 +323,13 @@ function GroupDecisions({ decisions, crew }: { decisions: Decision[]; crew: Crew
           </div>
         );
       })}
-      {planner && waiting.some((p) => p.email) && (
+      {planner && waiting.some((p) => emailOf(p)) && (
         <div className="gdec-mail">
           <span className="small muted">Remind by email:</span>
-          {waiting.filter((p) => p.email).map((p) => <a key={p.id} className="chip small" href={mail(p)} title={`Email ${p.name} about ${pending(p.id).length} decision${pending(p.id).length === 1 ? '' : 's'}`}>✉ {p.name.split(' ')[0]}</a>)}
+          {waiting.filter((p) => emailOf(p)).map((p) => <a key={p.id} className="chip small" href={mail(p)} title={`Email ${p.name} about ${pending(p.id).length} decision${pending(p.id).length === 1 ? '' : 's'}`}>✉ {p.name.split(' ')[0]}</a>)}
         </div>
       )}
-      {planner && waiting.some((p) => !p.email) && <p className="muted small gdec-legend">No email on file for {waiting.filter((p) => !p.email).map((p) => p.name.split(' ')[0]).join(', ')}.</p>}
+      {planner && waiting.some((p) => !emailOf(p)) && <p className="muted small gdec-legend">No email on file for {waiting.filter((p) => !emailOf(p)).map((p) => p.name.split(' ')[0]).join(', ')}.</p>}
       <p className="muted small gdec-legend">Pink outline: still waiting. * an answer a leader recorded for them. Nudge adds a reminder to the My details page of everyone who hasn't answered.{leader ? ' Tap a name to record their answer, for example after asking in person.' : ''}</p>
       {rec && <RecordFor d={rec.d} p={rec.p} onClose={() => setRec(null)} />}
     </div>

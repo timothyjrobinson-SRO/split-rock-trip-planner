@@ -183,6 +183,7 @@ function TopicView({ topic }: { topic: Topic }) {
   const photoOf = (id: string) => (people.find((p) => p.id === id) as { photo?: string } | undefined)?.photo;
   const [view, setView] = useState<string | null>(null);
   const [renaming, setRenaming] = useState(false);
+  const [editing, setEditing] = useState('');
   const [newTitle, setNewTitle] = useState(topic.title);
   useEffect(() => { markSeen(`${tripId}:${me}`, [thread]); }, [posts.length, tripId, me, thread]);
   // Opened from the bell: bring the post into view.
@@ -193,7 +194,15 @@ function TopicView({ topic }: { topic: Topic }) {
     sessionStorage.removeItem('srtp:openComment');
     setTimeout(() => { const el = cid && document.getElementById('dp-' + cid); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('cm-flash'); setTimeout(() => el.classList.remove('cm-flash'), 2600); } }, 250);
   }, [thread]);
-  const canManage = leader || topic.author === me;
+  // Only the person who wrote something can change it; they and trip leaders can delete it (v0.63.1).
+  const mineTopic = topic.author === me;
+  const canDelete = (author: string) => author === me || leader;
+  const saveEdit = (p: Post, html: string, images: string[]) => {
+    const clean = cleanHtml(html);
+    const text = plainOf(clean).slice(0, 4000) || (images.length ? `(${images.length} photo${images.length === 1 ? '' : 's'})` : '');
+    store.patch('comment', p.id, { html: clean, text, images, edited: new Date().toISOString() });
+    setEditing('');
+  };
   const back = () => go(`trip/${tripId}/discussions`);
   return (
     <div className="stack disc">
@@ -207,9 +216,9 @@ function TopicView({ topic }: { topic: Topic }) {
               <button className="text-btn small" onClick={() => setRenaming(false)}>Cancel</button>
             </div>
           ) : <h2>{topic.title}</h2>}
-          {canManage && !renaming && (
+          {canDelete(topic.author) && !renaming && (
             <span className="row">
-              <button className="text-btn small" onClick={() => { setNewTitle(topic.title); setRenaming(true); }}>Rename</button>
+              {mineTopic && <button className="text-btn small" onClick={() => { setNewTitle(topic.title); setRenaming(true); }}>Rename</button>}
               <button className="text-btn small danger" onClick={() => { if (confirm('Delete this whole discussion for everyone?')) { store.remove('topic', topic.id); posts.forEach((p) => store.patch('comment', p.id, { deleted: true })); back(); } }}>Delete</button>
             </span>
           )}
@@ -220,9 +229,16 @@ function TopicView({ topic }: { topic: Topic }) {
               <Avatar name={p.authorName} photo={photoOf(p.author)} size={36} />
               <div className="disc-post-main">
                 <div className="disc-post-meta"><strong>{p.authorName}</strong> <span className="muted small">{ago(p.created)}{p.edited ? ' · edited' : ''}</span>
-                  {!p.deleted && (p.author === me || leader) && i > 0 && <button className="text-btn small disc-del" onClick={() => confirm('Delete this post?') && store.patch('comment', p.id, { deleted: true })}>Delete</button>}
+                  {!p.deleted && editing !== p.id && (
+                    <span className="disc-acts">
+                      {p.author === me && <button className="text-btn small" onClick={() => setEditing(p.id)}>Edit</button>}
+                      {i > 0 && canDelete(p.author) && <button className="text-btn small" onClick={() => confirm('Delete this post?') && store.patch('comment', p.id, { deleted: true })}>Delete</button>}
+                    </span>
+                  )}
                 </div>
-                {p.deleted ? <p className="muted small">Post deleted</p> : (
+                {p.deleted ? <p className="muted small">Post deleted</p> : editing === p.id ? (
+                  <div className="disc-edit"><RichComposer key={p.id} actionLabel="Save" initialHtml={p.html || p.text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!)).replace(/\n/g, '<br>')} initialImages={p.images} onCancel={() => setEditing('')} onPost={(html, images) => saveEdit(p, html, images)} /></div>
+                ) : (
                   <>
                     {p.html ? <div className="disc-text" dangerouslySetInnerHTML={{ __html: cleanHtml(p.html) }} /> : <div className="disc-text pre">{p.text}</div>}
                     {!!p.images?.length && (
@@ -250,13 +266,19 @@ function TopicView({ topic }: { topic: Topic }) {
 // ---------- The box you write in ----------
 type Pic = { key: string; url?: string; preview: string; failed?: boolean };
 
-export function RichComposer({ onPost, onCancel, actionLabel = 'Post', placeholder, needsTitle }: {
+export function RichComposer({ onPost, onCancel, actionLabel = 'Post', placeholder, needsTitle, initialHtml, initialImages }: {
   onPost: (html: string, images: string[]) => void; onCancel?: () => void; actionLabel?: string; placeholder?: string; needsTitle?: boolean;
+  /** Editing a post (v0.63.1): start with its text and photos. */
+  initialHtml?: string; initialImages?: string[];
 }) {
   const { tripId } = useTripCtx();
   const ed = useRef<HTMLDivElement>(null);
-  const [empty, setEmpty] = useState(true);
-  const [pics, setPics] = useState<Pic[]>([]);
+  const [empty, setEmpty] = useState(!initialHtml);
+  const [pics, setPics] = useState<Pic[]>(() => (initialImages || []).map((u) => ({ key: u, url: u, preview: imgUrl(u, 400) || u })));
+  useEffect(() => {
+    if (initialHtml && ed.current) { ed.current.innerHTML = cleanHtml(initialHtml); setEmpty(!(ed.current.textContent || '').trim()); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const revoke = (p: Pic) => { if (p.preview.startsWith('blob:')) URL.revokeObjectURL(p.preview); };
   const [fmt, setFmt] = useState({ bold: false, italic: false, underline: false });
   const [drag, setDrag] = useState(false);
   const busy = pics.some((p) => !p.url && !p.failed);
@@ -300,7 +322,7 @@ export function RichComposer({ onPost, onCancel, actionLabel = 'Post', placehold
     if (!ready || !ed.current) return;
     onPost(ed.current.innerHTML, pics.filter((p) => p.url).map((p) => p.url!));
     ed.current.innerHTML = '';
-    pics.forEach((p) => URL.revokeObjectURL(p.preview));
+    pics.forEach(revoke);
     setPics([]);
     setEmpty(true);
   };
@@ -331,7 +353,7 @@ export function RichComposer({ onPost, onCancel, actionLabel = 'Post', placehold
               <img src={p.preview} alt="" />
               {!p.url && !p.failed && <span className="rc-pic-state">Uploading…</span>}
               {p.failed && <span className="rc-pic-state">Didn't upload</span>}
-              <button type="button" className="rc-pic-x" aria-label="Remove photo" onClick={() => { URL.revokeObjectURL(p.preview); setPics((ps) => ps.filter((x) => x.key !== p.key)); }}>✕</button>
+              <button type="button" className="rc-pic-x" aria-label="Remove photo" onClick={() => { revoke(p); setPics((ps) => ps.filter((x) => x.key !== p.key)); }}>✕</button>
             </div>
           ))}
         </div>
