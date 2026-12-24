@@ -1937,3 +1937,5 @@ details.card.foldcard[open] > summary { margin-bottom: 12px; }
 .cm-text a, .disc-text a, .rc-ed a { color: #c91a73; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 /* v0.70: same space above and below the trip photo in the header band (the band also covers the 24px page gap above). */
 @media (min-width: 960px) { .shell .dash-hero { padding-top: 16px; padding-bottom: 40px; } }
+.restore-card { border-left: 4px solid #EA2088; }
+.restore-card h3 { margin: 0 0 6px; }

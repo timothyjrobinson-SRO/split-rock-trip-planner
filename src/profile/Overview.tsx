@@ -2,7 +2,8 @@
  * Profile overview: the paddler card, one call to action, and every topic as a list row that
  * opens in a dialog. Nothing is edited on the page itself, so it stays short and scannable.
  */
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
+import { getStore, knownTrips } from '../lib/store';
 import { deviceLink, encodeProfile, missingCore, profileLink, skillSummary, trainingList, type Profile } from '../lib/profile';
 import { MY_GEAR } from '../data/myGear';
 import { Avatar } from '../components/Avatar';
@@ -66,6 +67,8 @@ export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string;
           <Menu label="More profile actions" items={menu} />
         </div>
       </header>
+
+      {editable && <RestoreFromTrips id={id} p={p} set={set} />}
 
       {editable && (left > 0 ? (
         <section className="card callout">
@@ -172,3 +175,61 @@ function TopicBody({ t, id, p, owner }: { t: Topic; id: string; p: Profile; owne
   void id;
 }
 
+
+
+/**
+ * Recovering details after a sign-in bug wiped profiles down to name, email and photo (v0.72).
+ * Each trip keeps a copy of its paddlers' contact details, photo and boats; if a trip still has
+ * something this profile is missing, offer to bring it back. Only empty answers are filled in.
+ */
+const RESTORABLE: { key: keyof Profile; label: string }[] = [
+  { key: 'phone', label: 'phone' }, { key: 'address', label: 'address' },
+  { key: 'emergencyName', label: 'emergency contact' }, { key: 'emergencyRelation', label: '' }, { key: 'emergencyPhone', label: '' }, { key: 'emergencyEmail', label: '' },
+  { key: 'fleet', label: 'boats' }, { key: 'vehicles', label: 'vehicles' }, { key: 'trailers', label: '' },
+];
+const isGooglePhoto = (u?: string) => !u || /googleusercontent\.com/.test(u);
+function RestoreFromTrips({ id, p, set }: { id: string; p: Profile; set: SetProfile }) {
+  const [, setTick] = useState(0);
+  const [dismissed, setDismissed] = useState(() => sessionStorage.getItem('srtp:restoreDone:' + id) === '1');
+  useEffect(() => {
+    const stores = knownTrips().map((t) => getStore(t.id));
+    const offs = stores.map((st) => st.subscribe(() => setTick((n) => n + 1)));
+    return () => offs.forEach((off) => off());
+  }, []);
+  if (dismissed) return null;
+  const email = (p.email || '').trim().toLowerCase();
+  const patch: Record<string, unknown> = {};
+  const from: string[] = [];
+  for (const t of knownTrips()) {
+    const ppl = getStore(t.id).list<Record<string, unknown>>('person');
+    const nm = (p.name || '').trim().toLowerCase();
+    const me = ppl.find((x) => x.profileId === id)
+      || ppl.find((x) => !!email && String(x.email || '').trim().toLowerCase() === email)
+      || ppl.find((x) => !x.profileId && !!nm && String(x.name || '').trim().toLowerCase() === nm);
+    if (!me) continue;
+    let used = false;
+    for (const { key } of RESTORABLE) {
+      const cur = (p as Record<string, unknown>)[key];
+      const val = me[key];
+      const empty = cur == null || cur === '' || (Array.isArray(cur) && !cur.length);
+      const has = val != null && val !== '' && !(Array.isArray(val) && !val.length);
+      if (empty && has && patch[key] === undefined) { patch[key] = val; used = true; }
+    }
+    if (isGooglePhoto(p.photo) && typeof me.photo === 'string' && !isGooglePhoto(me.photo) && !patch.photo) { patch.photo = me.photo; used = true; }
+    if (used) from.push(t.name);
+  }
+  const keys = Object.keys(patch);
+  if (!keys.length) return null;
+  const what = [...new Set(RESTORABLE.filter((r) => keys.includes(r.key) && r.label).map((r) => r.label).concat(patch.photo ? ['photo'] : []))];
+  const done = () => { sessionStorage.setItem('srtp:restoreDone:' + id, '1'); setDismissed(true); };
+  return (
+    <section className="card restore-card">
+      <h3>Bring back your details?</h3>
+      <p className="small">Your trip {from.length === 1 ? 'entry' : 'entries'} ({from.join(', ')}) still {from.length === 1 ? 'has' : 'have'} your {what.join(', ')}, which {what.length === 1 ? 'is' : 'are'} missing from this profile. Only empty answers will be filled in.</p>
+      <div className="row wrap">
+        <button className="filled" onClick={() => { set(patch as Partial<Profile>); done(); }}>Restore them</button>
+        <button className="text-btn" onClick={done}>No thanks</button>
+      </div>
+    </section>
+  );
+}

@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.72',
+    date: '2026-12-24',
+    notes: ['My profile: if a trip still has your phone, address, emergency contact, photo or boats and your profile doesn\'t, a "Bring back your details?" card offers to restore them. Only empty answers are filled in.'],
+  },
+  {
     version: '0.71',
     date: '2026-12-24',
     notes: ['A photo you upload to your profile is used everywhere (top bar, roster, comments, landing page, every trip) instead of your Google photo.'],
