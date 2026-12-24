@@ -1,6 +1,6 @@
 import { ScrollTabs } from '../components/ScrollTabs';
 import { Avatar } from '../components/Avatar';
-import { boatSummary, boatTitle, catalogOf, fleetFor, kindOf, makeModel, okForTrip, outfitOf, tripKind } from '../components/Fleet';
+import { boatSummary, boatTitle, catalogOf, colourModel, fleetFor, kindOf, makeModel, okForTrip, outfitOf, tripKind } from '../components/Fleet';
 import { BoatLayout, CanyonTop, LoadEditor, MERGE_PAIRS, ZONE_KIND_LABEL, defaultHull, useWide, zonesWith } from '../components/BoatLayout';
 import { drawHull } from '../data/hulls';
 import { EditIcon } from '../components/ui';
@@ -253,7 +253,7 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
   const useFleetName = !!fb && !fb.name && !(rec?.a as any)?.named;
   // A club boat (v0.79) is "SRO's …" on the trip, whoever brings it.
   const ownerLabel = fb?.club || nameOf(boat.ownerId).split(' ')[0];
-  const shownModel = useFleetName ? makeModel(fb!) : (rec?.a.model || boat.type).replace(new RegExp(`^${ownerLabel.replace(/[.*+?^${}()|[\]\\]/g, '')}'s\\s+`), '');
+  const shownModel = useFleetName ? colourModel(fb!) : (rec?.a.model || boat.type).replace(new RegExp(`^${ownerLabel.replace(/[.*+?^${}()|[\]\\]/g, '')}'s\\s+`), '');
   const canoe = shape.layout !== 'kayak';
   const title = boatName(nameOf, boat);
   const photoOf = (id?: string) => (people.find((x) => x.id === id) as { photo?: string } | undefined)?.photo;
@@ -529,7 +529,9 @@ function BoatsList() {
           const b = plan.boats.find((x) => x.key === r.key);
           const outfit = OUTFIT_CHECKS.filter((o) => a[o.id] === 'yes' || a.outfitted === 'yes').length;
           const open = (a.repairs || []).filter((x) => !x.done).length;
-          const name = b ? boatName(nameOf, b) : `${nameOf(r.ownerId)}'s boat`;
+          // A fleet boat's name comes from the fleet as it is now: "SRO's Green Esquif Canyon" (v0.81).
+          const fbL = a.fleetBoatId ? fleetFor(store.get<{ profileId?: string; fleet?: FleetBoat[] }>('person', r.ownerId)).find((x) => x.id === a.fleetBoatId) : undefined;
+          const name = fbL && !(a as { named?: boolean }).named ? boatTitle(nameOf(r.ownerId), fbL) : b ? boatName(nameOf, b) : `${nameOf(r.ownerId)}'s boat`;
           return (
             <li key={r.key} className="boatrow">
               <div className="boatrow-main">

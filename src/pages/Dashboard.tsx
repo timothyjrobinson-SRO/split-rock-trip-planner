@@ -762,7 +762,7 @@ export const FLOW_CHARTS: Record<string, { river: string; years: string }> = {
   '02FC002': { river: 'Saugeen River near Walkerton', years: '1914–2025' },
 };
 
-function FlowChart({ station }: { station: string }) {
+function FlowChart({ station, now }: { station: string; now?: number | null }) {
   const [h, setH] = useState(520);
   // The chart says how tall it is once it has drawn. If it never does, offer it in a tab of its own.
   const [heard, setHeard] = useState(false);
@@ -773,7 +773,10 @@ function FlowChart({ station }: { station: string }) {
     const t = window.setTimeout(() => setLate(true), 6000);
     return () => { window.removeEventListener('message', on); window.clearTimeout(t); };
   }, [station]);
-  const url = `${import.meta.env.BASE_URL}flow/${station}.html`;
+  // Today's flow goes on the chart as a pulsing dot (v0.81).
+  const today = new Date();
+  const d = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const url = `${import.meta.env.BASE_URL}flow/${station}.html${now != null && isFinite(now) ? `?now=${Math.round(now * 100) / 100}&d=${d}` : ''}`;
   const c = FLOW_CHARTS[station];
   return (
     <div className="flowchart">
@@ -805,7 +808,7 @@ export function WaterCard({ here, onEdit }: { here?: boolean; onEdit?: () => voi
       <p className="tiny muted">{info.gaugeName || `Station ${st}`}{g.at ? ` · ${ago(g.at)}` : ''}</p>
       {here && info.goodLevel?.trim() && <div className="water-good"><strong className="small">Good levels</strong><RichText text={info.goodLevel} /></div>}
       {here && info.gaugeUrl?.trim() && <p className="small"><a href={info.gaugeUrl} target="_blank" rel="noreferrer">Open the gauge</a></p>}
-      {here && FLOW_CHARTS[st] && <FlowChart station={st} />}
+      {here && FLOW_CHARTS[st] && <FlowChart station={st} now={flow} />}
     </SideCard>
   );
 }

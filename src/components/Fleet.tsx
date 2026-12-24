@@ -31,12 +31,16 @@ export const modelName = (b: FleetBoat) => b.model || catalogOf(b)?.model || b.k
 export const makerName = (b: FleetBoat) => { const m = b.maker && b.maker !== OTHER ? b.maker : catalogOf(b)?.maker || ''; return m.trim(); };
 /** "Evergreen Starburst": maker and hull model (v0.46). */
 export const makeModel = (b: FleetBoat) => { const mk = makerName(b); const md = modelName(b); return mk && !md.toLowerCase().startsWith(mk.toLowerCase()) ? `${mk} ${md}` : md; };
-/** "Tim's Evergreen Starburst", or "Tim and Bill's …" for a co-owned boat (v0.77). */
+/** The boat's colour as a word for its name, e.g. "Green" (v0.81). */
+export const colourWord = (b: FleetBoat) => { const c = (b.colour === 'Other' ? b.colourOther : b.colour) || ''; return c.trim() ? c.trim().charAt(0).toUpperCase() + c.trim().slice(1) : ''; };
+/** "Green Esquif Canyon": colour, maker and model, so look-alike boats can be told apart (v0.81). */
+export const colourModel = (b: FleetBoat) => [colourWord(b), makeModel(b)].filter(Boolean).join(' ');
+/** "Tim's Green Evergreen Starburst", "SRO's Green Esquif Canyon", or "Tim and Bill's …" for a co-owned boat (v0.77). */
 export const defaultBoatName = (owner: string, b: FleetBoat) => {
-  if (b.club) return `${b.club}'s ${makeModel(b)}`;
+  if (b.club) return `${b.club}'s ${colourModel(b)}`;
   const names = b.owners && b.owners.length > 1 ? b.owners.map((o) => o.name.split(' ')[0]) : [owner.split(' ')[0]];
   const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
-  return `${who}'s ${makeModel(b)}`;
+  return `${who}'s ${colourModel(b)}`;
 };
 export const boatTitle = (owner: string, b: FleetBoat) => b.name || defaultBoatName(owner, b);
 /** On a whitewater trip, a boat outfitted only for solo paddling is a solo boat. */

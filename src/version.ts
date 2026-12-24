@@ -4,6 +4,10 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.81.0', date: '2026-12-24', notes: [
+    'Seasonal flow chart: today\'s flow from the gauge is a labelled, pulsing green dot on today\'s date, and it\'s in the legend ("Current flow, Dec 24").',
+    'Boat names include the colour, so look-alike boats are easy to tell apart: "SRO\'s Green Esquif Canyon". The trip\'s Boats list and boat cards use the fleet\'s name as it is now.',
+  ] },
   { version: '0.80.2', date: '2026-12-24', notes: ['My boats: Royalex and Royalex Lite are in the material list for every canoe (no longer made, but plenty of older boats are), and "Something else" lets you type any material.'] },
   { version: '0.80.1', date: '2026-12-24', notes: [
     'Water level card (renamed from Water levels): the number reads "Current flow:".',
