@@ -1,3 +1,4 @@
+import { ScrollTabs } from '../components/ScrollTabs';
 import { Avatar } from '../components/Avatar';
 import { boatSummary, boatTitle, catalogOf, fleetFor, kindOf, makeModel, okForTrip, outfitOf, tripKind } from '../components/Fleet';
 import { BoatLayout, CanyonTop, LoadEditor, MERGE_PAIRS, ZONE_KIND_LABEL, useWide, zonesWith } from '../components/BoatLayout';
@@ -150,8 +151,17 @@ export default function Boats() {
   const free = people.filter((p) => !owners.has(p.id));
   const seatsTotal = plan.boats.reduce((s, b) => s + seatsOf(b.type).length, 0);
   const seated = plan.boats.reduce((s, b) => s + Object.keys(b.seats).length, 0);
+  const { tripId } = useTripCtx();
+  const toGear = (v: string) => { sessionStorage.setItem('srtp:gearView', v); go(`trip/${tripId}/gear`); };
   return (
     <div className="stack">
+      {/* Same tab row as the Gear page (v0.70.1): Boats is one of Gear's sections. */}
+      <ScrollTabs className="sectabs" role="tablist" aria-label="Gear sections">
+        <button role="tab" aria-selected={false} onClick={() => toGear('list')}>Shared gear list</button>
+        <button role="tab" aria-selected={false} onClick={() => toGear('mine')}>Personal gear</button>
+        <button role="tab" aria-selected={false} onClick={() => toGear('borrow')}>Borrow / lend</button>
+        <button role="tab" aria-selected className="active">Boats</button>
+      </ScrollTabs>
       <section className="card">
         <h2>Boats</h2>
         <p className="muted small">{plan.boats.length} boat{plan.boats.length === 1 ? '' : 's'} · {seated} of {seatsTotal} seats filled · {people.length} paddlers</p>

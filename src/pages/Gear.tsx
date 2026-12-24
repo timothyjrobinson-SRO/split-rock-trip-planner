@@ -19,9 +19,14 @@ const LABEL: Record<Status, string> = { have: '✓ Have it', borrow: 'Need to bo
 const GEAR_ICONS: Record<string, string> = { 'Camp Gear': '⛺', 'Kitchen Gear': '🍳', 'Emergency Gear': '🩹', 'Packing Gear': '🛢', 'Dog Gear': '🐕', Children: '🧒' };
 
 export default function Gear() {
-  const { store, people, me, nameOf, meta } = useTripCtx();
+  const { store, people, me, nameOf, meta, tripId } = useTripCtx();
   const rescuePfds = people.filter((p: any) => p.rescuePfd).map((p) => p.name);
-  const [view, setView] = useState<'list' | 'mine' | 'grid' | 'borrow'>('list');
+  // Boats live in the same tab row (v0.70.1); coming back from Boats opens the tab that was tapped.
+  const [view, setViewState] = useState<'list' | 'mine' | 'grid' | 'borrow'>(() => {
+    const v = sessionStorage.getItem('srtp:gearView'); sessionStorage.removeItem('srtp:gearView');
+    return v === 'mine' || v === 'borrow' ? v : 'list';
+  });
+  const setView = setViewState;
   // Remove buttons, "add item" boxes and removed-item lines only show while editing the lists.
   const [editing, setEditing] = useState(false);
   const countLabel = (n: number) => <span className="muted">{n} item{n === 1 ? '' : 's'}</span>;
@@ -270,6 +275,7 @@ export default function Gear() {
         <button role="tab" aria-selected={view === 'list'} className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>Shared gear list</button>
         <button role="tab" aria-selected={view === 'mine'} className={view === 'mine' ? 'active' : ''} onClick={() => setView('mine')}>Personal gear</button>
         <button role="tab" aria-selected={view === 'borrow'} className={view === 'borrow' ? 'active' : ''} onClick={() => setView('borrow')}>Borrow / lend {unmatched > 0 && <span className="badge">{unmatched}</span>}</button>
+        <button role="tab" aria-selected={false} onClick={() => go(`trip/${tripId}/boats`)}>Boats</button>
       </ScrollTabs>
 
       {view === 'mine' && !me && <section className="card"><p>Pick your name at the top (“I am…”) to tick off your gear.</p></section>}

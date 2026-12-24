@@ -218,7 +218,7 @@ function TripShell({ tab }: { tab: string }) {
           {G.id === 'deckplate' ? <MyDetailsTitle label={G.label} /> : <h1>{G.label}</h1>}
         </header>
       )}
-      {G && G.pages.filter((x) => !HIDDEN_SUBTABS.includes(x)).length > 1 && (
+      {G && G.id !== 'gear' && G.pages.filter((x) => !HIDDEN_SUBTABS.includes(x)).length > 1 && (
         <ScrollTabs as="nav" className="subtabs">
           {G.pages.filter((x) => !HIDDEN_SUBTABS.includes(x)).map((id) => { const t = TABS.find((x) => x.id === id)!; return (
             <button key={id} className={id === T.id ? 'active' : ''} aria-current={id === T.id ? 'page' : undefined} onClick={() => go(`trip/${ctx.tripId}/${id}`)}>{t.label}</button>

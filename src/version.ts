@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.70.1',
+    date: '2026-12-24',
+    notes: [
+      'Gear: one row of tabs (Shared gear list, Personal gear, Borrow / lend, Boats) instead of two.',
+      'Home tasks widget: just an "+ Add a task" button until tapped; then type and tap Add or press Enter.',
+    ],
+  },
+  {
     version: '0.70',
     date: '2026-12-24',
     notes: [

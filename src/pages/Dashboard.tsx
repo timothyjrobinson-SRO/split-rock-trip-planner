@@ -518,6 +518,7 @@ function Gallery({ images }: { images: string[] }) {
 function TodoCard() {
   const { store, people, nameOf, me, tripId } = useTripCtx();
   const [text, setText] = useState('');
+  const [adding, setAdding] = useState(false);
   const tasks = tripTasks(store, people, nameOf).filter((t) => t.stage === 'pre' && visibleTo(t, me));
   const open = tasks.filter((t) => !complete(store, t, people));
   const mineFirst = [...open].sort((a, b) => Number(assignees(b, people).includes(me)) - Number(assignees(a, people).includes(me)));
@@ -559,9 +560,10 @@ function TodoCard() {
         </ul>
       ) : <p className="muted empty-note">{tasks.length ? 'All caught up. Nice work.' : 'No tasks yet.'}</p>}
       {open.length > shown.length && <p className="small muted">And {open.length - shown.length} more.</p>}
-      <form className="todo-add" onSubmit={(e) => { e.preventDefault(); add(); }}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a task for the group" aria-label="New task" />
-        <button className="tonal" disabled={!text.trim()}>Add</button>
+      {/* v0.70.1: just an Add button until tapped; then the box, and Add (or Enter) saves it. */}
+      <form className={'todo-add' + (adding ? ' open' : '')} onSubmit={(e) => { e.preventDefault(); if (!adding) { setAdding(true); return; } if (text.trim()) add(); setAdding(false); }}>
+        {adding && <input autoFocus value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { setText(''); setAdding(false); } }} placeholder="Add a task for the group" aria-label="New task" />}
+        <button className="tonal">{adding ? 'Add' : '+ Add a task'}</button>
       </form>
     </section>
   );
