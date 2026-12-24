@@ -114,9 +114,10 @@ async function afterSignIn(a: Account) {
       try { const j = await callSheet({ action: 'linkProfile', profileId: pid, profileKey: profileKey(pid) }); setAccount(j.account as Account); } catch { /* try again next sign-in */ }
     }
   }
-  prefillFromGoogle(pid, a);
+  // Fetch the profile first (v0.69). Filling it in before the fetch made a nearly empty profile on a new
+  // device (or a newly installed app) that was then saved over the full one in the Sheet.
   await ps.pull();
-  prefillFromGoogle(pid, a);
+  if (ps.status === 'online' || ps.get<Profile>('profile', pid)) prefillFromGoogle(pid, a);
   refreshMyTrips();
 }
 

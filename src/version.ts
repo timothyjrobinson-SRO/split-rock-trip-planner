@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.69',
+    date: '2026-12-24',
+    notes: [
+      'Boats moved from Trip details to Gear.',
+      'Your photo in the top bar opens your profile; switching to another paddler is gone. The ⋮ menu no longer has Critical info, and My profile opens the profile itself.',
+      'Fixed: signing in on a new device or a newly installed app could replace your full profile with just your name, email and photo.',
+    ],
+  },
+  {
     version: '0.68',
     date: '2026-12-24',
     notes: [

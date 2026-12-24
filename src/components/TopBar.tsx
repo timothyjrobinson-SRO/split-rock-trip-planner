@@ -6,6 +6,7 @@ import { go } from '../lib/useHash';
 import { useOnline } from '../lib/store';
 import { Menu } from './m3';
 import { NotificationBell } from './Comments';
+import { myProfileId } from '../lib/profile';
 
 export function shareLink(tripId: string) {
   return `${location.origin}${location.pathname}#/trip/${tripId}`;
@@ -21,6 +22,8 @@ export function TopBar() {
   const [toast, setToast] = useState('');
   const status = store.status === 'local' ? 'Saved on this device' : !online ? 'Offline: will sync' : store.status === 'online' ? 'Data synced' : store.status === 'syncing' ? 'Data syncing…' : 'Offline: will sync';
   const mine = people.find((p) => p.id === me) as { id: string; name: string; photo?: string } | undefined;
+  // Straight to the profile page itself (not the set-up form).
+  const openProfile = () => { const id = myProfileId() || (mine as { profileId?: string } | undefined)?.profileId; go(id ? `profile/${id}` : 'profile'); };
   const flash = (t: string) => { setToast(t); setTimeout(() => setToast(''), 2400); };
   const share = async () => {
     const url = shareLink(tripId);
@@ -45,19 +48,22 @@ export function TopBar() {
       </div>
       <span className={'syncstate ' + (online ? store.status : 'offline')} role="status" aria-live="polite"><span className="syncdot" aria-hidden="true" />{status}</span>
       <NotificationBell />
-      <Menu
-        label={mine ? `You are ${mine.name}. Change who you are` : 'Who are you on this trip?'}
-        className={'icon-btn me-btn' + (mine ? '' : ' unknown')}
-        icon={mine ? <Avatar name={mine.name} photo={mine.photo} size={32} /> : <span className="me-q">I am…</span>}
-        items={[
-          ...people.map((p) => ({ icon: p.id === me ? '✓' : '', label: p.name, onSelect: () => setMe(p.id) })),
-          { icon: '', label: 'Not on the list', onSelect: () => setMe(''), hidden: !me },
-        ]}
-      />
+      {mine ? (
+        // Your photo opens your profile (v0.69); switching to someone else is gone.
+        <button type="button" className="icon-btn me-btn" aria-label="My profile" title="My profile" onClick={openProfile}>
+          <Avatar name={mine.name} photo={mine.photo} size={32} />
+        </button>
+      ) : (
+        <Menu
+          label="Who are you on this trip?"
+          className="icon-btn me-btn unknown"
+          icon={<span className="me-q">I am…</span>}
+          items={people.map((p) => ({ icon: '', label: p.name, onSelect: () => setMe(p.id) }))}
+        />
+      )}
       <Menu label="Trip actions" className="icon-btn more-btn" icon={<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor" /><circle cx="12" cy="12" r="2" fill="currentColor" /><circle cx="12" cy="19" r="2" fill="currentColor" /></svg>} items={[
         { icon: '🔗', label: 'Share the trip link', onSelect: share },
-        { icon: '⚠', label: 'Critical info: water, weather, fire, emergency', onSelect: () => go(`trip/${tripId}/critical`) },
-        { icon: '👤', label: 'My profile', onSelect: () => go('profile') },
+        { icon: '👤', label: 'My profile', onSelect: openProfile },
         { icon: '🏠', label: 'All trips', onSelect: () => go('') },
       ]} />
       {toast && <div className="snackbar" role="status">{toast}</div>}

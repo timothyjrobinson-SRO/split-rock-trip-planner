@@ -87,10 +87,10 @@ export const TABS = [
 export const GROUPS = [
   { id: 'home', label: 'Home', icon: '', pages: ['home'] },
   { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate'] },
-  { id: 'details', label: 'Trip details', icon: '🏞', pages: ['overview', 'roster', 'reservations', 'boats', 'tents', 'map', 'costs'] },
+  { id: 'details', label: 'Trip details', icon: '🏞', pages: ['overview', 'roster', 'reservations', 'tents', 'map', 'costs'] },
   { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['decisions', 'pretrip', 'itinerary', 'posttrip', 'discussions', 'report'] },
   { id: 'menu', label: 'Menu', icon: '🍳', pages: ['menu'] },
-  { id: 'gear', label: 'Gear', icon: '🎒', pages: ['gear'] },
+  { id: 'gear', label: 'Gear', icon: '🎒', pages: ['gear', 'boats'] },
 ];
 
 /** Pages that belong to a group but don't get their own subtab. */
