@@ -84,7 +84,8 @@ export function TripProvider({ tripId, children }: { tripId: string; children: R
 
   // The photo on someone's profile wins everywhere (v0.71): an uploaded picture replaces the Google one,
   // even on trips whose copy of the person still has the old photo.
-  const people = store.list<Person>('person').sort((a, b) => a.name.localeCompare(b.name)).map((p) => {
+  // Observers follow along but aren't on the crew (v0.79); people who left are shown as declined.
+  const people = store.list<Person>('person').filter((p) => !(p as { observer?: boolean }).observer).sort((a, b) => a.name.localeCompare(b.name)).map((p) => {
     const pid = (p as { profileId?: string }).profileId;
     const prof = pid ? profileStore().get<{ photo?: string }>('profile', pid)?.photo : undefined;
     return prof && prof !== (p as { photo?: string }).photo ? { ...p, photo: prof } : p;

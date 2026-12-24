@@ -1,3 +1,4 @@
+import { RsvpControl } from '../components/Rsvp';
 import { InviteLinks, JoinRequests, ROLE_LABEL, RoleDialog } from '../components/LeaderTools';
 import { Dialog } from '../components/m3';
 import { EditIcon } from '../components/ui';
@@ -189,7 +190,7 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
                 <tr key={p.id}>
                   <td><span className="row"><PersonButton person={p as P & { photo?: string }} />{p.id === me && <span className="tag ok">You</span>}</span></td>
                   <td>{roleCell(roleOf(p), memberOf(p), p.name)}</td>
-                  <td><span className={'rsvp ' + st}>{RS_LABEL[st]}</span></td>
+                  <td><RsvpControl person={p as P & { rsvp?: 'yes' | 'maybe' | 'no' }} /></td>
                   <td className="small">{d.length ? d.map((x) => <div key={x}>{x}</div>) : <span className="muted">None</span>}</td>
                   <td className="pt-actions">
                     <span className="row">
@@ -210,9 +211,25 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
           </tbody>
         </table>
       </div>
+      {leader && (crewList.members || []).some((m) => m.role === 'observer') && (
+        <p className="muted small roles-note observers-note">
+          Following as observers (view only, not on the crew): {(crewList.members || []).filter((m) => m.role === 'observer').map((m, i) => (
+            <span key={m.mid}>{i ? ', ' : ''}{m.name} <button type="button" className="text-btn small" onClick={() => setEditing(m)}>Change</button></span>
+          ))}
+        </p>
+      )}
       {leader && <p className="muted small roles-note">Trip leaders lead the actual trip. Editors can change anything in the planner but aren't leading the trip. Use the pencil to change someone's role.</p>}
       <div className="roster-foot"><button className="filled" onClick={() => setInviting(true)}>Invite</button></div>
-      <RoleDialog member={editing} onClose={() => setEditing(null)} setRole={crewList.setRole} />
+      <RoleDialog member={editing} onClose={() => setEditing(null)} setRole={async (mid, r) => {
+        const out = await crewList.setRole(mid, r);
+        // Back on the crew from observing (v0.79): show them on the roster again, as TBD.
+        const m = (crewList.members || []).find((x) => x.mid === mid);
+        if (m?.role === 'observer' && r !== 'removed') {
+          const p = store.list<{ profileId?: string; observer?: boolean }>('person').find((x) => x.profileId && x.profileId === m.profileId);
+          if (p) store.patch('person', p.id, { observer: undefined, left: undefined, rsvp: undefined });
+        }
+        return out;
+      }} />
       <InviteDialog open={inviting} onClose={() => setInviting(false)} leader={leader} />
     </section>
   );

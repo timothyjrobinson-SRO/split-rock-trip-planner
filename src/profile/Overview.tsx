@@ -100,7 +100,7 @@ export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string;
                   <div className="ps-head">
                     <h3><span className="ps-ic" aria-hidden="true">{t.icon}</span>{t.title}</h3>
                     {miss.length > 0 && <span className="tag warn">{miss.length} left</span>}
-                    {editable && <button className="icon-btn edit-ic" aria-label={`Edit ${t.title}`} title="Edit" onClick={() => setOpen(t)}><EditIcon /></button>}
+                    {editable && t.id !== 'fleet' && <button className="icon-btn edit-ic" aria-label={`Edit ${t.title}`} title="Edit" onClick={() => setOpen(t)}><EditIcon /></button>}
                   </div>
                   <TopicBody t={t} id={id} p={p} owner={editable} onEdit={() => setOpen(t)} />
                 </article>

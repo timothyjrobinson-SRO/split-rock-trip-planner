@@ -195,7 +195,7 @@ function doPost(e) {
     if (body.action === 'push') return json_(push_(String(body.trip || ''), body.rows || [], body.keys || {}, body));
     if (body.action === 'upload') return json_(upload_(body));
     if (body.action === 'pull') return json_(pull_(String(body.trip || ''), String(body.since || ''), String(body.ids || ''), body.own || '', body));
-    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_, fbList: fbList_, fbAdd: fbAdd_, fbVote: fbVote_, fbComment: fbComment_, fbImage: fbImage_, fbUpdate: fbUpdate_, fbBulk: fbBulk_, fbDelete: fbDelete_, fbSetDigest: fbSetDigest_, boatShare: boatShare_, boatShares: boatShares_ };
+    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_, fbList: fbList_, fbAdd: fbAdd_, fbVote: fbVote_, fbComment: fbComment_, fbImage: fbImage_, fbUpdate: fbUpdate_, fbBulk: fbBulk_, fbDelete: fbDelete_, fbSetDigest: fbSetDigest_, leaveTrip: leaveTrip_, boatShare: boatShare_, boatShares: boatShares_ };
     if (acts[body.action]) return json_(acts[body.action](body));
     if (body.action === 'emailStatus') return json_(emailStatus_(body));
     if (body.action === 'emailCode') return json_(emailCode_(body));
@@ -262,7 +262,7 @@ function pull_(trip, since, idsText, ownText, b) {
 // ---------- Push: save a batch of items, newest edit wins ----------
 function push_(trip, incoming, offeredKeys, b) {
   checkTrip_(trip);
-  tripGate_(trip, b);
+  tripGate_(trip, b, true);
   var acct = trip === PROFILES ? account_(b && b.session) : null;
   if (!incoming || !incoming.length) return { ok: true, accepted: 0, now: new Date().toISOString() };
   if (incoming.length > MAX_ROWS_PER_PUSH) throw new Error('Too many items in one request');
@@ -365,7 +365,7 @@ function upload_(b) {
   var trip = String(b.trip || '');
   checkTrip_(trip);
   if (trip === PROFILES) throw new Error('Not allowed');
-  tripGate_(trip, b);
+  tripGate_(trip, b, true);
   var type = String(b.type || '');
   var ext = UPLOAD_TYPES[type];
   if (!ext) throw new Error('Only photos (JPEG, PNG, WebP, GIF) and PDF files can be uploaded');
@@ -828,14 +828,18 @@ function managed_(list) { return list.some(function (m) { return m.role === 'lea
 function memberOf_(list, sub) { return list.filter(function (m) { return m.sub === sub; })[0] || null; }
 function midOf_(sub) { return hash_(sub, 'member').slice(0, 16); }
 
-/** Throws unless the caller may read and change this trip. Open (pre-v0.27) trips allow anyone. */
-function tripGate_(trip, b) {
+/**
+ * Throws unless the caller may read (and, with `write`, change) this trip. Open (pre-v0.27) trips
+ * allow anyone. Observers (v0.79) can read but never change anything.
+ */
+function tripGate_(trip, b, write) {
   if (trip === PROFILES) return null;
   var list = members_(trip);
   if (!managed_(list)) return null;
   var a = account_(b && b.session);
   if (!a) throw new Error('ACCESS:signin');
   var m = memberOf_(list, a.sub);
+  if (m && m.role === 'observer') { if (write) throw new Error('View only: observers cannot change the trip'); return a; }
   if (!m || (m.role !== 'leader' && m.role !== 'editor' && m.role !== 'member')) throw new Error('ACCESS:' + (m ? m.role : 'none'));
   return a;
 }
@@ -912,7 +916,7 @@ function access_(b) {
       list = members_(trip);
     }
   }
-  if ((!me || me.role === 'pending' || me.role === 'declined' || me.role === 'removed') && b.invite) {
+  if ((!me || me.role === 'pending' || me.role === 'declined' || me.role === 'removed' || me.role === 'left') && b.invite) {
     var inv = findInvite_(trip, String(b.invite));
     if (inv) {
       me = addMember_(trip, a, 'member', 'invite link');
@@ -1045,7 +1049,7 @@ function setRole_(b) {
   var who = bySub_(list, String(b.mid || ''));
   var role = String(b.role || '');
   // 'editor' (v0.49): full editing rights in the planner, without being a trip leader.
-  if (!who || ['leader', 'editor', 'member', 'removed'].indexOf(role) < 0) throw new Error('Not allowed');
+  if (!who || ['leader', 'editor', 'member', 'observer', 'removed'].indexOf(role) < 0) throw new Error('Not allowed');
   var leaders = list.filter(function (m) { return m.role === 'leader'; });
   if (who.role === 'leader' && role !== 'leader' && leaders.length < 2) throw new Error('A trip needs at least one leader. Make someone else a leader first.');
   addMember_(trip, { sub: who.sub, email: who.email, name: who.name, profile_id: who.profile_id }, role, leader.name);
@@ -1129,7 +1133,7 @@ function revokeInvite_(b) {
 
 /** Trips this account is on, for "My trips" on any device. */
 function myTrips_(a) {
-  return rows_(MEMBERS, MEMBER_HEADERS).filter(function (m) { return m.sub === a.sub && m.role !== 'removed' && m.role !== 'declined'; })
+  return rows_(MEMBERS, MEMBER_HEADERS).filter(function (m) { return m.sub === a.sub && m.role !== 'removed' && m.role !== 'declined' && m.role !== 'left'; })
     .map(function (m) { var tm = tripMeta_(m.trip_id); return { id: m.trip_id, name: tm.name, dates: tm.startDate, role: m.role, cover: tm.cover, riverId: tm.riverId, customRiver: tm.customRiver }; });
 }
 
@@ -1344,6 +1348,14 @@ function fbDigestOn_() {
 // A boat in someone's My boats can have co-owners. The shared copy lives here, one row per boat,
 // and each owner's app adds it to their own fleet. Only a signed-in owner can change or leave it.
 var BOAT_SHARES = 'boat_shares';
+/** SRO club boats (v0.79) go in every one of these members' fleets. Add or remove email addresses here. */
+var SRO_MEMBERS = ['timothyjrobinson@gmail.com', 'jacobjshelley@gmail.com', 'stefanholvik@gmail.com'];
+function isSro_(a) { return SRO_MEMBERS.indexOf(String(a.email || '').trim().toLowerCase()) >= 0; }
+/** Every SRO member who has signed in, with their profile, as an owners list. */
+function sroOwners_() {
+  return rows_(ACCOUNTS, ACCOUNT_HEADERS).filter(function (x) { return x.profile_id && SRO_MEMBERS.indexOf(String(x.email || '').trim().toLowerCase()) >= 0; })
+    .map(function (x) { return { pid: x.profile_id, name: x.name }; });
+}
 var BOAT_SHARE_HEADERS = ['boat_id', 'owners', 'data', 'updated_at', 'updated_by'];
 
 function boatOwners_(list) {
@@ -1365,21 +1377,27 @@ function boatShare_(b) {
   var boat = b.boat || {};
   var id = String(boat.id || '');
   if (!ID_RE.test(id)) throw new Error('Unknown boat');
+  var club = boat.club === 'SRO' ? 'SRO' : '';
   var owners = boatOwners_(b.owners);
   var text = JSON.stringify(boat);
   if (text.length > 20000) throw new Error('That boat is too big to share');
   var cur = rows_(BOAT_SHARES, BOAT_SHARE_HEADERS).filter(function (r) { return r.boat_id === id; })[0];
   var isOwner = function (list) { return list.some(function (o) { return o.pid === me; }); };
-  if (cur && !isOwner(JSON.parse(cur.owners || '[]'))) throw new Error('Only an owner can change this boat');
-  if (!cur && !isOwner(owners)) throw new Error('Only an owner can share this boat');
+  var curClub = false;
+  try { curClub = cur && cur.data ? JSON.parse(cur.data).club === 'SRO' : false; } catch (e) {}
+  // Who may change it: an owner, or any SRO member for an SRO boat.
+  var allowed = cur ? (isOwner(JSON.parse(cur.owners || '[]')) || (curClub && isSro_(a))) : (club ? isSro_(a) : isOwner(owners));
+  if (!allowed) throw new Error(club || curClub ? 'Only SRO members can change SRO boats' : 'Only an owner can change this boat');
+  if (club) owners = sroOwners_();
+  var shared = club || owners.length > 1;
   var row = cur || {};
   row.boat_id = id;
-  row.owners = JSON.stringify(owners.length > 1 ? owners : []);
-  row.data = owners.length > 1 ? text : '';
+  row.owners = JSON.stringify(shared ? owners : []);
+  row.data = shared ? text : '';
   row.updated_at = new Date().toISOString();
   row.updated_by = firstName_(a.name);
   put_(BOAT_SHARES, BOAT_SHARE_HEADERS, row);
-  return { ok: true, at: row.updated_at };
+  return { ok: true, at: row.updated_at, owners: owners };
 }
 
 /** Every boat the signed-in paddler co-owns. */
@@ -1390,10 +1408,30 @@ function boatShares_(b) {
   rows_(BOAT_SHARES, BOAT_SHARE_HEADERS).forEach(function (r) {
     var owners = [];
     try { owners = JSON.parse(r.owners || '[]'); } catch (e) { owners = []; }
-    if (!r.data || !owners.some(function (o) { return o.pid === me; })) return;
+    if (!r.data) return;
     var boat = null;
     try { boat = JSON.parse(r.data); } catch (e) { return; }
+    // SRO boats reach every SRO member, including ones who signed in after the boat was shared.
+    if (!owners.some(function (o) { return o.pid === me; }) && !(boat.club === 'SRO' && isSro_(a))) return;
     out.push({ boat: boat, owners: owners, at: r.updated_at, by: r.updated_by });
   });
   return { ok: true, shares: out };
+}
+
+
+// ---------- Not going on the trip (v0.79) ----------
+/**
+ * A paddler who declines the trip either stays on as an observer (can read everything, change
+ * nothing, and isn't listed on the crew) or leaves it altogether.
+ */
+function leaveTrip_(b) {
+  var trip = String(b.trip || '');
+  checkTrip_(trip);
+  var a = needAccount_(b);
+  var list = members_(trip);
+  var me = memberOf_(list, a.sub);
+  if (!me) throw new Error('You are not on this trip');
+  if (me.role === 'leader' && list.filter(function (m) { return m.role === 'leader'; }).length < 2) throw new Error('You are the only trip leader. Make someone else a leader first, then try again.');
+  addMember_(trip, { sub: a.sub, email: a.email, name: a.name, profile_id: a.profile_id }, b.observe ? 'observer' : 'left', 'themselves');
+  return { ok: true, access: b.observe ? 'observer' : 'left' };
 }

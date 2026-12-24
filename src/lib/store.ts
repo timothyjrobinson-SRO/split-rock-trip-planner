@@ -160,7 +160,11 @@ class TripStore {
     return true;
   }
 
+  /** Observers (v0.79) can look but not change anything: every write is dropped here. */
+  readOnly = false;
+
   put<T>(kind: string, id: string, data: T) {
+    if (this.readOnly) { window.dispatchEvent(new Event('srtp:viewOnly')); return id; }
     // list() adds id and _rec to each item; saving one back used to nest _rec inside _rec, making
     // records grow every save (a person record reached 175 KB). Strip them here, for every caller (v0.70).
     if (data && typeof data === 'object' && !Array.isArray(data) && ('_rec' in (data as object) || 'id' in (data as object))) {
@@ -186,6 +190,7 @@ class TripStore {
   }
 
   remove(kind: string, id: string) {
+    if (this.readOnly) { window.dispatchEvent(new Event('srtp:viewOnly')); return; }
     const cur = this.cache[kind]?.[id];
     if (!cur) return;
     const rec: Rec = { ...cur, deleted: true, updated_at: now(), updated_by: this.me };
@@ -348,7 +353,7 @@ class TripStore {
    */
   private unnested = false;
   private unnest() {
-    if (this.unnested || this.tripId === PROFILES) return;
+    if (this.unnested || this.tripId === PROFILES || this.readOnly) return;
     this.unnested = true;
     for (const [kind, bucket] of Object.entries(this.cache)) {
       for (const r of Object.values(bucket)) {

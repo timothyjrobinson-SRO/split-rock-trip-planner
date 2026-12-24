@@ -1,3 +1,4 @@
+import { RS_TEXT, RsvpControl, useRsvpStatus } from '../components/Rsvp';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTripCtx, type Meta } from '../lib/trip';
 import { tripCalendar, calendarRange } from '../lib/calendar';
@@ -175,23 +176,23 @@ type CrewP = { id: string; name: string; photo?: string; rsvp?: 'yes' | 'maybe' 
 function CrewWidget() {
   const { people, meta, tripId, store } = useTripCtx();
   const [all, setAll] = useState(false);
-  const invites = store.list<{ personId: string; status: string }>('invite');
+  void meta; void store;
   const crew = (people as CrewP[]).filter((p) => !p.placeholder);
-  const st = (p: CrewP) => p.rsvp || (p.id === meta.plannerId ? 'yes' : invites.some((i) => i.personId === p.id && i.status === 'pending') ? 'invited' : 'none');
-  const LABEL: Record<string, string> = { yes: 'Confirmed', maybe: 'Maybe', no: 'Not coming', invited: 'Invited', none: 'No reply' };
-  const rank: Record<string, number> = { yes: 0, maybe: 1, invited: 2, none: 3, no: 4 };
+  const st = useRsvpStatus();
+  const LABEL = RS_TEXT;
+  const rank: Record<string, number> = { yes: 0, tbd: 1, invited: 2, no: 3 };
   const sorted = [...crew].sort((a, b) => rank[st(a)] - rank[st(b)] || a.name.localeCompare(b.name));
   const counts = crew.reduce((m, p) => { const s = st(p); m[s] = (m[s] || 0) + 1; return m; }, {} as Record<string, number>);
   const shown = all ? sorted : sorted.slice(0, 8);
   return (
     <section className="card dash-card side crewwidget">
       <div className="dc-head"><div><h2>Roster</h2><p className="small muted roster-count">{crew.length} paddler{crew.length === 1 ? '' : 's'}</p></div><span className="spacer" /><button className="text-btn" onClick={() => go(page(tripId, 'roster'))}>Roster page</button><WToggle /></div>
-      <div className="crew-counts">{(['yes', 'maybe', 'invited', 'none', 'no'] as const).filter((k) => counts[k]).map((k) => <span key={k} className={'tag ' + (k === 'yes' ? 'ok' : k === 'no' ? 'bad' : '')}>{counts[k]} {LABEL[k].toLowerCase()}</span>)}</div>
+      <div className="crew-counts">{(['yes', 'tbd', 'invited', 'no'] as const).filter((k) => counts[k]).map((k) => <span key={k} className={'tag ' + (k === 'yes' ? 'ok' : k === 'no' ? 'bad' : '')}>{counts[k]} {k === 'tbd' ? 'TBD' : LABEL[k].toLowerCase()}</span>)}</div>
       <ul className="crew-list">
         {shown.map((p) => (
           <li key={p.id}>
             <PersonButton person={p} size={32}><span className="cw-name">{p.name}</span></PersonButton>
-            <span className={'small cw-st ' + st(p)}>{LABEL[st(p)]}</span>
+            <RsvpControl person={p} compact />
           </li>
         ))}
       </ul>

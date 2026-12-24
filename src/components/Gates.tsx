@@ -3,7 +3,7 @@ import logoUrl from '../assets/logo.png';
 import { authOn, renderGoogleButton, signIn, useAccount } from '../lib/auth';
 import { canUse, useTripAccess } from '../lib/membership';
 import { go } from '../lib/useHash';
-import { rememberTrip } from '../lib/store';
+import { getStore, rememberTrip } from '../lib/store';
 import { Loader } from './ui';
 
 /**
@@ -71,7 +71,12 @@ export function TripGate({ tripId, children }: { tripId: string; children: React
   useEffect(() => { if (info?.tripName && !canUse(info.access)) rememberTrip({ id: tripId, name: info.tripName, river: '', dates: info.startDate }); }, [info?.tripName, info?.access, tripId]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!authOn) return <>{children}</>;
   if (!info) return <div className="gate"><Loader /></div>;
-  if (canUse(info.access)) return <>{children}</>;
+  if (canUse(info.access)) {
+    // Observers (v0.79): everything is view only.
+    const obs = info.access === 'observer';
+    getStore(tripId).readOnly = obs;
+    return obs ? <ObserverShell>{children}</ObserverShell> : <>{children}</>;
+  }
   const name = info.tripName || 'this trip';
   const leaders = info.leaders?.length ? info.leaders.join(', ') : 'the trip leaders';
   const ask = async () => {
@@ -93,9 +98,9 @@ export function TripGate({ tripId, children }: { tripId: string; children: React
               <button className="text-btn" onClick={() => go('')}>Back to my trips</button>
             </div>
           </>
-        ) : info.access === 'declined' || info.access === 'removed' ? (
+        ) : info.access === 'declined' || info.access === 'removed' || info.access === 'left' ? (
           <>
-            <p>{info.access === 'declined' ? 'Your request to join this trip was declined.' : 'You are no longer on this trip.'} If you think that's a mistake, talk to {leaders}.</p>
+            <p>{info.access === 'declined' ? 'Your request to join this trip was declined.' : info.access === 'left' ? 'You left this trip.' : 'You are no longer on this trip.'} If you think that's a mistake, talk to {leaders}.</p>
             <button className="text-btn" onClick={() => go('')}>Back to my trips</button>
           </>
         ) : info.access === 'signin' ? (
@@ -115,6 +120,24 @@ export function TripGate({ tripId, children }: { tripId: string; children: React
           </>
         )}
       </section>
+    </div>
+  );
+}
+
+/** The trip as an observer sees it (v0.79): a note at the top, and no way to change anything. */
+function ObserverShell({ children }: { children: ReactNode }) {
+  const [toast, setToast] = useState(false);
+  useEffect(() => {
+    let t = 0;
+    const on = () => { setToast(true); window.clearTimeout(t); t = window.setTimeout(() => setToast(false), 2600); };
+    window.addEventListener('srtp:viewOnly', on);
+    return () => window.removeEventListener('srtp:viewOnly', on);
+  }, []);
+  return (
+    <div className="observer-mode">
+      {children}
+      <div className="observer-banner" role="status">👀 You're following this trip as an observer. Everything is view only.</div>
+      {toast && <div className="snackbar" role="status">View only: observers can't change the trip.</div>}
     </div>
   );
 }

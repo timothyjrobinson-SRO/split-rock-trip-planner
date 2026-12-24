@@ -113,7 +113,7 @@ export function InviteLinks({ bare }: { bare?: boolean } = {}) {
   );
 }
 
-export const ROLE_LABEL: Record<string, string> = { leader: 'Leader', editor: 'Editor', member: 'Member' };
+export const ROLE_LABEL: Record<string, string> = { leader: 'Leader', editor: 'Editor', member: 'Member', observer: 'Observer' };
 const ROLE_HELP: [TripRole, string, string][] = [
   ['leader', 'Trip leader', 'Leads the actual trip. Approves requests, invites people, sets roles and can change anything in the planner.'],
   ['editor', 'Editor', 'Full editing rights in the planner (set-up, decisions, announcements and the rest), without leading the trip.'],

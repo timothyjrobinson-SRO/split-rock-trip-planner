@@ -35,6 +35,8 @@ export type FleetBoat = {
   owners?: { pid: string; name: string }[];
   /** When this copy last came from the shared record. */
   sharedAt?: string;
+  /** A club boat (v0.79): 'SRO' puts it in every SRO member's fleet and names it "SRO's …" on trips. */
+  club?: string;
 };
 
 export type Cert = { has: boolean; level?: string; expires?: string; notes?: string };

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { authOn, callSheet, getStore } from './store';
 import { account } from './auth';
 
-export type Access = 'leader' | 'editor' | 'member' | 'pending' | 'declined' | 'removed' | 'none' | 'open' | 'signin';
+export type Access = 'leader' | 'editor' | 'member' | 'observer' | 'left' | 'pending' | 'declined' | 'removed' | 'none' | 'open' | 'signin';
 export type AccessInfo = { access: Access; tripName?: string; leaders?: string[]; requestedAt?: string; startDate?: string };
 export type Member = { mid: string; name: string; email: string; role: Access; profileId?: string; requestedAt?: string; note?: string; decidedBy?: string };
 export type Invite = { id: string; createdBy: string; createdAt: string; expires: string; uses: number };
@@ -20,7 +20,27 @@ export function useMyRole(trip: string): Access {
   const read = () => (authOn ? cachedAccess(trip)?.access || 'none' : 'open');
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, read, read);
 }
-export const canUse = (a?: Access) => a === 'leader' || a === 'editor' || a === 'member' || a === 'open';
+export const canUse = (a?: Access) => a === 'leader' || a === 'editor' || a === 'member' || a === 'observer' || a === 'open';
+
+/**
+ * Declining the trip (v0.79): stay on as a view-only observer, or leave it. The person's crew record
+ * is updated first (it can't be once they are an observer), then the Sheet changes their access.
+ */
+export async function leaveTrip(trip: string, personId: string, observe: boolean) {
+  const st = getStore(trip);
+  if (personId) st.patch('person', personId, { rsvp: 'no', committed: false, observer: observe || undefined, left: !observe || undefined });
+  await st.flush();
+  if (authOn) {
+    try {
+      const j = await callSheet({ action: 'leaveTrip', trip, observe });
+      save(trip, { ...(cachedAccess(trip) || {}), access: j.access as Access });
+    } catch (e) {
+      // Not allowed (the only leader, say): put the crew record back as it was.
+      if (personId) { st.patch('person', personId, { observer: undefined, left: undefined }); await st.flush(); }
+      throw e;
+    }
+  }
+}
 export type TripRole = 'leader' | 'editor' | 'member' | 'removed';
 
 /** Marks a trip this device just created, so the Sheet makes this person its first leader. */

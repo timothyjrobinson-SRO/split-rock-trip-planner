@@ -4,6 +4,12 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.79.0', date: '2026-12-24', notes: [
+    'Roster card and Roster page: set confirmation status right there: TBD, Confirmed or Declined. Everyone sets their own; leaders and editors can set anyone\'s.',
+    'Declining for yourself: confirm it, then choose to stay as an observer (view only, not on the crew) or leave the trip. Leaders see observers under the roster and can bring them back. Needs the updated Apps Script.',
+    'My boats: SRO club boats. Choose "SRO" as the co-owner and the boat goes in every SRO member\'s fleet (Tim, Jacob, Stefan); on trips it\'s "SRO\'s …".',
+    'Profile, My boats: the pencil is gone from the card; tap a boat to see it and edit from there. The boat details have a close ✕ at the top right, and there\'s a "+ Add a boat" link on the card.',
+  ] },
   { version: '0.78.1', date: '2026-12-24', notes: ['Menu: the "Shopping & packing" tab is now called "Shopping".'] },
   { version: '0.78.0', date: '2026-12-24', notes: [
     'My to do (My details): a "Just for me" list. Add your own tasks with an optional date, tick them, edit or delete them. Nobody else sees them in the app.',

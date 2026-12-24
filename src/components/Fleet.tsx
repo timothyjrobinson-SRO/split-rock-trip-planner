@@ -33,6 +33,7 @@ export const makerName = (b: FleetBoat) => { const m = b.maker && b.maker !== OT
 export const makeModel = (b: FleetBoat) => { const mk = makerName(b); const md = modelName(b); return mk && !md.toLowerCase().startsWith(mk.toLowerCase()) ? `${mk} ${md}` : md; };
 /** "Tim's Evergreen Starburst", or "Tim and Bill's …" for a co-owned boat (v0.77). */
 export const defaultBoatName = (owner: string, b: FleetBoat) => {
+  if (b.club) return `${b.club}'s ${makeModel(b)}`;
   const names = b.owners && b.owners.length > 1 ? b.owners.map((o) => o.name.split(' ')[0]) : [owner.split(' ')[0]];
   const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
   return `${who}'s ${makeModel(b)}`;
@@ -91,7 +92,7 @@ export async function shareBoat(b: FleetBoat, owners: { pid: string; name: strin
   if (!authOn || !account()) return false;
   const { sharedAt, ...boat } = b;
   void sharedAt;
-  try { await callSheet({ action: 'boatShare', boat: { ...boat, owners }, owners }); return true; } catch { return false; }
+  try { await callSheet({ action: 'boatShare', boat: { ...boat, owners }, owners }); return true; } catch (e) { window.dispatchEvent(new CustomEvent('srtp:shareError', { detail: String((e as Error).message || e) })); return false; }
 }
 
 /**
@@ -133,15 +134,16 @@ export function MyFleet({ p, set }: { p: Profile; set: (x: Partial<Profile>) => 
     set({ fleet: next, fleetStep: 'started' });
     // A co-owned boat's changes go to the other owners too (a moment later, so typing isn't sent letter by letter).
     const b = next.find((y) => y.id === id);
-    if (b && ((b.owners?.length || 0) > 1 || 'owners' in x)) {
+    if (b && ((b.owners?.length || 0) > 1 || b.club || 'owners' in x || 'club' in x)) {
       window.clearTimeout(timers.current[id]);
       timers.current[id] = window.setTimeout(() => { shareBoat(b, b.owners || []); }, 1200);
     }
   };
   const add = () => { const id = uid(); set({ fleet: [...fleet, { id }], fleetStep: 'started' }); setOpen(id); };
   const remove = (b: FleetBoat) => {
-    // Leaving a co-owned boat takes you off its owners; the others keep it.
-    if ((b.owners?.length || 0) > 1) { const me = myProfileId(); shareBoat(b, (b.owners || []).filter((o) => o.pid !== me)); }
+    // A club boat comes out of every member's fleet; leaving a co-owned boat takes you off its owners.
+    if (b.club) shareBoat({ ...b, club: undefined }, []);
+    else if ((b.owners?.length || 0) > 1) { const me = myProfileId(); shareBoat(b, (b.owners || []).filter((o) => o.pid !== me)); }
     set({ fleet: fleet.filter((x) => x.id !== b.id) });
   };
   return (
@@ -159,6 +161,7 @@ export function MyFleet({ p, set }: { p: Profile; set: (x: Partial<Profile>) => 
         </div>
       ))}
       <button className="primary" onClick={add}>+ Add a boat</button>
+      <ShareError />
       {!fleet.length && <p className="muted small">No boats? That's fine, leave this empty.</p>}
     </section>
   );
@@ -171,8 +174,17 @@ function CoOwners({ owner, b, save }: { owner: string; b: FleetBoat; save: (x: P
   const others = owners.filter((o) => o.pid !== me);
   const pool = coOwnerCandidates(me).filter((c) => !owners.some((o) => o.pid === c.pid));
   const setOwners = (list: { pid: string; name: string }[]) => save({ owners: list.length > 1 ? list : undefined, ...(list.length > 1 ? {} : { sharedAt: undefined }) });
+  if (b.club) {
+    return (
+      <Q label="Do you own this boat with someone else?">
+        <div className="chips"><span className="chip on">{b.club === 'SRO' ? 'SRO: Split Rock Outdoors' : b.club}
+          <button type="button" className="ghost small" aria-label="No longer an SRO boat" onClick={() => save({ club: undefined, sharedAt: undefined })}>✕</button></span></div>
+        <p className="muted small">An SRO boat is in every SRO member's My boats (Tim, Jacob and Stefan), and trips call it "SRO's {makeModel(b)}".</p>
+      </Q>
+    );
+  }
   return (
-    <Q label="Do you own this boat with someone else?" hint="A co-owner gets this boat in their own My boats too, and either of you can update it.">
+    <Q label="Do you own this boat with someone else?" hint="A co-owner gets this boat in their own My boats too, and either of you can update it. An SRO boat goes in every SRO member's fleet.">
       {others.length > 0 && (
         <div className="chips">
           {others.map((o) => (
@@ -183,15 +195,27 @@ function CoOwners({ owner, b, save }: { owner: string; b: FleetBoat; save: (x: P
         </div>
       )}
       <div className="row wrap">
-        <select aria-label="Add a co-owner" value="" onChange={(e) => { const c = pool.find((x) => x.pid === e.target.value); if (c) setOwners([...owners.filter((o) => o.pid !== me), { pid: me, name: owner }, c].sort((x, y) => (x.pid === me ? -1 : y.pid === me ? 1 : 0))); }}>
-          <option value="">{pool.length ? '+ Add a co-owner…' : 'No other paddlers known yet'}</option>
+        <select aria-label="Add a co-owner" value="" onChange={(e) => { if (e.target.value === 'club:SRO') { save({ club: 'SRO', owners: undefined }); return; } const c = pool.find((x) => x.pid === e.target.value); if (c) setOwners([...owners.filter((o) => o.pid !== me), { pid: me, name: owner }, c].sort((x, y) => (x.pid === me ? -1 : y.pid === me ? 1 : 0))); }}>
+          <option value="">+ Add a co-owner…</option>
+          {others.length === 0 && <option value="club:SRO">SRO (Split Rock Outdoors club boat)</option>}
           {pool.map((c) => <option key={c.pid} value={c.pid}>{c.name}</option>)}
         </select>
       </div>
       {!authOn && others.length > 0 && <p className="muted small">Co-owners get the boat once sign-in is on.</p>}
-      {pool.length === 0 && <p className="muted small">Co-owners are picked from paddlers on your trips.</p>}
+      {pool.length === 0 && <p className="muted small">Other co-owners are picked from paddlers on your trips.</p>}
     </Q>
   );
+}
+
+/** Shows why a shared boat couldn't be saved (for example, only SRO members can make an SRO boat). */
+function ShareError() {
+  const [msg, setMsg] = useState('');
+  useEffect(() => {
+    const on = (e: Event) => setMsg((e as CustomEvent<string>).detail);
+    window.addEventListener('srtp:shareError', on);
+    return () => window.removeEventListener('srtp:shareError', on);
+  }, []);
+  return msg ? <p className="warn small">Couldn't share that boat: {msg}</p> : null;
 }
 
 /* ---------- Boat details (v0.77) ---------- */
@@ -228,14 +252,15 @@ export function BoatDetails({ owner, b, onClose, onEdit }: { owner: string; b: F
   const others = (b.owners || []).filter((o) => o.pid !== myProfileId());
   const outfit = b.outfitted === 'yes' ? (b.outfitFor || []).map((x) => `${x === 'tandem' ? 'Tandem' : 'Solo'}: ${((x === 'tandem' ? b.outfitTandem : b.outfitSolo) || []).join(', ') || 'nothing ticked'}`) : [];
   return (
-    <Dialog open onClose={onClose} title={boatTitle(owner, b)} supporting={[kindOf(b), water === 'whitewater' ? 'whitewater boat' : water === 'flatwater' ? 'flat water boat' : ''].filter(Boolean).join(' · ')} actionLabel={onEdit ? 'Edit' : undefined} action={onEdit}>
+    <Dialog open closeX onClose={onClose} title={boatTitle(owner, b)} supporting={[kindOf(b), water === 'whitewater' ? 'whitewater boat' : water === 'flatwater' ? 'flat water boat' : ''].filter(Boolean).join(' · ')} actionLabel={onEdit ? 'Edit' : undefined} action={onEdit}>
       <div className="boatdetails">
         <dl className="ps-dl">
           <dt>Make and model</dt><dd>{makeModel(b) || '—'}{b.material ? ` · ${b.material}` : ''}</dd>
           {(hull || cat?.lengthCm) && <><dt>Size</dt><dd>{hull ? hullSize(hull) : `${Math.round(cat!.lengthCm!)} × ${Math.round(cat!.widthCm || 0)} cm`}</dd></>}
           {hull && <><dt>Boat plan drawing</dt><dd>{hullName(hull)}</dd></>}
           <dt>Colour</dt><dd>{(b.colour === 'Other' ? b.colourOther : b.colour) || '—'}</dd>
-          {others.length > 0 && <><dt>Co-owned with</dt><dd>{others.map((o) => o.name).join(', ')}</dd></>}
+          {b.club && <><dt>Owned by</dt><dd>{b.club === 'SRO' ? 'SRO (Split Rock Outdoors)' : b.club}</dd></>}
+          {!b.club && others.length > 0 && <><dt>Co-owned with</dt><dd>{others.map((o) => o.name).join(', ')}</dd></>}
           <dt>Condition</dt><dd>{b.condition || '—'}</dd>
           {water !== 'flatwater' && kindOf(b) !== 'Kayak' && <><dt>Outfitted</dt><dd>{b.outfitted === 'yes' ? outfit.join('; ') || 'Yes' : b.outfitted === 'no' ? (b.planOutfit === 'yes' ? 'No, planned' : 'No') : b.outfitted === 'unsure' ? 'Not sure' : '—'}</dd></>}
           {water !== 'flatwater' && <><dt>Float bags</dt><dd>{yn(b.dedFloatBags)}</dd><dt>Thigh straps</dt><dd>{yn(b.dedThighStraps)}</dd></>}
@@ -264,7 +289,7 @@ export function BoatDetails({ owner, b, onClose, onEdit }: { owner: string; b: F
 export function FleetList({ p, owner, onEdit }: { p: Profile; owner: boolean; onEdit?: () => void }) {
   const [open, setOpen] = useState<FleetBoat | null>(null);
   const fleet = p.fleet || [];
-  if (!fleet.length) return <p className="muted">{owner ? 'Not filled in yet.' : 'Not shared.'}</p>;
+  if (!fleet.length) return <>{<p className="muted">{owner ? 'Not filled in yet.' : 'Not shared.'}</p>}{owner && onEdit && <button type="button" className="text-btn small" onClick={onEdit}>+ Add a boat</button>}</>;
   return (
     <>
       <ul className="ps-list fleetlist">
@@ -273,13 +298,14 @@ export function FleetList({ p, owner, onEdit }: { p: Profile; owner: boolean; on
           return (
             <li key={b.id}>
               <button type="button" className="fleetlist-row" onClick={() => setOpen(b)}>
-                <span>{boatTitle(p.name, b)}{others.length > 0 && <span className="muted small"> · with {others.map((o) => o.name.split(' ')[0]).join(', ')}</span>}</span>
+                <span>{boatTitle(p.name, b)}{!b.club && others.length > 0 && <span className="muted small"> · with {others.map((o) => o.name.split(' ')[0]).join(', ')}</span>}</span>
                 <span aria-hidden="true" className="muted">›</span>
               </button>
             </li>
           );
         })}
       </ul>
+      {owner && onEdit && <button type="button" className="text-btn small fleetlist-add" onClick={onEdit}>+ Add a boat</button>}
       {open && <BoatDetails owner={p.name} b={open} onClose={() => setOpen(null)} onEdit={owner && onEdit ? () => { setOpen(null); onEdit(); } : undefined} />}
     </>
   );
