@@ -11,6 +11,7 @@ import { go } from '../lib/useHash';
 import { Dialog, TextField } from './m3';
 import { EditIcon } from './ui';
 import { RichText } from './RichText';
+import { useIsLeader } from '../pages/Dashboard';
 
 /**
  * Trip timeline (v0.25). On the river, My itinerary and the Trip itinerary all draw from the same
@@ -383,6 +384,7 @@ function DayList({ items, render, onOrder }: { items: TEvent[]; render: (e: TEve
 /** Change an item the app made: its wording, date and time. Changes stick (no way back to the automatic version, v0.61.3). */
 function AutoDialog({ ev, onClose }: { ev: TEvent; onClose: () => void }) {
   const { store } = useTripCtx();
+  const leader = useIsLeader(); // only trip leaders (and editors) can delete items (v0.66.1)
   const cur = store.get<Override>('tlEdit', ev.key) || {};
   const [d, setD] = useState<Override>({ title: ev.title, text: ev.text, time: ev.time, date: ev.date });
   const auto = ev.autoIcon || ev.icon;
@@ -409,7 +411,7 @@ function AutoDialog({ ev, onClose }: { ev: TEvent; onClose: () => void }) {
         </div>
         <TextField label="Details" multiline value={d.text} onSave={(text) => setD((x) => ({ ...x, text }))} />
         <div className="row wrap">
-          <button className="text-btn danger" onClick={() => { store.put('tlEdit', ev.key, { ...cur, hidden: true }); onClose(); }}>Hide from the timeline</button>
+          {leader && <button className="text-btn danger" onClick={() => { if (confirm(`Delete "${ev.title}" from the itinerary for everyone?`)) { store.put('tlEdit', ev.key, { ...cur, hidden: true }); onClose(); } }}>Delete from the itinerary</button>}
         </div>
       </div>
     </Dialog>
@@ -423,6 +425,7 @@ function EventDialog({ ev, phase, onClose }: { ev: TEvent | 'new' | null; phase:
 
 function CustomDialog({ ev, phase, onClose }: { ev: TEvent | 'new' | null; phase: Phase; onClose: () => void }) {
   const { store } = useTripCtx();
+  const leader = useIsLeader();
   const c = ev && ev !== 'new' ? ev.custom : undefined;
   const [draft, setDraft] = useState<Custom>({ phase, title: '' });
   const [key, setKey] = useState('');
@@ -469,7 +472,7 @@ function CustomDialog({ ev, phase, onClose }: { ev: TEvent | 'new' | null; phase
             </div>
           )}
         </div>
-        {c && <button className="text-btn danger" onClick={() => { store.remove('tlEvent', c.id); onClose(); }}>Delete this event</button>}
+        {c && leader && <button className="text-btn danger" onClick={() => { if (confirm(`Delete "${c.title}" from the itinerary for everyone?`)) { store.remove('tlEvent', c.id); onClose(); } }}>Delete from the itinerary</button>}
       </div>
     </Dialog>
   );

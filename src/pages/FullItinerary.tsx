@@ -121,7 +121,7 @@ export default function FullItinerary() {
   // v0.66: also everything that was on On the river (route summary, each day's pencil, add or remove days, route comments).
   return (
     <div className="stack">
-      <Timeline phases={['plan', 'pre', 'river', 'post']} title="Trip itinerary" addPhase="pre" editRiver filterable
+      <Timeline phases={['pre', 'river', 'post']} title="Trip itinerary" addPhase="pre" editRiver filterable
         top={<RouteTop />}
         intro="The whole trip in order. Use the pencil to change an item: on river days it sets where the day starts and ends, the distance and the plans."
         phaseFoot={{ river: <RouteDayButtons /> }}
