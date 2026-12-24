@@ -901,6 +901,16 @@ function access_(b) {
     if (claim) { me = addMember_(trip, a, 'leader', 'started the trip'); list = members_(trip); }
     else return accessOut_(trip, list, me, 'open');
   }
+  // Approved ahead of time by an emailed invitation (v0.74).
+  if (!me || me.role === 'pending' || me.role === 'declined') {
+    var em = String(a.email || '').trim().toLowerCase();
+    var pre = em && rows_(MEMBERS, MEMBER_HEADERS).filter(function (x) { return x.trip_id === trip && x.sub === 'invite:' + em && x.role === 'invited'; })[0];
+    if (pre) {
+      me = addMember_(trip, a, 'member', 'invited by ' + (pre.decided_by || 'a leader'));
+      pre.role = 'invite-used'; put_(MEMBERS, MEMBER_HEADERS, pre);
+      list = members_(trip);
+    }
+  }
   if ((!me || me.role === 'pending' || me.role === 'declined' || me.role === 'removed') && b.invite) {
     var inv = findInvite_(trip, String(b.invite));
     if (inv) {
@@ -1006,7 +1016,8 @@ function crew_(b) {
     ok: true,
     managed: managed_(list),
     me: a ? midOf_(a.sub) : '',
-    members: list.filter(function (m) { return leader || m.role === 'leader' || m.role === 'editor' || m.role === 'member'; }).map(function (m) {
+    // (Emailed invitations not yet used are on the roster already, as invited paddlers.)
+    members: list.filter(function (m) { return String(m.role).indexOf('invite') !== 0 && (leader || m.role === 'leader' || m.role === 'editor' || m.role === 'member'); }).map(function (m) {
       return { mid: midOf_(m.sub), name: m.name, email: leader ? m.email : '', role: m.role, profileId: (findAccount_(m.sub) || m).profile_id || m.profile_id, requestedAt: m.requested_at, note: leader ? m.note : '', decidedBy: m.decided_by };
     }),
   };
@@ -1073,8 +1084,14 @@ function sendInvite_(b) {
   rateLimit_(2);
   var tm = tripMeta_(trip);
   var link = APP_URL + '#/trip/' + encodeURIComponent(trip) + '/home';
-  var direct = me && me.role === 'leader';
+  // Invited by a leader or editor (v0.74): the email address is approved ahead of time, so whoever signs in
+  // with it is on the trip straight away, link or no link.
+  var direct = me && (me.role === 'leader' || me.role === 'editor');
   if (direct) {
+    var key = 'invite:' + to;
+    var pre = rows_(MEMBERS, MEMBER_HEADERS).filter(function (x) { return x.trip_id === trip && x.sub === key; })[0];
+    if (!pre || pre.role !== 'invited') put_(MEMBERS, MEMBER_HEADERS, Object.assign(pre || { trip_id: trip, sub: key, requested_at: new Date().toISOString() },
+      { email: to, name: '', role: 'invited', decided_by: a.name || '', decided_at: new Date().toISOString() }));
     var t = newToken_();
     put_(INVITES, INVITE_HEADERS, { trip_id: trip, fingerprint: hash_(t, 'invite'), created_by: a.name, created_at: new Date().toISOString(), expires: new Date(Date.now() + 30 * 86400000).toISOString(), uses: '0', revoked: '' });
     link += '?invite=' + t;

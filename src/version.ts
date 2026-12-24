@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.74',
+    date: '2026-12-24',
+    notes: [
+      'Invites from a trip leader or editor are approved ahead of time: whoever signs in with the invited email address is on the trip straight away, even without the link.',
+      'Roster: people with access are matched to their invited entry by email, so they no longer show as "isn\'t on the roster yet".',
+    ],
+  },
+  {
     version: '0.73',
     date: '2026-12-24',
     notes: [

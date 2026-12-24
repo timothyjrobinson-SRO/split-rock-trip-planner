@@ -141,7 +141,8 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
   const invites = store.list<Invite>('invite');
   const crew = list.filter((p) => !p.placeholder);
   const memberOf = (p: P) => (p.profileId ? members.find((m) => m.profileId === p.profileId) : undefined);
-  const offList = members.filter((m) => !crew.some((p) => p.profileId && p.profileId === m.profileId));
+  // Members the roster can't match: by profile, or else by email (an invited paddler's entry has their email).
+  const offList = members.filter((m) => !crew.some((p) => (p.profileId && p.profileId === m.profileId) || (!!m.email && !!(p as { email?: string }).email && (p as { email?: string }).email!.toLowerCase() === m.email.toLowerCase())));
   const roleOf = (p: P): string => {
     const m = memberOf(p);
     if (m) return m.role;
@@ -280,7 +281,7 @@ function InviteDialog({ open, onClose, leader }: { open: boolean; onClose: () =>
         </label>
         {sent && !err && <p className="ok small">Invitation sent to {sent}.</p>}
         {err && <p className="warn small">{err}</p>}
-        <p className="muted small">{authOn && isShared ? 'The app emails them a link to join, and adds them to the roster as invited.' : 'They\'re added to the roster as invited, and your mail app opens with the invitation ready to send.'}{' '}<a href={inviteMailto(trip, email.trim() ? [email.trim()] : [])}>Send it from my own email instead</a></p>
+        <p className="muted small">{authOn && isShared ? (leader ? 'The app emails them a link and adds them to the roster as invited. They\'re approved already: when they sign in with this email address, they\'re on the trip.' : 'The app emails them a link to join and adds them to the roster as invited. A trip leader approves them when they sign in.') : 'They\'re added to the roster as invited, and your mail app opens with the invitation ready to send.'}{' '}<a href={inviteMailto(trip, email.trim() ? [email.trim()] : [])}>Send it from my own email instead</a></p>
         {connections.length > 0 && (
           <label className="field"><span className="field-label">Or one of your connections</span>
             <select value="" onChange={(e) => e.target.value && inviteConnection(e.target.value)}>
