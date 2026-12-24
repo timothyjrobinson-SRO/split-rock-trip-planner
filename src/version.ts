@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.66.2',
+    date: '2026-12-24',
+    notes: ['Trip itinerary: removed the "Open Pre-trip" and similar links from items.'],
+  },
+  {
     version: '0.66.1',
     date: '2026-12-24',
     notes: ['Trip itinerary: the Planning section is gone, and trip leaders can delete any item from its pop-up ("Delete from the itinerary"). Other paddlers can edit items but not delete them.'],

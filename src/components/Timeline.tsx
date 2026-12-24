@@ -298,7 +298,6 @@ export function Timeline({ phases, title, intro, addPhase, empty, person, top, b
                           <strong className="tl-title">{e.title}</strong>
                           {e.custom?.who?.length ? <span className="tl-who" title="Only for these people">👥 {e.custom.who.map((x) => nameOf(x).split(' ')[0]).join(', ')}</span> : null}
                           <span className="spacer" />
-                          {!e.custom && e.tab && e.tab !== here && <button className="text-btn tl-open" onClick={() => go(`trip/${tripId}/${e.tab}`)}>{TAB_NAMES[e.tab] ? `Open ${TAB_NAMES[e.tab]}` : 'Open'}</button>}
                           <button className="icon-btn edit-ic" aria-label={`Edit ${e.title}`} title="Edit" onClick={() => pencil(e)}><EditIcon /></button>
                         </div>
                         {e.text && <RichText text={e.text} className="tl-text" />}
