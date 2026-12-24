@@ -360,9 +360,9 @@ function TravelDay({ id, n, pickup, dropoff, home }: { id: string; n: number; pi
       <strong>Travel Day {n}{home ? ' (home)' : ''}</strong>
       <div className="row wrap small dayextra">
         {home ? (
-          <label>Take-out <input value={t.meet ?? (dropoff ? places[places.length - 1]?.name : '') ?? ''} placeholder="Where the trip ends" onChange={(e) => set({ meet: e.target.value })} /></label>
-        ) : <label>Meeting Place <input value={t.meet || ''} placeholder="Where the group meets" onChange={(e) => set({ meet: e.target.value })} /></label>}
-        <label>{home ? 'ETA' : 'Time'} <QuarterTime value={t.time} onChange={(v) => set({ time: v })} /></label>
+          <label className="field"><span className="field-label">Take-out</span><input value={t.meet ?? (dropoff ? places[places.length - 1]?.name : '') ?? ''} placeholder="Where the trip ends" onChange={(e) => set({ meet: e.target.value })} /></label>
+        ) : <label className="field"><span className="field-label">Meeting Place</span><input value={t.meet || ''} placeholder="Where the group meets" onChange={(e) => set({ meet: e.target.value })} /></label>}
+        <label className="field"><span className="field-label">{home ? 'ETA' : 'Time'}</span><QuarterTime value={t.time} onChange={(v) => set({ time: v })} /></label>
       </div>
       {pickup && <PickupAndCarpool />}
       {showRental && pickup && <p className="small">🛶 Rental pick-up: {rental!.booked === 'yes' ? `${rental!.company || 'outfitter'}${rental!.pickup ? `, ${rental!.pickup}` : ''}${rental!.pickupTime ? `, ${new Date(rental!.pickupTime).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}` : ''}` : 'still to book'}</p>}

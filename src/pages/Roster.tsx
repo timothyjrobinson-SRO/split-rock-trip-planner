@@ -326,8 +326,8 @@ function ArriveLeave({ p }: { p: { id: string; arriveDay?: number; leaveDay?: nu
   const opt = (verb: string) => cal.map((d, k) => <option key={k} value={k - tb}>{verb} {d.date || `day ${k + 1}`}: {d.label}</option>);
   return (
     <div className="row wrap small">
-      <label>Arrives <select value={p.arriveDay ?? ''} onChange={(e) => store.patch('person', p.id, { arriveDay: e.target.value === '' ? undefined : +e.target.value })}><option value="">With the group</option>{opt('')}</select></label>
-      <label>Leaves <select value={p.leaveDay ?? ''} onChange={(e) => store.patch('person', p.id, { leaveDay: e.target.value === '' ? undefined : +e.target.value })}><option value="">With the group</option>{opt('')}</select></label>
+      <label className="field"><span className="field-label">Arrives</span><select value={p.arriveDay ?? ''} onChange={(e) => store.patch('person', p.id, { arriveDay: e.target.value === '' ? undefined : +e.target.value })}><option value="">With the group</option>{opt('')}</select></label>
+      <label className="field"><span className="field-label">Leaves</span><select value={p.leaveDay ?? ''} onChange={(e) => store.patch('person', p.id, { leaveDay: e.target.value === '' ? undefined : +e.target.value })}><option value="">With the group</option>{opt('')}</select></label>
     </div>
   );
 }

@@ -159,14 +159,14 @@ export default function Costs() {
 
       <Dialog open={adding || !!editId} onClose={() => { setEditId(null); setAdding(false); setR(blank()); setAmt(''); }} title={editId ? 'Edit receipt' : 'Add a receipt'} actionLabel={editId ? 'Save' : 'Add'} action={save}>
         <div className="form">
-          <label>What for<input value={r.desc} placeholder="e.g. groceries at No Frills" onChange={(e) => setR({ ...r, desc: e.target.value })} /></label>
+          <label className="field"><span className="field-label">What for</span><input value={r.desc} placeholder="e.g. groceries at No Frills" onChange={(e) => setR({ ...r, desc: e.target.value })} /></label>
           <div className="row">
-            <label>Amount<input inputMode="decimal" placeholder="0.00" value={amt} onChange={(e) => setAmt(e.target.value)} /></label>
-            <label>Category<select value={r.category} onChange={(e) => setR({ ...r, category: e.target.value })}>{CATS.map((c) => <option key={c}>{c}</option>)}</select></label>
+            <label className="field"><span className="field-label">Amount</span><input inputMode="decimal" placeholder="0.00" value={amt} onChange={(e) => setAmt(e.target.value)} /></label>
+            <label className="field"><span className="field-label">Category</span><select value={r.category} onChange={(e) => setR({ ...r, category: e.target.value })}>{CATS.map((c) => <option key={c}>{c}</option>)}</select></label>
           </div>
           <div className="row">
-            <label>Paid by<PersonSelect value={r.paidBy} people={people} placeholder="Who paid?" onChange={(v) => setR({ ...r, paidBy: v })} /></label>
-            <label>Date<input type="date" value={r.date} onChange={(e) => setR({ ...r, date: e.target.value })} /></label>
+            <label className="field"><span className="field-label">Paid by</span><PersonSelect value={r.paidBy} people={people} placeholder="Who paid?" onChange={(v) => setR({ ...r, paidBy: v })} /></label>
+            <label className="field"><span className="field-label">Date</span><input type="date" value={r.date} onChange={(e) => setR({ ...r, date: e.target.value })} /></label>
           </div>
           <div>
             <span>Split between</span>{' '}

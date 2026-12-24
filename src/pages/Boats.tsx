@@ -439,7 +439,7 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
             <p className="muted small">Each repair goes on that person's own to-do list.</p>
           </div>
         )}
-        {fleet.filter((fb) => fb.id !== d.fleetBoatId && okForTrip(fb, tripPaddling)).length > 0 && (
+        {!d.editing && fleet.filter((fb) => fb.id !== d.fleetBoatId && okForTrip(fb, tripPaddling)).length > 0 && (
           <fieldset className="checkset">
             <legend>Other boats available to borrow</legend>
             {fleet.filter((fb) => fb.id !== d.fleetBoatId && okForTrip(fb, tripPaddling)).map((fb) => (

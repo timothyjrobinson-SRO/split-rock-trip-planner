@@ -279,45 +279,53 @@ function GroupDecisions({ decisions, crew }: { decisions: Decision[]; crew: Crew
   };
   const pending = (pid: string) => list.filter((d) => !d.mark(pid)).map((d) => d.ask);
   const mail = (p: Crew) => `mailto:${encodeURIComponent(p.email || '')}?subject=${encodeURIComponent(`${meta.name}: trip decisions`)}&body=${encodeURIComponent(`Hi ${p.name.split(' ')[0]},\n\nA few trip decisions are waiting on you:\n${pending(p.id).map((x) => `- ${x}`).join('\n')}\n\nOpen the trip: ${location.origin}${location.pathname}#/trip/${tripId}/deckplate\n`)}`;
+  // One block per decision with everyone as a pill (v0.60), instead of a wide people-by-decision table.
+  const STATUS: Record<string, string> = { done: 'Answered', yes: 'Yes', maybe: 'Maybe', no: 'No', '': 'Waiting' };
+  const waiting = crew.filter((p) => pending(p.id).length > 0 && p.id !== me);
   return (
-    <div className="gridscroll">
-      <table className="decisiongrid">
-        <thead>
-          <tr>
-            <th />
-            {crew.map((p) => (
-              <th key={p.id} title={p.name}>
-                <Avatar name={p.name} photo={p.photo} size={30} />
-                <div className="small">{p.name.split(' ')[0]}</div>
-                {planner && p.id !== me && (p.email ? <a className="small" href={mail(p)} title={`Email ${p.name}`}>✉ Email</a> : <span className="muted small" title="No email on file">no email</span>)}
-              </th>
-            ))}
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {list.map((d) => (
-            <tr key={d.id}>
-              <th scope="row">{d.icon} {d.title}</th>
+    <div className="gdec">
+      {list.map((d) => {
+        const answered = crew.filter((p) => d.mark(p.id)).length;
+        return (
+          <div key={d.id} className="gdec-item">
+            <div className="gdec-head">
+              <span className="gdec-title">{d.icon} <strong>{d.title}</strong></span>
+              <span className="gdec-count">{answered} of {crew.length} answered</span>
+              <span className="spacer" />
+              {leader && d.custom && <button className="text-btn small" onClick={() => store.patch('customDecision', d.custom!, { open: false })}>Close</button>}
+              <button className="outlined small" onClick={() => nudge(d)} disabled={answered === crew.length}>{nudged === d.id ? '🔔 Nudged' : '🔔 Nudge'}</button>
+            </div>
+            <ul className="gdec-people">
               {crew.map((p) => {
                 const m = d.mark(p.id);
                 const by = d.recordedBy?.(p.id);
-                const label = `${p.name}: ${m || 'not answered'}${by && by !== p.id ? `, recorded by ${nameOf(by)}` : ''}`;
+                const other = !!by && by !== p.id;
+                const label = `${p.name}: ${STATUS[m] || m}${other ? `, recorded by ${nameOf(by!)}` : ''}`;
+                const inner = (
+                  <>
+                    <Avatar name={p.name} photo={p.photo} size={24} />
+                    <span className="gdec-name">{p.name.split(' ')[0]}</span>
+                    <span className="gdec-mark" aria-hidden="true">{m ? SYM[m] || '✓' : ''}{other && <sup>*</sup>}</span>
+                  </>
+                );
                 return (
-                  <td key={p.id} className={'mk ' + (m || 'none') + (by && by !== p.id ? ' onbehalf' : '')} title={label}>
-                    {leader && d.record ? <button className="mk-btn" aria-label={`${label}. Record an answer for ${p.name}`} onClick={() => setRec({ d, p })}>{SYM[m] || '·'}{by && by !== p.id && <sup>*</sup>}</button> : <>{SYM[m]}{by && by !== p.id && <sup>*</sup>}</>}
-                  </td>
+                  <li key={p.id} className={'gdec-p ' + (m || 'none')} title={label}>
+                    {leader && d.record ? <button type="button" aria-label={`${label}. Record an answer for ${p.name}`} onClick={() => setRec({ d, p })}>{inner}</button> : <span className="gdec-pin" aria-label={label}>{inner}</span>}
+                  </li>
                 );
               })}
-              <td className="row nowrap">
-                <button className="small" onClick={() => nudge(d)} disabled={crew.every((p) => d.mark(p.id))}>{nudged === d.id ? '🔔 Nudged' : '🔔 Nudge'}</button>
-                {leader && d.custom && <button className="text-btn small" onClick={() => store.patch('customDecision', d.custom!, { open: false })}>Close</button>}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="muted small">✓ answered · ? maybe · ✗ no · blank: not yet · * recorded by a leader for them. Nudge adds a reminder to the My Decisions of everyone who hasn't answered.{leader ? ' Leaders: tap anyone\'s answer to record it for them, for example after asking in person.' : ''}{planner ? ' Email is for leaders only.' : ''}</p>
+            </ul>
+          </div>
+        );
+      })}
+      {planner && waiting.some((p) => p.email) && (
+        <div className="gdec-mail">
+          <span className="small muted">Remind by email:</span>
+          {waiting.filter((p) => p.email).map((p) => <a key={p.id} className="chip small" href={mail(p)} title={`Email ${p.name} about ${pending(p.id).length} decision${pending(p.id).length === 1 ? '' : 's'}`}>✉ {p.name.split(' ')[0]}</a>)}
+        </div>
+      )}
+      {planner && waiting.some((p) => !p.email) && <p className="muted small gdec-legend">No email on file for {waiting.filter((p) => !p.email).map((p) => p.name.split(' ')[0]).join(', ')}.</p>}
+      <p className="muted small gdec-legend">Pink outline: still waiting. * an answer a leader recorded for them. Nudge adds a reminder to the My details page of everyone who hasn't answered.{leader ? ' Tap a name to record their answer, for example after asking in person.' : ''}</p>
       {rec && <RecordFor d={rec.d} p={rec.p} onClose={() => setRec(null)} />}
     </div>
   );

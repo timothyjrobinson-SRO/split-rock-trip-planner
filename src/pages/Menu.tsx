@@ -203,7 +203,7 @@ export default function Menu() {
               <details className="card cookingfor">
                 <summary className="small">Cooking for <strong>{servings}</strong> people · {meta.days} day{meta.days === 1 ? '' : 's'} on the water{survey.travel === 'yes' ? ` + ${travelRows.length} travel day${travelRows.length === 1 ? '' : 's'}` : ''} <span className="muted">(change)</span></summary>
                 <div className="row wrap small">
-                  <label>Cooking for <input className="tiny" type="number" min={1} value={servings} onChange={(e) => setMeta({ servingsExtra: Math.max(1, +e.target.value || 1) - crewCount, servings: undefined })} /> people</label>
+                  <label className="field"><span className="field-label">Cooking for</span><input className="tiny" type="number" min={1} value={servings} onChange={(e) => setMeta({ servingsExtra: Math.max(1, +e.target.value || 1) - crewCount, servings: undefined })} /> people</label>
                   <span className="muted">{people.length} on the crew{kidsCount ? ` + ${kidsCount} child${kidsCount === 1 ? '' : 'ren'}` : ''}{extra ? ` ${extra > 0 ? '+' : '−'} ${Math.abs(extra)} extra` : ''}. Quantities scale to the group size.</span>
                 </div>
                 {varies && <p className="small">Not everyone is at camp every day, so each day cooks for the people there.</p>}
@@ -494,15 +494,15 @@ function RecipeForm({ onSave }: { onSave: (r: Recipe) => void }) {
     });
   return (
     <div className="form boxed">
-      <label>Name<input value={name} onChange={(e) => setName(e.target.value)} /></label>
+      <label className="field"><span className="field-label">Name</span><input value={name} onChange={(e) => setName(e.target.value)} /></label>
       <div className="row">
-        <label>Meal<select value={meal} onChange={(e) => setMeal(e.target.value as any)}>{['Breakfast', 'Lunch', 'Supper', 'Dessert', 'Snack'].map((m) => <option key={m}>{m}</option>)}</select></label>
-        <label>Serves<input type="number" value={serves} onChange={(e) => setServes(+e.target.value)} /></label>
+        <label className="field"><span className="field-label">Meal</span><select value={meal} onChange={(e) => setMeal(e.target.value as any)}>{['Breakfast', 'Lunch', 'Supper', 'Dessert', 'Snack'].map((m) => <option key={m}>{m}</option>)}</select></label>
+        <label className="field"><span className="field-label">Serves</span><input type="number" value={serves} onChange={(e) => setServes(+e.target.value)} /></label>
       </div>
-      <label>Ingredients, one per line ("2 cups rice", add "(staple)" for kitchen staples)<textarea rows={5} value={ing} onChange={(e) => setIng(e.target.value)} /></label>
-      <label>Prep at home<textarea rows={2} value={prep} onChange={(e) => setPrep(e.target.value)} /></label>
-      <label>Gear, one per line<textarea rows={3} value={gear} onChange={(e) => setGear(e.target.value)} /></label>
-      <label>Instructions, one step per line<textarea rows={5} value={steps} onChange={(e) => setSteps(e.target.value)} /></label>
+      <label className="field"><span className="field-label">Ingredients, one per line ("2 cups rice", add "(staple)" for kitchen staples)</span><textarea rows={5} value={ing} onChange={(e) => setIng(e.target.value)} /></label>
+      <label className="field"><span className="field-label">Prep at home</span><textarea rows={2} value={prep} onChange={(e) => setPrep(e.target.value)} /></label>
+      <label className="field"><span className="field-label">Gear, one per line</span><textarea rows={3} value={gear} onChange={(e) => setGear(e.target.value)} /></label>
+      <label className="field"><span className="field-label">Instructions, one step per line</span><textarea rows={5} value={steps} onChange={(e) => setSteps(e.target.value)} /></label>
       <button className="primary" disabled={!name.trim()} onClick={() => onSave({ id: 'r-' + Date.now().toString(36), name: name.trim(), meal: [meal], serves, prepAtHome: prep || undefined, ingredients: parse(), gear: gear.split('\n').map((s) => s.trim()).filter(Boolean), steps: steps.split('\n').map((s) => s.trim()).filter(Boolean) })}>Save recipe</button>
     </div>
   );

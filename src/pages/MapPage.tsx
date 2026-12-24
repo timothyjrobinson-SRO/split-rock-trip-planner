@@ -570,7 +570,7 @@ function MapImages() {
           <span className="spacer" />
           <button className="filled" onClick={() => { store.patch('mapimage', edit.id, { title: title.trim() }); setEdit(null); }}>Save</button>
         </>}>
-          <label>Title<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+          <label className="field"><span className="field-label">Title</span><input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
         </Dialog>
       )}
     </section>

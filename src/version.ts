@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.60',
+    date: '2026-12-24',
+    notes: [
+      'Group decisions redesigned: one block per decision with everyone as a name tag (green when answered, pink dashed outline while waiting), and email reminders in one row underneath.',
+      'Fields in pop-ups all use the outlined style with the label on the top border, and the first label is no longer cut off.',
+      'Editing a boat no longer shows "Other boats available to borrow".',
+    ],
+  },
+  {
     version: '0.59',
     date: '2026-12-24',
     notes: [
