@@ -359,7 +359,7 @@ function DayList({ items, render, onOrder }: { items: TEvent[]; render: (e: TEve
   );
 }
 
-/** Change an item the app made: its wording, date and time. "Back to automatic" drops the change. */
+/** Change an item the app made: its wording, date and time. Changes stick (no way back to the automatic version, v0.61.3). */
 function AutoDialog({ ev, onClose }: { ev: TEvent; onClose: () => void }) {
   const { store } = useTripCtx();
   const cur = store.get<Override>('tlEdit', ev.key) || {};
