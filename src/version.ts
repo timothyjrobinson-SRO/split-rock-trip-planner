@@ -4,6 +4,10 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.81.4', date: '2026-12-24', notes: [
+    'Tents: fixed own tents multiplying. Changing your automatic own tent to sleep more people made the app add another one; now it only adds one for someone who has no tent at all.',
+    'Seasonal flow chart: a small, steady pink dot marks the exact current flow, with the pulse rippling out around it.',
+  ] },
   { version: '0.81.3', date: '2026-12-24', notes: [
     'Tents: someone who isn\'t coming (declined, or following as an observer) no longer gets an automatic tent, and loses the one made for them. This removes the "Unknown\'s tent".',
     'Names of people who are now observers show properly instead of "Unknown".',

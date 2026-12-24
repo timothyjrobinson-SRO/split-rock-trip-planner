@@ -209,15 +209,15 @@
       var nx = x(NOWI), ny = y(NOW), ng = el("g", {}, svg);
       // Two rings ripple out from the dot, half a beat apart, so it catches the eye.
       [0, 0.9].forEach(function (delay) {
-        var ring = el("circle", { cx: nx, cy: ny, r: 7, fill: c("--srf-now"), "fill-opacity": 0.18, stroke: c("--srf-now"), "stroke-width": 2.5, opacity: 0 }, ng);
-        el("animate", { attributeName: "r", values: "7;30", dur: "1.8s", begin: delay + "s", repeatCount: "indefinite" }, ring);
+        var ring = el("circle", { cx: nx, cy: ny, r: 4, fill: c("--srf-now"), "fill-opacity": 0.18, stroke: c("--srf-now"), "stroke-width": 2.5, opacity: 0 }, ng);
+        el("animate", { attributeName: "r", values: "4;28", dur: "1.8s", begin: delay + "s", repeatCount: "indefinite" }, ring);
         el("animate", { attributeName: "opacity", values: "1;0", dur: "1.8s", begin: delay + "s", repeatCount: "indefinite" }, ring);
       });
-      var core = el("circle", { cx: nx, cy: ny, r: narrow ? 6 : 7, fill: c("--srf-now"), stroke: c("--srf-bg"), "stroke-width": 2 }, ng);
-      el("animate", { attributeName: "r", values: (narrow ? "6;7.5;6" : "7;9;7"), dur: "1.8s", repeatCount: "indefinite" }, core);
+      // A small, steady centre dot marks the exact spot (v0.81.4).
+      el("circle", { cx: nx, cy: ny, r: narrow ? 3 : 3.5, fill: c("--srf-now"), stroke: c("--srf-bg"), "stroke-width": 1.5 }, ng);
       // The label sits well above the dot, on a short line, clear of the median's month labels.
       var right = nx > W * 0.75, lyN = Math.max(m.t + 10, ny - (narrow ? 34 : 40));
-      el("line", { x1: nx, x2: nx, y1: ny - 8, y2: lyN + 4, stroke: c("--srf-now"), "stroke-width": 1.2 }, ng);
+      el("line", { x1: nx, x2: nx, y1: ny - 6, y2: lyN + 4, stroke: c("--srf-now"), "stroke-width": 1.2 }, ng);
       halo(nx + (right ? -9 : 9), lyN + 4, "Now " + fmt(NOW), right ? "end" : "start", c("--srf-now"), narrow ? 10.5 : fs + 1, 700);
     }
     var dot = el("circle", { r: 5, fill: c("--srf-line"), stroke: c("--srf-bg"), "stroke-width": 2, opacity: 0 }, svg);

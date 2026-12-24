@@ -20,14 +20,15 @@ export function useOwnTents() {
     if (store.readOnly) return;
     // Not coming: their automatic own tent goes, and they come out of any tent spot.
     for (const t of tents) {
-      if (t.own && t.capacity === 1 && !crew.has(t.ownerId)) { store.remove('tent', t.id); continue; }
+      if (t.own && !crew.has(t.ownerId)) { store.remove('tent', t.id); continue; }
       const occ = t.occupants.filter((o) => crew.has(o));
       if (occ.length !== t.occupants.length) store.patch('tent', t.id, { occupants: occ });
     }
     for (const p of people as { id: string; ownTent?: boolean; rsvp?: string }[]) {
-      if (!p.ownTent || !coming(p) || tents.some((t) => t.ownerId === p.id && t.capacity === 1) || store.get('tentNoAuto', p.id)) continue;
-      // Take them out of any shared tent first.
-      tents.filter((t) => t.occupants.includes(p.id)).forEach((t) => store.patch('tent', t.id, { occupants: t.occupants.filter((o) => o !== p.id) }));
+      // Only for someone with no tent at all (v0.81.4). Before, changing your own tent to sleep 2 made
+      // the app think it was gone and add another, again and again.
+      if (!p.ownTent || !coming(p) || store.get('tentNoAuto', p.id)) continue;
+      if (tents.some((t) => t.ownerId === p.id || t.occupants.includes(p.id))) continue;
       store.add('tent', { ownerId: p.id, capacity: 1, occupants: [p.id], own: true });
     }
   }, [people.length, tents.length, [...crew].join()]); // eslint-disable-line react-hooks/exhaustive-deps
