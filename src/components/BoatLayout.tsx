@@ -301,6 +301,13 @@ export function CanyonTop({ solo, hull, label, labels, merged, onZone, callouts,
           <>
             <defs>
               <clipPath id={'hull' + cid}><path d={d.clip} /></clipPath>
+              {/* v0.92: empty spaces are a pale wash with 45° stripes; filled ones are solid. */}
+              <pattern id={'pzs-large' + cid} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="8" height="8" fill="rgba(234,32,136,.08)" /><rect width="3" height="8" fill="rgba(234,32,136,.30)" />
+              </pattern>
+              <pattern id={'pzs-bag' + cid} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="8" height="8" fill="rgba(15,18,83,.06)" /><rect width="3" height="8" fill="rgba(15,18,83,.24)" />
+              </pattern>
             </defs>
             <g clipPath={`url(#hull${cid})`}>
               {zones.map((z) => {
@@ -309,14 +316,14 @@ export function CanyonTop({ solo, hull, label, labels, merged, onZone, callouts,
                   <g key={z.n} className={'pz pz-' + z.kind + (text ? ' filled' : '')} role="button" tabIndex={0}
                     aria-label={`Space ${z.name}, ${ZONE_KIND_LABEL[z.kind]}: ${text || 'empty'}. Tap to label it.`}
                     onClick={() => onZone?.(z.n)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onZone?.(z.n); } }}>
-                    <rect x={z.x} y={z.y} width={z.w} height={z.h} rx={z.kind === 'bag' ? 9 : 10} />
+                    <rect x={z.x} y={z.y} width={z.w} height={z.h} rx={z.kind === 'bag' ? 9 : 10} style={text ? undefined : { fill: `url(#pzs-${z.kind}${cid})` }} />
                   </g>
                 );
               })}
             </g>
             {zones.map((z) => (
               <g key={'n' + z.n} className={'pz-num pz-' + z.kind} aria-hidden="true">
-                {badge(z, z.x + z.w / 2, z.kind === 'bag' ? z.y + 13 : z.y + z.h / 2)}
+                {badge(z, z.x + z.w / 2, z.y + z.h / 2)}
               </g>
             ))}
           </>

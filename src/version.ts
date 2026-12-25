@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.92', date: '2026-12-25', notes: [
+    'Canoe pack spaces: no more green. Filled spaces are solid, darker pink (large) or navy (boat bags); empty spaces are a pale wash of the same colour with 45° stripes and a dashed outline. Every space\'s number now sits in its middle. The key under the diagram is back to pink and navy.',
+  ] },
   { version: '0.91.1', date: '2026-12-25', notes: [
     'Canoe pack spaces: empty spaces have a darker green outline to go with their light green fill.',
   ] },
