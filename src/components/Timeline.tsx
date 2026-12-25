@@ -298,10 +298,13 @@ export function Timeline({ phases, title, intro, addPhase, empty, person, top, b
                     <DayList items={g.items} onOrder={(keys) => store.put('tlOrder', orderKey(ph, g.date), { keys })} render={(e) => (
                       <div className="tl-body">
                         <div className="tl-top">
-                          {e.time && <span className="tl-time">{prettyTime(e.time)}</span>}
-                          <strong className="tl-title">{e.title}</strong>
-                          {e.who?.length ? <span className="tl-who" title="Only for these people">👥 {e.who.map((x) => nameOf(x).split(' ')[0]).join(', ')}</span> : null}
-                          <span className="spacer" />
+                          {/* v0.86: time, title and names flow as one line of text, so a long title wraps
+                              back under the time instead of making a narrow column beside it. */}
+                          <p className="tl-heading">
+                            {e.time && <span className="tl-time">{prettyTime(e.time)}</span>}
+                            <strong className="tl-title">{e.title}</strong>
+                            {e.who?.length ? <span className="tl-who" title="Only for these people">👥 {e.who.map((x) => nameOf(x).split(' ')[0]).join(', ')}</span> : null}
+                          </p>
                           <button className="icon-btn edit-ic" aria-label={`Edit ${e.title}`} title="Edit" onClick={() => pencil(e)}><EditIcon /></button>
                         </div>
                         {e.text && <RichText text={e.text} className="tl-text" />}

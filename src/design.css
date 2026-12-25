@@ -2124,3 +2124,20 @@ select.rsvp-sel.invited { color: #0F1253; background-color: #e9eafc; border-colo
 /* Lighter outline icon for to-do lists, and one for the Offline card. */
 .widget[data-widget="offline"] .dc-head h2::before { content: '📥'; }
 .todo-more { margin-top: var(--sp-1); }
+
+/* ---------- v0.86 ---------- */
+/* Itinerary rows: the time sits in the title's first line and the title wraps under it; the
+   pencil keeps its own corner; names for "who it's for" follow the title, or go underneath on phones. */
+.tl-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--sp-2); }
+.tl-heading { margin: 0; line-height: 1.45; overflow-wrap: anywhere; }
+.tl-heading .tl-time { display: inline-block; margin: 0 8px 0 0; vertical-align: 1px; }
+.tl-heading .tl-title { display: inline; }
+.tl-heading .tl-who { display: inline-block; margin-left: 8px; vertical-align: 1px; white-space: normal; }
+.tl-top .edit-ic, .tl-top .tl-open { margin-top: -6px; }
+@media (max-width: 640px) {
+  .tl-heading .tl-who { display: table; margin: 6px 0 0; }
+  .tl-item { grid-template-columns: 32px minmax(0, 1fr); gap: var(--sp-2); }
+  .tl-dot { width: 32px; height: 32px; font-size: 15px; }
+  .tl-item::before { left: 15px; top: 32px; }
+  .tl-body { padding-top: 4px; }
+}
