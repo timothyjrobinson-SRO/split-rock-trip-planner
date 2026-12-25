@@ -39,3 +39,11 @@ export const ruleFor = (name: string) => {
   const k = name.toLowerCase().trim();
   return GEAR_RULES.find((r) => r.name.toLowerCase() === k);
 };
+
+/**
+ * How many of a shared item the group needs (v0.88): the number someone set, else the menu's count,
+ * else the group-size rule, else the list's own number. The Gear page and the trip home progress
+ * ring both use this, so "covered" means the same thing in both places.
+ */
+export const recommendedQty = (g: { name: string; need?: number; qty?: number; fromMenu?: boolean }, groupSize: number) =>
+  g.need ?? (g.fromMenu ? g.qty : undefined) ?? ruleFor(g.name)?.qty(groupSize) ?? g.qty ?? 1;

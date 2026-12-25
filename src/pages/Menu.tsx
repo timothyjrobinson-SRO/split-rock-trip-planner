@@ -50,6 +50,25 @@ export function useMenuSurvey(): MenuSurveyAnswers {
   return s || (store.list('meal').some((m: any) => m.recipeId) ? { done: true, cats: DEFAULT_CATS, resp: 'shared' } : {});
 }
 
+/**
+ * The meal slots the menu table shows (v0.88): the river days, plus travel days if the menu covers
+ * them, in the meal types chosen for this trip. The trip home "Meals planned" ring counts these
+ * same slots, so a meal hidden from the menu (e.g. a dessert when desserts are off) isn't counted.
+ */
+export function useMenuSlots() {
+  const { store, meta } = useTripCtx();
+  const survey = useMenuSurvey();
+  const cats = survey.cats || DEFAULT_CATS;
+  const slots = MEAL_SLOTS.filter((c) => cats.includes(c));
+  const cal = tripCalendar(meta);
+  const tb = meta.travelBefore || 0;
+  const travel = survey.travel === 'yes' ? cal.map((c, k) => ({ c, k })).filter((x) => x.c.kind !== 'river').map(({ k }) => (k < tb ? k - tb : meta.days + (k - tb - meta.days))) : [];
+  const days = [...travel.filter((d) => d < 0), ...Array.from({ length: meta.days || 0 }, (_, d) => d), ...travel.filter((d) => d >= (meta.days || 0))];
+  const filled = days.flatMap((day) => slots.map((slot) => store.get<Meal>('meal', `${day}-${slot}`)))
+    .filter((m): m is Meal => !!m && !!(m.skip || m.recipeId || m.title?.trim()));
+  return { total: days.length * slots.length, planned: filled.length, survey };
+}
+
 /** "To help you build your menu template, please answer the following questions." */
 function MenuSurvey({ crewCount }: { crewCount: number }) {
   const { store, people, meta, nameOf } = useTripCtx();

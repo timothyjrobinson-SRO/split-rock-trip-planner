@@ -15,7 +15,9 @@ import { PersonButton } from '../components/PersonCard';
 import { Dialog, Menu } from '../components/m3';
 import { EditIcon, Loader } from '../components/ui';
 import { ImageIcon, useImageUpload } from '../components/ImagePicker';
-import { INFO_SECTIONS, sectionFilled, useTripInfo } from './TripInfo';
+import { INFO_SECTIONS, sectionFilled, useShownInfoSections, useTripInfo } from './TripInfo';
+import { useMenuSlots } from './Menu';
+import { recommendedQty } from '../data/gearRules';
 import { safeUrl, imgUrl, coverFor } from '../lib/safe';
 import { useMyRole } from '../lib/membership';
 import type { Rec } from '../lib/store';
@@ -299,31 +301,34 @@ function Ring({ pct }: { pct: number }) {
 }
 
 function useProgress() {
-  const { store, meta, people, nameOf, tripId } = useTripCtx();
+  const { store, people, nameOf, tripId } = useTripCtx();
   const { info } = useTripInfo();
-  // Meals: every meal slot on a river day that has a recipe, a dish, or is marked not needed.
-  const meals = store.list<Meal>('meal');
-  const slots = Math.max(1, (meta.days || 1) * (meta.slots?.length || 4));
-  const planned = meals.filter((m) => m.day >= 0 && m.day < (meta.days || 1) && (m.recipeId || m.title?.trim() || m.skip)).length;
-  // Group gear: an item is covered once enough people have ticked it.
+  // Each ring counts exactly what its page shows (v0.88), so the two always agree.
+  // Meals: the slots in the menu table that have a recipe, a dish, or are marked on the road / not needed.
+  const { total: slots, planned } = useMenuSlots();
+  // Group gear: covered once it has the number of ticks the Gear page asks for.
+  const groupSize = people.length + store.list('child').length;
   const gear = store.list<GearItem>('gear').filter((g) => !g.removed && g.group === 'communal');
   const st = store.list<GearStatus>('gearStatus').filter((s) => s.status === 'have' || s.status === 'lend');
-  const covered = gear.filter((g) => st.filter((s) => s.gearId === g.id).length >= Math.max(1, g.need ?? g.qty ?? 1)).length;
+  const covered = gear.filter((g) => st.filter((s) => s.gearId === (g as any).id).length >= recommendedQty(g, groupSize)).length;
   // Pre-trip checklist.
   const tasks = tripTasks(store, people, nameOf).filter((t) => t.stage === 'pre');
   const tasksDone = tasks.filter((t) => complete(store, t, people)).length;
-  // Tents: everyone has a spot.
+  // Tents: paddlers on the trip who have a spot in a tent.
   // Also keeps tents tidy: no automatic tent for anyone who isn't coming (v0.81.3).
   const tents = useOwnTents();
-  const housed = new Set(tents.flatMap((t) => [t.ownerId, ...t.occupants])).size;
-  const infoDone = INFO_SECTIONS.filter((s) => sectionFilled(info, s)).length;
+  const inTent = new Set(tents.flatMap((t) => [t.ownerId, ...t.occupants]));
+  const housed = people.filter((p) => inTent.has(p.id)).length;
+  // Route info: only the sections that page shows.
+  const shown = useShownInfoSections();
+  const infoDone = shown.filter((s) => sectionFilled(info, s)).length;
   const pct = (a: number, b: number) => (b ? Math.round((a * 100) / b) : 0);
   return [
-    { id: 'menu', label: 'Meals planned', pct: pct(planned, slots), detail: `${planned} of ${slots} meals`, to: page(tripId, 'menu') },
+    { id: 'menu', label: 'Meals planned', pct: pct(planned, slots), detail: slots ? `${planned} of ${slots} meals` : 'No meals in the menu yet', to: page(tripId, 'menu') },
     { id: 'gear', label: 'Group gear covered', pct: pct(covered, gear.length), detail: gear.length ? `${covered} of ${gear.length} items` : 'No group gear yet', to: page(tripId, 'gear') },
     { id: 'tasks', label: 'Pre-trip tasks done', pct: pct(tasksDone, tasks.length), detail: tasks.length ? `${tasksDone} of ${tasks.length} tasks` : 'No tasks yet', to: page(tripId, 'pretrip'), anchor: 'checklist-pre' },
-    { id: 'tents', label: 'Paddlers in a tent', pct: pct(Math.min(housed, people.length), people.length), detail: `${Math.min(housed, people.length)} of ${people.length} paddlers`, to: page(tripId, 'tents') },
-    { id: 'info', label: 'Route info filled in', pct: pct(infoDone, INFO_SECTIONS.length), detail: `${infoDone} of ${INFO_SECTIONS.length} sections`, to: page(tripId, 'overview') },
+    { id: 'tents', label: 'Paddlers in a tent', pct: pct(housed, people.length), detail: `${housed} of ${people.length} paddlers`, to: page(tripId, 'tents') },
+    { id: 'info', label: 'Route info filled in', pct: pct(infoDone, shown.length), detail: `${infoDone} of ${shown.length} sections`, to: page(tripId, 'overview') },
   ];
 }
 

@@ -1,7 +1,7 @@
 import { ScrollTabs } from '../components/ScrollTabs';
 import { useEffect, useState, type ReactNode } from 'react';
 import { GEAR_SECTIONS, PERSONAL_CATEGORIES, migrateGear, migrateGear17 } from '../data/template';
-import { ruleFor } from '../data/gearRules';
+import { ruleFor, recommendedQty } from '../data/gearRules';
 import { type Tent, TentEditDialog, removeTent } from './Tents';
 import { useIsLeader } from './Dashboard';
 import { Dialog } from '../components/m3';
@@ -144,7 +144,7 @@ export default function Gear() {
 
   // ---- v0.17 tables (notes 114, 115, 117, 118, 119), one layout for all of them (v0.17.1, notes 122 and 123) ----
   const holders = (gearId: string) => of(gearId).filter((s) => s.status === 'have' || s.status === 'lend');
-  const recommended = (g: GearItem) => g.need ?? (g.fromMenu ? g.qty : undefined) ?? ruleFor(g.name)?.qty(groupSize) ?? g.qty ?? 1;
+  const recommended = (g: GearItem) => recommendedQty(g, groupSize);
   const ruled = (g: GearItem) => g.need == null && !g.fromMenu && !!ruleFor(g.name);
   const toggle = (gearId: string, pid: string, on: boolean) => setStatus(gearId, pid, on ? 'have' : null);
   type Col = { id: string; name: string; kid?: boolean; dog?: boolean };

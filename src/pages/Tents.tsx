@@ -74,16 +74,9 @@ export function TentEditDialog({ t, onClose }: { t: Tent | null; onClose: () => 
   );
 }
 
-/** A simple line tent, in the app's black-and-white icon style. */
+/** The tent icon used everywhere else in the app (My details, the Tents tab, the itinerary): one style throughout (v0.88). */
 export function TentIcon({ size = 40 }: { size?: number }) {
-  return (
-    <svg className="tenticon" width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round">
-      <path d="M24 7 L5 40 H43 Z" />
-      <path d="M24 7 L24 40" opacity=".35" />
-      <path d="M24 18 L16.5 40 M24 18 L31.5 40" />
-      <path d="M2 40 H46" />
-    </svg>
-  );
+  return <span className="tenticon" style={{ fontSize: Math.round(size * 0.8) }} aria-hidden="true">⛺</span>;
 }
 
 /** One tent: names shown as text, with a single pencil that turns the whole card into fields. */

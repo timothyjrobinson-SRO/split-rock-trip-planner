@@ -114,6 +114,14 @@ export function useTripInfo() {
 
 export const sectionFilled = (info: TripInfo, s: InfoSection) => s.fields.some((f) => info[f.key]?.trim());
 
+/** The section cards Route info shows (v0.88); the trip home ring counts these, so it can reach 100%. */
+export function useShownInfoSections() {
+  const { river } = useTripCtx();
+  const { info } = useTripInfo();
+  const hasGauge = !!(info.gaugeId || river.gauge.stationId || '').trim();
+  return INFO_SECTIONS.filter((s) => s.id !== 'access' && s.id !== 'services' && !(s.id === 'water' && hasGauge));
+}
+
 export default function TripInfoPage() {
   const { meta, river } = useTripCtx();
   const { info, set } = useTripInfo();

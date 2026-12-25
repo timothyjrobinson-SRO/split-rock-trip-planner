@@ -4,6 +4,10 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.88', date: '2026-12-25', notes: [
+    'Planning progress on the trip home page: each ring now counts exactly what its page shows. Meals only count the meal types and days in the menu table (a dessert left over when desserts are off no longer counts). Group gear uses the same "how many needed" numbers as the Gear page. Tents count only people on the trip. Route info counts only the sections the page shows, so it can reach 100%.',
+    'Tents: the tent cards use the same tent icon as My details and the rest of the app.',
+  ] },
   { version: '0.87', date: '2026-12-25', notes: [
     'Boats: a new "Pack space summary" card at the bottom shows how many large spaces the canoes have in total, how many are set to personal dry bags and how many are still free for shared gear, with a boat-by-boat table. Two merged spaces count as one.',
   ] },
