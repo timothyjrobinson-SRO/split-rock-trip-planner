@@ -2327,3 +2327,15 @@ body.map-full-open .fbfab, body.map-full-open .review-fab { display: none; }
 .fp::-webkit-scrollbar { display: none; }
 /* Wide screens: while the detail panel is open, the map stays in view as the page scrolls. */
 @media (min-width: 900px) { .sromaps .map-body.has-side:not(.map-full) .map-frame { position: sticky; top: 76px; } }
+
+/* ---------- v0.97 ---------- */
+/* Small round "?" for help next to a control. */
+.help-q { width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%; border: 1.5px solid #cfd2e3; background: #fff; color: #0F1253; font: 700 14px var(--font-head); cursor: pointer; display: inline-grid; place-items: center; flex: none; }
+.help-q:hover { border-color: #EA2088; color: #EA2088; }
+.helptext { line-height: 1.5; }
+.helptext h3 { margin: 18px 0 6px; font: 600 16px var(--font-head); color: #0F1253; }
+.helptext ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.helptext p { margin: 0 0 8px; }
+/* Phone pop-ups: when the title starts the header (no back button before it), give it a proper left margin. */
+@media (max-width: 599px) { .dlg-head > .dlg-close.always + h2 { padding-left: var(--sp-4); } }
+.helptext ul + p { margin-top: 12px; }

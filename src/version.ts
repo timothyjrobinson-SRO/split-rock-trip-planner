@@ -4,6 +4,10 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.97', date: '2026-12-25', notes: [
+    'SRO Maps: the GPS button is now "Track my location", with a small ? beside it that explains what it shows, how it behaves on the river (no signal, battery, when it stops), that your location stays private, and how to plan from a spot at home.',
+    'Pop-ups on phones: titles no longer sit against the left edge when the close button is on the right.',
+  ] },
   { version: '0.96', date: '2026-12-25', notes: [
     'SRO Maps: the detail panel beside the map no longer has its own scroll bars; it grows with its content, and on wide screens the map stays in view while you scroll it. Pop-ups are taller and scroll without a visible bar.',
     'SRO Maps: rapids are light blue, campsites green, warnings orange.',

@@ -119,6 +119,7 @@ export default function MapPage() {
   const [showRiver, setShowRiver] = useState(true);
   const [showTrip, setShowTrip] = useState(true);
   // A new mark waiting for "which map?" (only asked of people who may change the river map).
+  const [help, setHelp] = useState(false);
   const [pendingAdd, setPendingAdd] = useState<{ type: 'rapid' | 'campsite' | 'poi'; p: LatLng } | null>(null);
   const [editMode, setEditMode] = useState(false);
   const [adding, setAdding] = useState<null | 'rapid' | 'campsite' | 'poi' | 'me'>(null);
@@ -364,8 +365,9 @@ export default function MapPage() {
       <h2>SRO Maps</h2>
       <div className="maptools">
         <button className={tracking ? 'filled' : 'tonal'} onClick={() => { setTracking(!tracking); setFollow(true); }}>
-          {tracking ? '◉ Tracking GPS' : '◎ Track my GPS'}
+          {tracking ? '◉ Tracking my location' : '◎ Track my location'}
         </button>
+        <button type="button" className="help-q" aria-label="How Track my location works" title="How it works" onClick={() => setHelp(true)}>?</button>
         {tracking && (
           <label className="check small">
             <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /> Follow
@@ -442,6 +444,34 @@ export default function MapPage() {
       </div>}
       </div>
       </section>
+
+      {help && (
+        <Dialog open title="Track my location" onClose={() => setHelp(false)} closeX>
+          <div className="helptext">
+            <p>See where you are on the river and what's coming up next.</p>
+            <h3>What you'll see</h3>
+            <ul>
+              <li>A <strong>blue dot</strong> where you are. The pale circle around it shows how accurate your phone's GPS is right now.</li>
+              <li>How far you've come and how far is left to the take-out.</li>
+              <li>The <strong>next rapid</strong>, its class and how far away it is, then the one after. Tap its name to see it on the map.</li>
+              <li>The <strong>next campsite</strong> and how far it is.</li>
+              <li>A heads-up if you're well away from the river line, for example on a portage.</li>
+            </ul>
+            <p>Leave <strong>Follow</strong> ticked to keep the map centred on you, or untick it to look around.</p>
+            <h3>On the river</h3>
+            <ul>
+              <li>GPS works without cell signal. The map itself only shows if you saved it before the trip: use <strong>Get ready for offline</strong> in the ⋮ menu while you're on wifi.</li>
+              <li>It stops when you leave this page, lock your phone or switch apps. Tap <strong>Track my location</strong> again when you're back.</li>
+              <li>It uses a fair bit of battery. Turn it on when you need it, not all day.</li>
+              <li>Distances follow the river line on the map, so they're a guide, not survey-exact.</li>
+            </ul>
+            <h3>Private to you</h3>
+            <p>Your location stays on your phone. It isn't saved, and nobody else on the trip can see it.</p>
+            <h3>Planning at home</h3>
+            <p>No GPS needed: in the map's ⋮ menu choose <strong>Set my position by tapping the map</strong>, then tap a spot, like tonight's campsite, to see what's ahead from there.</p>
+          </div>
+        </Dialog>
+      )}
 
       {pendingAdd && (
         <Dialog open title={`Add this ${pendingAdd.type === 'poi' ? 'point' : pendingAdd.type} to…`} onClose={() => setPendingAdd(null)} closeX>
