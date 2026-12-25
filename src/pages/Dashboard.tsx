@@ -18,6 +18,7 @@ import { ImageIcon, useImageUpload } from '../components/ImagePicker';
 import { INFO_SECTIONS, sectionFilled, useShownInfoSections, useTripInfo } from './TripInfo';
 import { useMenuSlots } from './Menu';
 import { recommendedQty } from '../data/gearRules';
+import { typicalFlow } from '../data/flowMedians';
 import { safeUrl, imgUrl, coverFor } from '../lib/safe';
 import { useMyRole } from '../lib/membership';
 import type { Rec } from '../lib/store';
@@ -807,6 +808,9 @@ export function WaterCard({ here, onEdit }: { here?: boolean; onEdit?: () => voi
   if (!st) return null;
   const flow = g.data?.latest?.flow;
   const level = g.data?.latest?.level;
+  // The usual flow for today's date (the median of every year on record), beside the current number (v0.90).
+  const typical = typicalFlow(st);
+  const today = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   return (
     <SideCard title="Water level" to={here ? undefined : page(tripId, 'overview')} className={'watercard' + (here && FLOW_CHARTS[st] ? ' has-flow' : '')} onEdit={onEdit}>
       {!g.data && !g.error && <Loader />}
@@ -815,6 +819,12 @@ export function WaterCard({ here, onEdit }: { here?: boolean; onEdit?: () => voi
           <span className="water-lbl">Current flow:</span>
           <span className="water-num">{flow != null ? flow.toFixed(1) : level != null ? level.toFixed(2) : '—'}</span>
           <span className="small muted">{flow != null ? 'm³/s' : 'm'}{flow != null && level != null ? ` · ${level.toFixed(2)} m` : ''}</span>
+          {typical != null && (
+            <span className="water-typ small" title="The median flow on this date across every year on record">
+              Average for {today}: <strong>{typical < 10 ? typical.toFixed(1) : Math.round(typical)}</strong> m³/s
+              {flow != null && typical > 0 && <span className="muted"> (now {Math.round((flow / typical) * 100)}%)</span>}
+            </span>
+          )}
         </div>
       ) : g.error && <p className="muted small">The gauge isn't reporting right now.</p>}
       <p className="tiny muted">{info.gaugeName || `Station ${st}`}{g.at ? ` · ${ago(g.at)}` : ''}</p>

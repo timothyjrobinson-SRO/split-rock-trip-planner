@@ -729,7 +729,7 @@ details.comments[open] > summary { border-radius: 0; border-bottom: 1px solid va
 .fire-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: var(--sp-3); }
 .fire-scale span { height: 8px; border-radius: 4px; }
 .tag.bad { background: var(--error-container); color: var(--error); }
-.water-now { display: flex; align-items: baseline; gap: var(--sp-2); }
+.water-now { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2); }
 .water-num { font: 600 36px/1 var(--font-head); color: #0b5c8a; }
 .glance { list-style: none; margin: 0 calc(-1 * var(--sp-2)); padding: 0; }
 .glance button { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'l c' 'v c'; align-items: center; width: 100%; min-height: 56px; padding: var(--sp-2); border: 0; border-radius: var(--sh-m); background: transparent; text-align: left; font: inherit; color: var(--on-surface); cursor: pointer; }
@@ -2174,3 +2174,8 @@ select.rsvp-sel.invited { color: #0F1253; background-color: #e9eafc; border-colo
 .boats-head h2 { margin: 0; }
 .boats-head .filled { padding: 0 20px; height: 40px; }
 .boatrow-tags .tag { margin: 0; }
+
+/* ---------- v0.90 ---------- */
+/* Water level: today's usual flow, smaller, on its own line under the big number. */
+.water-now .water-typ { flex-basis: 100%; margin-top: 2px; color: var(--on-surface-variant, #5d6275); }
+.water-now .water-typ strong { color: var(--on-surface, #1d1f2b); font-weight: 600; }

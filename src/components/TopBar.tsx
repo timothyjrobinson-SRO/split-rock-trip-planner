@@ -67,7 +67,7 @@ export function TopBar() {
         { icon: '🔗', label: 'Share the trip link', onSelect: share },
         { icon: '👤', label: 'My profile', onSelect: openProfile },
         { icon: '⬇', label: 'Get ready for offline', onSelect: openOffline },
-        ...(isFbStaff() ? [{ icon: '💬', label: 'Ideas & bugs', onSelect: () => go('feedback') }] : []),
+        ...(isFbStaff() ? [{ icon: '💬', label: 'Ideas & bugs', onSelect: () => window.open(location.href.split('#')[0] + '#/feedback', '_blank', 'noopener') }] : []),
         { icon: '🏠', label: 'All trips', onSelect: () => go('') },
       ]} />
       {toast && <div className="snackbar" role="status">{toast}</div>}

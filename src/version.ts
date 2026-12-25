@@ -4,6 +4,11 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.90', date: '2026-12-25', notes: [
+    'Trip details is now the first tab after Home, before My details.',
+    'Water level card and widget: under the current flow, in smaller type, the average flow for today\'s date (the median of every year on record) and how today compares. Shown for rivers with a seasonal flow chart.',
+    'The Ideas & bugs board opens in a new window, so the planner stays where you left it.',
+  ] },
   { version: '0.89', date: '2026-12-25', notes: [
     'Boats: each boat\'s pencil and ✕ sit together in its top-right corner, and the status tags line up underneath the boat\'s name, so the ✕ no longer drops onto a line of its own on phones. The "+ Add a boat" button is a tidier size and lines up with the Boats heading.',
   ] },

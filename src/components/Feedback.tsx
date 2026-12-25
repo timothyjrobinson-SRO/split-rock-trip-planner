@@ -87,7 +87,7 @@ export function FeedbackButton() {
       {toast && (
         <div className="fb-toast fb-skip" role="status">
           Thanks! Sent as <strong>{toast.id}</strong>.
-          {!onBoard && isFbStaff() && <button type="button" className="text-btn" onClick={() => { setToast(null); go('feedback'); }}>See the board</button>}
+          {!onBoard && isFbStaff() && <button type="button" className="text-btn" onClick={() => { setToast(null); window.open(location.href.split('#')[0] + '#/feedback', '_blank', 'noopener'); }}>See the board</button>}
         </div>
       )}
     </>
