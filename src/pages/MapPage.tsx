@@ -47,15 +47,6 @@ export const PHOTO_CATS = [
 type Base = 'SRO' | 'Satellite';
 const BASE_KEY = 'srtp:mapBase';
 
-function difficultyColor(d: string) {
-  const s = d.toUpperCase();
-  if (/C4|FALL|PORTAGE/.test(s)) return '#7a1f1f';
-  if (/C3/.test(s)) return '#c0392b';
-  if (/C2/.test(s)) return '#e67e22';
-  if (/C1/.test(s)) return '#f1c40f';
-  return '#7fb3d5';
-}
-
 /**
  * Map markers (v0.93): solid round badges with a white rim and a soft shadow, in the brand colours
  * (rapids keep the usual class colours so the grade reads at a glance). Positions still to be
@@ -68,9 +59,40 @@ const ICONS: Record<string, string> = {
   viewpoint: '<path d="M2.8 12s3.4-6 9.2-6 9.2 6 9.2 6-3.4 6-9.2 6-9.2-6-9.2-6Z" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" fill="#fff"/>',
   hazard: '<path d="M12 6v8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="18" r="1.6" fill="#fff"/>',
   outfitter: '<path d="M4 10.5 12 4l8 6.5V20H4v-9.5Zm6 9.5v-5h4v5" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/>',
+  train: '<rect x="6" y="3.5" width="12" height="13" rx="3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10.5h12M9.5 13.8h.01M14.5 13.8h.01M8.5 20.5l1.5-4M15.5 20.5l-1.5-4" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  portage: '<path d="M3 8.5c4-3 14-3 18 0" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="11.5" r="1.6" fill="#fff"/><path d="M12 13.2v3.6m0 0-2.2 3.7M12 16.8l2.2 3.7" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  falls: '<path d="M4 5h16M7 5c0 5-2 8-2 14M12 5c0 5 0 9 0 14M17 5c0 5 2 8 2 14" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  lunch: '<path d="M8 3.5v17M5.5 3.5v5a2.5 2.5 0 0 0 5 0v-5M16.5 20.5V3.5c-2 1-3 3.5-3 7h3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  flag: '<path d="M6 21V4m0 1h11l-2.5 4L17 13H6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  car: '<path d="M4 16v-3.5L6 7.5h12l2 5V16M4 16h16M7 16v2.5M17 16v2.5M4 12.5h16" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  info: '<circle cx="12" cy="7.2" r="1.5" fill="#fff"/><path d="M12 11v8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>',
+  star: '<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6L12 4Z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  camera: '<path d="M4 8.5h3.5L9 6h6l1.5 2.5H20V18H4V8.5Z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13" r="3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  fire: '<path d="M12 3.5c1 3.5 5 5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2.5-5 .5 2 1.5 2.5 2.5 2.5 0-2.5-1-4.5 0-7.5Z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  canoe: '<path d="M2.5 11c4 3.5 15 3.5 19 0-2.5 5-16.5 5-19 0Z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 6.5l6 9" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  drop: '<path d="M12 3.5s6 6.5 6 10.5a6 6 0 0 1-12 0c0-4 6-10.5 6-10.5Z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
 };
-const POI_COLOR: Record<string, string> = { access: '#EA2088', parking: '#0F1253', outfitter: '#0F1253', viewpoint: '#3442BE', hazard: '#c0392b' };
-const darkText = (c: string) => c === '#f1c40f' || c === '#7fb3d5';
+/** Marker colours (v0.96): rapids light blue, campsites green, warnings orange, the rest in the brand colours. */
+const RAPID_COLOR = '#74C3EC';
+const CAMP_COLOR = '#2E9B5F';
+const WARN_COLOR = '#F08A24';
+const POI_COLOR: Record<string, string> = { access: '#EA2088', parking: '#0F1253', outfitter: '#0F1253', viewpoint: '#3442BE', hazard: WARN_COLOR };
+const darkText = (c: string) => c === RAPID_COLOR;
+const colorOf = (kind: string, f: { type?: string }) => (kind === 'rapid' ? RAPID_COLOR : kind === 'campsite' ? CAMP_COLOR : POI_COLOR[f.type || ''] || '#0F1253');
+/** The icon on a marker: the one picked in the editor, else a sensible default (rapids show their number). */
+function iconOf(kind: string, f: { icon?: string; type?: string; name?: string }): string | undefined {
+  if (f.icon && ICONS[f.icon]) return f.icon;
+  if (kind === 'campsite') return 'tent';
+  if (kind === 'rapid') return undefined;
+  if (/\b(train|station|via rail)\b|foleyet/i.test(f.name || '')) return 'train';
+  return ICONS[f.type || ''] ? f.type : 'access';
+}
+/** Icons offered in the picker, with names for screen readers. */
+const ICON_CHOICES: [string, string][] = [
+  ['tent', 'Campsite'], ['access', 'Put-in / take-out'], ['train', 'Train'], ['car', 'Car / shuttle'], ['parking', 'Parking'],
+  ['portage', 'Portage'], ['canoe', 'Canoe'], ['falls', 'Falls'], ['hazard', 'Warning'], ['lunch', 'Lunch'], ['fire', 'Fire'],
+  ['drop', 'Water'], ['viewpoint', 'Viewpoint'], ['camera', 'Photo spot'], ['star', 'Favourite'], ['flag', 'Flag'], ['info', 'Info'], ['outfitter', 'Outfitter'],
+];
 function marker(o: { color: string; num?: string; icon?: string; unverified?: boolean; selected?: boolean; size?: number; trip?: boolean; noted?: boolean }) {
   const size = o.size || 30;
   const inner = o.icon
@@ -256,9 +278,9 @@ export default function MapPage() {
     for (const [scope, rs, cs, ps] of sets) {
       const trip = scope === 'trip';
       const noted = (id: string) => !trip && showTrip && !!noteOf(id);
-      rs.forEach((r) => add(scope, 'rapid', r.id, r.pos, marker({ color: difficultyColor(r.difficulty), num: trip ? (r.difficulty || 'R').replace(/^C/i, '') : String(rapids.findIndex((x) => x.id === r.id) + 1), unverified: unv(r.verified), selected: isSel(r.id), trip, noted: noted(r.id) }), `${r.name} (${classLabel(r.difficulty)})${trip ? ' · this trip' : ''}`));
-      cs.forEach((c) => add(scope, 'campsite', c.id, c.pos, marker({ color: '#0F1253', icon: 'tent', unverified: unv(c.verified), selected: isSel(c.id), trip, noted: noted(c.id) }), c.name + (trip ? ' · this trip' : '')));
-      ps.forEach((p) => add(scope, 'poi', p.id, p.pos, marker({ color: POI_COLOR[p.type] || '#0F1253', icon: ICONS[p.type] ? p.type : 'access', unverified: unv(p.verified), selected: isSel(p.id), size: 28, trip, noted: noted(p.id) }), p.name + (trip ? ' · this trip' : '')));
+      rs.forEach((r) => add(scope, 'rapid', r.id, r.pos, marker({ color: RAPID_COLOR, icon: iconOf('rapid', r), num: trip ? (r.difficulty || 'R').replace(/^C/i, '') : String(rapids.findIndex((x) => x.id === r.id) + 1), unverified: unv(r.verified), selected: isSel(r.id), trip, noted: noted(r.id) }), `${r.name} (${classLabel(r.difficulty)})${trip ? ' · this trip' : ''}`));
+      cs.forEach((c) => add(scope, 'campsite', c.id, c.pos, marker({ color: CAMP_COLOR, icon: iconOf('campsite', c), unverified: unv(c.verified), selected: isSel(c.id), trip, noted: noted(c.id) }), c.name + (trip ? ' · this trip' : '')));
+      ps.forEach((p) => add(scope, 'poi', p.id, p.pos, marker({ color: colorOf('poi', p), icon: iconOf('poi', p), unverified: unv(p.verified), selected: isSel(p.id), size: 28, trip, noted: noted(p.id) }), p.name + (trip ? ' · this trip' : '')));
     }
   }, [rapids, camps, pois, tRapids, tCamps, tPois, notes, showRiver, showTrip, editMode, canRiver, riverStore, store, pop?.id]);
 
@@ -445,7 +467,7 @@ export default function MapPage() {
           <tbody>
             {rapids.map((r, i) => (
               <tr key={r.id} onClick={() => flyTo(r.pos, 'rapid', r.id)} className="clickable">
-                <td><span className="dot" style={{ background: difficultyColor(r.difficulty) }}>{i + 1}</span></td>
+                <td><span className="dot" style={{ background: RAPID_COLOR, color: '#0F1253' }}>{i + 1}</span></td>
                 <td>{r.name}{!r.verified && <span className="tag">approx.</span>}</td>
                 <td>{r.difficulty}</td>
                 <td>{kmOf(r.pos).toFixed(1)}</td>
@@ -516,7 +538,7 @@ function DistancePlanner({ rapids, camps, pois, kmOf, total }: { rapids: Rapid[]
 function FeaturePopup({ feature, num, km, distFromMe, note, riverName, onClose, onMore }: { feature: Feature; num: number; km: number; distFromMe: number | null; note?: string; riverName: string; onClose: () => void; onMore: (edit: boolean) => void }) {
   const { riverStore } = useTripCtx();
   const f = feature.f as any;
-  const color = feature.kind === 'rapid' ? difficultyColor(f.difficulty) : feature.kind === 'campsite' ? '#0F1253' : POI_COLOR[f.type] || '#0F1253';
+  const color = colorOf(feature.kind, f);
   const kind = feature.kind === 'rapid' ? 'Rapid' : feature.kind === 'campsite' ? 'Campsite' : POI_LABEL[f.type] || 'Point';
   const photos = feature.kind === 'campsite' ? riverStore.list<Photo>('photo').filter((p) => p.campsiteId === f.id) : [];
   const rows: [string, string | undefined, string?][] = feature.kind === 'rapid'
@@ -558,7 +580,6 @@ function FeaturePopup({ feature, num, km, distFromMe, note, riverName, onClose, 
           <p>{note}</p>
         </div>
       )}
-      {!filled.length && !photos.length && !f.links?.length && !note && <p className="fp-empty">No notes yet. Add what you know: the line, the portage, good water levels, hazards.</p>}
       <div className="fp-foot">
         <button className="text-btn small" onClick={() => onMore(false)}>Details &amp; comments</button>
         <button className="text-btn small" onClick={() => onMore(true)}>{feature.scope === 'river' ? '✎ Edit or add a trip note' : '✎ Edit'}</button>
@@ -604,6 +625,7 @@ function FeatureSheet({ feature, edit: editMode, canRiver, riverName, km, distFr
       <p className={'scope-banner' + (isTrip ? ' trip' : '')}>
         {isTrip ? <>Just this trip. Only people on this trip see it.</> : <>On the {riverName} map, shared by every trip.{editMode && !canRiver ? ' Only trip leaders and SRO members can change it, but you can add a note for this trip below.' : ''}</>}
       </p>
+      {edit && <IconPicker kind={feature.kind} f={f} onPick={(icon) => set({ icon })} />}
       <div className="form">
         {feature.kind === 'rapid' && (
           <>
@@ -696,6 +718,41 @@ function FeatureSheet({ feature, edit: editMode, canRiver, riverName, km, distFr
       )}
       <Comments thread={'map:' + f.id} label={f.name} />
     </section>
+  );
+}
+
+/**
+ * Icon picker (v0.96): the pin's current icon with a "Change" button; the grid of choices opens only
+ * when asked for. "Default" goes back to the usual icon (or the rapid's number).
+ */
+function IconPicker({ kind, f, onPick }: { kind: Feature['kind']; f: any; onPick: (icon: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const color = colorOf(kind, f);
+  const cur = iconOf(kind, f);
+  const swatch = (icon: string | undefined, label: string) => (
+    <span className="ip-sw" style={{ background: color }} aria-hidden="true">
+      {icon ? <svg viewBox="0 0 24 24" width="18" height="18" dangerouslySetInnerHTML={{ __html: ICONS[icon] }} /> : <b style={{ color: darkText(color) ? '#0F1253' : '#fff' }}>{label}</b>}
+    </span>
+  );
+  return (
+    <div className="iconpick">
+      <span className="field-label">Icon</span>
+      <button type="button" className="ip-cur" onClick={() => setOpen(!open)} aria-expanded={open}>
+        {swatch(cur, '#')}<span>{open ? 'Done' : 'Change'}</span>
+      </button>
+      {open && (
+        <div className="ip-grid" role="radiogroup" aria-label="Choose an icon">
+          <button type="button" role="radio" aria-checked={!f.icon} className={'ip-opt' + (!f.icon ? ' on' : '')} onClick={() => { onPick(''); setOpen(false); }} title="Default">
+            {swatch(iconOf(kind, { ...f, icon: '' }), '#')}<small>Default</small>
+          </button>
+          {ICON_CHOICES.map(([id, label]) => (
+            <button key={id} type="button" role="radio" aria-checked={f.icon === id} className={'ip-opt' + (f.icon === id ? ' on' : '')} onClick={() => { onPick(id); setOpen(false); }} title={label}>
+              {swatch(id, '')}<small>{label}</small>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

@@ -24,13 +24,15 @@ export type RapidSeed = {
   line?: string;
   levels?: string;
   length?: string;
+  /** v0.96: an icon picked in the map editor (see ICONS in MapPage). */
+  icon?: string;
   links?: { label: string; url: string }[];
   pos: LatLng;
   verified?: boolean;
 };
 
-export type CampsiteSeed = { id: string; name: string; side?: string; description: string; pos: LatLng; verified?: boolean };
-export type PoiSeed = { id: string; name: string; type: 'access' | 'parking' | 'outfitter' | 'viewpoint' | 'hazard'; description: string; pos: LatLng; verified?: boolean };
+export type CampsiteSeed = { id: string; name: string; side?: string; description: string; pos: LatLng; verified?: boolean; icon?: string };
+export type PoiSeed = { id: string; name: string; type: 'access' | 'parking' | 'outfitter' | 'viewpoint' | 'hazard'; description: string; pos: LatLng; verified?: boolean; icon?: string };
 
 export type Route = {
   id: string;

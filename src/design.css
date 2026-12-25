@@ -2303,3 +2303,27 @@ body.map-full-open .fbfab, body.map-full-open .review-fab { display: none; }
 .promote { margin-top: 14px; }
 .fp-foot { position: sticky; bottom: 0; background: #fff; }
 .fp-trip { margin: 14px 18px 2px; }
+
+/* ---------- v0.96 ---------- */
+/* Detail panel beside the map: no inner scroll bars; it simply grows, and long text wraps. */
+.sromaps .map-side { max-height: none !important; overflow: visible !important; min-width: 0; }
+.sromaps .map-side > .card { min-width: 0; overflow-wrap: anywhere; }
+.sromaps .map-side .sheet input, .sromaps .map-side .sheet select, .sromaps .map-side .sheet textarea { max-width: 100%; box-sizing: border-box; }
+.sromaps .map-side .sheet .row { flex-wrap: wrap; }
+@media (min-width: 900px) and (max-width: 1199px) { .sromaps .map-body.has-side { grid-template-columns: minmax(0, 1fr) 320px; } }
+@media (min-width: 1200px) { .sromaps .map-body.has-side { grid-template-columns: minmax(0, 1fr) 400px; } }
+/* Icon picker in the map editor. */
+.iconpick { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 4px 0 12px; }
+.ip-cur { display: inline-flex; align-items: center; gap: 8px; min-height: 0; padding: 4px 12px 4px 4px; border: 1.5px solid #e4e6ee; border-radius: 999px; background: #fff; font: 600 13px var(--font-head); color: #0F1253; cursor: pointer; }
+.ip-sw { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(15, 18, 83, .3); flex: none; }
+.ip-sw b { font: 700 13px var(--font-head); }
+.ip-grid { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; padding: 10px; border: 1px solid #e4e6ee; border-radius: 12px; background: #fafbfe; }
+.ip-opt { display: grid; justify-items: center; gap: 4px; min-height: 0; padding: 8px 4px; border: 1.5px solid transparent; border-radius: 10px; background: none; cursor: pointer; }
+.ip-opt small { font-size: 11px; color: #5d6275; line-height: 1.2; text-align: center; }
+.ip-opt:hover { background: #fff; border-color: #e4e6ee; }
+.ip-opt.on { border-color: #EA2088; background: #fff; }
+/* Pop-up: taller before it needs to scroll, and no visible scroll bar when it does. */
+.fp { max-height: min(76vh, 640px); scrollbar-width: none; }
+.fp::-webkit-scrollbar { display: none; }
+/* Wide screens: while the detail panel is open, the map stays in view as the page scrolls. */
+@media (min-width: 900px) { .sromaps .map-body.has-side:not(.map-full) .map-frame { position: sticky; top: 76px; } }

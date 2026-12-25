@@ -4,6 +4,13 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.96', date: '2026-12-25', notes: [
+    'SRO Maps: the detail panel beside the map no longer has its own scroll bars; it grows with its content, and on wide screens the map stays in view while you scroll it. Pop-ups are taller and scroll without a visible bar.',
+    'SRO Maps: rapids are light blue, campsites green, warnings orange.',
+    'SRO Maps: points named for a train or station (Foleyet) get a train icon.',
+    'SRO Maps: when editing a pin, "Icon" shows its current icon; "Change" opens a choice of 18 icons (train, car, portage, canoe, falls, warning, lunch, fire, water, photo spot and more), or Default.',
+    'SRO Maps: no more "No notes yet" text in empty pop-ups.',
+  ] },
   { version: '0.95', date: '2026-12-25', notes: [
     'SRO Maps: two layers. The river\'s own map (shared by every trip on the river) and "This trip". When a leader or SRO member adds a rapid, campsite or point, they choose "Just this trip" or the river map; everyone else adds to this trip.',
     'SRO Maps: any river mark can have a note for this trip only ("We scout from river left", "Camp here night 3"). It shows in pink in the pop-up, and the marker gets a small pink dot.',
