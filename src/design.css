@@ -2179,3 +2179,10 @@ select.rsvp-sel.invited { color: #0F1253; background-color: #e9eafc; border-colo
 /* Water level: today's usual flow, smaller, on its own line under the big number. */
 .water-now .water-typ { flex-basis: 100%; margin-top: 2px; color: var(--on-surface-variant, #5d6275); }
 .water-now .water-typ strong { color: var(--on-surface, #1d1f2b); font-weight: 600; }
+
+/* ---------- v0.91 ---------- */
+/* Canoe pack spaces: empty ones are light green, so the free room stands out at a glance. */
+.pz:not(.filled) rect { fill: rgba(46, 160, 90, .18); }
+.pz-bag:not(.filled):hover rect, .pz-bag:not(.filled):focus-visible rect,
+.pz-large:not(.filled):hover rect, .pz-large:not(.filled):focus-visible rect { fill: rgba(46, 160, 90, .32); }
+.pz-key.bag, .pz-key.large { background: rgba(46, 160, 90, .18); }

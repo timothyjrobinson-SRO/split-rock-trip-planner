@@ -4,6 +4,12 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.91', date: '2026-12-25', notes: [
+    'Trip home on phones: Recent updates now sits second from the bottom, after the other cards.',
+    'Trip home: the "At a glance" card is gone.',
+    'Menu: no more ✕ on the meal and snack boxes. Open the meal and use "Delete this meal" (or "Delete all snacks for this day"); it asks before deleting.',
+    'Canoe pack spaces: empty spaces are light green, so free room stands out. Filled spaces keep their pink and navy.',
+  ] },
   { version: '0.90', date: '2026-12-25', notes: [
     'Trip details is now the first tab after Home, before My details.',
     'Water level card and widget: under the current flow, in smaller type, the average flow for today\'s date (the median of every year on record) and how today compares. Shown for rivers with a seasonal flow chart.',

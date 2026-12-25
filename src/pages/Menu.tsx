@@ -583,7 +583,6 @@ function Snacks({ day }: { day: number }) {
   // Looks and works like a meal (v0.45): "+ Add snacks", then the list; tap to edit in a pop-up.
   return (
     <div className="mealcell-wrap">
-      {items.length > 0 && <button type="button" className="icon-btn sm mc-del" aria-label="Delete the snacks for this day" title="Delete these snacks" onClick={() => setConfirmDel(true)}>✕</button>}
       <button type="button" className={'mealcell' + (items.length ? '' : ' empty')} onClick={() => setOpen(true)} aria-label={items.length ? `Snacks: ${items.map((x) => x.name).join(', ')}` : 'Add snacks'}>
         {items.length ? <strong className="mc-name">{items.map((x) => x.name).join(', ')}</strong> : <span className="mc-add">+ Add snacks</span>}
         {items.length > 0 && <span className="mc-roles small muted">{bringers.length ? `Bringing: ${bringers.map((x) => nameOf(x).split(' ')[0]).join(', ')}` : 'No one bringing them yet'}</span>}
@@ -608,6 +607,8 @@ function Snacks({ day }: { day: number }) {
             <input placeholder="Add a snack (trail mix, jerky, bars…)" value={name} autoFocus onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
             <button className="small" disabled={!name.trim()} onClick={add}>Add</button>
           </div>
+          {/* v0.91: deleting is done here, in the pop-up, not with a ✕ on the menu cell. */}
+          {items.length > 0 && <div className="row"><button type="button" className="text-btn danger" onClick={() => { setOpen(false); setConfirmDel(true); }}>Delete all snacks for this day</button></div>}
         </div>
       </Dialog>
     </div>
@@ -763,7 +764,6 @@ function MealCell({ meal, title, slot, recipes, oneCook, canRoad, set, clear, op
   };
   return (
     <div className="mealcell-wrap">
-      {name && <button type="button" className="icon-btn sm mc-del" aria-label={`Delete ${title}`} title="Delete this meal" onClick={() => setConfirmDel(true)}>✕</button>}
       <Dialog open={confirmDel} onClose={() => setConfirmDel(false)} title={`Delete ${title}?`} actionLabel="Delete" action={() => { clear(); setConfirmDel(false); }}>
         <p>The meal, its groceries, notes and cooks are cleared. The slot stays, ready for a new meal.</p>
       </Dialog>
@@ -817,7 +817,7 @@ function MealCell({ meal, title, slot, recipes, oneCook, canRoad, set, clear, op
           )}
           {saved && r && <p className="small ok">Saved to the recipe database.</p>}
           <div className="row wrap">
-            {name && <button type="button" className="text-btn danger" onClick={() => { clear(); setOpen(false); }}>Delete this meal</button>}
+            {name && <button type="button" className="text-btn danger" onClick={() => { setOpen(false); setConfirmDel(true); }}>Delete this meal</button>}
             {canRoad && <button type="button" className="text-btn" onClick={() => { set({ skip: 'road', recipeId: null }); setOpen(false); }}>We'll eat on the road</button>}
             <button type="button" className="text-btn danger" onClick={() => { set({ skip: 'none' }); setOpen(false); }}>This meal isn't needed</button>
           </div>

@@ -51,7 +51,7 @@ export function useIsLeader() {
   return !!me && (me === meta.plannerId || /lead|planner|organi[sz]er/i.test(p?.role || ''));
 }
 
-type WId = 'announce' | 'progress' | 'todo' | 'crew' | 'recent' | 'weather' | 'fire' | 'water' | 'glance' | 'offline';
+type WId = 'announce' | 'progress' | 'todo' | 'crew' | 'recent' | 'weather' | 'fire' | 'water' | 'offline';
 const WIDGETS: { id: WId; title: string; col: 'main' | 'side'; El: () => ReactNode }[] = [
   { id: 'announce', title: 'Announcements', col: 'main', El: Announcements },
   { id: 'progress', title: 'Planning progress', col: 'main', El: ProgressTiles },
@@ -61,7 +61,6 @@ const WIDGETS: { id: WId; title: string; col: 'main' | 'side'; El: () => ReactNo
   { id: 'weather', title: 'Weather', col: 'side', El: () => <WeatherCard /> },
   { id: 'water', title: 'Water level', col: 'side', El: () => <WaterCard /> },
   { id: 'fire', title: 'Fire danger', col: 'side', El: () => <FireCard /> },
-  { id: 'glance', title: 'At a glance', col: 'side', El: AtAGlance },
   { id: 'offline', title: 'Offline', col: 'side', El: () => <SideCard title="Offline" className="offlinecard"><OfflineCardBody /></SideCard> },
 ];
 type Layout = { order: WId[]; hidden: WId[]; min: WId[] };
@@ -129,7 +128,16 @@ export default function Dashboard() {
           <div className="dash-pairs">{visible.filter((w) => w.col === 'side').map(render)}</div>
           {visible.filter((w) => w.id === 'recent').map(render)}
         </div>
-      ) : <div className="dash-main">{visible.map(render)}</div>}
+      ) : (
+        // Phones (v0.91): Recent updates goes second from the bottom, after the other cards.
+        <div className="dash-main">
+          {(() => {
+            const rest = visible.filter((w) => w.id !== 'recent');
+            const recent = visible.filter((w) => w.id === 'recent');
+            return [...rest.slice(0, -1), ...recent, ...rest.slice(-1)].map(render);
+          })()}
+        </div>
+      )}
       <Customize open={edit} onClose={() => setEdit(false)} layout={layout} save={save} wide={wide} />
     </div>
   );
@@ -835,38 +843,3 @@ export function WaterCard({ here, onEdit }: { here?: boolean; onEdit?: () => voi
   );
 }
 
-// ---------- At a glance ----------
-
-function AtAGlance() {
-  const { store, people, me, tripId } = useTripCtx();
-  const { info } = useTripInfo();
-  const receipts = store.list<Receipt>('receipt');
-  const total = receipts.reduce((a, r) => a + (Number(r.amount) || 0), 0);
-  const myShare = receipts.reduce((a, r) => a + (r.split?.includes(me) ? (Number(r.amount) || 0) / Math.max(1, r.split.length) : 0), 0);
-  // Same count as the Roster card (v0.78): a "yes" to "Are you coming?" (the trip planner counts as yes).
-  const plannerId = store.get<{ plannerId?: string }>('meta', 'trip')?.plannerId;
-  const crewNow = (people as { id: string; rsvp?: string; placeholder?: boolean }[]).filter((p) => !p.placeholder);
-  const committed = crewNow.filter((p) => p.rsvp === 'yes' || (!p.rsvp && p.id === plannerId)).length;
-  const noAnswer = crewNow.filter((p) => !p.rsvp && p.id !== plannerId).length;
-  const money = (n: number) => n.toLocaleString(undefined, { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 });
-  const rows: { label: string; value: string; to: string }[] = [
-    { label: 'Crew', value: `${committed} confirmed${noAnswer ? `, ${noAnswer} not answered yet` : ''}`, to: 'roster' },
-    { label: 'Route', value: [info.putIn, info.takeOut].filter(Boolean).join(' → ') || 'Not set', to: 'itinerary' },
-    { label: 'Costs so far', value: total ? `${money(total)}${me && myShare ? ` · your share ${money(myShare)}` : ''}` : 'None yet', to: 'costs' },
-  ];
-  return (
-    <SideCard title="At a glance">
-      <ul className="glance">
-        {rows.map((r) => (
-          <li key={r.label}>
-            <button onClick={() => go(page(tripId, r.to))}>
-              <span className="small muted">{r.label}</span>
-              <span className="gl-val">{r.value}</span>
-              <span className="li-chev" aria-hidden="true" />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </SideCard>
-  );
-}
