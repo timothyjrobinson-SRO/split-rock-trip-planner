@@ -2160,3 +2160,17 @@ select.rsvp-sel.invited { color: #0F1253; background-color: #e9eafc; border-colo
 /* ---------- v0.88 ---------- */
 /* Tents page uses the same tent glyph (in the app's icon font) as My details. */
 .tenticon { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; line-height: 1; font-family: 'Noto Emoji', sans-serif; font-variant-emoji: text; color: var(--on-surface); }
+
+/* ---------- v0.89 ---------- */
+/* Boats list: the pencil and ✕ sit together in the top-right corner of each boat, and the
+   status tags get their own line underneath, so nothing wraps onto a line by itself. */
+.boatrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "main acts" "tags tags"; align-items: start; gap: var(--sp-2) var(--sp-2); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); }
+.boatrow-main { grid-area: main; }
+.boatrow-tags { grid-area: tags; }
+.boatrow-acts { grid-area: acts; display: flex; gap: 2px; margin: -6px -4px 0 0; }
+.boatrow-tags:empty { display: none; }
+/* The Boats heading and its "+ Add a boat" button line up, with room between them. */
+.boats-head { align-items: center; gap: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-1); }
+.boats-head h2 { margin: 0; }
+.boats-head .filled { padding: 0 20px; height: 40px; }
+.boatrow-tags .tag { margin: 0; }

@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.89', date: '2026-12-25', notes: [
+    'Boats: each boat\'s pencil and ✕ sit together in its top-right corner, and the status tags line up underneath the boat\'s name, so the ✕ no longer drops onto a line of its own on phones. The "+ Add a boat" button is a tidier size and lines up with the Boats heading.',
+  ] },
   { version: '0.88.1', date: '2026-12-25', notes: [
     'Fixed on phones: tall pop-ups (Edit boat, sending a bug report and others) ran off the bottom of the screen and could not be scrolled, which also hid their buttons. They now fill the screen and scroll inside.',
   ] },

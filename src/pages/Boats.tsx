@@ -517,7 +517,7 @@ function BoatsList() {
   };
   return (
     <section className="card">
-      <div className="row spread wrap">
+      <div className="row spread wrap boats-head">
         <h2>Boats</h2>
         <button className="filled" onClick={() => setDraft(blankDraft(me || ''))}>+ Add a boat</button>
       </div>
@@ -554,8 +554,10 @@ function BoatsList() {
                 <span className={'tag' + (a.inspected === 'yes' ? ' ok' : ' warn')}>{a.inspected === 'yes' ? 'Inspected' : 'Not inspected'}</span>
                 {open > 0 && <span className="tag warn">{open} repair{open === 1 ? '' : 's'}</span>}
               </div>
-              <button className="icon-btn sm" aria-label={`Edit ${name}`} title="Edit" onClick={() => setDraft(draftFor(r))}><EditIcon /></button>
-              <button className="icon-btn sm" aria-label={`Remove ${name}`} title="Remove" onClick={() => setDel(r)}>✕</button>
+              <div className="boatrow-acts">
+                <button className="icon-btn sm" aria-label={`Edit ${name}`} title="Edit" onClick={() => setDraft(draftFor(r))}><EditIcon /></button>
+                <button className="icon-btn sm" aria-label={`Remove ${name}`} title="Remove" onClick={() => setDel(r)}>✕</button>
+              </div>
             </li>
           );
         })}
