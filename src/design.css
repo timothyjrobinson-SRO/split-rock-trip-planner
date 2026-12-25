@@ -2141,3 +2141,14 @@ select.rsvp-sel.invited { color: #0F1253; background-color: #e9eafc; border-colo
   .tl-item::before { left: 15px; top: 32px; }
   .tl-body { padding-top: 4px; }
 }
+
+/* ---------- v0.87 ---------- */
+/* Boats: pack space summary at the bottom. */
+.packsum .daytotals li.hl strong { color: #EA2088; }
+.packsum-table { width: 100%; border-collapse: collapse; margin-top: var(--sp-3); }
+.packsum-table th, .packsum-table td { text-align: right; padding: 6px 8px; border-bottom: 1px solid #e4e6ee; }
+.packsum-table th:first-child, .packsum-table td:first-child { text-align: left; }
+.packsum-table th { font-weight: 600; color: #5d6275; }
+.packsum .daytotals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 560px; }
+.packsum .daytotals li { min-width: 0; padding: var(--sp-3); }
+.packsum .daytotals span { font-size: 13px; line-height: 1.3; }

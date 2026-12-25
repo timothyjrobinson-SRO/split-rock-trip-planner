@@ -194,6 +194,8 @@ export default function Boats() {
           <p className="muted small">Each repair is on the to-do list of whoever is doing it, and shows as a reminder at the top of the app for them as the finish-by date gets close.</p>
         </section>
       )}
+
+      <PackSummary />
     </div>
   );
 }
@@ -601,6 +603,59 @@ function Lendable() {
       <strong>Available to borrow</strong>
       <ul>{rows.map(({ owner, b }) => <li key={b.id}><strong>{boatTitle(owner, b)}</strong> <span className="muted">({tripKind(b).toLowerCase()} · {boatSummary(b)})</span></li>)}</ul>
     </div>
+  );
+}
+
+/** The hull a trip boat is drawn with (shared by the boat card and the pack summary). */
+function useBoatHull() {
+  const { store, boatRecs } = useBoats();
+  return (boat: BoatPlan['boats'][0]) => {
+    const fb = fleetFor(store.get<{ profileId?: string; fleet?: FleetBoat[] }>('person', boat.ownerId)).find((x) => x.id === boatRecs.find((r) => r.key === boat.key)?.a.fleetBoatId);
+    return hullOf(boatRecs.find((r) => r.key === boat.key)?.a, fb);
+  };
+}
+
+/**
+ * Pack space summary (v0.87), at the bottom of Boats: across every canoe, how many large spaces
+ * there are, how many are set to personal dry bags, and how many are still free for shared gear
+ * (barrels, food packs, group gear). Two merged spaces count as one, since they hold one big item.
+ */
+function PackSummary() {
+  const { plan, nameOf, store } = useBoats();
+  const hullFor = useBoatHull();
+  const rows = plan.boats.filter((b) => b.type !== 'Kayak').map((b) => {
+    const rec = store.get<PackLabels>('packZones', b.key) || { labels: {} };
+    const labels = rec.labels || {};
+    const zones = zonesWith(rec.merged || [], drawHull(hullFor(b) || defaultHull(seatsOf(b.type).length === 1)).zones);
+    const large = zones.filter((z) => z.kind === 'large');
+    const personal = large.filter((z) => /personal/i.test(labels[z.n] || '')).length;
+    const shared = large.filter((z) => (labels[z.n] || '').trim() && !/personal/i.test(labels[z.n] || '')).length;
+    const small = zones.filter((z) => z.kind === 'bag').length;
+    return { b, large: large.length, personal, shared, free: large.length - personal - shared, small };
+  });
+  if (!rows.length) return null;
+  const sum = (k: 'large' | 'personal' | 'shared' | 'free' | 'small') => rows.reduce((t, r) => t + r[k], 0);
+  return (
+    <section className="card packsum">
+      <h2>Pack space summary</h2>
+      <ul className="daytotals" aria-label="Large pack spaces across all boats">
+        <li><strong>{sum('large')}</strong><span>large spaces in total</span></li>
+        <li><strong>{sum('personal')}</strong><span>set to personal dry bags</span></li>
+        <li className="hl"><strong>{sum('free')}</strong><span>free for shared gear</span></li>
+      </ul>
+      <p className="muted small">
+        {sum('shared') > 0 && <>{sum('shared')} more large space{sum('shared') === 1 ? ' is' : 's are'} already holding shared gear. </>}
+        Large spaces fit a 60 L barrel or a 70–115 L dry bag. There are also {sum('small')} smaller spaces for 20–30 L boat bags.
+      </p>
+      {rows.length > 1 && (
+        <table className="packsum-table small">
+          <thead><tr><th>Boat</th><th>Large</th><th>Personal</th><th>Shared</th><th>Free</th></tr></thead>
+          <tbody>
+            {rows.map((r) => <tr key={r.b.key}><td>{boatName(nameOf, r.b)}</td><td>{r.large}</td><td>{r.personal}</td><td>{r.shared}</td><td><strong>{r.free}</strong></td></tr>)}
+          </tbody>
+        </table>
+      )}
+    </section>
   );
 }
 
