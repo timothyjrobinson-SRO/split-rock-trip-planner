@@ -34,7 +34,7 @@ export default defineConfig(({ mode }) => ({
         runtimeCaching: [
           {
             // Map tiles: cache-first so maps work on the river after pre-downloading.
-            urlPattern: ({ url }) => /tile\.openstreetmap\.org|arcgisonline\.com|tile\.opentopomap\.org/.test(url.host),
+            urlPattern: ({ url }) => /tile\.openstreetmap\.org|arcgisonline\.com|tile\.opentopomap\.org|basemaps\.cartocdn\.com/.test(url.host),
             handler: 'CacheFirst',
             options: { cacheName: 'map-tiles', cacheableResponse: { statuses: [0, 200] }, expiration: { maxEntries: 20000, maxAgeSeconds: 60 * 60 * 24 * 90 } },
           },

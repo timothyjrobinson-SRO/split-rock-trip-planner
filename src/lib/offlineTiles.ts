@@ -35,7 +35,9 @@ export async function saveTilesForOffline(line: LatLng[], template: string, maxZ
           const c: LatLng = [y2lat(y + 0.5, z), x2lon(x + 0.5, z)];
           if (locate(line, c).offKm > corridorKm) continue;
         }
-        const s = 'abc'[(x + y) % 3];
+        // The same server letter the map itself asks for, so the saved copy is the one it looks up.
+        const subs = /cartocdn/.test(template) ? 'abcd' : 'abc';
+        const s = subs[(x + y) % subs.length];
         urls.push(template.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y)).replace('{s}', s));
       }
   }
@@ -46,7 +48,8 @@ export async function saveTilesForOffline(line: LatLng[], template: string, maxZ
     while (queue.length) {
       const u = queue.shift()!;
       try {
-        await fetch(u, { mode: 'no-cors' });
+        // SRO-style tiles are recoloured in the app, which needs a readable (CORS) copy.
+        await fetch(u, { mode: /cartocdn/.test(u) ? 'cors' : 'no-cors' });
       } catch {
         /* skip */
       }

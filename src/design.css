@@ -2198,3 +2198,66 @@ select.rsvp-sel.invited { color: #0F1253; background-color: #e9eafc; border-colo
 /* Pack space summary: the free-for-shared-gear number is green. */
 .packsum .daytotals li.hl strong { color: #1f8a4c; }
 .packsum-table td:last-child strong { color: #1f8a4c; }
+
+/* ---------- v0.93: the SRO map ---------- */
+.sromaps .map-frame { position: relative; }
+.sromaps .map { background: #f6f3f6; }
+/* Map style switch, floating top-right. */
+.map-style { position: absolute; top: 10px; right: 10px; z-index: 1000; display: flex; padding: 3px; gap: 2px; background: #fff; border-radius: 999px; box-shadow: 0 2px 10px rgba(15, 18, 83, .22); }
+.map-style button { border: 0; background: none; border-radius: 999px; padding: 6px 14px; font: 600 13px var(--font-head); color: #0F1253; cursor: pointer; min-height: 0; }
+.map-style button.on { background: #0F1253; color: #fff; }
+/* Full-screen button, under the zoom buttons. */
+.map-fs { position: absolute; top: 88px; left: 10px; z-index: 1000; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; min-height: 0; border: 0; border-radius: 10px; background: #fff; color: #0F1253; box-shadow: 0 2px 10px rgba(15, 18, 83, .22); cursor: pointer; }
+.map-fs:hover, .map-style button:not(.on):hover { background: #fdf0f6; }
+.sromaps .leaflet-control-zoom { border: 0 !important; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(15, 18, 83, .22) !important; }
+.sromaps .leaflet-control-zoom a { width: 36px !important; height: 36px !important; line-height: 34px !important; color: #0F1253 !important; font: 500 20px var(--font-head) !important; border-color: #eceef5 !important; }
+.sromaps .leaflet-control-zoom a:hover { background: #fdf0f6 !important; }
+.sromaps .leaflet-control-attribution { font-size: 10px; background: rgba(255, 255, 255, .75) !important; }
+.sromaps .leaflet-control-scale-line { border-color: #0F1253; color: #0F1253; background: rgba(255, 255, 255, .7); }
+/* Full screen: the map fills the window. */
+.sromaps .map-body.map-full { position: fixed; inset: 0; z-index: 3000; margin: 0; background: #fff; display: block; }
+.sromaps .map-body.map-full .map-frame, .sromaps .map-body.map-full .map { height: 100% !important; min-height: 0; border-radius: 0; border: 0; }
+.sromaps .map-body.map-full .map-side { display: none; }
+.sromaps .map-body.map-full .map-style { top: max(10px, env(safe-area-inset-top)); }
+body.map-full-open { overflow: hidden; }
+body.map-full-open .fb-fab, body.map-full-open .fab { display: none; }
+
+/* Markers: solid badges with a white rim; no dotted rings. */
+.sro-pin { background: none; border: 0; }
+.sro-pin span { display: grid; place-items: center; box-sizing: border-box; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(15, 18, 83, .35), 0 0 0 1px rgba(15, 18, 83, .12); transition: transform .15s ease, box-shadow .15s ease; }
+.sro-pin b { font: 700 13px/1 var(--font-head); }
+.sro-pin:hover span { transform: scale(1.1); }
+.sro-pin.sel span { transform: scale(1.2); box-shadow: 0 0 0 4px rgba(234, 32, 136, .45), 0 3px 10px rgba(15, 18, 83, .4); }
+.sro-pin.unverified::after { content: ''; position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: #f0a500; border: 2px solid #fff; }
+.sro-tip { background: #0F1253; color: #fff; border: 0; border-radius: 8px; font: 600 12px var(--font-head); padding: 4px 9px; box-shadow: 0 2px 8px rgba(15, 18, 83, .3); }
+.sro-tip::before { border-top-color: #0F1253 !important; }
+
+/* The marker pop-up. */
+.sro-popup .leaflet-popup-content-wrapper { padding: 0; border-radius: 16px; overflow: hidden; box-shadow: 0 14px 36px rgba(15, 18, 83, .3); }
+.sro-popup .leaflet-popup-content { margin: 0; width: auto !important; min-width: 260px; font: 14px/1.45 var(--font-body, 'Open Sans', sans-serif); color: #1d1f2b; }
+.sro-popup .leaflet-popup-tip { box-shadow: none; }
+.fp { max-height: min(62vh, 520px); overflow: auto; }
+.fp-head { position: relative; padding: 14px 48px 12px 16px; }
+.fp-kicker { font: 600 11px var(--font-head); letter-spacing: .07em; text-transform: uppercase; opacity: .85; }
+.fp-head h3 { margin: 2px 0 0; font: 600 19px/1.25 var(--font-head); color: inherit; }
+.fp-x { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .22); color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.fp-x:hover { background: rgba(255, 255, 255, .38); }
+.fp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 16px 2px; color: #5d6275; font-size: 13px; }
+.fp-chip { border: 2px solid; border-radius: 999px; padding: 1px 10px; color: #1d1f2b; font: 600 12px var(--font-head); }
+.fp-approx { background: #fff4db; color: #7a5200; border-radius: 999px; padding: 1px 8px; font-size: 12px; }
+.fp-rows { margin: 0; padding: 4px 16px 6px; }
+.fp-rows > div { margin: 8px 0 0; }
+.fp-rows dt { font: 600 11px var(--font-head); letter-spacing: .06em; text-transform: uppercase; color: #5d6275; }
+.fp-rows dd { margin: 2px 0 0; white-space: pre-line; }
+.fp-rows .warn dt { color: #c0392b; }
+.fp-rows .warn dd { background: #fdecea; border-radius: 8px; padding: 6px 9px; color: #6b1a12; }
+.fp-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 16px 2px; align-items: center; }
+.fp-photos img { width: 100%; height: 70px; object-fit: cover; border-radius: 8px; }
+.fp-photos span { font: 600 13px var(--font-head); color: #5d6275; }
+.fp-links { list-style: none; margin: 6px 0 0; padding: 0 16px; }
+.fp-links a { color: #EA2088; font-weight: 600; text-decoration: none; }
+.fp-empty { margin: 10px 16px 6px; color: #5d6275; font-size: 13px; }
+.fp-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 6px 8px; border-top: 1px solid #e4e6ee; }
+body.map-full-open .fbfab, body.map-full-open .review-fab { display: none; }
+.fp-foot .text-btn { white-space: nowrap; padding: 6px 10px; }
+@media (max-width: 599px) { .sro-popup .leaflet-popup-content { min-width: 240px; } .fp-head h3 { font-size: 17px; } }

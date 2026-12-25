@@ -1,11 +1,14 @@
 import L from 'leaflet';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { CampsiteSeed, LatLng, PoiSeed, RapidSeed } from '../data/rivers';
 import { Editable } from '../components/ui';
 import { chainage, fmtKm, haversine, locate, parseLatLng } from '../lib/geo';
 import { uploadPhoto, uploadFile, uid } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { saveTilesForOffline } from '../lib/offlineTiles';
+import { sroLayer } from '../lib/sroTiles';
+import { OFFLINE_TILES, SATELLITE, SATELLITE_ATTR } from '../data/tileUrls';
 import { escapeHtml, safeUrl, imgUrl } from '../lib/safe';
 import { localCopy, savedBytes } from '../lib/offlineFiles';
 import { PdfViewer } from '../components/PdfViewer';
@@ -24,11 +27,9 @@ export const PHOTO_CATS = [
   { id: 'thunderbox', label: 'Thunderbox' },
 ];
 
-export const BASEMAPS = {
-  Satellite: { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attr: 'Imagery © Esri, Maxar, Earthstar Geographics', max: 19 },
-  Topo: { url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', attr: '© OpenTopoMap (CC-BY-SA), © OpenStreetMap contributors', max: 17 },
-  Streets: { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '© OpenStreetMap contributors', max: 19 },
-} as const;
+/** The two map styles (v0.93): the SRO-coloured map, and satellite photos for checking positions. */
+type Base = 'SRO' | 'Satellite';
+const BASE_KEY = 'srtp:mapBase';
 
 function difficultyColor(d: string) {
   const s = d.toUpperCase();
@@ -39,8 +40,35 @@ function difficultyColor(d: string) {
   return '#7fb3d5';
 }
 
-const pin = (color: string, label: string, cls = '') =>
-  L.divIcon({ className: 'pin ' + cls, html: `<span style="background:${color}">${label}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] });
+/**
+ * Map markers (v0.93): solid round badges with a white rim and a soft shadow, in the brand colours
+ * (rapids keep the usual class colours so the grade reads at a glance). Positions still to be
+ * checked get a small amber dot, shown only while editing the map.
+ */
+const ICONS: Record<string, string> = {
+  tent: '<path d="M12 4.5 3.5 19h17L12 4.5Zm0 0V19m-3 0 3-5.5 3 5.5" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>',
+  access: '<path d="M3 13.5c3 2.2 15 2.2 18 0-2.5 4-15.5 4-18 0Z" fill="#fff"/><path d="M12 4v7m-3-3 3 3 3-3" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>',
+  parking: '<path d="M8.5 19V5h4.2a4 4 0 0 1 0 8H8.5" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>',
+  viewpoint: '<path d="M2.8 12s3.4-6 9.2-6 9.2 6 9.2 6-3.4 6-9.2 6-9.2-6-9.2-6Z" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" fill="#fff"/>',
+  hazard: '<path d="M12 6v8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="18" r="1.6" fill="#fff"/>',
+  outfitter: '<path d="M4 10.5 12 4l8 6.5V20H4v-9.5Zm6 9.5v-5h4v5" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/>',
+};
+const POI_COLOR: Record<string, string> = { access: '#EA2088', parking: '#0F1253', outfitter: '#0F1253', viewpoint: '#3442BE', hazard: '#c0392b' };
+const darkText = (c: string) => c === '#f1c40f' || c === '#7fb3d5';
+function marker(o: { color: string; num?: string; icon?: string; unverified?: boolean; selected?: boolean; size?: number }) {
+  const size = o.size || 30;
+  const inner = o.icon
+    ? `<svg viewBox="0 0 24 24" width="${Math.round(size * 0.62)}" height="${Math.round(size * 0.62)}" aria-hidden="true">${ICONS[o.icon]}</svg>`
+    : `<b style="color:${darkText(o.color) ? '#0F1253' : '#fff'}">${escapeHtml(o.num || '')}</b>`;
+  return L.divIcon({
+    className: 'sro-pin' + (o.unverified ? ' unverified' : '') + (o.selected ? ' sel' : ''),
+    html: `<span style="background:${o.color};width:${size}px;height:${size}px">${inner}</span>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+  });
+}
+const classLabel = (d: string) => (/^C\d/i.test(d) ? 'Class ' + d.replace(/^C/i, '').replace(/-C/gi, '–') : d);
+const POI_LABEL: Record<string, string> = { access: 'Put-in / take-out', parking: 'Parking', outfitter: 'Outfitter', viewpoint: 'Viewpoint', hazard: 'Hazard' };
 
 export default function MapPage() {
   const { river, route, riverStore, store, me, nameOf, meta } = useTripCtx();
@@ -55,7 +83,15 @@ export default function MapPage() {
   const [follow, setFollow] = useState(true);
   const [pos, setPos] = useState<{ p: LatLng; acc?: number; manual?: boolean; t?: number } | null>(null);
   const [offline, setOffline] = useState<string>('');
-  const [base, setBase] = useState<keyof typeof BASEMAPS>('Satellite');
+  const [base, setBase] = useState<Base>(() => { try { return (localStorage.getItem(BASE_KEY) as Base) || 'SRO'; } catch { return 'SRO'; } });
+  const bases = useRef<Record<Base, L.Layer> | null>(null);
+  // Pop-up for a tapped marker, drawn by React into Leaflet's pop-up box.
+  const [pop, setPop] = useState<{ kind: Feature['kind']; id: string } | null>(null);
+  const popBox = useMemo(() => document.createElement('div'), []);
+  const popup = useRef<L.Popup | null>(null);
+  // Full screen: the map fills the window (and uses the browser's full screen where it can).
+  const [full, setFull] = useState(false);
+  const bodyEl = useRef<HTMLDivElement>(null);
 
   const rapids = riverStore.list<Rapid>('rapid').sort((a, b) => a.order - b.order);
   const camps = riverStore.list<Camp>('campsite');
@@ -69,15 +105,20 @@ export default function MapPage() {
     if (!mapEl.current || map.current) return;
     const m = L.map(mapEl.current, { zoomControl: true, attributionControl: true });
     map.current = m;
-    const layers = Object.fromEntries(Object.entries(BASEMAPS).map(([k, v]) => [k, L.tileLayer(v.url, { attribution: v.attr, maxZoom: v.max, subdomains: 'abc' })]));
-    layers.Satellite.addTo(m);
-    L.control.layers(layers, {}, { position: 'topright' }).addTo(m);
-    m.on('baselayerchange', (e: any) => setBase(e.name));
+    // Place names sit above the river line but below the markers.
+    m.createPane('sroLabels').style.zIndex = '450';
+    m.getPane('sroLabels')!.style.pointerEvents = 'none';
+    bases.current = { SRO: sroLayer(), Satellite: L.tileLayer(SATELLITE, { attribution: SATELLITE_ATTR, maxZoom: 19 }) };
+    bases.current[base].addTo(m);
     L.control.scale({ metric: true, imperial: false }).addTo(m);
     if (line.length) {
-      L.polyline(line, { color: '#4fc3f7', weight: 5, opacity: 0.85 }).addTo(m);
+      // The route: pink, with a white edge so it shows on both map styles.
+      L.polyline(line, { color: '#fff', weight: 8, opacity: 0.9, interactive: false }).addTo(m);
+      L.polyline(line, { color: '#EA2088', weight: 4, opacity: 1, interactive: false }).addTo(m);
       m.fitBounds(L.latLngBounds(line).pad(0.05));
     } else m.setView(river.weatherPoint, 10);
+    popup.current = L.popup({ className: 'sro-popup', maxWidth: 320, minWidth: 260, closeButton: false, autoPanPadding: [20, 20], offset: [0, -12] });
+    m.on('popupclose', (e: any) => { if (e.popup === popup.current) setPop(null); });
     layer.current = L.layerGroup().addTo(m);
     meLayer.current = L.layerGroup().addTo(m);
     return () => {
@@ -86,6 +127,39 @@ export default function MapPage() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // ---- map style
+  useEffect(() => {
+    const m = map.current, b = bases.current;
+    if (!m || !b) return;
+    (Object.keys(b) as Base[]).forEach((k) => { if (k !== base && m.hasLayer(b[k])) m.removeLayer(b[k]); });
+    if (!m.hasLayer(b[base])) b[base].addTo(m);
+    try { localStorage.setItem(BASE_KEY, base); } catch { /* fine */ }
+  }, [base]);
+
+  // ---- full screen
+  useEffect(() => {
+    const t = setTimeout(() => map.current?.invalidateSize(), 80);
+    if (!full) return () => clearTimeout(t);
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setFull(false);
+    const left = () => { if (!document.fullscreenElement) setFull(false); };
+    window.addEventListener('keydown', esc);
+    document.addEventListener('fullscreenchange', left);
+    document.body.classList.add('map-full-open');
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('keydown', esc);
+      document.removeEventListener('fullscreenchange', left);
+      document.body.classList.remove('map-full-open');
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    };
+  }, [full]);
+  const toggleFull = () => {
+    if (full) { setFull(false); return; }
+    setFull(true);
+    // Real full screen where the browser allows it (not on iPhone); the map fills the window either way.
+    bodyEl.current?.requestFullscreen?.().catch(() => {});
+  };
 
   // ---- tap-to-add / tap-to-set-position
   useEffect(() => {
@@ -124,18 +198,37 @@ export default function MapPage() {
     if (!g) return;
     g.clearLayers();
     const add = (kind: Feature['kind'], id: string, p: LatLng, icon: L.DivIcon, title: string) => {
-      const mk = L.marker(p, { icon, draggable: editMode, title }).addTo(g);
-      mk.bindTooltip(escapeHtml(title), { direction: 'top', offset: [0, -12] });
-      mk.on('click', () => setSelected({ kind, id }));
+      const mk = L.marker(p, { icon, draggable: editMode, title, riseOnHover: true }).addTo(g);
+      if (!L.Browser.mobile) mk.bindTooltip(escapeHtml(title), { direction: 'top', offset: [0, -14], className: 'sro-tip' });
+      mk.on('click', () => { mk.closeTooltip(); setPop({ kind, id }); });
       mk.on('dragend', () => {
         const ll = mk.getLatLng();
         riverStore.patch(kind, id, { pos: [+ll.lat.toFixed(6), +ll.lng.toFixed(6)], verified: true });
       });
     };
-    rapids.forEach((r, i) => add('rapid', r.id, r.pos, pin(difficultyColor(r.difficulty), String(i + 1), r.verified ? '' : 'unverified'), `${r.name} (${r.difficulty})`));
-    camps.forEach((c) => add('campsite', c.id, c.pos, pin('#2e7d32', '⛺', c.verified ? '' : 'unverified'), c.name));
-    pois.forEach((p) => add('poi', p.id, p.pos, pin(p.type === 'access' ? '#1f4e5f' : p.type === 'hazard' ? '#000' : '#6d4c41', p.type === 'access' ? 'P' : p.type === 'viewpoint' ? '★' : p.type === 'hazard' ? '!' : '•', p.verified ? '' : 'unverified'), p.name));
-  }, [rapids, camps, pois, editMode, riverStore]);
+    const isSel = (id: string) => pop?.id === id;
+    const unv = (v?: boolean) => editMode && !v;
+    rapids.forEach((r, i) => add('rapid', r.id, r.pos, marker({ color: difficultyColor(r.difficulty), num: String(i + 1), unverified: unv(r.verified), selected: isSel(r.id) }), `${r.name} (${classLabel(r.difficulty)})`));
+    camps.forEach((c) => add('campsite', c.id, c.pos, marker({ color: '#0F1253', icon: 'tent', unverified: unv(c.verified), selected: isSel(c.id) }), c.name));
+    pois.forEach((p) => add('poi', p.id, p.pos, marker({ color: POI_COLOR[p.type] || '#0F1253', icon: ICONS[p.type] ? p.type : 'access', unverified: unv(p.verified), selected: isSel(p.id), size: 28 }), p.name));
+  }, [rapids, camps, pois, editMode, riverStore, pop?.id]);
+
+  // ---- the pop-up for the tapped marker
+  const popFeature: Feature | null = pop
+    ? pop.kind === 'rapid' ? (() => { const f = rapids.find((x) => x.id === pop.id); return f ? { kind: 'rapid', f } : null; })()
+      : pop.kind === 'campsite' ? (() => { const f = camps.find((x) => x.id === pop.id); return f ? { kind: 'campsite', f } : null; })()
+        : (() => { const f = pois.find((x) => x.id === pop.id); return f ? { kind: 'poi', f } : null; })()
+    : null;
+  useEffect(() => {
+    const m = map.current, p = popup.current;
+    if (!m || !p) return;
+    if (!popFeature) { if (m.hasLayer(p)) m.closePopup(p); return; }
+    p.setLatLng(popFeature.f.pos).setContent(popBox);
+    if (!m.hasLayer(p)) p.openOn(m);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pop?.id, popFeature?.f.pos[0], popFeature?.f.pos[1]]);
+  // Once React has filled the box, let Leaflet re-measure it and pan it into view.
+  useLayoutEffect(() => { if (popFeature) popup.current?.update(); });
 
   // ---- GPS tracking
   useEffect(() => {
@@ -196,8 +289,11 @@ export default function MapPage() {
   const saveOffline = async () => {
     setOffline('Starting…');
     try {
-      const n = await saveTilesForOffline(line, BASEMAPS[base].url, base === 'Topo' ? 16 : 16, (done, all) => setOffline(`Saving ${base} map: ${done} / ${all} tiles`));
-      setOffline(`Saved ${n} ${base} tiles. This map now works without signal (keep the app installed).`);
+      let n = 0;
+      for (const t of OFFLINE_TILES[base]) {
+        n += await saveTilesForOffline(line, t, 16, (done, all) => setOffline(`Saving the ${base === 'SRO' ? 'SRO' : 'satellite'} map: ${done} / ${all} tiles`));
+      }
+      setOffline(`Saved ${n} map tiles. This map now works without signal (keep the app installed).`);
     } catch (e: any) {
       setOffline('Could not save: ' + e.message);
     }
@@ -235,8 +331,28 @@ export default function MapPage() {
       {editMode && !adding && <div className="hint">Drag markers to move them. Grey-ringed markers are approximate and still need checking against satellite view or a guidebook.</div>}
       {offline && <div className="hint">{offline}</div>}
 
-      <div className={'map-body' + (here || sel ? ' has-side' : '')}>
-      <div ref={mapEl} className="map" />
+      <div ref={bodyEl} className={'map-body' + (here || sel ? ' has-side' : '') + (full ? ' map-full' : '')}>
+      <div className="map-frame">
+        <div ref={mapEl} className="map" />
+        {/* Map style and full screen, floating on the map (v0.93). */}
+        <div className="map-style" role="radiogroup" aria-label="Map style">
+          {(['SRO', 'Satellite'] as Base[]).map((b) => (
+            <button key={b} role="radio" aria-checked={base === b} className={base === b ? 'on' : ''} onClick={() => setBase(b)}>{b === 'SRO' ? 'Map' : 'Satellite'}</button>
+          ))}
+        </div>
+        <button className="map-fs" onClick={toggleFull} aria-label={full ? 'Leave full screen' : 'Full screen'} title={full ? 'Leave full screen' : 'Full screen'}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">{full
+            ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}</svg>
+        </button>
+      </div>
+      {popFeature && createPortal(
+        <FeaturePopup feature={popFeature} num={popFeature.kind === 'rapid' ? rapids.findIndex((r) => r.id === popFeature.f.id) + 1 : 0} km={kmOf(popFeature.f.pos)}
+          distFromMe={here ? kmOf(popFeature.f.pos) - here.km : null}
+          onClose={() => setPop(null)}
+          onMore={(edit) => { setFull(false); if (edit) setEditMode(true); setSelected({ kind: popFeature.kind, id: popFeature.f.id }); setPop(null); }} />,
+        popBox,
+      )}
       {(here || sel) && <div className="map-side">
 
       {here && (
@@ -303,7 +419,7 @@ export default function MapPage() {
         </ul>
       </details>
       <p className="muted small">
-        Map positions marked "approx." were placed by hand and still need checking. Turn on Edit map and drag them into place using the satellite view, or paste coordinates from Google Maps into a rapid's details.
+        Map positions marked "approx." were placed by hand and still need checking. Turn on Edit map and drag them into place using the Satellite view, or paste coordinates from Google Maps into a rapid's details.
         {me ? '' : ' Pick your name at the top so your edits and photos are credited.'} Trip: {meta.name}. Signed in as {nameOf(me) || 'guest'}.
       </p>
       <span hidden>{store.version}</span>
@@ -338,6 +454,55 @@ function DistancePlanner({ rapids, camps, pois, kmOf, total }: { rapids: Rapid[]
         <input className="tiny" type="number" min={1} max={10} step={0.5} value={speed} onChange={(e) => setSpeed(+e.target.value || 4)} /> km/h (not counting scouting and portages)
       </p>
     </details>
+  );
+}
+
+/** The pop-up when a marker on the map is tapped (v0.93): whatever is known about it, tidy and short. */
+function FeaturePopup({ feature, num, km, distFromMe, onClose, onMore }: { feature: Feature; num: number; km: number; distFromMe: number | null; onClose: () => void; onMore: (edit: boolean) => void }) {
+  const { riverStore } = useTripCtx();
+  const f = feature.f as any;
+  const color = feature.kind === 'rapid' ? difficultyColor(f.difficulty) : feature.kind === 'campsite' ? '#0F1253' : POI_COLOR[f.type] || '#0F1253';
+  const kind = feature.kind === 'rapid' ? 'Rapid' : feature.kind === 'campsite' ? 'Campsite' : POI_LABEL[f.type] || 'Point';
+  const photos = feature.kind === 'campsite' ? riverStore.list<Photo>('photo').filter((p) => p.campsiteId === f.id) : [];
+  const rows: [string, string | undefined, string?][] = feature.kind === 'rapid'
+    ? [['Portage', f.portage], ['Scouting', f.scout], ['How to run it', f.line], ['Water levels', f.levels], ['Length', f.length], ['About', f.description], ['Hazards', f.hazards, 'warn']]
+    : feature.kind === 'campsite' ? [['Side of the river', f.side], ['About', f.description]] : [['About', f.description]];
+  const filled = rows.filter((r) => r[1]?.trim());
+  return (
+    <div className="fp">
+      <div className="fp-head" style={{ background: color, color: darkText(color) ? '#0F1253' : '#fff' }}>
+        <div className="fp-kicker">{kind}{num ? ` ${num}` : ''}</div>
+        <h3>{f.name}</h3>
+        <button className="fp-x" aria-label="Close" onClick={onClose}>×</button>
+      </div>
+      <div className="fp-meta">
+        {feature.kind === 'rapid' && f.difficulty && <span className="fp-chip" style={{ borderColor: color }}>{classLabel(f.difficulty)}</span>}
+        <span>km {km.toFixed(1)}</span>
+        {distFromMe != null && <span>{distFromMe >= 0 ? `${fmtKm(distFromMe)} ahead` : `${fmtKm(-distFromMe)} behind`}</span>}
+        {!f.verified && <span className="fp-approx" title="Placed by hand; still to be checked">approx. position</span>}
+      </div>
+      {filled.length > 0 && (
+        <dl className="fp-rows">
+          {filled.map(([label, text, cls]) => (
+            <div key={label} className={cls}><dt>{label}</dt><dd>{text}</dd></div>
+          ))}
+        </dl>
+      )}
+      {photos.length > 0 && (
+        <div className="fp-photos">
+          {photos.slice(0, 3).map((p) => <img key={p.url} src={imgUrl(p.url)} alt={p.caption || 'Campsite photo'} loading="lazy" />)}
+          {photos.length > 3 && <span>+{photos.length - 3}</span>}
+        </div>
+      )}
+      {f.links?.length > 0 && (
+        <ul className="fp-links">{f.links.map((l: any) => <li key={l.url + l.label}><a href={safeUrl(l.url)} target="_blank" rel="noreferrer">{l.label} ↗</a></li>)}</ul>
+      )}
+      {!filled.length && !photos.length && !f.links?.length && <p className="fp-empty">No notes yet. Add what you know: the line, the portage, good water levels, hazards.</p>}
+      <div className="fp-foot">
+        <button className="text-btn small" onClick={() => onMore(false)}>Details &amp; comments</button>
+        <button className="text-btn small" onClick={() => onMore(true)}>✎ Add or edit</button>
+      </div>
+    </div>
   );
 }
 
@@ -376,6 +541,9 @@ function FeatureSheet({ feature, edit, km, distFromMe, onClose }: { feature: Fea
             {field('Difficulty', 'difficulty')}
             {field('Portage', 'portage')}
             {field('Scouting', 'scout')}
+            {field('How to run it', 'line', true)}
+            {field('Water levels', 'levels')}
+            {field('Length', 'length')}
             {field('Description', 'description', true)}
             {field('Hazards', 'hazards', true)}
             {edit && (

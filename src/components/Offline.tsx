@@ -4,11 +4,7 @@ import { isShared, useOnline } from '../lib/store';
 import { Dialog } from './m3';
 import { askToKeep, offlineStatus, prepareOffline, savedCount, tripDriveIds, type OfflineStatus, type Progress } from '../lib/offlineFiles';
 
-// The same tile addresses as the Maps page (kept here so this menu doesn't load the whole map).
-const BASEMAPS = {
-  Satellite: { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' },
-  Topo: { url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png' },
-} as const;
+import { OFFLINE_TILES } from '../data/tileUrls';
 
 /**
  * "Get this trip ready for offline" (v0.83). One button, pressed on wifi before leaving, that
@@ -46,7 +42,7 @@ export function OfflineDialog() {
   const { tripId, riverStore, route } = useTripCtx();
   const online = useOnline();
   const [open, setOpen] = useState(false);
-  const [maps, setMaps] = useState<{ Satellite: boolean; Topo: boolean }>({ Satellite: true, Topo: false });
+  const [maps, setMaps] = useState<{ SRO: boolean; Satellite: boolean }>({ SRO: true, Satellite: false });
   const [busy, setBusy] = useState(false);
   const [prog, setProg] = useState<Progress | null>(null);
   const [result, setResult] = useState<OfflineStatus | null>(null);
@@ -64,10 +60,11 @@ export function OfflineDialog() {
     await askToKeep();
     let last: OfflineStatus | null = null;
     const wanted = (Object.keys(maps) as (keyof typeof maps)[]).filter((k) => maps[k]);
-    // Files first, then one pass per map style (tiles already saved are quick to skip).
-    last = await prepareOffline(tripId, { riverId: riverStore.tripId, line: hasLine && wanted[0] ? route.line : undefined, tiles: wanted[0] ? BASEMAPS[wanted[0]].url : undefined }, setProg);
-    for (const k of wanted.slice(1)) {
-      const r = await prepareOffline(tripId, { riverId: riverStore.tripId, line: hasLine ? route.line : undefined, tiles: BASEMAPS[k].url }, setProg);
+    // Files first, then each map style's tiles (tiles already saved are quick to skip).
+    const templates = wanted.flatMap((k) => OFFLINE_TILES[k]);
+    last = await prepareOffline(tripId, { riverId: riverStore.tripId, line: hasLine && templates[0] ? route.line : undefined, tiles: templates[0] }, setProg);
+    for (const t of templates.slice(1)) {
+      const r = await prepareOffline(tripId, { riverId: riverStore.tripId, line: hasLine ? route.line : undefined, tiles: t }, setProg);
       last = { ...r, tiles: (last?.tiles || 0) + (r.tiles || 0), tilesFailed: last?.tilesFailed || r.tilesFailed };
       localStorage.setItem(`srtp:offline:${tripId}`, JSON.stringify(last));
     }
@@ -91,8 +88,8 @@ export function OfflineDialog() {
         {hasLine && !busy && !result && (
           <fieldset className="offline-maps">
             <legend className="field-label">Map styles to save</legend>
-            {(['Satellite', 'Topo'] as const).map((k) => (
-              <label key={k} className="check"><input type="checkbox" checked={maps[k]} onChange={(e) => setMaps({ ...maps, [k]: e.target.checked })} /> {k}</label>
+            {(['SRO', 'Satellite'] as const).map((k) => (
+              <label key={k} className="check"><input type="checkbox" checked={maps[k]} onChange={(e) => setMaps({ ...maps, [k]: e.target.checked })} /> {k === 'SRO' ? 'SRO map' : 'Satellite'}</label>
             ))}
           </fieldset>
         )}

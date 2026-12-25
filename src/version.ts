@@ -4,6 +4,13 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.93', date: '2026-12-25', notes: [
+    'SRO Maps: a new map in the Split Rock colours is the default: water in soft navy-blue, land near-white, woods and parks the faintest pink, place names in navy, and the route in pink with a white edge. A Map / Satellite switch sits on the map; the choice is remembered on each device.',
+    'SRO Maps: new markers: solid round badges with a white rim (rapids numbered in their class colour, campsites navy with a tent, put-ins pink, hazards red). The dotted rings are gone; a position still to be checked shows a small amber dot, only while editing the map.',
+    'SRO Maps: tapping a marker opens a pop-up with everything known about it: class, km, portage, scouting, how to run it, water levels, length, notes, hazards (highlighted), photos and links. "Details & comments" and "Add or edit" open the full panel. Rapids have three new fields to fill in as we learn more: How to run it, Water levels, Length.',
+    'SRO Maps: a full-screen button under the zoom buttons. Esc or the same button brings it back.',
+    'Offline: "Get ready for offline" and the map\'s own save now offer the SRO map and Satellite.',
+  ] },
   { version: '0.92.1', date: '2026-12-25', notes: [
     'Pack space summary: "set to personal packs" replaces "set to personal dry bags", and the "free for shared gear" numbers are green.',
     'Canoe pack spaces: the smaller boat-bag spaces are a clearer blue again instead of a greyish navy.',

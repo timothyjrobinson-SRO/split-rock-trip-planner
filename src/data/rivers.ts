@@ -20,6 +20,10 @@ export type RapidSeed = {
   scout?: string;
   description: string;
   hazards?: string;
+  /** v0.93: how to run it, good water levels, and its length — shown in the map pop-up when filled in. */
+  line?: string;
+  levels?: string;
+  length?: string;
   links?: { label: string; url: string }[];
   pos: LatLng;
   verified?: boolean;
