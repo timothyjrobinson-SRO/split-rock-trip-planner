@@ -4,7 +4,7 @@ import { isShared, useOnline } from '../lib/store';
 import { Dialog } from './m3';
 import { askToKeep, offlineStatus, prepareOffline, savedCount, tripDriveIds, type OfflineStatus, type Progress } from '../lib/offlineFiles';
 
-import { OFFLINE_TILES } from '../data/tileUrls';
+import { HAS_SRO_MAP, OFFLINE_TILES } from '../data/tileUrls';
 
 /**
  * "Get this trip ready for offline" (v0.83). One button, pressed on wifi before leaving, that
@@ -42,7 +42,7 @@ export function OfflineDialog() {
   const { tripId, riverStore, route } = useTripCtx();
   const online = useOnline();
   const [open, setOpen] = useState(false);
-  const [maps, setMaps] = useState<{ SRO: boolean; Satellite: boolean }>({ SRO: true, Satellite: false });
+  const [maps, setMaps] = useState<{ SRO: boolean; Satellite: boolean }>({ SRO: HAS_SRO_MAP, Satellite: !HAS_SRO_MAP });
   const [busy, setBusy] = useState(false);
   const [prog, setProg] = useState<Progress | null>(null);
   const [result, setResult] = useState<OfflineStatus | null>(null);
@@ -88,7 +88,7 @@ export function OfflineDialog() {
         {hasLine && !busy && !result && (
           <fieldset className="offline-maps">
             <legend className="field-label">Map styles to save</legend>
-            {(['SRO', 'Satellite'] as const).map((k) => (
+            {(HAS_SRO_MAP ? (['SRO', 'Satellite'] as const) : (['Satellite'] as const)).map((k) => (
               <label key={k} className="check"><input type="checkbox" checked={maps[k]} onChange={(e) => setMaps({ ...maps, [k]: e.target.checked })} /> {k === 'SRO' ? 'SRO map' : 'Satellite'}</label>
             ))}
           </fieldset>

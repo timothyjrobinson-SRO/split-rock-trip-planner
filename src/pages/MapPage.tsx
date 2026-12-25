@@ -8,7 +8,7 @@ import { uploadPhoto, uploadFile, uid } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { saveTilesForOffline } from '../lib/offlineTiles';
 import { sroLayer } from '../lib/sroTiles';
-import { OFFLINE_TILES, SATELLITE, SATELLITE_ATTR } from '../data/tileUrls';
+import { HAS_SRO_MAP, OFFLINE_TILES, SATELLITE, SATELLITE_ATTR } from '../data/tileUrls';
 import { escapeHtml, safeUrl, imgUrl } from '../lib/safe';
 import { localCopy, savedBytes } from '../lib/offlineFiles';
 import { PdfViewer } from '../components/PdfViewer';
@@ -83,7 +83,11 @@ export default function MapPage() {
   const [follow, setFollow] = useState(true);
   const [pos, setPos] = useState<{ p: LatLng; acc?: number; manual?: boolean; t?: number } | null>(null);
   const [offline, setOffline] = useState<string>('');
-  const [base, setBase] = useState<Base>(() => { try { return (localStorage.getItem(BASE_KEY) as Base) || 'SRO'; } catch { return 'SRO'; } });
+  const [base, setBase] = useState<Base>(() => {
+    // Without a CARTO key the SRO map can't load, so it's satellite only.
+    if (!HAS_SRO_MAP) return 'Satellite';
+    try { return (localStorage.getItem(BASE_KEY) as Base) || 'SRO'; } catch { return 'SRO'; }
+  });
   const bases = useRef<Record<Base, L.Layer> | null>(null);
   // Pop-up for a tapped marker, drawn by React into Leaflet's pop-up box.
   const [pop, setPop] = useState<{ kind: Feature['kind']; id: string } | null>(null);
@@ -335,11 +339,11 @@ export default function MapPage() {
       <div className="map-frame">
         <div ref={mapEl} className="map" />
         {/* Map style and full screen, floating on the map (v0.93). */}
-        <div className="map-style" role="radiogroup" aria-label="Map style">
+        {HAS_SRO_MAP && <div className="map-style" role="radiogroup" aria-label="Map style">
           {(['SRO', 'Satellite'] as Base[]).map((b) => (
             <button key={b} role="radio" aria-checked={base === b} className={base === b ? 'on' : ''} onClick={() => setBase(b)}>{b === 'SRO' ? 'Map' : 'Satellite'}</button>
           ))}
-        </div>
+        </div>}
         <button className="map-fs" onClick={toggleFull} aria-label={full ? 'Leave full screen' : 'Full screen'} title={full ? 'Leave full screen' : 'Full screen'}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">{full
             ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

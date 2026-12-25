@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.93.1', date: '2026-12-25', notes: [
+    'SRO Maps: CARTO, who supply the plain street map under the SRO colours, now ask for a free key. Until the key is added, the map shows satellite photos only (no "API key required" message); with the key in place the Map / Satellite switch comes back.',
+  ] },
   { version: '0.93', date: '2026-12-25', notes: [
     'SRO Maps: a new map in the Split Rock colours is the default: water in soft navy-blue, land near-white, woods and parks the faintest pink, place names in navy, and the route in pink with a white edge. A Map / Satellite switch sits on the map; the choice is remembered on each device.',
     'SRO Maps: new markers: solid round badges with a white rim (rapids numbered in their class colour, campsites navy with a tent, put-ins pink, hazards red). The dotted rings are gone; a position still to be checked shows a small amber dot, only while editing the map.',
