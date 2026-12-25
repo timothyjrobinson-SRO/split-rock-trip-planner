@@ -306,7 +306,7 @@ export function CanyonTop({ solo, hull, label, labels, merged, onZone, callouts,
                 <rect width="8" height="8" fill="rgba(234,32,136,.08)" /><rect width="3" height="8" fill="rgba(234,32,136,.30)" />
               </pattern>
               <pattern id={'pzs-bag' + cid} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <rect width="8" height="8" fill="rgba(15,18,83,.06)" /><rect width="3" height="8" fill="rgba(15,18,83,.24)" />
+                <rect width="8" height="8" fill="rgba(52,66,190,.08)" /><rect width="3" height="8" fill="rgba(52,66,190,.32)" />
               </pattern>
             </defs>
             <g clipPath={`url(#hull${cid})`}>

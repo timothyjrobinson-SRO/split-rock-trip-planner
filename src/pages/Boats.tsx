@@ -642,7 +642,7 @@ function PackSummary() {
       <h2>Pack space summary</h2>
       <ul className="daytotals" aria-label="Large pack spaces across all boats">
         <li><strong>{sum('large')}</strong><span>large spaces in total</span></li>
-        <li><strong>{sum('personal')}</strong><span>set to personal dry bags</span></li>
+        <li><strong>{sum('personal')}</strong><span>set to personal packs</span></li>
         <li className="hl"><strong>{sum('free')}</strong><span>free for shared gear</span></li>
       </ul>
       <p className="muted small">

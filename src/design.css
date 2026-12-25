@@ -2189,3 +2189,12 @@ select.rsvp-sel.invited { color: #0F1253; background-color: #e9eafc; border-colo
 .pz.filled.pz-large rect { fill: rgba(234, 32, 136, .6); stroke: #b8146a; stroke-dasharray: none; }
 .pz.filled.pz-bag:hover rect, .pz.filled.pz-bag:focus-visible rect { fill: rgba(15, 18, 83, .68); }
 .pz.filled.pz-large:hover rect, .pz.filled.pz-large:focus-visible rect { fill: rgba(234, 32, 136, .72); }
+
+/* ---------- v0.92.1 ---------- */
+/* Boat-bag spaces in a clearer blue (the navy read as grey once it was solid). */
+.pz.filled.pz-bag rect { fill: rgba(52, 66, 190, .62); stroke: #26318f; }
+.pz.filled.pz-bag:hover rect, .pz.filled.pz-bag:focus-visible rect { fill: rgba(52, 66, 190, .75); }
+.pz.pz-bag:not(.filled) rect { stroke: #3442BE; }
+/* Pack space summary: the free-for-shared-gear number is green. */
+.packsum .daytotals li.hl strong { color: #1f8a4c; }
+.packsum-table td:last-child strong { color: #1f8a4c; }
