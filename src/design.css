@@ -286,13 +286,17 @@ button.li:focus-visible { box-shadow: inset var(--focus); }
 .dlg-foot { display: flex; justify-content: flex-end; gap: var(--sp-2); padding: var(--sp-4) var(--sp-6) var(--sp-6); border-top: 1px solid var(--outline-variant); }
 @keyframes sheetin { from { transform: translateY(24px); opacity: 0; } }
 @media (max-width: 599px) {
-  .dlg-scrim { padding: 0; place-items: stretch; }
-  .dlg, .dlg.wide { width: 100%; max-height: none; height: 100%; border-radius: 0; animation: sheetin .22s ease; }
+  /* One row and column that can't grow past the screen (v0.88.1). With the default auto row, a tall
+     pop-up (Edit boat, a bug report) made the row as tall as its content, so the whole pop-up ran off the
+     bottom of the screen and its own scrolling area never kicked in: nothing could scroll. */
+  .dlg-scrim { padding: 0; place-items: stretch; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .dlg, .dlg.wide { width: 100%; max-height: 100%; min-height: 0; height: 100%; border-radius: 0; animation: sheetin .22s ease; }
+  .dlg-head, .dlg-supporting, .dlg-foot { flex: none; }
   .dlg-head { padding: max(var(--sp-2), env(safe-area-inset-top)) var(--sp-1) var(--sp-2); min-height: 64px; border-bottom: 1px solid var(--outline-variant); }
   .dlg-head h2 { font-size: 20px; line-height: 28px; font-weight: 500; }
   .dlg-close, .dlg-action-top { display: inline-flex !important; }
   .dlg-supporting { padding: var(--sp-4) var(--sp-4) 0; margin: 0; }
-  .dlg-body { padding: var(--sp-4) var(--sp-4) calc(var(--sp-12) + env(safe-area-inset-bottom)); flex: 1; }
+  .dlg-body { padding: var(--sp-4) var(--sp-4) calc(var(--sp-12) + env(safe-area-inset-bottom)); flex: 1 1 auto; min-height: 0; -webkit-overflow-scrolling: touch; }
   .dlg-foot { display: none; }
   /* Pop-ups with their own buttons (Save, Delete, Send...) keep them on phones, pinned to the bottom (v0.73). */
   .dlg-foot.custom { display: flex; flex-wrap: wrap; position: sticky; bottom: 0; background: var(--surface-card, #fff); padding: var(--sp-3) var(--sp-4) max(var(--sp-3), env(safe-area-inset-bottom)); }

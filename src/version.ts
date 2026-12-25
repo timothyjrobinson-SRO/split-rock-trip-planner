@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.88.1', date: '2026-12-25', notes: [
+    'Fixed on phones: tall pop-ups (Edit boat, sending a bug report and others) ran off the bottom of the screen and could not be scrolled, which also hid their buttons. They now fill the screen and scroll inside.',
+  ] },
   { version: '0.88', date: '2026-12-25', notes: [
     'Planning progress on the trip home page: each ring now counts exactly what its page shows. Meals only count the meal types and days in the menu table (a dessert left over when desserts are off no longer counts). Group gear uses the same "how many needed" numbers as the Gear page. Tents count only people on the trip. Route info counts only the sections the page shows, so it can reach 100%.',
     'Tents: the tent cards use the same tent icon as My details and the rest of the app.',
