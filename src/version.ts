@@ -4,6 +4,10 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.94', date: '2026-12-25', notes: [
+    'SRO Maps: the map now uses the "Paddler\'s Topo" style from the Split Rock route map: soft greens, blue rivers and lakes, hill shading and contour lines with heights. It needs no key and has no usage limits (OpenFreeMap, with free elevation data). Satellite is still one tap away.',
+    'Offline: "Get ready for offline" and the map\'s own save keep the topo map along the route: the map itself, the lettering and the elevation behind the shading and contours.',
+  ] },
   { version: '0.93.1', date: '2026-12-25', notes: [
     'SRO Maps: CARTO, who supply the plain street map under the SRO colours, now ask for a free key. Until the key is added, the map shows satellite photos only (no "API key required" message); with the key in place the Map / Satellite switch comes back.',
   ] },

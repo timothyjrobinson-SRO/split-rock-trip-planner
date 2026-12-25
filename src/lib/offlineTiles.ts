@@ -12,6 +12,39 @@ const y2lat = (y: number, z: number) => {
   return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
 };
 
+/** The map tiles (z, x, y) in a corridor along the river: everything nearby when zoomed out, a narrow band close in. */
+export function tilesAlong(line: LatLng[], minZoom: number, maxZoom: number): [number, number, number][] {
+  const lats = line.map((p) => p[0]);
+  const lngs = line.map((p) => p[1]);
+  const pad = 0.02;
+  const box = { n: Math.max(...lats) + pad, s: Math.min(...lats) - pad, e: Math.max(...lngs) + pad, w: Math.min(...lngs) - pad };
+  const out: [number, number, number][] = [];
+  for (let z = minZoom; z <= maxZoom; z++) {
+    const corridorKm = z <= 12 ? Infinity : z <= 14 ? 3 : 1.2;
+    for (let x = lon2x(box.w, z); x <= lon2x(box.e, z); x++)
+      for (let y = lat2y(box.n, z); y <= lat2y(box.s, z); y++) {
+        if (corridorKm !== Infinity && locate(line, [y2lat(y + 0.5, z), x2lon(x + 0.5, z)]).offKm > corridorKm) continue;
+        out.push([z, x, y]);
+      }
+  }
+  return out;
+}
+
+/** Fetches a list of addresses a few at a time, so the service worker keeps a copy of each. */
+export async function warm(urls: string[], mode: RequestMode, progress: (done: number, all: number) => void) {
+  let done = 0;
+  const queue = [...urls];
+  const worker = async () => {
+    while (queue.length) {
+      const u = queue.shift()!;
+      try { await fetch(u, { mode }); } catch { /* skip */ }
+      progress(++done, urls.length);
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  return urls.length;
+}
+
 /**
  * Pre-downloads map tiles in a corridor along the river so the map works with no signal.
  * Tiles land in the service worker's "map-tiles" cache (see vite.config.ts).

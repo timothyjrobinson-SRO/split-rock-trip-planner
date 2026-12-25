@@ -7,8 +7,8 @@ import { chainage, fmtKm, haversine, locate, parseLatLng } from '../lib/geo';
 import { uploadPhoto, uploadFile, uid } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { saveTilesForOffline } from '../lib/offlineTiles';
-import { sroLayer } from '../lib/sroTiles';
-import { HAS_SRO_MAP, OFFLINE_TILES, SATELLITE, SATELLITE_ATTR } from '../data/tileUrls';
+import { SATELLITE, SATELLITE_ATTR } from '../data/tileUrls';
+import { saveTopoForOffline } from '../lib/offlineTopo';
 import { escapeHtml, safeUrl, imgUrl } from '../lib/safe';
 import { localCopy, savedBytes } from '../lib/offlineFiles';
 import { PdfViewer } from '../components/PdfViewer';
@@ -83,11 +83,7 @@ export default function MapPage() {
   const [follow, setFollow] = useState(true);
   const [pos, setPos] = useState<{ p: LatLng; acc?: number; manual?: boolean; t?: number } | null>(null);
   const [offline, setOffline] = useState<string>('');
-  const [base, setBase] = useState<Base>(() => {
-    // Without a CARTO key the SRO map can't load, so it's satellite only.
-    if (!HAS_SRO_MAP) return 'Satellite';
-    try { return (localStorage.getItem(BASE_KEY) as Base) || 'SRO'; } catch { return 'SRO'; }
-  });
+  const [base, setBase] = useState<Base>(() => { try { return (localStorage.getItem(BASE_KEY) as Base) || 'SRO'; } catch { return 'SRO'; } });
   const bases = useRef<Record<Base, L.Layer> | null>(null);
   // Pop-up for a tapped marker, drawn by React into Leaflet's pop-up box.
   const [pop, setPop] = useState<{ kind: Feature['kind']; id: string } | null>(null);
@@ -112,8 +108,15 @@ export default function MapPage() {
     // Place names sit above the river line but below the markers.
     m.createPane('sroLabels').style.zIndex = '450';
     m.getPane('sroLabels')!.style.pointerEvents = 'none';
-    bases.current = { SRO: sroLayer(), Satellite: L.tileLayer(SATELLITE, { attribution: SATELLITE_ATTR, maxZoom: 19 }) };
+    // The topo map's code is loaded on demand (it's large); until then the map shows nothing under the route.
+    bases.current = { SRO: L.layerGroup(), Satellite: L.tileLayer(SATELLITE, { attribution: SATELLITE_ATTR, maxZoom: 19 }) };
     bases.current[base].addTo(m);
+    import('../lib/topoMap').then(({ topoLayer }) => {
+      if (!map.current) return;
+      const topo = topoLayer();
+      const holder = bases.current!.SRO as L.LayerGroup;
+      holder.addLayer(topo);
+    }).catch(() => { /* offline without the map code: satellite still works */ });
     L.control.scale({ metric: true, imperial: false }).addTo(m);
     if (line.length) {
       // The route: pink, with a white edge so it shows on both map styles.
@@ -293,11 +296,9 @@ export default function MapPage() {
   const saveOffline = async () => {
     setOffline('Starting…');
     try {
-      let n = 0;
-      for (const t of OFFLINE_TILES[base]) {
-        n += await saveTilesForOffline(line, t, 16, (done, all) => setOffline(`Saving the ${base === 'SRO' ? 'SRO' : 'satellite'} map: ${done} / ${all} tiles`));
-      }
-      setOffline(`Saved ${n} map tiles. This map now works without signal (keep the app installed).`);
+      const msg = (done: number, all: number) => setOffline(`Saving the ${base === 'SRO' ? 'map' : 'satellite photos'}: ${done} / ${all}`);
+      const n = base === 'SRO' ? await saveTopoForOffline(line, msg) : await saveTilesForOffline(line, SATELLITE, 16, msg);
+      setOffline(`Saved ${n} map pieces. This map now works without signal (keep the app installed).`);
     } catch (e: any) {
       setOffline('Could not save: ' + e.message);
     }
@@ -339,11 +340,11 @@ export default function MapPage() {
       <div className="map-frame">
         <div ref={mapEl} className="map" />
         {/* Map style and full screen, floating on the map (v0.93). */}
-        {HAS_SRO_MAP && <div className="map-style" role="radiogroup" aria-label="Map style">
+        <div className="map-style" role="radiogroup" aria-label="Map style">
           {(['SRO', 'Satellite'] as Base[]).map((b) => (
             <button key={b} role="radio" aria-checked={base === b} className={base === b ? 'on' : ''} onClick={() => setBase(b)}>{b === 'SRO' ? 'Map' : 'Satellite'}</button>
           ))}
-        </div>}
+        </div>
         <button className="map-fs" onClick={toggleFull} aria-label={full ? 'Leave full screen' : 'Full screen'} title={full ? 'Leave full screen' : 'Full screen'}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">{full
             ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

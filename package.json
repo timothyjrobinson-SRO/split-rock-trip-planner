@@ -1,7 +1,7 @@
 {
   "name": "split-rock-trip-planner",
   "private": true,
-  "version": "0.93.1",
+  "version": "0.94.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,10 @@
   },
   "dependencies": {
     "@fontsource/noto-emoji": "^5.3.3",
+    "@maplibre/maplibre-gl-leaflet": "^0.1.4",
     "leaflet": "^1.9.4",
+    "maplibre-contour": "^0.1.0",
+    "maplibre-gl": "^4.7.1",
     "modern-screenshot": "^4.7.0",
     "pdfjs-dist": "^4.10.38",
     "react": "^19.3.1",

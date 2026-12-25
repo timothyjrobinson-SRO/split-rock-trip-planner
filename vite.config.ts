@@ -34,9 +34,21 @@ export default defineConfig(({ mode }) => ({
         runtimeCaching: [
           {
             // Map tiles: cache-first so maps work on the river after pre-downloading.
-            urlPattern: ({ url }) => /tile\.openstreetmap\.org|arcgisonline\.com|tile\.opentopomap\.org|basemaps\.cartocdn\.com/.test(url.host),
+            urlPattern: ({ url }) => /tile\.openstreetmap\.org|arcgisonline\.com|tile\.opentopomap\.org/.test(url.host),
             handler: 'CacheFirst',
             options: { cacheName: 'map-tiles', cacheableResponse: { statuses: [0, 200] }, expiration: { maxEntries: 20000, maxAgeSeconds: 60 * 60 * 24 * 90 } },
+          },
+          {
+            // Topo map (v0.94): the small "which map build" file is checked online first...
+            urlPattern: ({ url }) => url.host === 'tiles.openfreemap.org' && url.pathname === '/planet',
+            handler: 'NetworkFirst',
+            options: { cacheName: 'topo-index', networkTimeoutSeconds: 4, cacheableResponse: { statuses: [200] } },
+          },
+          {
+            // ...and its map pieces, lettering and elevation are kept once fetched.
+            urlPattern: ({ url }) => url.host === 'tiles.openfreemap.org' || url.host === 'elevation-tiles-prod.s3.amazonaws.com',
+            handler: 'CacheFirst',
+            options: { cacheName: 'topo-tiles', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 25000, maxAgeSeconds: 60 * 60 * 24 * 120 } },
           },
           {
             // Photos and map pictures kept in the shared Google Drive: once seen, they stay on the device.

@@ -1,5 +1,7 @@
 import { fetchDriveFile } from './store';
 import { saveTilesForOffline } from './offlineTiles';
+import { saveTopoForOffline } from './offlineTopo';
+import { SATELLITE } from '../data/tileUrls';
 import type { LatLng } from '../data/rivers';
 
 /**
@@ -103,7 +105,7 @@ export type Progress = { step: 'files' | 'map'; done: number; all: number; faile
  * Downloads everything the trip needs without signal. Files already on the device are skipped,
  * so pressing it again only fetches what's new.
  */
-export async function prepareOffline(tripId: string, opts: { riverId?: string; line?: LatLng[]; tiles?: string; maxZoom?: number }, progress: (p: Progress) => void): Promise<OfflineStatus> {
+export async function prepareOffline(tripId: string, opts: { riverId?: string; line?: LatLng[]; maps?: ('SRO' | 'Satellite')[] }, progress: (p: Progress) => void): Promise<OfflineStatus> {
   const ids = tripDriveIds(tripId, opts.riverId);
   const todo = ids.filter((id) => !local.has(id));
   let done = 0, failed = 0;
@@ -130,11 +132,15 @@ export async function prepareOffline(tripId: string, opts: { riverId?: string; l
   if (todo.length) window.dispatchEvent(new Event('srtp:files'));
 
   let tiles: number | undefined, tilesFailed: string | undefined;
-  if (opts.line?.length && opts.tiles) {
-    try {
-      tiles = await saveTilesForOffline(opts.line, opts.tiles, opts.maxZoom || 16, (d, a) => progress({ step: 'map', done: d, all: a, failed: 0 }));
-    } catch (e: any) {
-      tilesFailed = e.message;
+  if (opts.line?.length && opts.maps?.length) {
+    const prog = (d: number, a: number) => progress({ step: 'map', done: d, all: a, failed: 0 });
+    tiles = 0;
+    for (const m of opts.maps) {
+      try {
+        tiles += m === 'SRO' ? await saveTopoForOffline(opts.line, prog) : await saveTilesForOffline(opts.line, SATELLITE, 16, prog);
+      } catch (e: any) {
+        tilesFailed = e.message;
+      }
     }
   }
   const { n, bytes } = await savedCount(ids);
