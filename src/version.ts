@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.91.1', date: '2026-12-25', notes: [
+    'Canoe pack spaces: empty spaces have a darker green outline to go with their light green fill.',
+  ] },
   { version: '0.91', date: '2026-12-25', notes: [
     'Trip home on phones: Recent updates now sits second from the bottom, after the other cards.',
     'Trip home: the "At a glance" card is gone.',

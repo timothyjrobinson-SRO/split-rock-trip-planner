@@ -2186,3 +2186,6 @@ select.rsvp-sel.invited { color: #0F1253; background-color: #e9eafc; border-colo
 .pz-bag:not(.filled):hover rect, .pz-bag:not(.filled):focus-visible rect,
 .pz-large:not(.filled):hover rect, .pz-large:not(.filled):focus-visible rect { fill: rgba(46, 160, 90, .32); }
 .pz-key.bag, .pz-key.large { background: rgba(46, 160, 90, .18); }
+/* v0.91.1: empty spaces get a darker green outline to match. */
+.pz:not(.filled) rect { stroke: #1f8a4c; }
+.pz-key.bag, .pz-key.large { border-color: #1f8a4c; }
