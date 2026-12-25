@@ -15,11 +15,27 @@ import { PdfViewer } from '../components/PdfViewer';
 import { Menu, Dialog } from '../components/m3';
 import { Comments } from '../components/Comments';
 import { useIsLeader } from './Dashboard';
+import { account, authOn } from '../lib/auth';
+
+/**
+ * Two layers (v0.95): the river's own map, shared by every trip on the river, and marks and notes
+ * for just this trip. River-map changes are for trip leaders and SRO members; anyone on the trip can
+ * add trip marks and trip notes. (Checked here in the app; a club tool, not a vault.)
+ */
+const SRO_MEMBERS = ['timothyjrobinson@gmail.com', 'jacobjshelley@gmail.com', 'stefanholvik@gmail.com'];
+function useCanEditRiver() {
+  const leader = useIsLeader();
+  const email = (account()?.email || '').toLowerCase();
+  return !authOn || leader || SRO_MEMBERS.includes(email);
+}
+type Scope = 'river' | 'trip';
+type Sel = { kind: Feature['kind']; id: string; scope: Scope };
+type MapNote = { text: string; by?: string; updated?: string };
 
 type Rapid = RapidSeed & { id: string };
 type Camp = CampsiteSeed & { id: string };
 type Poi = PoiSeed & { id: string };
-type Feature = { kind: 'rapid'; f: Rapid } | { kind: 'campsite'; f: Camp } | { kind: 'poi'; f: Poi };
+type Feature = ({ kind: 'rapid'; f: Rapid } | { kind: 'campsite'; f: Camp } | { kind: 'poi'; f: Poi }) & { scope: Scope };
 export type Photo = { campsiteId: string; category: string; url: string; by: string; caption?: string; created: string; trip?: string; tripId?: string };
 export const PHOTO_CATS = [
   { id: 'campsite', label: 'Campsite' },
@@ -55,13 +71,13 @@ const ICONS: Record<string, string> = {
 };
 const POI_COLOR: Record<string, string> = { access: '#EA2088', parking: '#0F1253', outfitter: '#0F1253', viewpoint: '#3442BE', hazard: '#c0392b' };
 const darkText = (c: string) => c === '#f1c40f' || c === '#7fb3d5';
-function marker(o: { color: string; num?: string; icon?: string; unverified?: boolean; selected?: boolean; size?: number }) {
+function marker(o: { color: string; num?: string; icon?: string; unverified?: boolean; selected?: boolean; size?: number; trip?: boolean; noted?: boolean }) {
   const size = o.size || 30;
   const inner = o.icon
     ? `<svg viewBox="0 0 24 24" width="${Math.round(size * 0.62)}" height="${Math.round(size * 0.62)}" aria-hidden="true">${ICONS[o.icon]}</svg>`
     : `<b style="color:${darkText(o.color) ? '#0F1253' : '#fff'}">${escapeHtml(o.num || '')}</b>`;
   return L.divIcon({
-    className: 'sro-pin' + (o.unverified ? ' unverified' : '') + (o.selected ? ' sel' : ''),
+    className: 'sro-pin' + (o.unverified ? ' unverified' : '') + (o.selected ? ' sel' : '') + (o.trip ? ' trip' : '') + (o.noted ? ' noted' : ''),
     html: `<span style="background:${o.color};width:${size}px;height:${size}px">${inner}</span>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
@@ -76,7 +92,12 @@ export default function MapPage() {
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
   const meLayer = useRef<L.LayerGroup | null>(null);
-  const [selected, setSelected] = useState<{ kind: Feature['kind']; id: string } | null>(null);
+  const [selected, setSelected] = useState<Sel | null>(null);
+  const canRiver = useCanEditRiver();
+  const [showRiver, setShowRiver] = useState(true);
+  const [showTrip, setShowTrip] = useState(true);
+  // A new mark waiting for "which map?" (only asked of people who may change the river map).
+  const [pendingAdd, setPendingAdd] = useState<{ type: 'rapid' | 'campsite' | 'poi'; p: LatLng } | null>(null);
   const [editMode, setEditMode] = useState(false);
   const [adding, setAdding] = useState<null | 'rapid' | 'campsite' | 'poi' | 'me'>(null);
   const [tracking, setTracking] = useState(false);
@@ -86,7 +107,7 @@ export default function MapPage() {
   const [base, setBase] = useState<Base>(() => { try { return (localStorage.getItem(BASE_KEY) as Base) || 'SRO'; } catch { return 'SRO'; } });
   const bases = useRef<Record<Base, L.Layer> | null>(null);
   // Pop-up for a tapped marker, drawn by React into Leaflet's pop-up box.
-  const [pop, setPop] = useState<{ kind: Feature['kind']; id: string } | null>(null);
+  const [pop, setPop] = useState<Sel | null>(null);
   const popBox = useMemo(() => document.createElement('div'), []);
   const popup = useRef<L.Popup | null>(null);
   // Full screen: the map fills the window (and uses the browser's full screen where it can).
@@ -96,6 +117,27 @@ export default function MapPage() {
   const rapids = riverStore.list<Rapid>('rapid').sort((a, b) => a.order - b.order);
   const camps = riverStore.list<Camp>('campsite');
   const pois = riverStore.list<Poi>('poi');
+  // This trip's own marks live in the trip's data, with the same shapes as the river's.
+  const tRapids = store.list<Rapid>('rapid');
+  const tCamps = store.list<Camp>('campsite');
+  const tPois = store.list<Poi>('poi');
+  const notes = store.list<MapNote & { id: string }>('mapnote');
+  const noteOf = (id: string) => notes.find((n) => n.id === id && n.text?.trim());
+  const storeOf = (scope: Scope) => (scope === 'trip' ? store : riverStore);
+  const findFeature = (x: Sel | null): Feature | null => {
+    if (!x) return null;
+    const src = x.scope === 'trip' ? { rapid: tRapids, campsite: tCamps, poi: tPois } : { rapid: rapids, campsite: camps, poi: pois };
+    const f = (src[x.kind] as { id: string }[]).find((y) => y.id === x.id);
+    return f ? ({ kind: x.kind, f, scope: x.scope } as Feature) : null;
+  };
+  const createMark = (scope: Scope, type: 'rapid' | 'campsite' | 'poi', p: LatLng) => {
+    const id = uid();
+    const st = storeOf(scope);
+    if (type === 'rapid') st.put('rapid', id, { name: 'New rapid', order: scope === 'river' ? rapids.length + 1 : 0, difficulty: 'C1', description: '', pos: p, verified: true });
+    else if (type === 'campsite') st.put('campsite', id, { name: 'New campsite', description: '', pos: p, verified: true });
+    else st.put('poi', id, { name: 'New point', type: 'parking', description: '', pos: p, verified: true });
+    setSelected({ kind: type, id, scope });
+  };
   const line = route.line;
   const total = useMemo(() => chainage(line).at(-1) || 0, [line]);
   const kmOf = (p: LatLng) => locate(line, p).km;
@@ -177,18 +219,10 @@ export default function MapPage() {
       if (adding === 'me') {
         setTracking(false);
         setPos({ p, manual: true });
-      } else if (adding === 'rapid') {
-        const id = uid();
-        riverStore.put('rapid', id, { name: 'New rapid', order: rapids.length + 1, difficulty: 'C1', description: '', pos: p, verified: true });
-        setSelected({ kind: 'rapid', id });
-      } else if (adding === 'campsite') {
-        const id = uid();
-        riverStore.put('campsite', id, { name: 'New campsite', description: '', pos: p, verified: true });
-        setSelected({ kind: 'campsite', id });
-      } else if (adding === 'poi') {
-        const id = uid();
-        riverStore.put('poi', id, { name: 'New point', type: 'parking', description: '', pos: p, verified: true });
-        setSelected({ kind: 'poi', id });
+      } else if (adding === 'rapid' || adding === 'campsite' || adding === 'poi') {
+        // Leaders and SRO members pick which map; everyone else adds to this trip.
+        if (canRiver) setPendingAdd({ type: adding, p });
+        else createMark('trip', adding, p);
       } else return;
       setAdding(null);
     };
@@ -197,35 +231,39 @@ export default function MapPage() {
     return () => {
       m.off('click', onClick);
     };
-  }, [adding, rapids.length, riverStore]);
+  }, [adding, rapids.length, riverStore, store, canRiver]);
 
   // ---- draw features
   useEffect(() => {
     const g = layer.current;
     if (!g) return;
     g.clearLayers();
-    const add = (kind: Feature['kind'], id: string, p: LatLng, icon: L.DivIcon, title: string) => {
-      const mk = L.marker(p, { icon, draggable: editMode, title, riseOnHover: true }).addTo(g);
+    const add = (scope: Scope, kind: Feature['kind'], id: string, p: LatLng, icon: L.DivIcon, title: string) => {
+      const movable = editMode && (scope === 'trip' || canRiver);
+      const mk = L.marker(p, { icon, draggable: movable, title, riseOnHover: true }).addTo(g);
       if (!L.Browser.mobile) mk.bindTooltip(escapeHtml(title), { direction: 'top', offset: [0, -14], className: 'sro-tip' });
-      mk.on('click', () => { mk.closeTooltip(); setPop({ kind, id }); });
+      mk.on('click', () => { mk.closeTooltip(); setPop({ kind, id, scope }); });
       mk.on('dragend', () => {
         const ll = mk.getLatLng();
-        riverStore.patch(kind, id, { pos: [+ll.lat.toFixed(6), +ll.lng.toFixed(6)], verified: true });
+        storeOf(scope).patch(kind, id, { pos: [+ll.lat.toFixed(6), +ll.lng.toFixed(6)], verified: true });
       });
     };
     const isSel = (id: string) => pop?.id === id;
     const unv = (v?: boolean) => editMode && !v;
-    rapids.forEach((r, i) => add('rapid', r.id, r.pos, marker({ color: difficultyColor(r.difficulty), num: String(i + 1), unverified: unv(r.verified), selected: isSel(r.id) }), `${r.name} (${classLabel(r.difficulty)})`));
-    camps.forEach((c) => add('campsite', c.id, c.pos, marker({ color: '#0F1253', icon: 'tent', unverified: unv(c.verified), selected: isSel(c.id) }), c.name));
-    pois.forEach((p) => add('poi', p.id, p.pos, marker({ color: POI_COLOR[p.type] || '#0F1253', icon: ICONS[p.type] ? p.type : 'access', unverified: unv(p.verified), selected: isSel(p.id), size: 28 }), p.name));
-  }, [rapids, camps, pois, editMode, riverStore, pop?.id]);
+    const sets: [Scope, Rapid[], Camp[], Poi[]][] = [];
+    if (showRiver) sets.push(['river', rapids, camps, pois]);
+    if (showTrip) sets.push(['trip', tRapids, tCamps, tPois]);
+    for (const [scope, rs, cs, ps] of sets) {
+      const trip = scope === 'trip';
+      const noted = (id: string) => !trip && showTrip && !!noteOf(id);
+      rs.forEach((r) => add(scope, 'rapid', r.id, r.pos, marker({ color: difficultyColor(r.difficulty), num: trip ? (r.difficulty || 'R').replace(/^C/i, '') : String(rapids.findIndex((x) => x.id === r.id) + 1), unverified: unv(r.verified), selected: isSel(r.id), trip, noted: noted(r.id) }), `${r.name} (${classLabel(r.difficulty)})${trip ? ' · this trip' : ''}`));
+      cs.forEach((c) => add(scope, 'campsite', c.id, c.pos, marker({ color: '#0F1253', icon: 'tent', unverified: unv(c.verified), selected: isSel(c.id), trip, noted: noted(c.id) }), c.name + (trip ? ' · this trip' : '')));
+      ps.forEach((p) => add(scope, 'poi', p.id, p.pos, marker({ color: POI_COLOR[p.type] || '#0F1253', icon: ICONS[p.type] ? p.type : 'access', unverified: unv(p.verified), selected: isSel(p.id), size: 28, trip, noted: noted(p.id) }), p.name + (trip ? ' · this trip' : '')));
+    }
+  }, [rapids, camps, pois, tRapids, tCamps, tPois, notes, showRiver, showTrip, editMode, canRiver, riverStore, store, pop?.id]);
 
   // ---- the pop-up for the tapped marker
-  const popFeature: Feature | null = pop
-    ? pop.kind === 'rapid' ? (() => { const f = rapids.find((x) => x.id === pop.id); return f ? { kind: 'rapid', f } : null; })()
-      : pop.kind === 'campsite' ? (() => { const f = camps.find((x) => x.id === pop.id); return f ? { kind: 'campsite', f } : null; })()
-        : (() => { const f = pois.find((x) => x.id === pop.id); return f ? { kind: 'poi', f } : null; })()
-    : null;
+  const popFeature: Feature | null = findFeature(pop);
   useEffect(() => {
     const m = map.current, p = popup.current;
     if (!m || !p) return;
@@ -280,17 +318,11 @@ export default function MapPage() {
   const ahead = here ? rapids.map((r) => ({ r, km: kmOf(r.pos) - here.km })).filter((x) => x.km > -0.05).sort((a, b) => a.km - b.km) : [];
   const campsAhead = here ? camps.map((c) => ({ c, km: kmOf(c.pos) - here.km })).filter((x) => x.km > 0).sort((a, b) => a.km - b.km) : [];
 
-  const sel: Feature | null = selected
-    ? selected.kind === 'rapid'
-      ? (() => { const f = rapids.find((x) => x.id === selected.id); return f ? { kind: 'rapid', f } : null; })()
-      : selected.kind === 'campsite'
-        ? (() => { const f = camps.find((x) => x.id === selected.id); return f ? { kind: 'campsite', f } : null; })()
-        : (() => { const f = pois.find((x) => x.id === selected.id); return f ? { kind: 'poi', f } : null; })()
-    : null;
+  const sel: Feature | null = findFeature(selected);
 
-  const flyTo = (p: LatLng, kind: Feature['kind'], id: string) => {
+  const flyTo = (p: LatLng, kind: Feature['kind'], id: string, scope: Scope = 'river') => {
     map.current?.setView(p, 15);
-    setSelected({ kind, id });
+    setSelected({ kind, id, scope });
   };
 
   const saveOffline = async () => {
@@ -326,6 +358,10 @@ export default function MapPage() {
           </>
         )}
         <span className="spacer" />
+        <div className="layer-chips" role="group" aria-label="Show on the map">
+          <button className={'chip-toggle' + (showRiver ? ' on' : '')} aria-pressed={showRiver} onClick={() => setShowRiver(!showRiver)}>{river.name} map</button>
+          <button className={'chip-toggle trip' + (showTrip ? ' on' : '')} aria-pressed={showTrip} onClick={() => setShowTrip(!showTrip)}>This trip</button>
+        </div>
         <Menu label="Map tools" items={[
           { icon: '📍', label: adding === 'me' ? 'Stop setting my position' : 'Set my position by tapping the map', onSelect: () => setAdding(adding === 'me' ? null : 'me') },
           { icon: '✎', label: editMode ? 'Stop editing the map' : 'Edit the map (rapids, campsites, points)', onSelect: () => setEditMode(!editMode) },
@@ -333,7 +369,7 @@ export default function MapPage() {
         ]} />
       </div>
       {adding && <div className="hint">{adding === 'me' ? 'Tap the map where you are (or want to plan from).' : `Tap the map to place the new ${adding}.`}</div>}
-      {editMode && !adding && <div className="hint">Drag markers to move them. Grey-ringed markers are approximate and still need checking against satellite view or a guidebook.</div>}
+      {editMode && !adding && <div className="hint">Drag markers to move them. Markers with an amber dot were placed by hand and still need checking against the Satellite view or a guidebook.</div>}
       {offline && <div className="hint">{offline}</div>}
 
       <div ref={bodyEl} className={'map-body' + (here || sel ? ' has-side' : '') + (full ? ' map-full' : '')}>
@@ -352,10 +388,11 @@ export default function MapPage() {
         </button>
       </div>
       {popFeature && createPortal(
-        <FeaturePopup feature={popFeature} num={popFeature.kind === 'rapid' ? rapids.findIndex((r) => r.id === popFeature.f.id) + 1 : 0} km={kmOf(popFeature.f.pos)}
+        <FeaturePopup feature={popFeature} num={popFeature.kind === 'rapid' && popFeature.scope === 'river' ? rapids.findIndex((r) => r.id === popFeature.f.id) + 1 : 0} km={kmOf(popFeature.f.pos)}
           distFromMe={here ? kmOf(popFeature.f.pos) - here.km : null}
           onClose={() => setPop(null)}
-          onMore={(edit) => { setFull(false); if (edit) setEditMode(true); setSelected({ kind: popFeature.kind, id: popFeature.f.id }); setPop(null); }} />,
+          note={noteOf(popFeature.f.id)?.text} riverName={river.name}
+          onMore={(edit) => { setFull(false); if (edit) setEditMode(true); setSelected({ kind: popFeature.kind, id: popFeature.f.id, scope: popFeature.scope }); setPop(null); }} />,
         popBox,
       )}
       {(here || sel) && <div className="map-side">
@@ -378,11 +415,24 @@ export default function MapPage() {
       )}
 
       {sel && (
-        <FeatureSheet key={sel.f.id} feature={sel} edit={editMode} km={kmOf(sel.f.pos)} distFromMe={here ? kmOf(sel.f.pos) - here.km : null} onClose={() => setSelected(null)} />
+        <FeatureSheet key={sel.f.id} feature={sel} edit={editMode} canRiver={canRiver} riverName={river.name} km={kmOf(sel.f.pos)} distFromMe={here ? kmOf(sel.f.pos) - here.km : null} onClose={() => setSelected(null)} />
       )}
       </div>}
       </div>
       </section>
+
+      {pendingAdd && (
+        <Dialog open title={`Add this ${pendingAdd.type === 'poi' ? 'point' : pendingAdd.type} to…`} onClose={() => setPendingAdd(null)} closeX>
+          <div className="scope-pick">
+            <button className="scope-opt trip" onClick={() => { createMark('trip', pendingAdd.type, pendingAdd.p); setPendingAdd(null); }}>
+              <strong>Just this trip</strong><span>Our camp for a night, the shuttle drop, a meeting spot. Only this trip sees it.</span>
+            </button>
+            <button className="scope-opt" onClick={() => { createMark('river', pendingAdd.type, pendingAdd.p); setPendingAdd(null); }}>
+              <strong>The {river.name} map</strong><span>A real feature of the river. Every trip on the {river.name} will see it.</span>
+            </button>
+          </div>
+        </Dialog>
+      )}
 
       <MapImages />
 
@@ -463,7 +513,7 @@ function DistancePlanner({ rapids, camps, pois, kmOf, total }: { rapids: Rapid[]
 }
 
 /** The pop-up when a marker on the map is tapped (v0.93): whatever is known about it, tidy and short. */
-function FeaturePopup({ feature, num, km, distFromMe, onClose, onMore }: { feature: Feature; num: number; km: number; distFromMe: number | null; onClose: () => void; onMore: (edit: boolean) => void }) {
+function FeaturePopup({ feature, num, km, distFromMe, note, riverName, onClose, onMore }: { feature: Feature; num: number; km: number; distFromMe: number | null; note?: string; riverName: string; onClose: () => void; onMore: (edit: boolean) => void }) {
   const { riverStore } = useTripCtx();
   const f = feature.f as any;
   const color = feature.kind === 'rapid' ? difficultyColor(f.difficulty) : feature.kind === 'campsite' ? '#0F1253' : POI_COLOR[f.type] || '#0F1253';
@@ -476,7 +526,7 @@ function FeaturePopup({ feature, num, km, distFromMe, onClose, onMore }: { featu
   return (
     <div className="fp">
       <div className="fp-head" style={{ background: color, color: darkText(color) ? '#0F1253' : '#fff' }}>
-        <div className="fp-kicker">{kind}{num ? ` ${num}` : ''}</div>
+        <div className="fp-kicker">{feature.scope === 'trip' ? <span className="fp-scope">This trip</span> : null}{kind}{num ? ` ${num}` : ''}</div>
         <h3>{f.name}</h3>
         <button className="fp-x" aria-label="Close" onClick={onClose}>×</button>
       </div>
@@ -502,19 +552,30 @@ function FeaturePopup({ feature, num, km, distFromMe, onClose, onMore }: { featu
       {f.links?.length > 0 && (
         <ul className="fp-links">{f.links.map((l: any) => <li key={l.url + l.label}><a href={safeUrl(l.url)} target="_blank" rel="noreferrer">{l.label} ↗</a></li>)}</ul>
       )}
-      {!filled.length && !photos.length && !f.links?.length && <p className="fp-empty">No notes yet. Add what you know: the line, the portage, good water levels, hazards.</p>}
+      {note && (
+        <div className="fp-trip">
+          <div className="fp-trip-h">This trip</div>
+          <p>{note}</p>
+        </div>
+      )}
+      {!filled.length && !photos.length && !f.links?.length && !note && <p className="fp-empty">No notes yet. Add what you know: the line, the portage, good water levels, hazards.</p>}
       <div className="fp-foot">
         <button className="text-btn small" onClick={() => onMore(false)}>Details &amp; comments</button>
-        <button className="text-btn small" onClick={() => onMore(true)}>✎ Add or edit</button>
+        <button className="text-btn small" onClick={() => onMore(true)}>{feature.scope === 'river' ? '✎ Edit or add a trip note' : '✎ Edit'}</button>
       </div>
     </div>
   );
 }
 
-function FeatureSheet({ feature, edit, km, distFromMe, onClose }: { feature: Feature; edit: boolean; km: number; distFromMe: number | null; onClose: () => void }) {
-  const { riverStore } = useTripCtx();
+function FeatureSheet({ feature, edit: editMode, canRiver, riverName, km, distFromMe, onClose }: { feature: Feature; edit: boolean; canRiver: boolean; riverName: string; km: number; distFromMe: number | null; onClose: () => void }) {
+  const { riverStore, store: tripStore, me, nameOf } = useTripCtx();
+  const isTrip = feature.scope === 'trip';
+  // River-map details are changed only by leaders and SRO members; this trip's own marks by anyone.
+  const edit = editMode && (isTrip || canRiver);
+  const own = isTrip ? tripStore : riverStore;
+  const note = tripStore.get<MapNote>('mapnote', feature.f.id);
   const f = feature.f as any;
-  const set = (p: any) => riverStore.patch(feature.kind, f.id, p);
+  const set = (p: any) => own.patch(feature.kind, f.id, p);
   const [coord, setCoord] = useState('');
   const comments = riverStore.list<{ targetId: string; text: string; by: string; created: string }>('comment').filter((c) => c.targetId === f.id).sort((a, b) => a.created.localeCompare(b.created));
   const field = (label: string, key: string, multiline = false) =>
@@ -539,6 +600,9 @@ function FeatureSheet({ feature, edit, km, distFromMe, onClose }: { feature: Fea
         {' · '}
         <a href={`https://www.google.com/maps/search/?api=1&query=${f.pos[0]},${f.pos[1]}`} target="_blank" rel="noreferrer">{f.pos[0].toFixed(5)}, {f.pos[1].toFixed(5)}</a>
         {!f.verified && <span className="tag">approx. position</span>}
+      </p>
+      <p className={'scope-banner' + (isTrip ? ' trip' : '')}>
+        {isTrip ? <>Just this trip. Only people on this trip see it.</> : <>On the {riverName} map, shared by every trip.{editMode && !canRiver ? ' Only trip leaders and SRO members can change it, but you can add a note for this trip below.' : ''}</>}
       </p>
       <div className="form">
         {feature.kind === 'rapid' && (
@@ -597,11 +661,27 @@ function FeatureSheet({ feature, edit, km, distFromMe, onClose }: { feature: Fea
             <label className="check">
               <input type="checkbox" checked={!!f.verified} onChange={(e) => set({ verified: e.target.checked })} /> Position checked
             </label>
-            <button className="danger small" onClick={() => { if (confirm(`Remove ${f.name} from the map for everyone?`)) { riverStore.remove(feature.kind, f.id); onClose(); } }}>Remove from map</button>
+            <button className="danger small" onClick={() => { if (confirm(isTrip ? `Remove ${f.name} from this trip's map?` : `Remove ${f.name} from the ${riverName} map for every trip?`)) { own.remove(feature.kind, f.id); onClose(); } }}>Remove from map</button>
           </>
         )}
       </div>
 
+      {!isTrip && (
+        <div className="trip-note">
+          <h3>Note for this trip</h3>
+          <Editable value={note?.text || ''} multiline placeholder="e.g. We scout from river left. Camp here night 3." onSave={(text) => tripStore.put('mapnote', f.id, { text, by: nameOf(me) || 'Guest', updated: new Date().toISOString() })} />
+          <p className="muted small">Only this trip sees it, in pink under the river's own notes.</p>
+        </div>
+      )}
+      {isTrip && canRiver && (
+        <button className="tonal small promote" onClick={() => {
+          if (!confirm(`Add ${f.name} to the ${riverName} map, so every trip sees it?`)) return;
+          const { id: _id, _rec, ...data } = f as any;
+          riverStore.put(feature.kind, f.id, { ...data, ...(feature.kind === 'rapid' ? { order: riverStore.list('rapid').length + 1 } : {}) });
+          tripStore.remove(feature.kind, f.id);
+          onClose();
+        }}>Add to the {riverName} map</button>
+      )}
       {feature.kind === 'campsite' && <CampPhotos campId={f.id} />}
 
       {comments.length > 0 && (
