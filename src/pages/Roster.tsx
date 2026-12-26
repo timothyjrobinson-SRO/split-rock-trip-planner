@@ -201,7 +201,7 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
     <section className="card roster-card">
       <div className="roster-head">
         <h2><span className="h-ic" aria-hidden="true">👥</span>Roster</h2>
-        <p className="small muted roster-count">{crew.length} paddler{crew.length === 1 ? '' : 's'}</p>
+        <div className="todo-sub roster-count"><span className="tag">{crew.length} paddler{crew.length === 1 ? '' : 's'}</span></div>
       </div>
       <div className="gridscroll">
         <table className="paddlertable">

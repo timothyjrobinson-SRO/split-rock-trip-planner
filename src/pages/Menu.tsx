@@ -91,7 +91,7 @@ function MenuSurvey({ crewCount }: { crewCount: number }) {
   const toggle = (c: string) => setA({ ...a, cats: a.cats?.includes(c) ? a.cats.filter((x) => x !== c) : [...(a.cats || []), c] });
   return (
     <section className="card menusurvey">
-      <h2>Build your menu</h2>
+      <h2><span className="h-ic" aria-hidden="true">🧾</span>Build your menu</h2>
       <p>To help you build your menu template, please answer the following questions.</p>
       <div className="q"><div className="qlabel">1. Do you want to include the travel days in your menu planning?</div>
         <div className="yn"><button className={a.travel === 'yes' ? 'on yes' : ''} onClick={() => setA({ ...a, travel: 'yes' })}>Yes</button><button className={a.travel === 'no' ? 'on no' : ''} onClick={() => setA({ ...a, travel: 'no' })}>No</button></div>
@@ -227,7 +227,7 @@ export default function Menu() {
   const mealCats = MEAL_SLOTS.filter((c) => cats.includes(c));
   const cal = tripCalendar(meta);
   const tb = meta.travelBefore || 0;
-  const travelRows = cal.map((c, k) => ({ c, k })).filter((x) => x.c.kind !== 'river').map(({ c, k }) => ({ day: k < tb ? k - tb : meta.days + (k - tb - meta.days), label: `${c.date || ''} ${c.label}`.trim(), travelDay: true }));
+  const travelRows = cal.map((c, k) => ({ c, k })).filter((x) => x.c.kind !== 'river').map(({ c, k }) => ({ day: k < tb ? k - tb : meta.days + (k - tb - meta.days), label: `${c.date || ''} ${c.label}`.trim(), name: c.label, date: c.date || '', travelDay: true }));
   const rows = [
     ...(survey.travel === 'yes' ? travelRows.filter((r) => r.day < 0) : []),
     ...Array.from({ length: meta.days }, (_, day) => ({ day, label: dayLabel(meta.startDate, day), travelDay: false })),
@@ -285,7 +285,12 @@ export default function Menu() {
                     <tbody>
                       {rows.map(({ day, label, travelDay }) => (
                         <tr key={day} className={travelDay ? 'travelrow' : ''}>
-                          <td><strong>{label}</strong>{varies && !travelDay && <div className="tag">for {perDay(day)}</div>}{!travelDay && atCamp.notes(day).length > 0 && <div className="muted small">{atCamp.notes(day).join(' ')}</div>}</td>
+                          <td className="daycell">{(() => {
+                            // v0.106: only the day's name is bold; the date sits under it in regular type.
+                            const r = rows.find((x) => x.day === day) as { name?: string; date?: string } | undefined;
+                            const [nm, dt] = travelDay ? [r?.name || label, r?.date || ''] : label.split(' · ');
+                            return <><strong>{nm}</strong>{dt && <div className="day-date">{dt}</div>}</>;
+                          })()}{varies && !travelDay && <div className="tag">for {perDay(day)}</div>}{!travelDay && atCamp.notes(day).length > 0 && <div className="muted small">{atCamp.notes(day).join(' ')}</div>}</td>
                           {mealCats.map((slot) => {
                             const m = store.get<Meal>('meal', `${day}-${slot}`);
                             const r = recipes.find((x) => x.id === m?.recipeId);
@@ -381,7 +386,7 @@ function Shopping({ shop, servings, dayName }: { shop: ReturnType<typeof buildSh
       <>
         <section className="card">
           <div className="row spread">
-            <h2>Shopping list</h2>
+            <h2><span className="h-ic" aria-hidden="true">🛒</span>Shopping list</h2>
             <button className="small" onClick={copyList}>Copy unbought</button>
           </div>
           <p className="muted">Built from the menu for {servings} people. {bought}/{total} bought {'·'} {packed}/{total} packed.</p>
@@ -451,7 +456,7 @@ function Shopping({ shop, servings, dayName }: { shop: ReturnType<typeof buildSh
           <Comments thread="shopping" label="Shopping list" />
         </section>
         <section className="card">
-          <h2>Kitchen gear the menu needs</h2>
+          <h2><span className="h-ic" aria-hidden="true">🍽</span>Kitchen gear the menu needs</h2>
           <p className="muted small">These go onto the Gear page's Kitchen Gear list automatically, with pots and pans scaled to {servings} people.</p>
           <ul className="info">
             {[...shop.gear.entries()].map(([g, uses]) => {
@@ -507,7 +512,7 @@ function RecipeDb({ open, setOpen, servings }: { open: string | null; setOpen: (
   return (
     <section className="card">
       <div className="row spread">
-        <h2>Recipe database</h2>
+        <h2><span className="h-ic" aria-hidden="true">📖</span>Recipe database</h2>
         <button className="small" onClick={() => setAdding(!adding)}>{adding ? 'Cancel' : '+ Add recipe'}</button>
       </div>
       <p className="muted">Starter recipes, plus any your group adds. These will link to the Split Rock cooking manual.</p>

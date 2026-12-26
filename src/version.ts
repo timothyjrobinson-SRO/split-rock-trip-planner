@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.106.0',
+    date: '2026-12-26',
+    notes: [
+      'Top bar: My details now comes after Trip plan.',
+      'Menu plan: only "Day 1" and so on are bold; the date sits under it in regular type, and the day column is a little wider.',
+      'Food: icons on every card title (Build your menu, Shopping list, Kitchen gear the menu needs, Recipe database).',
+      'Roster: the paddler count sits under the title with the standard spacing.',
+      'Route info: "This trip\'s emergency plan" takes notes; medical details there open only when someone asks to see them.',
+    ],
+  },
+  {
     version: '0.105.0',
     date: '2026-12-26',
     notes: [

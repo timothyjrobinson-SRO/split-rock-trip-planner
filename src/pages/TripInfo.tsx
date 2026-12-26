@@ -305,6 +305,12 @@ function TripEmergencyPlan() {
   const pi = ownPi || route?.putInPlace || river.accessPoints.putIn;
   const to = (setup.takeOut && hasCoords(setup.takeOut) ? setup.takeOut : undefined) || route?.takeOutPlace || river.accessPoints.takeOut;
   const crew = people as { id: string; name: string; epi?: string; medical?: string; medsReminder?: boolean }[];
+  // Notes on the plan (v0.106), and medical details behind a button so they aren't on screen while browsing.
+  const { info, set } = useTripInfo();
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [notesDraft, setNotesDraft] = useState('');
+  const [medOpen, setMedOpen] = useState(false);
+  const med = crew.filter((p) => p.epi || p.medical);
   return (
     <div className="tripemergency">
       <h4>This trip's emergency plan</h4>
@@ -312,10 +318,30 @@ function TripEmergencyPlan() {
       <dl className="info-dl">
         {hasCoords(pi) && <><dt>Put-in GPS</dt><dd>{pi.text && <>{pi.text}: </>}<a href={placeUrl(pi)} target="_blank" rel="noreferrer">{pi.lat?.toFixed(5)}, {pi.lng?.toFixed(5)}</a></dd></>}
         {hasCoords(to) && <><dt>Take-out GPS</dt><dd>{to.text && <>{to.text}: </>}<a href={placeUrl(to)} target="_blank" rel="noreferrer">{to.lat?.toFixed(5)}, {to.lng?.toFixed(5)}</a></dd></>}
-        {crew.filter((p) => p.epi).map((p) => <Fragment key={'e' + p.id}><dt>Epi-pen: {p.name}</dt><dd>Allergy: {p.epi}. The Epi-Pen is in the first aid gear.</dd></Fragment>)}
-        {crew.filter((p) => p.medical).map((p) => <Fragment key={'m' + p.id}><dt>Medical: {p.name}</dt><dd>{p.medical}</dd></Fragment>)}
+        {med.length > 0 && <><dt>Medical</dt><dd><button className="text-btn small" onClick={() => setMedOpen(true)}>Show medical information ({med.length} {med.length === 1 ? 'person' : 'people'})</button></dd></>}
         {crew.some((p) => p.medsReminder) && <><dt>Daily medication</dt><dd>{crew.filter((p) => p.medsReminder).map((p) => p.name).join(', ')}</dd></>}
       </dl>
+      <div className="plan-notes">
+        {info.emergencyNotes?.trim() ? (
+          <>
+            <div className="plan-notes-head"><strong>Notes</strong><button className="icon-btn sm" aria-label="Edit the emergency plan notes" title="Edit" onClick={() => { setNotesDraft(info.emergencyNotes || ''); setNotesOpen(true); }}><EditIcon /></button></div>
+            <RichText text={info.emergencyNotes} />
+          </>
+        ) : <button className="tonal small" onClick={() => { setNotesDraft(''); setNotesOpen(true); }}>+ Add a note</button>}
+      </div>
+      <Dialog open={notesOpen} onClose={() => setNotesOpen(false)} title="Emergency plan notes" supporting="Anything else the crew should know if something goes wrong: meeting points, who calls whom, signals."
+        footer={<>
+          <button className="text-btn" onClick={() => setNotesOpen(false)}>Cancel</button>
+          <button className="filled" onClick={() => { set({ emergencyNotes: notesDraft.trim() }); setNotesOpen(false); }}>Save</button>
+        </>}>
+        <label className="field"><span className="field-label">Notes</span><textarea rows={6} autoFocus value={notesDraft} onChange={(e) => setNotesDraft(e.target.value)} /></label>
+      </Dialog>
+      <Dialog open={medOpen} onClose={() => setMedOpen(false)} title="Medical information" supporting="Private to this trip's crew. Please don't share it further.">
+        <dl className="info-dl">
+          {crew.filter((p) => p.epi).map((p) => <Fragment key={'e' + p.id}><dt>Epi-pen: {p.name}</dt><dd>Allergy: {p.epi}. The Epi-Pen is in the first aid gear.</dd></Fragment>)}
+          {crew.filter((p) => p.medical).map((p) => <Fragment key={'m' + p.id}><dt>Medical: {p.name}</dt><dd>{p.medical}</dd></Fragment>)}
+        </dl>
+      </Dialog>
     </div>
   );
 }

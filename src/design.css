@@ -2545,3 +2545,12 @@ details.cook > summary .muted { font-size: 14px; }
 .card.agree .info-head { display: flex; align-items: center; justify-content: space-between; }
 .itemtop .rmgear.editgear { margin-left: auto; }
 .itemtop .rmgear.editgear + .rmgear { margin-left: 4px; }
+/* v0.106 */
+table.menutable th:first-child, table.menutable td:first-child { width: 130px !important; }
+.menutable .daycell strong { font: 600 15px/20px var(--font-head); }
+.menutable .daycell .day-date { font: 400 13px/18px var(--font-body); color: #5d6275; margin-top: 2px; }
+.roster-card .roster-head { margin-bottom: var(--sp-4); }
+.roster-card .roster-head .roster-count { margin: var(--sp-2) 0 0; }
+.plan-notes { margin-top: var(--sp-3); }
+.plan-notes-head { display: flex; align-items: center; justify-content: space-between; }
+.roster-card .roster-head .roster-count { margin: var(--sp-3) 0 0; }
