@@ -116,12 +116,12 @@ export default function Dashboard() {
         <WeatherTile />
         <WaterTile />
         <FireTile />
-        <ProgressTile id="menu" over="Food · Menu" sec="food" unit="meals planned" />
-        <ProgressTile id="gear" over="Gear · Group gear" sec="gear" unit="shared items covered" />
+        <ProgressTile id="menu" over="Menu" sec="food" unit="meals planned" />
+        <ProgressTile id="gear" over="Group gear" sec="gear" unit="shared items covered" />
         <BoatsTile />
         <UpdatesTile />
-        <ProgressTile id="tents" over="Trip details · Tents" sec="details" unit="paddlers in a tent" />
-        <ProgressTile id="info" over="Trip details · Route info" sec="details" unit="sections filled in" />
+        <ProgressTile id="tents" over="Tents" sec="details" unit="paddlers in a tent" />
+        <ProgressTile id="info" over="Route info" sec="details" unit="sections filled in" />
         <CostsTile />
         <MapTile />
       </div>
@@ -132,12 +132,15 @@ export default function Dashboard() {
 
 // ---------- Tiles ----------
 
+/** Each tile's plain icon (v0.108.2), shown before its name in Noto Emoji like the page headings. */
+const TILE_ICONS: Record<string, string> = {'For you': '👤', 'Roster': '👥', 'Group to do': '☑', 'Weather': '⛅', 'Water': '🌊', 'Fire': '🔥', 'Menu': '🍽', 'Group gear': '🎒', 'Boats': '🛶', 'Updates': '🔔', 'Tents': '⛺', 'Route info': '🧭', 'Costs': '💵', 'Map': '🗺'};
+
 type Sec = 'details' | 'plan' | 'mine' | 'food' | 'gear';
 /** One at-a-glance tile: a link to its page with a section label, the big fact, a line, and the page's name. */
 function Tile({ sec, over, big, ctx, to, anchor, foot, wide, bigTone, children }: { sec: Sec; over: string; big: ReactNode; ctx?: ReactNode; to: string; anchor?: string; foot: string; wide?: boolean; bigTone?: string; children?: ReactNode }) {
   return (
     <a href={'#/' + to} className={'tile sec-' + sec + (wide ? ' wide' : '')} onClick={(e) => { if (anchor) { e.preventDefault(); goTo(to, anchor); } }}>
-      <span className="tile-over"><i aria-hidden="true" />{over}</span>
+      <span className="tile-over"><i aria-hidden="true">{TILE_ICONS[over] || '•'}</i>{over}</span>
       <span className={'tile-big' + (bigTone ? ' ' + bigTone : '')}>{big}</span>
       {ctx && <span className="tile-ctx">{ctx}</span>}
       {children}
@@ -152,7 +155,7 @@ function ForYouTile() {
   const own = store.list<{ text: string; owner: string; done?: boolean }>('myTask').filter((t) => t.owner === me && !t.done);
   const items = [...group.map((t) => t.text), ...own.map((t) => t.text)];
   return (
-    <Tile wide sec="mine" over="My details · For you" to={page(tripId, 'deckplate')} foot="My details"
+    <Tile wide sec="mine" over="For you" to={page(tripId, 'deckplate')} foot="My details"
       big={items.length ? `${items.length} thing${items.length === 1 ? '' : 's'}` : 'All done'}
       ctx={items.length ? `${items.length === 1 ? 'is' : 'are'} waiting on you` : 'Nothing is waiting on you right now'}>
       {items.length > 0 && <span className="tile-list">{items.slice(0, 3).map((t, i) => <span key={i}><b aria-hidden="true" /><span className="tl-t">{t}</span></span>)}{items.length > 3 && <span className="muted">and {items.length - 3} more</span>}</span>}
@@ -168,7 +171,7 @@ function RosterTile() {
   const sorted = [...crew].sort((a, b) => rank[st(a)] - rank[st(b)] || a.name.localeCompare(b.name));
   const yes = crew.filter((p) => st(p) === 'yes').length;
   return (
-    <Tile wide sec="details" over="Trip details · Roster" to={page(tripId, 'roster')} foot="Roster" big={`${yes} of ${crew.length}`} ctx="paddlers confirmed">
+    <Tile wide sec="details" over="Roster" to={page(tripId, 'roster')} foot="Roster" big={`${yes} of ${crew.length}`} ctx="paddlers confirmed">
       <span className="tile-people">
         {sorted.slice(0, 10).map((p) => (
           <span key={p.id} className="tp-row"><Avatar name={p.name} photo={p.photo} size={28} /><span className="tp-name">{p.name}</span><span className={'tp-st st-' + st(p)}>{st(p) === 'tbd' ? 'TBD' : RS_TEXT[st(p) as keyof typeof RS_TEXT]}</span></span>
@@ -185,7 +188,7 @@ function TodoTile() {
   const open = tasks.filter((t) => !complete(store, t, people));
   const done = tasks.length - open.length;
   return (
-    <Tile sec="plan" over="Trip plan · Group to do" to={page(tripId, 'pretrip')} anchor="checklist-pre" foot="Pre-trip to do list"
+    <Tile sec="plan" over="Group to do" to={page(tripId, 'pretrip')} anchor="checklist-pre" foot="Pre-trip to do list"
       big={open.length ? `${open.length} open` : 'All done'} ctx={`${done} of ${tasks.length} done`}>
       <span className="tile-bar" aria-hidden="true"><span style={{ width: (tasks.length ? (done * 100) / tasks.length : 0) + '%' }} /></span>
     </Tile>
@@ -202,7 +205,7 @@ function WeatherTile() {
   const desc = day ? (WMO[day.code] || '').split(' ').slice(1).join(' ') : '';
   const ctx = !cal.length ? 'Set the trip dates to see the forecast' : day ? `${desc} · high ${Math.round(day.max)}°, low ${Math.round(day.min)}°` : 'The forecast shows about two weeks before the trip';
   return (
-    <Tile sec="details" over="Trip details · Weather" to={page(tripId, 'overview')} anchor="card-weather" foot="Route info"
+    <Tile sec="details" over="Weather" to={page(tripId, 'overview')} anchor="card-weather" foot="Route info"
       big={day ? <><span className="tile-wx" aria-hidden="true">{(WMO[day.code] || '').split(' ')[0]}</span>{Math.round(day.max)}°</> : '—'} ctx={ctx} />
   );
 }
@@ -218,7 +221,7 @@ function WaterTile() {
   const typical = typicalFlow(st);
   const ctx = flow != null && typical ? `${Math.round((flow / typical) * 100)}% of the average for today` : g.error ? "The gauge isn't reporting right now" : info.gaugeName || `Station ${st}`;
   return (
-    <Tile sec="details" over="Trip details · Water" to={page(tripId, 'overview')} anchor="card-water-level" foot="Route info"
+    <Tile sec="details" over="Water" to={page(tripId, 'overview')} anchor="card-water-level" foot="Route info"
       big={flow != null ? <>{flow < 10 ? flow.toFixed(1) : Math.round(flow)}<small> m³/s</small></> : level != null ? <>{level.toFixed(2)}<small> m</small></> : '—'} ctx={ctx} />
   );
 }
@@ -232,7 +235,7 @@ function FireTile() {
   const idx = FIRE_CLASSES.indexOf(label);
   const none = !label && fire.data;
   return (
-    <Tile sec="details" over="Trip details · Fire" to={page(tripId, 'overview')} anchor="card-fire-danger" foot="Route info"
+    <Tile sec="details" over="Fire" to={page(tripId, 'overview')} anchor="card-fire-danger" foot="Route info"
       big={label || (none ? 'None' : '—')} bigTone={label ? (idx <= 0 ? 'ok' : idx >= 2 ? 'bad' : 'warn') : none ? 'ok' : ''}
       ctx={label ? (posted?.ban ? 'Fire ban in effect' : 'Fire danger near the route') : none ? 'No current danger' : fire.error ? "Couldn't reach the fire service" : 'Checking…'}>
       <span className="tile-scale" aria-hidden="true">{FIRE_CLASSES.map((c, i) => <span key={c} style={{ background: i <= idx ? FIRE_COLORS[i] : none && i === 0 ? '#1f8a4c' : undefined }} />)}</span>
@@ -254,7 +257,7 @@ function CostsTile() {
   const rs = store.list<Receipt>('receipt');
   const total = rs.reduce((n, r) => n + (Number(r.amount) || 0), 0);
   return (
-    <Tile sec="plan" over="Trip plan · Costs" to={page(tripId, 'costs')} foot="Costs"
+    <Tile sec="plan" over="Costs" to={page(tripId, 'costs')} foot="Costs"
       big={total ? '$' + total.toLocaleString(undefined, { maximumFractionDigits: 0 }) : '$0'}
       ctx={rs.length ? `spent across ${rs.length} cost${rs.length === 1 ? '' : 's'}` : 'No costs logged yet'} />
   );
@@ -269,7 +272,7 @@ function MapTile() {
   const all = rapids + camps + other;
   const bits = [rapids && `${rapids} rapid${rapids === 1 ? '' : 's'}`, camps && `${camps} campsite${camps === 1 ? '' : 's'}`, other && `${other} other spot${other === 1 ? '' : 's'}`].filter(Boolean);
   return (
-    <Tile sec="details" over="Trip details · Map" to={page(tripId, 'map')} foot="Trip map" big={`${all} pin${all === 1 ? '' : 's'}`}
+    <Tile sec="details" over="Map" to={page(tripId, 'map')} foot="Trip map" big={`${all} pin${all === 1 ? '' : 's'}`}
       ctx={bits.length ? bits.join(' · ') : 'Nothing marked on the route yet'}>
       <svg className="tile-river" viewBox="0 0 200 24" aria-hidden="true"><path d="M2,14 C30,2 50,22 80,12 S130,4 160,14 S190,18 198,10" /><circle cx="52" cy="17" r="3.5" /><circle cx="118" cy="7" r="3.5" /><circle cx="172" cy="16" r="3.5" /></svg>
     </Tile>
@@ -281,7 +284,7 @@ function BoatsTile() {
   const open = plan.boats.reduce((n, b) => n + seatsOf(b.type).filter((s) => !b.seats[s]).length, 0);
   const n = boatRecs.length;
   return (
-    <Tile sec="gear" over="Gear · Boats" to={page(tripId, 'boats')} foot="Boats" big={`${n} boat${n === 1 ? '' : 's'}`}
+    <Tile sec="gear" over="Boats" to={page(tripId, 'boats')} foot="Boats" big={`${n} boat${n === 1 ? '' : 's'}`}
       ctx={n ? `${open} open seat${open === 1 ? '' : 's'}` : 'No boats yet'} />
   );
 }
@@ -293,7 +296,7 @@ function UpdatesTile() {
   const last = recent[0];
   const what = last ? (last.kind === 'comment' ? 'commented' : last.kind === 'post' ? 'posted an announcement' : KINDS[last.kind].what) : '';
   return (
-    <Tile sec="plan" over="Trip plan · Updates" to={page(tripId, 'discussions')} foot="Discussions"
+    <Tile sec="plan" over="Updates" to={page(tripId, 'discussions')} foot="Discussions"
       big={recent.length ? `${recent.length} new` : 'Quiet'} ctx={last ? `Latest: ${nameOf(last.updated_by) || 'Someone'} ${what}` : 'No changes from the crew this week'} />
   );
 }

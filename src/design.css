@@ -2615,3 +2615,20 @@ details.cook[open] > summary::after { transform: rotate(180deg); }
 .survey-done .sd-ic { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #1f7a43; color: #fff; display: grid; place-items: center; font: 600 17px/1 Lexend, sans-serif; }
 .survey-done .sd-title { margin: 4px 0 4px; font: 500 18px/1.3 Lexend, sans-serif; color: #14532d; }
 .survey-done .small { margin: 0; }
+
+/* ---------- v0.108.2 ---------- */
+/* Tile names: the tile's own icon, and a little larger. */
+.tile-over { font-size: 13.5px; letter-spacing: .07em; gap: 8px; }
+.tile-over i { width: auto; height: auto; background: none; border-radius: 0; font: normal 400 17px/1 'Noto Emoji', sans-serif; color: var(--sec); letter-spacing: 0; }
+@media (max-width: 599px) { .tile-over { font-size: 12px; } .tile-over i { font-size: 15px; } }
+/* General Pantry inside the shopping list. */
+.pantry-in { margin-top: 20px; padding: 0; border: 0; box-shadow: none; background: none; }
+.pantry-in h3 .h-ic { display: none; }
+/* Boats list: "Paddlers" before the names. */
+.boatrow-crew .crew-lbl { font-size: 13px; color: #5d6275; margin-right: 2px; }
+/* Canoe accessories. */
+.acc-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
+.acc-list li { display: flex; gap: 14px; align-items: flex-start; }
+.acc-qty { flex: none; min-width: 44px; padding: 6px 0; text-align: center; border-radius: 10px; background: #EEF0F8; font: 600 20px/1.1 Lexend, sans-serif; color: #0F1253; }
+.acc-name { display: block; font-weight: 600; }
+.acc-why { display: block; font-size: 13px; line-height: 1.4; color: #5d6275; }

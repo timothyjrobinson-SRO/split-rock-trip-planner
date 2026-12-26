@@ -323,8 +323,6 @@ export default function Menu() {
       )}
 
       {view === 'shop' && <Shopping shop={shop} servings={servings} dayName={dayName} />}
-      {/* v0.107: the General Pantry lives with the shopping. */}
-      {view === 'shop' && <PantryList list="pantry" title="🧂 General Pantry" hint="Kitchen basics shared across every meal: one list for the whole trip." />}
 
       {view === 'recipes' && <RecipeDb open={open} setOpen={setOpen} servings={servings} />}
       <span hidden>{people.length}</span>
@@ -426,6 +424,8 @@ function Shopping({ shop, servings, dayName }: { shop: ReturnType<typeof buildSh
               </table>
             </div>
           ))}
+          {/* v0.108.2: the General Pantry is edited right here, inside the shopping list. */}
+          <PantryList list="pantry" title="🧂 General Pantry" hint="Kitchen basics shared across every meal: one list for the whole trip." embedded />
           <PantryShopping />
           <div className="shop-add"><button className="tonal" onClick={() => { setEditId(null); setX({ name: '', qty: '', type: 'grocery' }); setAdding(true); }}>+ Add something else</button></div>
           <div className="shop-note">
@@ -635,7 +635,7 @@ function Snacks({ day }: { day: number }) {
 }
 
 /** General Pantry or Libations: stable, trip-wide lists at the top of the menu plan. */
-function PantryList({ list, title, hint, owner }: { list: PantryItem['list']; title: string; hint: string; owner?: string }) {
+function PantryList({ list, title, hint, owner, embedded }: { list: PantryItem['list']; title: string; hint: string; owner?: string; embedded?: boolean }) {
   const { store, people } = useTripCtx();
   // One pencil beside "Item" turns every name into a field (v0.44). Enter, a click outside or the pencil again closes it.
   const [editNames, setEditNames] = useState(false);
@@ -656,7 +656,7 @@ function PantryList({ list, title, hint, owner }: { list: PantryItem['list']; ti
   useDefaults();
   const add = () => { if (!x.name.trim()) return; if (both && list === 'pantry') addDefault('pantry', { text: x.name.trim() }); store.add('pantry', { list, name: x.name.trim(), qty: x.qty.trim(), order: items.length }); setX({ name: '', qty: '' }); };
   return (
-    <section className={'card pantry ' + list}>
+    <section className={(embedded ? 'shop-group pantry-in ' : 'card ') + 'pantry ' + list}>
       <h3>{(() => { const m = title.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u); return m ? <><span className="h-ic" aria-hidden="true">{m[1]}</span>{m[2]}</> : title; })()}</h3>
       {hint && <p className="muted small">{hint}</p>}
       {items.length > 0 && (
@@ -735,7 +735,6 @@ function PantryShopping() {
   const pantry = store.list<PantryItem>('pantry');
   const snacks = store.list<Snack>('snack');
   const groups: [string, { id: string; name: string; qty?: string; by?: string; note?: string }[]][] = [
-    ['General Pantry', pantry.filter((p) => p.list === 'pantry')],
     ['Libations', pantry.filter((p) => p.list === 'libations')],
     ['Snacks', snacks.sort((a, b) => a.day - b.day).map((s) => ({ ...s, note: dayLabel(meta.startDate, s.day) }))],
   ];

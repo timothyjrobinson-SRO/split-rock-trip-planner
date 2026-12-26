@@ -175,22 +175,6 @@ export default function Boats() {
 
       {plan.boats.map((b) => <BoatDiagram key={b.key} boat={b} />)}
 
-      {free.length > 0 && (
-        <section className="card needsride-card">
-          <h2><span className="h-ic" aria-hidden="true">💺</span>Need a seat</h2>
-          <p className="muted small">Everyone without a boat of their own, and whose boat they're in.</p>
-          <ul className="nobot">
-            {free.map((p) => {
-              const b = plan.boats.find((x) => Object.values(x.seats).includes(p.id));
-              const why = plan.needsRide.find((n) => n.id === p.id)?.why;
-              return <li key={p.id} className={b ? '' : 'noseat'}><span>{nameOf(p.id)}{p.id === me ? ' (you)' : ''}</span><span className={b ? 'muted small' : 'small warn'}>{b ? `In ${boatName(nameOf, b)}` : why ? `No seat yet (${why})` : 'No seat yet'}</span></li>;
-            })}
-          </ul>
-          {seatsTotal - seated > 0 && plan.needsRide.length > 0 && <p className="muted small">There {seatsTotal - seated === 1 ? 'is 1 open seat' : `are ${seatsTotal - seated} open seats`}. Use the pencil beside an open seat to place someone.</p>}
-          {seatsTotal - seated < plan.needsRide.length && <p className="warn small">Not enough seats: {plan.needsRide.length - Math.max(0, seatsTotal - seated)} more paddler(s) need a boat. Consider renting or borrowing one.</p>}
-        </section>
-      )}
-
       {repairs.length > 0 && (
         <section className="card">
           <h2><span className="h-ic" aria-hidden="true">🔧</span>Repairs before the trip</h2>
@@ -199,7 +183,57 @@ export default function Boats() {
         </section>
       )}
 
+      {/* v0.108.2: Need a seat and the canoe accessories share the bottom row on wide screens. */}
+      <div className="boats-top">
+        {free.length > 0 && (
+          <section className="card needsride-card">
+            <h2><span className="h-ic" aria-hidden="true">💺</span>Need a seat</h2>
+            <p className="muted small">Everyone without a boat of their own, and whose boat they're in.</p>
+            <ul className="nobot">
+              {free.map((p) => {
+                const b = plan.boats.find((x) => Object.values(x.seats).includes(p.id));
+                const why = plan.needsRide.find((n) => n.id === p.id)?.why;
+                return <li key={p.id} className={b ? '' : 'noseat'}><span>{nameOf(p.id)}{p.id === me ? ' (you)' : ''}</span><span className={b ? 'muted small' : 'small warn'}>{b ? `In ${boatName(nameOf, b)}` : why ? `No seat yet (${why})` : 'No seat yet'}</span></li>;
+              })}
+            </ul>
+            {seatsTotal - seated > 0 && plan.needsRide.length > 0 && <p className="muted small">There {seatsTotal - seated === 1 ? 'is 1 open seat' : `are ${seatsTotal - seated} open seats`}. Use the pencil beside an open seat to place someone.</p>}
+            {seatsTotal - seated < plan.needsRide.length && <p className="warn small">Not enough seats: {plan.needsRide.length - Math.max(0, seatsTotal - seated)} more paddler(s) need a boat. Consider renting or borrowing one.</p>}
+          </section>
+        )}
+
+        <CanoeAccessories />
+      </div>
     </div>
+  );
+}
+
+/**
+ * Canoe accessories the group needs (v0.108.2), worked out from the canoes on the trip:
+ * a bailer for each canoe plus a spare, two painters each, two float bags each plus a spare,
+ * and two thigh straps each.
+ */
+function CanoeAccessories() {
+  const { plan } = useBoats();
+  const n = plan.boats.filter((b) => isCanoe(b.type)).length;
+  const rows: { name: string; qty: number; why: string }[] = [
+    { name: 'Bailers', qty: n ? n + 1 : 0, why: 'One for each canoe, plus one spare for the group.' },
+    { name: 'Painters', qty: n * 2, why: 'Two for each canoe, bow and stern.' },
+    { name: 'Float bags', qty: n ? n * 2 + 1 : 0, why: 'Two for each canoe, plus one spare in case one is punctured.' },
+    { name: 'Thigh straps', qty: n * 2, why: 'Two for each canoe. No spares needed.' },
+  ];
+  return (
+    <section className="card accessories">
+      <h2><span className="h-ic" aria-hidden="true">🪢</span>Canoe accessories</h2>
+      <p className="muted small">{n ? `What the group needs for ${n} canoe${n === 1 ? '' : 's'}. The totals update as boats are added or removed.` : 'No canoes on the trip yet. The totals appear as canoes are added.'}</p>
+      <ul className="acc-list">
+        {rows.map((r) => (
+          <li key={r.name}>
+            <span className="acc-qty">{r.qty}</span>
+            <span><span className="acc-name">{r.name}</span><span className="acc-why">{r.why}</span></span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -542,6 +576,7 @@ function BoatsList() {
                 {/* v0.105: just the boat and who's in it; the boat's own card below has the details. */}
                 {b && (
                   <span className="boatrow-crew">
+                    <span className="crew-lbl">Paddlers</span>
                     {(['stern', 'bow', 'solo'] as const).filter((st) => seatsOf(b.type).includes(st as any)).map((st) => {
                       const who = b.seats[st as keyof typeof b.seats];
                       return who

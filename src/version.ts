@@ -4,6 +4,11 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.108.2', date: '2026-12-26', notes: [
+    'Trip home tiles: each name has its own icon again, shows just the section ("Weather"), and is a little larger.',
+    'Food: the General Pantry is now edited inside the Shopping list card; the separate copy is gone.',
+    'Boats: "Paddlers" before the names in the boat list. Need a seat is half width, beside a new Canoe accessories card that totals bailers, painters, float bags and thigh straps from the canoes on the trip.',
+  ] },
   { version: '0.108.1', date: '2026-12-26', notes: [
     'Paddler survey: once every question is answered, it shows a green "Survey complete" message instead of saying it takes about 5 minutes. Its profile card says "Complete".',
   ] },
