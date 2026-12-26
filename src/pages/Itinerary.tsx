@@ -26,6 +26,7 @@ import { EditIcon } from '../components/ui';
 import { DebriefPage, SafetyPage, TripDebrief } from './Logistics';
 import { SetupCard, ShuttleCard } from './TripSetup';
 import { StageChecklist } from '../components/Tasks';
+import { PhotoAlbums } from '../components/PhotoAlbums';
 import { useIsLeader } from './Dashboard';
 
 /** The same steps, as lines at the top of the Prep to-do list (v0.44). */
@@ -576,6 +577,7 @@ export function PostTripPage() {
     <div className="stack">
       <GettingHome />
       <DebriefPage />
+      <PhotoAlbums />
       <section className="card pointer-card">
         <div><strong>Trip report</strong><span className="muted small"> Write up the trip with photos and share it</span></div>
         <button className="tonal" onClick={() => go(`trip/${tripId}/report`)}>Open the trip report</button>

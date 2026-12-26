@@ -167,7 +167,11 @@ export default function Boats() {
         <button role="tab" aria-selected={false} onClick={() => toGear('mine')}>Personal gear</button>
         <button role="tab" aria-selected={false} onClick={() => toGear('borrow')}>Borrow / lend</button>
       </ScrollTabs>
-      <BoatsList />
+      {/* v0.100: on wide screens the boats card and the pack space summary share the top row. */}
+      <div className="boats-top">
+        <BoatsList />
+        <PackSummary />
+      </div>
 
       {plan.boats.map((b) => <BoatDiagram key={b.key} boat={b} />)}
 
@@ -195,7 +199,6 @@ export default function Boats() {
         </section>
       )}
 
-      <PackSummary />
     </div>
   );
 }

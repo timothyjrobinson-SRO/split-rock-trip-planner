@@ -2376,3 +2376,24 @@ body.map-full-open .fbfab, body.map-full-open .review-fab { display: none; }
   .dates-part { border-left: 1px solid #e4e6ee; padding-left: 24px; }
 }
 .info-src { margin: 10px 0 0; }
+
+/* v0.100 */
+.tabs button { font-size: 16px; line-height: 22px; }
+@media (max-width: 599px) { .tabs button { font-size: 14px; line-height: 18px; } }
+@media (min-width: 800px) { .about-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.hazardpick { border: 0; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; }
+.hazardpick legend { font: 600 .95rem var(--font-body); margin-bottom: 6px; padding: 0; }
+.hazard-add { gap: 8px; margin-top: 4px; }
+.hazard-add input { flex: 1; min-width: 0; }
+.hazardchips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.hazardchips li { background: #fff3e6; color: #8a4500; border: 1px solid #f6c48f; border-radius: 999px; padding: 4px 12px; font-size: .9rem; }
+.albums .info-head h2 { margin: 0; }
+.album-rows { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: flex-start; }
+.album-open { text-decoration: none; display: inline-flex; align-items: center; }
+.album-add { flex: 1 1 100%; display: grid; gap: 8px; max-width: 560px; }
+.album-add .row { gap: 8px; }
+.boats-top { display: grid; gap: var(--sp-4, 16px); align-items: start; }
+@media (min-width: 1000px) { .boats-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.boats-top > .card { margin: 0; }
+.fp-foot .tonal.small { white-space: nowrap; padding: 6px 14px; }
+@media (pointer: coarse) { .edit-tip { display: none; } }

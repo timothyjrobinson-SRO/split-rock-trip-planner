@@ -21,7 +21,7 @@ import type { River } from '../data/rivers';
 
 export type TripInfo = Record<string, string>;
 
-type InfoField = { key: string; label: string; multiline?: boolean; hint?: string; type?: string; short?: boolean };
+type InfoField = { key: string; label: string; multiline?: boolean; hint?: string; type?: string; short?: boolean; legacy?: boolean; hazards?: boolean };
 type InfoSection = { id: string; title: string; icon: string; blurb: string; fields: InfoField[]; wide?: boolean };
 
 export const INFO_SECTIONS: InfoSection[] = [
@@ -33,6 +33,7 @@ export const INFO_SECTIONS: InfoSection[] = [
       { key: 'region', label: 'Region or park', short: true },
       { key: 'difficulty', label: 'Difficulty', hint: 'For example: Class II–III with optional Class IV', short: true },
       { key: 'distance', label: 'Distance (km)', short: true, type: 'text' },
+      { key: 'portageCount', label: '# of portages', short: true, type: 'text' },
       { key: 'summary', label: 'Description', multiline: true, hint: 'What makes this trip special. Start a line with "-" for a bulleted list.' },
     ],
   },
@@ -58,12 +59,14 @@ export const INFO_SECTIONS: InfoSection[] = [
     ],
   },
   {
-    id: 'hazards', title: 'Rapids, hazards and portages', icon: '⚠', wide: true,
-    blurb: 'What to scout, what to portage and what to watch for.',
+    id: 'hazards', title: 'Hazards on this trip', icon: '⚠', wide: true,
+    blurb: 'What could go wrong out there, so everyone knows before they sign up.',
     fields: [
-      { key: 'hazards', label: 'Hazards', multiline: true, hint: 'One per line, starting with "-"' },
-      { key: 'rapids', label: 'Rapids worth knowing', multiline: true },
-      { key: 'portages', label: 'Portages', multiline: true },
+      { key: 'hazardList', label: 'Hazards', hazards: true },
+      { key: 'hazards', label: 'Notes', multiline: true, hint: 'Anything more to know. Start a line with "-" for a bulleted list.' },
+      // Older trips typed these in; they stay visible (and editable) while they have text (v0.100).
+      { key: 'rapids', label: 'Rapids worth knowing', multiline: true, legacy: true },
+      { key: 'portages', label: 'Portages', multiline: true, legacy: true },
     ],
   },
 
@@ -98,6 +101,35 @@ export function useTripInfo() {
 }
 
 export const sectionFilled = (info: TripInfo, s: InfoSection) => s.fields.some((f) => info[f.key]?.trim());
+
+/** Common hazards to tick (v0.100); the crew can add their own as well. Stored one per line. */
+export const HAZARD_PRESETS = ['Remote, with helicopter evacuations only', 'Large waterfalls', 'Level 4+ rapids', 'Forest fires'];
+const hazardLines = (v?: string) => (v || '').split('\n').map((x) => x.trim()).filter(Boolean);
+
+function HazardPicker({ value, onSave }: { value?: string; onSave: (v: string) => void }) {
+  const list = hazardLines(value);
+  const [draft, setDraft] = useState('');
+  const save = (l: string[]) => onSave(l.join('\n'));
+  const toggle = (h: string, on: boolean) => save(on ? [...list, h] : list.filter((x) => x !== h));
+  const custom = list.filter((x) => !HAZARD_PRESETS.includes(x));
+  const add = () => { const t = draft.trim(); if (t && !list.includes(t)) save([...list, t]); setDraft(''); };
+  return (
+    <fieldset className="hazardpick">
+      <legend>Hazards</legend>
+      {HAZARD_PRESETS.map((h) => (
+        <label key={h} className="check"><input type="checkbox" checked={list.includes(h)} onChange={(e) => toggle(h, e.target.checked)} /> {h}</label>
+      ))}
+      {custom.map((h) => (
+        <label key={h} className="check"><input type="checkbox" checked onChange={() => toggle(h, false)} /> {h}</label>
+      ))}
+      <div className="row hazard-add">
+        <input value={draft} placeholder="Add another hazard" aria-label="Add another hazard" onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
+        <button className="tonal small" type="button" onClick={add} disabled={!draft.trim()}>Add</button>
+      </div>
+    </fieldset>
+  );
+}
 
 /**
  * The river's own emergency numbers and access points (v0.99), shown in the Emergency services card
@@ -165,7 +197,12 @@ export default function TripInfoPage() {
         </div>
         {has ? (
           <dl className="info-dl">
-            {s.fields.filter((f) => info[f.key]?.trim()).map((f) => (
+            {s.fields.filter((f) => info[f.key]?.trim()).map((f) => f.hazards ? (
+              <Fragment key={f.key}>
+                <dt>{f.label}</dt>
+                <dd><ul className="hazardchips">{hazardLines(info[f.key]).map((h) => <li key={h}>{h}</li>)}</ul></dd>
+              </Fragment>
+            ) : (
               <Fragment key={f.key}>
                 <dt>{f.label}</dt>
                 <dd>{f.type === 'url' ? <RichText text={info[f.key]} /> : f.multiline ? <RichText text={info[f.key]} /> : <RichText text={info[f.key]} className="inline" />}</dd>
@@ -209,7 +246,9 @@ export default function TripInfoPage() {
       <Dialog open={!!editing} onClose={() => setOpen(null)} title={editing?.title || ''} supporting={editing?.blurb} wide>
         {editing && (
           <div className="info-form">
-            {editing.fields.map((f) => (
+            {editing.fields.filter((f) => !f.legacy || info[f.key]?.trim()).map((f) => f.hazards ? (
+              <HazardPicker key={f.key} value={info[f.key]} onSave={(v) => set({ [f.key]: v })} />
+            ) : (
               <TextField key={f.key} label={f.label} value={info[f.key]} multiline={f.multiline}
                 supporting={f.hint ? <span className="prewrap">{f.hint}</span> : undefined} inputMode={f.type === 'url' ? 'url' : undefined}
                 onSave={(v) => set({ [f.key]: v })} />

@@ -3,10 +3,24 @@ import { safeUrl } from '../lib/safe';
 
 const URL_RE = /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])/g;
 
-/** Turns web addresses in a line into links (http and https only). */
+/** GPS points written as "45.12345, -78.12345" (v0.100): they open in Google Maps. */
+const GPS_RE = /(-?\d{1,2}\.\d{3,},\s*-?\d{1,3}\.\d{3,})/g;
+function gpsify(text: string, key: number): ReactNode {
+  const parts = text.split(GPS_RE);
+  if (parts.length === 1) return <Fragment key={key}>{text}</Fragment>;
+  return (
+    <Fragment key={key}>
+      {parts.map((p, j) => j % 2 === 0 ? <Fragment key={j}>{p}</Fragment> : (
+        <a key={j} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.replace(/\s+/g, ''))}`} target="_blank" rel="noreferrer" title="Open in Google Maps">{p}</a>
+      ))}
+    </Fragment>
+  );
+}
+
+/** Turns web addresses in a line into links (http and https only), and GPS points into map links. */
 function linkify(line: string): ReactNode[] {
   return line.split(URL_RE).map((part, i) => {
-    if (i % 2 === 0) return <Fragment key={i}>{part}</Fragment>;
+    if (i % 2 === 0) return gpsify(part, i);
     const href = safeUrl(part);
     if (!href) return <Fragment key={i}>{part}</Fragment>;
     let label = part;

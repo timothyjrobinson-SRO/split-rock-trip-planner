@@ -344,6 +344,32 @@ export default function MapPage() {
 
   const sel: Feature | null = findFeature(selected);
 
+  // v0.100: while editing, select a pin and press Delete (or Backspace) to remove it, after a confirmation.
+  const [askDelete, setAskDelete] = useState<Feature | null>(null);
+  useEffect(() => {
+    if (!editMode) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (document.querySelector('.dlg')) return;
+      const f = findFeature(pop || selected);
+      if (!f) return;
+      e.preventDefault();
+      if (f.scope === 'river' && !canRiver) { alert(`Only trip leaders and SRO members can remove pins from the ${river.name} map.`); return; }
+      setAskDelete(f);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
+  const doDelete = () => {
+    if (!askDelete) return;
+    storeOf(askDelete.scope).remove(askDelete.kind, askDelete.f.id);
+    if (pop?.id === askDelete.f.id) { popup.current?.close(); setPop(null); }
+    if (selected?.id === askDelete.f.id) setSelected(null);
+    setAskDelete(null);
+  };
+
   const flyTo = (p: LatLng, kind: Feature['kind'], id: string, scope: Scope = 'river') => {
     map.current?.setView(p, 15);
     setSelected({ kind, id, scope });
@@ -380,6 +406,7 @@ export default function MapPage() {
             <button className={adding === 'campsite' ? 'filled small' : 'outlined small'} onClick={() => setAdding(adding === 'campsite' ? null : 'campsite')}>+ Campsite</button>
             <button className={adding === 'poi' ? 'filled small' : 'outlined small'} onClick={() => setAdding(adding === 'poi' ? null : 'poi')}>+ Point</button>
             <button className="text-btn small" onClick={() => { setEditMode(false); setAdding(null); }}>Done editing</button>
+            <span className="muted small edit-tip">Tip: select a pin and press Delete to remove it.</span>
           </>
         )}
         <span className="spacer" />
@@ -412,6 +439,14 @@ export default function MapPage() {
             : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}</svg>
         </button>
       </div>
+      <Dialog open={!!askDelete} onClose={() => setAskDelete(null)} title={`Delete ${askDelete?.f.name || 'this pin'}?`}
+        supporting={askDelete?.scope === 'trip' ? 'It comes off this trip\'s map.' : `It comes off the ${river.name} map for every trip.`}
+        footer={<>
+          <button className="text-btn" onClick={() => setAskDelete(null)}>Cancel</button>
+          <button className="filled danger" autoFocus onClick={doDelete}>Delete</button>
+        </>}>
+        <span />
+      </Dialog>
       {popFeature && createPortal(
         <FeaturePopup feature={popFeature} num={popFeature.kind === 'rapid' && popFeature.scope === 'river' ? rapids.findIndex((r) => r.id === popFeature.f.id) + 1 : 0} km={kmOf(popFeature.f.pos)}
           distFromMe={here ? kmOf(popFeature.f.pos) - here.km : null}
@@ -438,6 +473,7 @@ export default function MapPage() {
           {campsAhead[0] && <p className="muted">Next campsite: {campsAhead[0].c.name} in {fmtKm(campsAhead[0].km)}</p>}
         </section>
       )}
+
 
       {sel && (
         <FeatureSheet key={sel.f.id} feature={sel} edit={editMode} canRiver={canRiver} riverName={river.name} km={kmOf(sel.f.pos)} distFromMe={here ? kmOf(sel.f.pos) - here.km : null} onClose={() => setSelected(null)} />
@@ -612,7 +648,7 @@ function FeaturePopup({ feature, num, km, distFromMe, note, riverName, onClose, 
         </div>
       )}
       <div className="fp-foot">
-        <button className="text-btn small" onClick={() => onMore(false)}>Details &amp; comments</button>
+        <button className="tonal small" onClick={() => onMore(false)}>Details &amp; comments</button>
         <PopupCamera kind={feature.kind} pinId={f.id} />
         <button className="text-btn small" onClick={() => onMore(true)}>{feature.scope === 'river' ? '✎ Edit or add a trip note' : '✎ Edit'}</button>
       </div>

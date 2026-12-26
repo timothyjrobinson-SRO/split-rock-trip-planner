@@ -5,6 +5,20 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.100.0',
+    date: '2026-12-25',
+    notes: [
+      'Post-trip: a new Google photo albums card. Add a link to the main photo album and to a photo and video dump; once added, each is a button that opens the album. The pencil changes or removes them.',
+      'The main tabs along the top are one size bigger.',
+      'Boats: on wide screens the Boats card and the Pack space summary sit side by side at the top.',
+      'Map: while editing, select a pin and press Delete; a box asks you to confirm before it goes.',
+      '"Details & comments" in a pin\'s pop-up is now a button.',
+      'GPS points written anywhere in Route info (like the evacuation points) open in Google Maps.',
+      'About the trip: the description and the trip dates get equal space. New "# of portages" under the distance.',
+      '"Rapids, hazards and portages" is now "Hazards on this trip": tick remote (helicopter evacuation only), large waterfalls, level 4+ rapids or forest fires, or add your own.',
+    ],
+  },
+  {
     version: '0.99.0',
     date: '2026-12-25',
     notes: [
