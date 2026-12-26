@@ -9,6 +9,8 @@ import { formatPhone } from './itin';
 
 // ---------- Dialog ----------
 let openDialogs = 0;
+/** Open dialogs, newest last (v0.98): only the top one answers Esc and keeps Tab inside it. */
+const dialogStack: symbol[] = [];
 
 /**
  * A dialog for anything that isn't needed on the page itself: advanced options, editing a
@@ -29,6 +31,8 @@ export function Dialog({ open, onClose, title, children, action, actionLabel = '
   useEffect(() => {
     if (!open) return;
     openDialogs++;
+    const me = Symbol('dialog');
+    dialogStack.push(me);
     document.documentElement.classList.add('dialog-open');
     const prev = document.activeElement as HTMLElement | null;
     // Focus the first field, or the dialog itself, once it's on screen.
@@ -37,6 +41,7 @@ export function Dialog({ open, onClose, title, children, action, actionLabel = '
       (first || box.current)?.focus({ preventScroll: true });
     });
     const key = (e: KeyboardEvent) => {
+      if (dialogStack[dialogStack.length - 1] !== me) return;
       if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
       if (e.key === 'Tab' && box.current) {
         const f = [...box.current.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')].filter((x) => !x.hasAttribute('disabled') && x.offsetParent !== null);
@@ -48,6 +53,8 @@ export function Dialog({ open, onClose, title, children, action, actionLabel = '
     document.addEventListener('keydown', key);
     return () => {
       document.removeEventListener('keydown', key);
+      const i = dialogStack.indexOf(me);
+      if (i >= 0) dialogStack.splice(i, 1);
       openDialogs--;
       if (!openDialogs) document.documentElement.classList.remove('dialog-open');
       prev?.focus?.({ preventScroll: true });

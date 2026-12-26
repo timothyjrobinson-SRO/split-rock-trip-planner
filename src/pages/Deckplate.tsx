@@ -202,12 +202,10 @@ function MyTravelCard() {
   if (!me || !people.some((p) => p.id === me)) return null;
   return (
     <section className="card mytravel">
-      <div className="row spread wrap">
-        <h3>My travel</h3>
-        <button className="tonal" onClick={() => setOpen(true)}>Change my travel answers</button>
-      </div>
+      <h3>My travel</h3>
       <p>{text(me)}</p>
       <p className="muted small">Your answers about getting there, your boat and getting home. They build the driving plan and the travel summaries on Pre-trip.</p>
+      <div className="row card-actions"><button className="tonal" onClick={() => setOpen(true)}>Change my travel answers</button></div>
       {open && <Welcome onClose={() => setOpen(false)} />}
     </section>
   );

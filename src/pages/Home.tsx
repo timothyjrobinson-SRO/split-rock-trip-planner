@@ -8,7 +8,8 @@ import { RIVERS } from '../data/rivers';
 import { newTripRecords } from '../data/template';
 import { forgetTrip, getStore, isShared, knownTrips, uid, useTrip, type TripSummary } from '../lib/store';
 import { go } from '../lib/useHash';
-import logoUrl from '../assets/logo.png';
+// The favicon mark in the corner (v0.98); the full logo stays on the sign-in and loading screens.
+import logoUrl from '../assets/app-mark.png';
 import { myProfileId, profileStore, type Profile } from '../lib/profile';
 import { missingCore, skillSummary } from '../lib/profile';
 import { FleetReminder } from '../components/Reminders';

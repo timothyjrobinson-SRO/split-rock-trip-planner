@@ -4,6 +4,13 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.98', date: '2026-12-25', notes: [
+    'My details: the first card is titled "Summary", and "Change my travel answers" sits at the bottom of the My travel card.',
+    'The corner icon (trip top bar and home page) is the same pink "P" mark as the browser tab and the installed app.',
+    'Ideas & bugs: the button stays available over an open pop-up, so you can comment on the pop-up itself (the picture includes it). On phones it tucks into the right edge while a pop-up is open. Esc now closes only the top pop-up.',
+    'Post-trip: "Accommodations after the trip" and "Gear clean-up and return" no longer ask a yes/no question. Each shows what has been added, or a short note that nothing has, with a button to add it. The clean-up tips are tucked under "Things to think about".',
+    'Reservations: the card is now "Reservations and permits".',
+  ] },
   { version: '0.97', date: '2026-12-25', notes: [
     'SRO Maps: the GPS button is now "Track my location", with a small ? beside it that explains what it shows, how it behaves on the river (no signal, battery, when it stops), that your location stays private, and how to plan from a spot at home.',
     'Pop-ups on phones: titles no longer sit against the left edge when the close button is on the right.',

@@ -158,20 +158,26 @@ export function DebriefPage() {
   const ids = people.map((p) => p.id);
   const receipts = [...store.list<Receipt>('receipt'), ...bookedCosts(store, ids, (meta as { plannerId?: string }).plannerId)];
   const { transfers } = computeBalances(receipts, store.list<any>('payment'), ids);
+  const [editPlan, setEditPlan] = useState(false);
   const answers = store.get<Record<string, string>>('debrief', me || 'anon') || {};
   const all = people.map((p) => ({ p, a: store.get<Record<string, string>>('debrief', p.id) || {} })).filter((x) => Object.values(x.a).some(Boolean));
   return (
     <div className="stack">
       <section className="card">
         <h2>Gear clean-up and return</h2>
-        <Q label="Do you have a post-trip plan for gear clean-up and return?" by={by('gearPlan')}><YesNo value={setup.gearPlan} onChange={(gearPlan) => setSetup({ gearPlan })} /></Q>
-        {setup.gearPlan === 'yes' && <div className="indent"><Q label="The plan"><Field value={setup.gearPlanText} placeholder="e.g. dry tents at Jacob's Monday, barrels back to Bill" onSave={(gearPlanText) => setSetup({ gearPlanText })} /></Q></div>}
-        {setup.gearPlan === 'no' && (
-          <div className="indent">
-            <p className="muted small">Things to address post-trip (placeholder advice, to be replaced with Split Rock's own guidance):</p>
-            <ul className="info">{POST_TRIP_ADVICE.map((a) => <li key={a.title}><strong>{a.title}</strong><div className="small">{a.body}</div></li>)}</ul>
-          </div>
+        {/* v0.98: no yes/no question; the plan, or a note that there isn't one yet. */}
+        {setup.gearPlanText?.trim() || editPlan ? (
+          <Field value={setup.gearPlanText} placeholder="e.g. Dry tents at Jacob's on Monday, barrels back to Bill" onSave={(gearPlanText) => { setSetup({ gearPlanText, gearPlan: gearPlanText.trim() ? 'yes' : undefined }); setEditPlan(false); }} />
+        ) : (
+          <>
+            <p className="muted">No clean-up and return plan added yet.</p>
+            <div className="row card-actions"><button className="tonal small" onClick={() => setEditPlan(true)}>+ Add the plan</button></div>
+          </>
         )}
+        <details className="advice">
+          <summary>Things to think about</summary>
+          <ul className="info">{POST_TRIP_ADVICE.map((a) => <li key={a.title}><strong>{a.title}</strong><div className="small">{a.body}</div></li>)}</ul>
+        </details>
       </section>
 
       <StageChecklist stage="post" title="Post-trip checklist" />

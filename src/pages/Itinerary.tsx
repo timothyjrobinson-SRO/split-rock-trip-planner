@@ -658,20 +658,15 @@ function GettingHome() {
 
       <section className="card">
         <h2>Accommodations after the trip</h2>
-        <Q label="Will you need accommodations on the way home?" by={it.by('postAccom')}>
-          <YesNo value={setup.postAccom} onChange={(postAccom) => setSetup({ postAccom })} />
-        </Q>
-        {setup.postAccom === 'yes' && (
-          <div className="indent">
-            {accoms.length ? <ul className="info small">{accoms.map((r) => <li key={r.id}>🛏 {r.what || 'Accommodation'}{r.where ? `, ${r.where}` : ''}{r.start ? ` · ${r.start}` : ''}</li>)}</ul> : <p className="muted small">No accommodation reservation yet.</p>}
-            {addAccom ? (
-              <div className="resvcard">
-                <ReservationForm value={store.get('reservation', addAccom) || { id: addAccom, kind: 'Accommodation' }} people={people} onChange={(r) => store.put('reservation', addAccom, r)} />
-                <button className="small primary" onClick={() => setAddAccom('')}>Done</button>
-              </div>
-            ) : <button className="small" onClick={() => { const id = uid(); store.put('reservation', id, { id, kind: 'Accommodation', paidBy: me }); setAddAccom(id); }}>+ Add the accommodation reservation</button>}
+        {/* v0.98: no yes/no question; just the places, or a note that there are none. */}
+        {accoms.length ? <ul className="info small">{accoms.map((r) => <li key={r.id}>🛏 {r.what || 'Accommodation'}{r.where ? `, ${r.where}` : ''}{r.start ? ` · ${r.start}` : ''}</li>)}</ul>
+          : !addAccom && <p className="muted">No post-trip accommodations added, or none needed.</p>}
+        {addAccom ? (
+          <div className="resvcard">
+            <ReservationForm value={store.get('reservation', addAccom) || { id: addAccom, kind: 'Accommodation' }} people={people} onChange={(r) => store.put('reservation', addAccom, r)} />
+            <button className="small primary" onClick={() => setAddAccom('')}>Done</button>
           </div>
-        )}
+        ) : <div className="row card-actions"><button className="tonal small" onClick={() => { const id = uid(); store.put('reservation', id, { id, kind: 'Accommodation', paidBy: me }); setAddAccom(id); }}>+ Add accommodation details</button></div>}
       </section>
     </>
   );

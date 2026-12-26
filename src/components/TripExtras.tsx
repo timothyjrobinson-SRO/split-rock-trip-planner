@@ -78,7 +78,7 @@ export function Reservations() {
   return (
     <div className="stack">
       <section className="card">
-        <h2>📋 Reservations for this Trip</h2>
+        <h2>📋 Reservations and permits</h2>
         <p className="muted small">Every trip-related reservation in one place: campsites, permits, accommodation, travel and rentals. Keep it simple: the type, a number, the dates, site numbers, the cost and the confirmation. Costs go into Trip details › Costs automatically.</p>
         {conflicts.length > 0 && <p className="warn small">Looks like you may have a conflict here. Please ensure all reservation details are correct. <span className="muted">({conflicts.join('; ')})</span></p>}
         {!list.length && <p className="muted">No reservations yet.</p>}

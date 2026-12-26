@@ -1,6 +1,7 @@
 import { isFbStaff } from '../lib/feedback';
 import { Avatar } from './Avatar';
-import logoUrl from '../assets/logo.png';
+// The same mark as the favicon and the installed app's icon (v0.98).
+import logoUrl from '../assets/app-mark.png';
 import { useState } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
