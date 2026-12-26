@@ -3,8 +3,10 @@ import { Comments, useThreadCount } from './Comments';
 import { useTripCtx } from '../lib/trip';
 import { STAGES, assignees, complete, isDone, setDone, tripTasks, visibleTo, waitingOn, type GroupTask, type Stage } from '../lib/tasks';
 import { go } from '../lib/useHash';
+import { uid } from '../lib/store';
 import { Dialog } from './m3';
 import { Avatar } from './Avatar';
+import { useIsLeader } from '../pages/Dashboard';
 
 export function useTasks() {
   const ctx = useTripCtx();
@@ -35,7 +37,9 @@ function TaskRow({ t }: { t: GroupTask }) {
   const who = assignees(t, people);
   const done = complete(store, t, people);
   const mine = who.includes(me);
-  const editable = !t.auto && !t.id.startsWith('post:');
+  const leader = useIsLeader();
+  const preset = t.id.startsWith('post:');
+  const editable = !t.auto && (!preset || leader);
   const many = who.length > 1;
   const doneCount = who.filter((id) => isDone(store, t, id)).length;
   const whoLabel = t.who === 'all' ? 'Everyone' : t.who === 'group' ? 'The group' : Array.isArray(t.who) ? t.who.map((x) => nameOf(x).split(' ')[0]).join(', ') : '';
@@ -87,10 +91,21 @@ function TaskEdit({ t, onClose }: { t: GroupTask; onClose: () => void }) {
   const { store, people } = useTripCtx();
   const [text, setText] = useState(t.text);
   const [who, setWho] = useState(t.who === 'all' ? 'all' : t.who === 'group' ? 'group' : t.who[0] || 'group');
-  const save = () => { if (!text.trim()) return; store.patch('task', t.id, { text: text.trim(), everyone: who === 'all', assignee: who === 'all' || who === 'group' ? '' : who }); onClose(); };
+  // A standard post-trip task (v0.102): saving turns it into an ordinary task with the new wording; deleting hides it.
+  const preset = t.id.startsWith('post:');
+  const save = () => {
+    if (!text.trim()) return;
+    const fields = { text: text.trim(), everyone: who === 'all', assignee: who === 'all' || who === 'group' ? '' : who };
+    if (preset) {
+      store.put('task', uid(), { ...fields, done: isDone(store, t), order: t.order, stage: t.stage });
+      store.put('postTaskHide', t.text, { at: new Date().toISOString() });
+    } else store.patch('task', t.id, fields);
+    onClose();
+  };
+  const del = () => { if (preset) store.put('postTaskHide', t.text, { at: new Date().toISOString() }); else store.remove('task', t.id); onClose(); };
   return (
     <Dialog open onClose={onClose} title="Edit task" footer={<>
-      <button className="text-btn danger" onClick={() => { store.remove('task', t.id); onClose(); }}>Delete task</button>
+      <button className="text-btn danger" onClick={() => { if (confirm(`Delete "${t.text}" from this trip's list?`)) del(); }}>Delete task</button>
       <span className="spacer" />
       <button className="text-btn" onClick={onClose}>Cancel</button>
       <button className="filled" onClick={save}>Save</button>
@@ -130,9 +145,10 @@ export function StageChecklist({ stage, title, compact, top }: { stage: Stage; t
           {/* v0.101: what each tick shape means. */}
           <ul className="t2-legend" aria-label="What the ticks mean">
             <li><span className="lg-box" aria-hidden="true" />Yours to tick</li>
+            <li><span className="lg-box on" aria-hidden="true">✓</span>Done</li>
             <li><span className="t2-ring lg-auto" aria-hidden="true" />Ticks itself when the answers are in</li>
             <li><span className="t2-ring" aria-hidden="true" />Someone else's task</li>
-            <li><span className="t2-ring done" aria-hidden="true">✓</span>Done</li>
+            <li><span className="t2-ring done" aria-hidden="true">✓</span>Done by someone else, or by itself</li>
             <li><span className="lg-pill" aria-hidden="true" />Name with a dashed outline: their part isn't done yet</li>
           </ul>
           <button type="button" className="tonal add-task" onClick={() => setAdding(true)}>+ Add a task</button>
@@ -182,7 +198,7 @@ export function MyToDo() {
           {mine.map((t) => (
             <li key={t.id} className="taskrow">
               <label className="check"><input type="checkbox" checked={false} onChange={() => setDone(store, t, me, true)} /> {t.text}</label>
-              <span className="muted small"> {STAGES.find((s) => s.id === t.stage)!.label}</span>
+              <span className="muted small"> From {STAGES.find((s) => s.id === t.stage)!.label}</span>
             </li>
           ))}
         </ul>

@@ -1,7 +1,7 @@
 import { ScrollTabs } from '../components/ScrollTabs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { COOKING_MANUAL_URL, RECIPES, type Ingredient, type Recipe } from '../data/recipes';
-import { EditIcon, Editable, PersonSelect, dayLabel } from '../components/ui';
+import { EditIcon, Editable, PersonSelect, PersonPick, dayLabel } from '../components/ui';
 import { Dialog, TextField } from '../components/m3';
 import { getStore, useTrip } from '../lib/store';
 import { useTripCtx, type Meta } from '../lib/trip';
@@ -404,7 +404,7 @@ function Shopping({ shop, servings, dayName }: { shop: ReturnType<typeof buildSh
                           {r.note && <div className="muted small">{r.note}</div>}
                         </td>
                         <td>{r.qty}</td>
-                        <td><PersonSelect value={state.assignee} people={people} placeholder="—" onChange={(v) => patch({ assignee: v })} /></td>
+                        <td><PersonPick value={state.assignee} people={people} empty="+ Buyer" label={`Who buys ${r.name}`} onChange={(v) => patch({ assignee: v })} /></td>
                         <td><input type="checkbox" aria-label={`Bought ${r.name}`} checked={!!state.purchased} onChange={(ev) => patch({ purchased: ev.target.checked })} /></td>
                         <td><input type="checkbox" aria-label={`Packed ${r.name}`} checked={!!state.packed} onChange={(ev) => patch({ packed: ev.target.checked })} /></td>
                       </tr>
@@ -506,7 +506,13 @@ function RecipeDb({ open, setOpen, servings }: { open: string | null; setOpen: (
       </div>
       <p className="muted">Starter recipes, plus any your group adds. These will link to the Split Rock cooking manual.</p>
       {adding && <RecipeForm onSave={(r) => { lib.put('recipe', r.id, r); setAdding(false); setOpen(r.id); }} />}
-      <input placeholder="Search recipes" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="recipe-search-row">
+        <span className="muted small">{shown.length} recipe{shown.length === 1 ? '' : 's'}</span>
+        <label className="sro-search">
+          <span aria-hidden="true">🔍</span>
+          <input type="search" placeholder="Search recipes" aria-label="Search recipes" value={q} onChange={(e) => setQ(e.target.value)} />
+        </label>
+      </div>
       {shown.map((r) => (
         <details key={r.id} open={open === r.id} className="cook" onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && setOpen(r.id)}>
           <summary><strong>{r.name}</strong> <span className="muted">{r.meal.join(', ')} {'·'} serves {r.serves}{r.custom ? ' · added by your group' : ''}</span></summary>

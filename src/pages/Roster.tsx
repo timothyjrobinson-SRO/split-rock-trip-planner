@@ -23,36 +23,60 @@ import { calendarRange, tripCalendar } from '../lib/calendar';
  * one table that stays closed until opened. Emergency contact phone is required on the profile.
  */
 function GroupDetails({ list, profOf }: { list: P[]; profOf: (p: P) => Profile | undefined }) {
+  // v0.102: a regular card, closed to start. Medical details stay hidden until someone asks to see them.
+  const [show, setShow] = useState<P | null>(null);
+  const info = (p: P) => {
+    const x = profOf(p);
+    const e = p as P & { emergencyName?: string; emergencyRelation?: string; emergencyPhone?: string; emergencyEmail?: string };
+    const epi = x ? x.epi : p.epi ? 'yes' : undefined;
+    const medAnswered = x ? !!x.medCond || !!p.medical : !!p.medical;
+    return {
+      name: x?.emergencyName || e.emergencyName, rel: x?.emergencyRelation || e.emergencyRelation,
+      phone: x?.emergencyPhone || e.emergencyPhone, email: x?.emergencyEmail || e.emergencyEmail,
+      epi, epiAllergy: x?.epiAllergy || p.epi, medical: p.medical,
+      missing: !(x?.emergencyPhone || e.emergencyPhone) || !epi || !medAnswered,
+      medAnswered,
+    };
+  };
+  const shown = show ? info(show) : null;
   return (
     <details className="card groupdetails">
-      <summary><strong>Emergency details</strong> <span className="muted small">emergency contacts and shared medical information</span></summary>
+      <summary>
+        <h2>Emergency contacts and medical information</h2>
+        <span className="gd-chev" aria-hidden="true">▾</span>
+      </summary>
+      <p className="muted small">Shared only with this trip's crew. Paddlers update their own details on their profile. <span className="gd-warn" aria-hidden="true">⚠</span> means someone hasn't filled theirs in yet.</p>
       <div className="tblwrap">
         <table className="tbl">
-          <thead><tr><th>Paddler</th><th>Emergency contact</th><th>Phone</th><th>Email</th><th>Medical</th><th>Epi-pen</th><th>Diet</th></tr></thead>
+          <thead><tr><th>Paddler</th><th>Emergency contact</th><th>Phone</th><th>Email</th><th>Epi-pen</th><th>Medical</th><th>Diet</th></tr></thead>
           <tbody>
             {list.map((p) => {
-              const x = profOf(p);
-              const e = p as P & { emergencyName?: string; emergencyRelation?: string; emergencyPhone?: string; emergencyEmail?: string };
-              const name = x?.emergencyName || e.emergencyName;
-              const rel = x?.emergencyRelation || e.emergencyRelation;
-              const phone = x?.emergencyPhone || e.emergencyPhone;
-              const email = x?.emergencyEmail || e.emergencyEmail;
+              const d = info(p);
+              const hasMed = !!(d.medical?.trim() || d.epi === 'yes' || p.medsPeer);
               return (
                 <tr key={p.id}>
-                  <td>{p.name}</td>
-                  <td>{name ? `${name}${rel ? ` (${rel})` : ''}` : p.emergency || <span className="warn">missing</span>}</td>
-                  <td>{phone ? <a href={`tel:${phone}`}>{phone}</a> : <span className="warn">required</span>}</td>
-                  <td>{email ? <a href={`mailto:${email}`}>{email}</a> : <span className="muted">—</span>}</td>
-                  <td>{p.medical || <span className="muted">—</span>}{p.medsPeer ? <div className="small">Medication reminders from the group</div> : null}</td>
-                  <td>{p.epi || <span className="muted">—</span>}</td>
-                  <td>{p.diet || <span className="muted">—</span>}</td>
+                  <td className="gd-name">{d.missing && <span className="gd-warn" title="Hasn't filled in their emergency and medical details yet" aria-label="Details missing">⚠</span>}{p.name}</td>
+                  <td>{d.name ? `${d.name}${d.rel ? ` (${d.rel})` : ''}` : p.emergency || <span className="warn">missing</span>}</td>
+                  <td>{d.phone ? <a href={`tel:${d.phone}`}>{d.phone}</a> : <span className="warn">required</span>}</td>
+                  <td>{d.email ? <a href={`mailto:${d.email}`}>{d.email}</a> : <span className="muted">None</span>}</td>
+                  <td>{d.epi === 'yes' ? <strong>Yes</strong> : d.epi === 'no' ? 'No' : <span className="gd-q" title="Not answered yet">?</span>}</td>
+                  <td>{hasMed ? <button type="button" className="text-btn small" onClick={() => setShow(p)}>Show medical info</button> : d.medAnswered ? <span className="muted">None</span> : <span className="gd-q" title="Not answered yet">?</span>}</td>
+                  <td>{p.diet || <span className="muted">None</span>}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
-      <p className="muted small">Shared only with this trip's crew. Paddlers update their own details on their profile.</p>
+      <Dialog open={!!show} onClose={() => setShow(null)} title={show ? `Medical information: ${show.name}` : ''} supporting="Private to this trip's crew. Please don't share it further.">
+        {show && shown && (
+          <dl className="info-dl">
+            {shown.medical?.trim() && <><dt>Medical</dt><dd>{shown.medical}</dd></>}
+            {shown.epi === 'yes' && <><dt>Epi-pen</dt><dd>Yes{shown.epiAllergy ? `, for ${shown.epiAllergy}` : ''}. The Epi-Pen is in the first aid gear.</dd></>}
+            {show.medsPeer && <><dt>Medication</dt><dd>Would like reminders from the group to take their medication.</dd></>}
+          </dl>
+        )}
+      </Dialog>
     </details>
   );
 }

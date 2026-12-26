@@ -10,9 +10,9 @@ import { CONDITIONAL_SECTIONS } from '../data/template';
 
 export type Stage = 'pre' | 'river' | 'post';
 export const STAGES: { id: Stage; label: string; icon: string }[] = [
-  { id: 'pre', label: 'Pre-trip To Do List', icon: '🚗' },
+  { id: 'pre', label: 'Pre-trip to do list', icon: '🚗' },
   { id: 'river', label: 'On the river', icon: '🛶' },
-  { id: 'post', label: 'Post-trip', icon: '🏠' },
+  { id: 'post', label: 'Post-trip to do list', icon: '🏠' },
 ];
 
 /** Stored task ('task' records; older ones have only text, assignee and done). */
@@ -78,7 +78,9 @@ export function tripTasks(store: TripStore, people: { id: string; name: string }
     }
   }
   if (meta.dogs === 'yes') for (const d of store.list<{ name?: string; owner?: string }>('dog')) if (d.owner) auto.push({ id: `auto:dogfood:${d.id}`, text: `Pack ${d.name || 'your dog'}'s food`, stage: 'pre', who: [d.owner], auto: true, personal: true, order: -5 });
-  const post: GroupTask[] = POST_TASKS.map((t, i) => ({ id: `post:${t}`, text: t, stage: 'post', who: 'group', order: 100 + i }));
+  // Leaders can reword or remove the standard post-trip tasks (v0.102): a removed one is listed here.
+  const hiddenPost = new Set(store.list<{ id: string }>('postTaskHide').map((x) => x.id));
+  const post: GroupTask[] = POST_TASKS.filter((t) => !hiddenPost.has(t)).map((t, i) => ({ id: `post:${t}`, text: t, stage: 'post', who: 'group', order: 100 + i }));
   return [...auto, ...stored, ...post.filter((p) => !stored.some((x) => x.text === p.text))].sort((a, b) => a.order - b.order);
 }
 

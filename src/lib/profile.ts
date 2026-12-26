@@ -93,6 +93,8 @@ export type Profile = {
   side?: string;
   positions?: Record<string, string>; // solo/stern/bow -> Prefer | Happy to | Rather not
   roles?: string[];
+  /** Tripping interests (v0.102), from INTERESTS. */
+  interests?: string[];
   otherRole?: string;
   prefs?: Record<string, string>;
   prefNotes?: string;

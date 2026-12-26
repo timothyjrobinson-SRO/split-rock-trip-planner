@@ -67,6 +67,9 @@ export const ROLES = [
   { id: 'bard', label: 'Bard', icon: '🪕', detail: 'Music, stories, morale.' },
 ];
 
+/** Tripping interests (v0.102): what someone enjoys doing on a trip. Replaced "Role on a camping trip". */
+export const INTERESTS = ['Pre-planning', 'Cooking', 'Singing', 'Playing an instrument', 'Cartography', 'First aid', 'Bush craft'];
+
 export const TRIP_PREFS: { id: string; label: string; options: string[] }[] = [
   { id: 'dayLength', label: 'Paddling days', options: ['Short days', 'No preference', 'Long days'] },
   { id: 'portages', label: 'Portages', options: ['Portage light', 'No preference', 'Portage heavy is fine'] },

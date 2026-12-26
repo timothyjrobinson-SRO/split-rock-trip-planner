@@ -402,15 +402,7 @@ export default function MapPage() {
             <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /> Follow
           </label>
         )}
-        {editMode && (
-          <>
-            <button className={adding === 'rapid' ? 'filled small' : 'outlined small'} onClick={() => setAdding(adding === 'rapid' ? null : 'rapid')}>+ Rapid</button>
-            <button className={adding === 'campsite' ? 'filled small' : 'outlined small'} onClick={() => setAdding(adding === 'campsite' ? null : 'campsite')}>+ Campsite</button>
-            <button className={adding === 'poi' ? 'filled small' : 'outlined small'} onClick={() => setAdding(adding === 'poi' ? null : 'poi')}>+ Point</button>
-            <button className="text-btn small" onClick={() => { setEditMode(false); setAdding(null); }}>Done editing</button>
-            <span className="muted small edit-tip">Tip: select a pin and press Delete to remove it.</span>
-          </>
-        )}
+        {!editMode && <button className="outlined small edit-enter" onClick={() => setEditMode(true)}>✎ Edit the map</button>}
         <span className="spacer" />
         <div className="layer-chips" role="group" aria-label="Show on the map">
           <button className={'chip-toggle' + (showRiver ? ' on' : '')} aria-pressed={showRiver} onClick={() => setShowRiver(!showRiver)}>{river.name} map</button>
@@ -424,13 +416,29 @@ export default function MapPage() {
             onSelect: () => { if (confirm(`Show the ${hidden.size} hidden ${river.name} pin${hidden.size === 1 ? '' : 's'} on this trip's map again?`)) hidden.forEach((id) => store.remove('hiddenPin', id)); } },
         ]} />
       </div>
-      {adding && <div className="hint">{adding === 'me' ? 'Tap the map where you are (or want to plan from).' : `Tap the map to place the new ${adding}.`}</div>}
-      {editMode && !adding && <div className="hint">Drag markers to move them. Markers with an amber dot were placed by hand and still need checking against the Satellite view or a guidebook.</div>}
+      {adding === 'me' && <div className="hint">Tap the map where you are (or want to plan from).</div>}
+      {/* v0.102: edit mode is its own bar, in navy, with the map outlined in pink while it's on. */}
+      {editMode && (
+        <div className="map-editbar" role="region" aria-label="Map editing tools">
+          <div className="meb-top">
+            <span className="meb-badge">✎ Edit mode</span>
+            <span className="meb-tools">
+              <button className={'meb-tool' + (adding === 'rapid' ? ' on' : '')} aria-pressed={adding === 'rapid'} onClick={() => setAdding(adding === 'rapid' ? null : 'rapid')}>+ Rapid</button>
+              <button className={'meb-tool' + (adding === 'campsite' ? ' on' : '')} aria-pressed={adding === 'campsite'} onClick={() => setAdding(adding === 'campsite' ? null : 'campsite')}>+ Campsite</button>
+              <button className={'meb-tool' + (adding === 'poi' ? ' on' : '')} aria-pressed={adding === 'poi'} onClick={() => setAdding(adding === 'poi' ? null : 'poi')}>+ Point</button>
+            </span>
+            <span className="spacer" />
+            <button className="meb-done" onClick={() => { setEditMode(false); setAdding(null); }}>Done editing</button>
+          </div>
+          <p className="meb-hint">{adding && adding !== 'me' ? `Tap the map to place the new ${adding === 'poi' ? 'point' : adding}.` : 'Drag pins to move them. Tap a pin to edit it, or select it and press Delete. Pins with an amber dot were placed by hand and still need checking.'}</p>
+        </div>
+      )}
       {offline && <div className="hint">{offline}</div>}
 
-      <div ref={bodyEl} className={'map-body' + (here || sel ? ' has-side' : '') + (full ? ' map-full' : '')}>
+      <div ref={bodyEl} className={'map-body' + (here || sel ? ' has-side' : '') + (full ? ' map-full' : '') + (editMode ? ' editing' : '') + (adding && adding !== 'me' ? ' placing' : '')}>
       <div className="map-frame">
         <div ref={mapEl} className="map" />
+        {editMode && <span className="map-editflag" aria-hidden="true">✎ Editing</span>}
         {/* Map style and full screen, floating on the map (v0.93). */}
         <div className="map-style" role="radiogroup" aria-label="Map style">
           {(['SRO', 'Satellite'] as Base[]).map((b) => (

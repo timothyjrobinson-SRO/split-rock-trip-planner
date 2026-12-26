@@ -112,6 +112,23 @@ export function PersonSelect({ value, onChange, people, placeholder = 'Unassigne
   );
 }
 
+/**
+ * A person picker that looks like text (v0.102): the name, or "+ Pick" in pink, with the native list
+ * opening on tap. The select sits invisibly over the text, so there's no always-visible field.
+ */
+export function PersonPick({ value, onChange, people, empty = '+ Pick', label }: { value?: string; onChange: (v: string) => void; people: { id: string; name: string }[]; empty?: string; label: string }) {
+  const name = people.find((p) => p.id === value)?.name;
+  return (
+    <label className={'personpick' + (name ? ' set' : '')}>
+      <span>{name ? name.split(' ')[0] : empty}</span><span className="pp-caret" aria-hidden="true">▾</span>
+      <select aria-label={label} value={value || ''} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Nobody yet</option>
+        {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+      </select>
+    </label>
+  );
+}
+
 export function dayLabel(start: string, day: number) {
   if (!start) return `Day ${day + 1}`;
   const d = new Date(start + 'T12:00:00');

@@ -5,6 +5,21 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.102.0',
+    date: '2026-12-26',
+    notes: [
+      'Map: an "✎ Edit the map" button, and a clear edit mode: a navy tool bar, a pink outline around the map and an "Editing" tag on it.',
+      'Card titles are one size across the app (My details, Menu, Trip decisions, Gear, Boats, Post-trip shortcuts and more).',
+      'Shopping list: the Buyer is a small "+ Buyer" link that opens the list of people, instead of a field on every row.',
+      'Recipe database: an SRO-style search box on the right.',
+      'Roster: "Emergency contacts and medical information" is a regular card, closed to start. Medical details open only in a pop-up. Epi-pen shows Yes, No or ?, and ⚠ marks anyone who hasn\'t filled theirs in.',
+      'Profile: "Tripping interests" replaces "Role on a camping trip"; "I need my own tent" is gone; section headings are regular headings; "People and history" is now "Other".',
+      'To do lists: "Pre-trip to do list" and "Post-trip to do list"; My to do says where each task came from; the legend shows the pink ticked box for done. Trip leaders can reword or remove the standard post-trip tasks.',
+      'Costs: the "per person if split evenly" line is gone.',
+      '"Things to think about" looks like something that opens.',
+    ],
+  },
+  {
     version: '0.101.0',
     date: '2026-12-25',
     notes: [

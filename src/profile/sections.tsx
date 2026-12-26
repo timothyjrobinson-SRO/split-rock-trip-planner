@@ -8,7 +8,7 @@ import {
   CANOE_COURSES, CRAFTS, DIETS, DIET_ALLERGY, DIET_RELIGIOUS, EXPERT, FIRST_AID_CERTS, RESCUE_CERTS, SIDE_OPTIONS, SKILL_OPTIONS,
   SWIM_CERTS, TANDEM_EXP, TRIP_OPTIONS, hasBackcountry, type Craft,
 } from '../data/profileQuestions';
-import { OWNED_GEAR, ROLES, SAT_KINDS, TRIP_PREFS } from '../data/profile';
+import { OWNED_GEAR, INTERESTS, ROLES, SAT_KINDS, TRIP_PREFS } from '../data/profile';
 import { MY_GEAR } from '../data/myGear';
 import { SURVEY_QS, surveyProgress } from '../data/paddlerSurvey';
 import { missingCore, profileKey, skillSummary, trainingList, type NotifySettings, type Profile } from '../lib/profile';
@@ -174,15 +174,21 @@ function HealthForm({ p, set }: FormProps) {
           </div>
         )}
       </Ask>
-      <label className="switch-row">
-        <span><strong>I need my own tent</strong><span className="ask-help">You'll get your own tent on every trip's Tents page.</span></span>
-        <input type="checkbox" role="switch" checked={!!p.ownTent} onChange={(e) => set({ ownTent: e.target.checked })} />
-      </label>
     </div>
   );
 }
 
 // ---------- Optional topics ----------
+
+function InterestsForm({ p, set }: FormProps) {
+  return (
+    <div className="checks interests">
+      {INTERESTS.map((x) => (
+        <label key={x} className="check"><input type="checkbox" checked={!!p.interests?.includes(x)} onChange={() => set({ interests: toggle(p.interests, x) })} /> {x}</label>
+      ))}
+    </div>
+  );
+}
 
 function RolesForm({ p, set }: FormProps) {
   return (
@@ -388,10 +394,10 @@ export const TOPICS: Topic[] = [
     Form: FamilyForm,
   },
   {
-    id: 'roles', title: 'Role on a camping trip', icon: '🏕', group: 'trips',
-    intro: 'Jobs you like to take on. Pick any that fit.',
-    summary: (p) => (p.roles || []).map((r) => ROLES.find((x) => x.id === r)?.label || r).join(', ') || 'None picked',
-    Form: RolesForm,
+    id: 'interests', title: 'Tripping interests', icon: '🏕', group: 'trips',
+    intro: 'What you enjoy doing on a trip. Tick any that fit.',
+    summary: (p) => (p.interests || []).join(', ') || 'None picked',
+    Form: InterestsForm,
   },
   {
     id: 'prefs', title: 'Trip preferences', icon: '⭐', group: 'trips',
@@ -430,5 +436,5 @@ export const GROUP_LABELS: Record<Topic['group'], string> = {
   required: 'Needed to join a trip',
   gear: 'Boats and gear',
   trips: 'On trips',
-  people: 'People and history',
+  people: 'Other',
 };

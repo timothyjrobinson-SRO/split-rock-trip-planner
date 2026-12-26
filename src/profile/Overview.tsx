@@ -91,7 +91,7 @@ export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string;
 
       {groups.map(({ g, items }) => (
         <section key={g} className="prof-group" aria-label={GROUP_LABELS[g]}>
-          <h2 className="overline">{GROUP_LABELS[g]}</h2>
+          <h2 className="prof-group-h">{GROUP_LABELS[g]}</h2>
           <div className="prof-grid">
             {items.map((t) => {
               const miss = editable ? t.missing?.(p) || [] : [];
@@ -124,7 +124,7 @@ export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string;
 }
 
 /** Topics anyone can see on someone else's profile. Contact, health and settings stay private. */
-const PUBLIC_TOPICS = ['paddling', 'training', 'mygear', 'fleet', 'roles', 'prefs', 'history'];
+const PUBLIC_TOPICS = ['paddling', 'training', 'mygear', 'fleet', 'roles', 'interests', 'prefs', 'history'];
 
 function Stat({ n, label }: { n: number; label: string }) {
   return <div className="ps-stat" role="listitem"><strong>{n}</strong><span>{label}</span></div>;
@@ -160,6 +160,10 @@ function TopicBody({ t, id, p, owner, onEdit }: { t: Topic; id: string; p: Profi
     case 'roles': {
       const roles = (p.roles || []).map((r) => ROLES.find((x) => x.id === r)?.label || r);
       return roles.length ? <div className="chips">{roles.map((r) => <span key={r} className="chip static">{r}</span>)}</div> : empty;
+    }
+    case 'interests': {
+      const xs = p.interests || [];
+      return xs.length ? <div className="chips">{xs.map((r) => <span key={r} className="chip static">{r}</span>)}</div> : empty;
     }
     case 'prefs': {
       const prefs = TRIP_PREFS.filter((x) => p.prefs?.[x.id]);

@@ -180,7 +180,7 @@ export function DebriefPage() {
         </details>
       </section>
 
-      <StageChecklist stage="post" title="Post-trip checklist" />
+      <StageChecklist stage="post" title="Post-trip to do list" />
 
       <section className="card">
         <h2>Gear to return</h2>

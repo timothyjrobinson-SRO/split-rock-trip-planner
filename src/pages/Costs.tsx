@@ -110,7 +110,7 @@ export default function Costs() {
       <section className="card">
         <h2>Trip costs</h2>
         <div className="costtotal"><span className="muted small">Current total</span><strong>{money(total)}</strong></div>
-        <p className="muted">{people.length ? `${money(total / people.length)} per person if split evenly.` : 'Add people on the Crew tab.'} {byCat.map(([c, v]) => `${c} ${money(v)}`).join(' · ')}</p>
+        {byCat.length > 0 && <p className="muted">{byCat.map(([c, v]) => `${c} ${money(v)}`).join(' · ')}</p>}
         {split ? (
           <div className="costsplit">
             <div className="row spread wrap"><h3>Splitting costs</h3><button className="text-btn small" onClick={() => store.put('itin', 'costSplit', { open: false })}>Hide the split</button></div>
