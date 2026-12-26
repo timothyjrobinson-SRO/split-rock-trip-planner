@@ -4,6 +4,11 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.108.0', date: '2026-12-26', notes: [
+    'Trip home is now a page of at-a-glance tiles under the trip photo. Each tile shows one big fact and opens its page when tapped.',
+    'Tiles: For you, Roster (with full names), Group to do, Weather, Water, Fire, Menu, Gear, Boats, Updates, Tents, Route info, Costs and Trip map.',
+    'Each tile is labelled and coloured by the part of the app it comes from. Announcements stay below the tiles.',
+  ] },
   {
     version: '0.107.0',
     date: '2026-12-26',
