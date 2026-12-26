@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.108.3', date: '2026-12-26', notes: [
+    'Trip home: the Boats tile names the kind of boat ("2 tandem canoes"); with a mix it shows the total and lists each kind.',
+  ] },
   { version: '0.108.2', date: '2026-12-26', notes: [
     'Trip home tiles: each name has its own icon again, shows just the section ("Weather"), and is a little larger.',
     'Food: the General Pantry is now edited inside the Shopping list card; the separate copy is gone.',

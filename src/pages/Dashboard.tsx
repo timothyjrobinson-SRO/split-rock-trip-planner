@@ -26,7 +26,7 @@ import type { Rec } from '../lib/store';
 import { useOwnTents, type Tent } from './Tents';
 import { OfflineCardBody } from '../components/Offline';
 import { useBoats } from './Boats';
-import { seatsOf } from '../data/boats';
+import { BOAT_TYPES, seatsOf } from '../data/boats';
 import type { Receipt } from './Costs';
 
 /**
@@ -280,12 +280,17 @@ function MapTile() {
 }
 
 function BoatsTile() {
-  const { plan, boatRecs, tripId } = useBoats();
+  const { plan, tripId } = useBoats();
   const open = plan.boats.reduce((n, b) => n + seatsOf(b.type).filter((s) => !b.seats[s]).length, 0);
-  const n = boatRecs.length;
+  // v0.108.3: says what the boats are: "2 tandem canoes", or "3 boats" with the kinds listed when they're mixed.
+  const kinds = BOAT_TYPES.map((t) => ({ n: plan.boats.filter((b) => b.type === t.id).length, word: t.id.toLowerCase() })).filter((k) => k.n);
+  const say = (k: { n: number; word: string }) => `${k.n} ${k.word}${k.n === 1 ? '' : 's'}`;
+  const n = plan.boats.length;
+  const seats = `${open} open seat${open === 1 ? '' : 's'}`;
   return (
-    <Tile sec="gear" over="Boats" to={page(tripId, 'boats')} foot="Boats" big={`${n} boat${n === 1 ? '' : 's'}`}
-      ctx={n ? `${open} open seat${open === 1 ? '' : 's'}` : 'No boats yet'} />
+    <Tile sec="gear" over="Boats" to={page(tripId, 'boats')} foot="Boats"
+      big={kinds.length === 1 ? <span>{kinds[0].n}<small> {say(kinds[0]).replace(/^\d+ /, '')}</small></span> : `${n} boat${n === 1 ? '' : 's'}`}
+      ctx={!n ? 'No boats yet' : kinds.length > 1 ? `${kinds.map(say).join(' · ')} · ${seats}` : seats} />
   );
 }
 
