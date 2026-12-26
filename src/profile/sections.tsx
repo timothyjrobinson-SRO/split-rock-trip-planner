@@ -363,7 +363,7 @@ export const TOPICS: Topic[] = [
     Form: TrainingForm,
   },
   {
-    id: 'health', title: 'Health and diet', icon: '🔒', required: true, group: 'required',
+    id: 'health', title: 'Health and diet', icon: '🩺', required: true, group: 'required',
     intro: 'Private. Only your trip crews see it, for first aid, meals and emergencies.',
     missing: (p) => { const others = ['contact', 'paddling', 'training'].flatMap((id) => TOPICS.find((t) => t.id === id)!.missing!(p)); return missingCore(p).filter((m) => !others.includes(m)); },
     summary: (p) => (p.medCond || p.dietIssues || p.epi ? [p.dietIssues === 'yes' ? (p.diets || []).join(', ') || 'Dietary needs' : 'No dietary needs', p.epi === 'yes' && 'EpiPen'].filter(Boolean).join(' · ') : 'Not filled in yet'),

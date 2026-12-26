@@ -4,6 +4,10 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.108.6', date: '2026-12-26', notes: [
+    'Profile: Health and diet has a stethoscope icon instead of a lock.',
+    'About the trip: "Distance" is now "Paddling distance", and the route moved from Trip dates to just above it.',
+  ] },
   { version: '0.108.5', date: '2026-12-26', notes: [
     'Boats: the card is now "Canoe accessories needed".',
     'My boats: Royalex shows once in the material list, without "no longer made". "Is your canoe outfitted?" is gone; the tandem / solo / not outfitted question answers it.',

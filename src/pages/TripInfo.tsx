@@ -32,7 +32,7 @@ export const INFO_SECTIONS: InfoSection[] = [
       { key: 'river', label: 'River or area', short: true },
       { key: 'region', label: 'Region or park', short: true },
       { key: 'difficulty', label: 'Difficulty', hint: 'For example: Class II–III with optional Class IV', short: true },
-      { key: 'distance', label: 'Distance (km)', short: true, type: 'text' },
+      { key: 'distance', label: 'Paddling distance (km)', short: true, type: 'text' },
       { key: 'portageCount', label: '# of portages', short: true, type: 'text' },
       { key: 'summary', label: 'Description', multiline: true, hint: 'What makes this trip special. Start a line with "-" for a bulleted list.' },
     ],
@@ -185,6 +185,7 @@ export default function TripInfoPage() {
   // The live Water levels card above holds the gauge and good levels, so the empty section card goes (v0.46).
   const hasGauge = !!(info.gaugeId || river.gauge.stationId || '').trim();
   const about = INFO_SECTIONS.find((x) => x.id === 'about')!;
+  const routeName = river.routes.find((r) => r.id === meta.routeId)?.name;
   // One Route info card. About the trip is drawn second from the top (v0.84); the rest sit in the grid.
   const card = (s: InfoSection) => {
     const has = sectionFilled(info, s);
@@ -199,7 +200,11 @@ export default function TripInfoPage() {
         </div>
         {has ? (
           <dl className="info-dl">
-            {s.fields.filter((f) => info[f.key]?.trim()).map((f) => f.hazards ? (
+            {s.fields.filter((f) => info[f.key]?.trim()).map((f, i, shown) => {
+              // v0.108.6: the route sits in About the trip, just above the paddling distance.
+              const at = s.fields.findIndex((x) => x.key === 'distance');
+              const routeHere = s.id === 'about' && routeName && s.fields.indexOf(f) >= at && (i === 0 || s.fields.indexOf(shown[i - 1]) < at);
+              return <Fragment key={f.key}>{routeHere && <><dt>Route</dt><dd>{routeName}</dd></>}{f.hazards ? (
               <div key={f.key} className="hazard-row">
                 <ul className="hazardchips">{hazardLines(info[f.key]).map((h) => <li key={h}><span className="hz-ic" aria-hidden="true">{hazardIcon(h)}</span>{h}</li>)}</ul>
               </div>
@@ -208,7 +213,9 @@ export default function TripInfoPage() {
                 <dt>{f.label}</dt>
                 <dd>{f.type === 'url' ? <RichText text={info[f.key]} /> : f.multiline ? <RichText text={info[f.key]} /> : <RichText text={info[f.key]} className="inline" />}</dd>
               </Fragment>
-            ))}
+            )}</Fragment>;
+            })}
+            {s.id === 'about' && routeName && !s.fields.some((f, i) => info[f.key]?.trim() && i >= s.fields.findIndex((x) => x.key === 'distance')) && <><dt>Route</dt><dd>{routeName}</dd></>}
           </dl>
         ) : (
           <div className="info-empty">
@@ -365,7 +372,6 @@ function TripDatesPart() {
     set({ startDate: s, days: Math.min(30, Math.max(1, days)) });
   };
   const cal = tripCalendar(meta);
-  const route = river.routes.find((r) => r.id === meta.routeId)?.name;
   return (
     <div className="dates-part" id="info-dates">
       <div className="info-head">
@@ -387,7 +393,6 @@ function TripDatesPart() {
           <dt>On the water</dt><dd>{longDate(start)}{(meta.days || 1) > 1 ? ` to ${longDate(end)}` : ''} ({meta.days || 1} day{(meta.days || 1) === 1 ? '' : 's'})</dd>
           {(meta.travelBefore || meta.travelAfter) ? <><dt>Travel</dt><dd>{meta.travelBefore || 0} day{meta.travelBefore === 1 ? '' : 's'} before, {meta.travelAfter || 0} after</dd></> : null}
           <dt>Whole trip</dt><dd>{calendarRange(cal)}</dd>
-          {route && <><dt>Route</dt><dd>{route}</dd></>}
         </dl>
       ) : (
         <div className="info-empty">
