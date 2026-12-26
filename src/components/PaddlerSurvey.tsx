@@ -7,7 +7,10 @@ import type { Profile } from '../lib/profile';
 export function PaddlerSurvey({ p, set, ro }: { p: Profile; set: (x: Partial<Profile>) => void; ro: boolean }) {
   const a: SurveyAnswers = p.survey || {};
   const done = surveyProgress(a);
+  const complete = done === SURVEY_QS.length;
   const [open, setOpen] = useState(false);
+  // v0.108.1: finishing the survey says so, instead of repeating how long it takes.
+  const [justDone, setJustDone] = useState(false);
   const [sec, setSec] = useState(() => Math.max(0, PADDLER_SURVEY.findIndex((s) => s.qs.some((q) => !isOptionalQ(q) && !answered(a, q)))));
   const put = (id: string, v: SurveyAnswers[string] | undefined) => {
     const next = { ...a } as SurveyAnswers;
@@ -19,9 +22,17 @@ export function PaddlerSurvey({ p, set, ro }: { p: Profile; set: (x: Partial<Pro
     <section className="card survey" id="paddlersurvey">
       <div className="row spread wrap">
         <h3>What kind of paddler are you?</h3>
-        <span className={'tag' + (done === SURVEY_QS.length ? ' ok' : '')}>{done} of {SURVEY_QS.length} answered</span>
+        {!(complete && !open) && <span className={'tag' + (complete ? ' ok' : '')}>{done} of {SURVEY_QS.length} answered</span>}
       </div>
-      <p className="muted small">Optional, about 5 minutes, and you can stop any time. Your answers help tailor trip suggestions and recommendations, and help a crew share out roles and camp jobs. There are no right answers.</p>
+      {complete && !open ? (
+        <div className="survey-done" role="status">
+          <span className="sd-ic" aria-hidden="true">✓</span>
+          <div>
+            <p className="sd-title">{justDone ? 'Thanks, your survey is complete' : 'Survey complete'}</p>
+            <p className="muted small">Your answers are saved. They help tailor trip suggestions and help a crew share out roles and camp jobs. You can change them any time.</p>
+          </div>
+        </div>
+      ) : <p className="muted small">Optional, about 5 minutes, and you can stop any time. Your answers help tailor trip suggestions and recommendations, and help a crew share out roles and camp jobs. There are no right answers.</p>}
       {!open ? (
         <button className={done < SURVEY_QS.length && !ro ? 'primary' : ''} onClick={() => setOpen(true)}>{ro ? 'See answers' : done ? (done < SURVEY_QS.length ? 'Continue the survey' : 'See or change my answers') : 'Start the survey'}</button>
       ) : (
@@ -37,7 +48,7 @@ export function PaddlerSurvey({ p, set, ro }: { p: Profile; set: (x: Partial<Pro
           {s.qs.map((q) => <SurveyQuestion key={q.id} q={q} v={a[q.id]} put={(v) => put(q.id, v)} ro={ro} />)}
           <div className="row wrap">
             {sec > 0 && <button onClick={() => setSec(sec - 1)}>Back</button>}
-            {sec < PADDLER_SURVEY.length - 1 ? <button className="primary" onClick={() => setSec(sec + 1)}>Next: {PADDLER_SURVEY[sec + 1].title}</button> : <button className="primary" onClick={() => setOpen(false)}>Done</button>}
+            {sec < PADDLER_SURVEY.length - 1 ? <button className="primary" onClick={() => setSec(sec + 1)}>Next: {PADDLER_SURVEY[sec + 1].title}</button> : <button className="primary" onClick={() => { setOpen(false); setJustDone(complete); }}>Done</button>}
             <button className="ghost" onClick={() => setOpen(false)}>Save and finish later</button>
           </div>
         </>

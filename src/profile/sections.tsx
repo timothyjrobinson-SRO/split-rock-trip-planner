@@ -426,7 +426,7 @@ export const TOPICS: Topic[] = [
   {
     id: 'survey', title: 'Paddler survey', icon: '🧭', group: 'trips',
     intro: 'About 5 minutes. Tailors trip suggestions to how you like to paddle.',
-    summary: (p) => `${surveyProgress(p.survey)} of ${SURVEY_QS.length} answered`,
+    summary: (p) => (surveyProgress(p.survey) === SURVEY_QS.length ? 'Complete' : `${surveyProgress(p.survey)} of ${SURVEY_QS.length} answered`),
     Form: ({ p, set }) => <PaddlerSurvey p={p} set={set} ro={false} />,
   },
   {

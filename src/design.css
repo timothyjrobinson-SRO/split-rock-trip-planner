@@ -2610,3 +2610,8 @@ details.cook[open] > summary::after { transform: rotate(180deg); }
 .tile-river circle { fill: var(--sec); }
 .tile-foot span { font-size: 18px; line-height: .8; }
 .tile-list .tl-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* v0.108.1: paddler survey finished */
+.survey-done { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; margin: 8px 0 16px; background: #E3F4EA; border-radius: 14px; }
+.survey-done .sd-ic { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #1f7a43; color: #fff; display: grid; place-items: center; font: 600 17px/1 Lexend, sans-serif; }
+.survey-done .sd-title { margin: 4px 0 4px; font: 500 18px/1.3 Lexend, sans-serif; color: #14532d; }
+.survey-done .small { margin: 0; }

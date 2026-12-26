@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.108.1', date: '2026-12-26', notes: [
+    'Paddler survey: once every question is answered, it shows a green "Survey complete" message instead of saying it takes about 5 minutes. Its profile card says "Complete".',
+  ] },
   { version: '0.108.0', date: '2026-12-26', notes: [
     'Trip home is now a page of at-a-glance tiles under the trip photo. Each tile shows one big fact and opens its page when tapped.',
     'Tiles: For you, Roster (with full names), Group to do, Weather, Water, Fire, Menu, Gear, Boats, Updates, Tents, Route info, Costs and Trip map.',
