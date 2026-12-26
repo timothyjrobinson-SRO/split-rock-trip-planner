@@ -15,7 +15,7 @@ import { imgUrl } from '../lib/safe';
 import { Avatar } from '../components/Avatar';
 import { TextField } from '../components/m3';
 import { findMentions, markSeen, useComments, useSeen, type Comment } from '../components/Comments';
-import { useIsLeader } from './Dashboard';
+import { Announcements, sortedPosts, unseenPostCount, useIsLeader, type Post as AnnPost } from './Dashboard';
 
 type Topic = { id: string; title: string; author: string; authorName: string; created: string };
 type Post = Comment & { id: string };
@@ -103,8 +103,8 @@ const ago = (iso: string) => {
   return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: new Date(iso).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 };
 
-function useTopicParam() {
-  const read = () => new URLSearchParams(location.hash.split('?')[1] || '').get('t') || '';
+function useTopicParam(name = 't') {
+  const read = () => new URLSearchParams(location.hash.split('?')[1] || '').get(name) || '';
   const [t, setT] = useState(read);
   useEffect(() => {
     const on = () => setT(read());
@@ -116,9 +116,42 @@ function useTopicParam() {
 
 export default function DiscussionsPage() {
   const topicId = useTopicParam();
-  const { store } = useTripCtx();
+  const focus = useTopicParam('p');
+  const { store, tripId } = useTripCtx();
+  // v0.108.4: Announcements is a special discussion of its own.
+  if (topicId === 'announcements') return (
+    <div className="stack disc">
+      <button className="text-btn disc-back" onClick={() => go(`trip/${tripId}/discussions`)}>‹ All discussions</button>
+      <Announcements focus={focus || undefined} />
+    </div>
+  );
   const topic = topicId ? store.get<Omit<Topic, 'id'>>('topic', topicId) : undefined;
   return topic ? <TopicView topic={{ ...topic, id: topicId }} /> : <TopicList />;
+}
+
+/** The Announcements discussion, always first in the list (v0.108.4). */
+function AnnouncementsItem() {
+  const { store, tripId, me, people } = useTripCtx();
+  const posts = sortedPosts(store.list<AnnPost>('post'));
+  const latest = [...posts].sort((a, b) => b.created.localeCompare(a.created))[0];
+  const unseen = unseenPostCount(tripId, posts, me);
+  const snip = latest ? (latest.title ? latest.title + ': ' : '') + (latest.body || '').replace(/[#*_>`[\]]/g, '').replace(/\s+/g, ' ').trim() : '';
+  const photo = latest && (people.find((p) => p.id === latest.author) as { photo?: string } | undefined)?.photo;
+  return (
+    <ul className="disc-list disc-ann">
+      <li>
+        <button className={'disc-item' + (unseen ? ' unread' : '')} onClick={() => go(`trip/${tripId}/discussions?t=announcements`)}>
+          {latest ? <Avatar name={latest.authorName} photo={photo} size={36} /> : <span className="disc-ann-ic" aria-hidden="true">📣</span>}
+          <span className="disc-item-main">
+            <span className="disc-item-title">Announcements<span className="tag">Leaders</span>{unseen > 0 && <span className="cm-new">{unseen} new</span>}</span>
+            <span className="disc-item-snip">{snip ? snip.slice(0, 160) + (snip.length > 160 ? '…' : '') : 'News, plans and reminders from the trip leaders. Nothing posted yet.'}</span>
+            {latest && <span className="disc-item-meta">{posts.length} announcement{posts.length === 1 ? '' : 's'} · latest {ago(latest.created)} by {latest.authorName.split(' ')[0]}</span>}
+          </span>
+          <span className="disc-chev" aria-hidden="true">›</span>
+        </button>
+      </li>
+    </ul>
+  );
 }
 
 // ---------- The list of discussions ----------
@@ -188,6 +221,7 @@ function TopicList() {
           <NewTopic onStart={start} onCancel={() => setStarting(false)} />
         </section>
       )}
+      {!words.length && <AnnouncementsItem />}
       {!allTopics.length && !starting && (
         <section className="card"><p className="muted">No discussions yet. Start one for anything the crew should talk through: route options, food ideas, photos from last year.</p></section>
       )}

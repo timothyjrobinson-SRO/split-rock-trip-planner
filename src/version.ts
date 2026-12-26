@@ -4,6 +4,11 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.108.4', date: '2026-12-26', notes: [
+    'Announcements are now a discussion of their own, always first on the Discussions page. Leaders post there.',
+    'Trip home: the announcements panel is gone; the Discussions tile shows a short snippet of the latest announcement and opens it in full.',
+    'Trip home: less space between the trip photo and the first tile.',
+  ] },
   { version: '0.108.3', date: '2026-12-26', notes: [
     'Trip home: the Boats tile names the kind of boat ("2 tandem canoes"); with a mix it shows the total and lists each kind.',
   ] },

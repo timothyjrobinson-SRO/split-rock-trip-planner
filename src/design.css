@@ -2632,3 +2632,23 @@ details.cook[open] > summary::after { transform: rotate(180deg); }
 .acc-qty { flex: none; min-width: 44px; padding: 6px 0; text-align: center; border-radius: 10px; background: #EEF0F8; font: 600 20px/1.1 Lexend, sans-serif; color: #0F1253; }
 .acc-name { display: block; font-weight: 600; }
 .acc-why { display: block; font-size: 13px; line-height: 1.4; color: #5d6275; }
+
+/* ---------- v0.108.4 ---------- */
+/* Less space between the trip photo and the first tile. */
+.home2 .tiles { margin-top: 0; }
+/* Discussions tile: a snippet of the latest announcement, clamped so the tile never grows. */
+.tile-ann { display: grid; gap: 4px; margin-top: 6px; min-width: 0; }
+.ta-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; color: #5d6275; }
+.ta-meta .new-pill { margin-left: 2px; }
+.ta-title { font: 600 18px/1.3 Lexend, sans-serif; color: #0F1253; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ta-snip { font-size: 14.5px; line-height: 1.4; color: #1d1f2b; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.ta-snip.long { -webkit-line-clamp: 3; }
+.tile-ann + .tile-ctx { margin-top: 6px; font-size: 13px; }
+/* Announcements, first in the Discussions list. */
+.disc-ann { margin-bottom: 4px; }
+
+.disc-ann .disc-item-title .tag { margin-left: 8px; font-size: 11px; vertical-align: 2px; }
+.disc-ann-ic { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #EEF0F8; font: 18px/1 'Noto Emoji', sans-serif; }
+.dash.home2 { gap: 0; }
+.home2 .tiles { margin-top: 12px; padding-top: 16px; }
+@media (max-width: 899px) { .home2 .tiles { margin-top: 8px; padding-top: 12px; } }

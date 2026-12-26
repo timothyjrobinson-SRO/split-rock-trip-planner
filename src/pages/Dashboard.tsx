@@ -34,7 +34,7 @@ import type { Receipt } from './Costs';
  * the page it summarizes. Trip leaders post announcements here, with pictures.
  */
 
-type Post = { title?: string; body: string; images: string[]; author: string; authorName: string; created: string; edited?: string; pinned?: boolean };
+export type Post = { title?: string; body: string; images: string[]; author: string; authorName: string; created: string; edited?: string; pinned?: boolean };
 type Meal = { day: number; slot: string; recipeId?: string | null; title?: string; cooks: string[]; skip?: string; planner?: string };
 type GearItem = { name: string; group?: string; need?: number; qty?: number; removed?: boolean };
 type GearStatus = { gearId: string; personId: string; status: string };
@@ -125,7 +125,6 @@ export default function Dashboard() {
         <CostsTile />
         <MapTile />
       </div>
-      <Announcements />
     </div>
   );
 }
@@ -133,15 +132,15 @@ export default function Dashboard() {
 // ---------- Tiles ----------
 
 /** Each tile's plain icon (v0.108.2), shown before its name in Noto Emoji like the page headings. */
-const TILE_ICONS: Record<string, string> = {'For you': '👤', 'Roster': '👥', 'Group to do': '☑', 'Weather': '⛅', 'Water': '🌊', 'Fire': '🔥', 'Menu': '🍽', 'Group gear': '🎒', 'Boats': '🛶', 'Updates': '🔔', 'Tents': '⛺', 'Route info': '🧭', 'Costs': '💵', 'Map': '🗺'};
+const TILE_ICONS: Record<string, string> = {'For you': '👤', 'Roster': '👥', 'Group to do': '☑', 'Weather': '⛅', 'Water': '🌊', 'Fire': '🔥', 'Menu': '🍽', 'Group gear': '🎒', 'Boats': '🛶', 'Discussions': '💬', 'Tents': '⛺', 'Route info': '🧭', 'Costs': '💵', 'Map': '🗺'};
 
 type Sec = 'details' | 'plan' | 'mine' | 'food' | 'gear';
 /** One at-a-glance tile: a link to its page with a section label, the big fact, a line, and the page's name. */
-function Tile({ sec, over, big, ctx, to, anchor, foot, wide, bigTone, children }: { sec: Sec; over: string; big: ReactNode; ctx?: ReactNode; to: string; anchor?: string; foot: string; wide?: boolean; bigTone?: string; children?: ReactNode }) {
+function Tile({ sec, over, big, ctx, to, anchor, foot, wide, bigTone, children }: { sec: Sec; over: string; big?: ReactNode; ctx?: ReactNode; to: string; anchor?: string; foot: string; wide?: boolean; bigTone?: string; children?: ReactNode }) {
   return (
     <a href={'#/' + to} className={'tile sec-' + sec + (wide ? ' wide' : '')} onClick={(e) => { if (anchor) { e.preventDefault(); goTo(to, anchor); } }}>
       <span className="tile-over"><i aria-hidden="true">{TILE_ICONS[over] || '•'}</i>{over}</span>
-      <span className={'tile-big' + (bigTone ? ' ' + bigTone : '')}>{big}</span>
+      {big !== undefined && <span className={'tile-big' + (bigTone ? ' ' + bigTone : '')}>{big}</span>}
       {ctx && <span className="tile-ctx">{ctx}</span>}
       {children}
       <span className="tile-foot">{foot}<span aria-hidden="true">→</span></span>
@@ -298,10 +297,28 @@ function UpdatesTile() {
   const { store, nameOf, tripId, me } = useTripCtx();
   const week = Date.now() - 7 * 86400000;
   const recent = store.recent(200).filter((r) => KINDS[r.kind] && r.updated_by && r.updated_by !== me && new Date(r.updated_at).getTime() > week);
+  const posts = sortedPosts(store.list<Post>('post'));
+  const latest = [...posts].sort((a, b) => b.created.localeCompare(a.created))[0];
+  const unseen = unseenPostCount(tripId, posts, me);
+  const changes = `${recent.length ? recent.length : 'No'} update${recent.length === 1 ? '' : 's'} from the crew this week`;
+  // v0.108.4: the announcements live in Discussions; this tile shows a snippet of the latest one and opens it there.
+  if (latest) {
+    const snip = (latest.body || '').replace(/[#*_>`[\]]/g, '').replace(/\(https?:[^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+    return (
+      <Tile sec="plan" over="Discussions" to={`trip/${tripId}/discussions?t=announcements&p=${latest.id}`} foot="Announcements">
+        <span className="tile-ann">
+          <span className="ta-meta">📣 {latest.authorName?.split(' ')[0] || nameOf(latest.author)} · {ago(latest.created)}{unseen > 0 && <span className="new-pill">{unseen} NEW</span>}</span>
+          {latest.title && <span className="ta-title">{latest.title}</span>}
+          {snip && <span className={'ta-snip' + (latest.title ? '' : ' long')}>{snip}</span>}
+        </span>
+        <span className="tile-ctx">{changes}</span>
+      </Tile>
+    );
+  }
   const last = recent[0];
-  const what = last ? (last.kind === 'comment' ? 'commented' : last.kind === 'post' ? 'posted an announcement' : KINDS[last.kind].what) : '';
+  const what = last ? (last.kind === 'comment' ? 'commented' : KINDS[last.kind].what) : '';
   return (
-    <Tile sec="plan" over="Updates" to={page(tripId, 'discussions')} foot="Discussions"
+    <Tile sec="plan" over="Discussions" to={page(tripId, 'discussions')} foot="Discussions"
       big={recent.length ? `${recent.length} new` : 'Quiet'} ctx={last ? `Latest: ${nameOf(last.updated_by) || 'Someone'} ${what}` : 'No changes from the crew this week'} />
   );
 }
@@ -492,7 +509,7 @@ function ProgressTiles() {
  * Which announcements are new to this person (v0.31). Kept per device. An announcement counts as
  * new until they leave Trip Home (or close the page) after it first showed up for them.
  */
-function useNewPosts(tripId: string, ids: string[], skip: (id: string) => boolean) {
+export function useNewPosts(tripId: string, ids: string[], skip: (id: string) => boolean) {
   const key = 'srtp:seenPosts:' + tripId;
   const read = (): string[] => { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; } };
   const fresh = useRef<Set<string>>(new Set());
@@ -515,22 +532,42 @@ function useNewPosts(tripId: string, ids: string[], skip: (id: string) => boolea
   return fresh.current;
 }
 
-function Announcements() {
+/** Newest announcement first, pinned ones above the rest. */
+export function sortedPosts(list: (Post & { id: string })[]) {
+  return [...list].sort((a, b) => (Number(!!b.pinned) - Number(!!a.pinned)) || b.created.localeCompare(a.created));
+}
+
+/** How many announcements this person hasn't opened yet on this device (v0.108.4). */
+export function unseenPostCount(tripId: string, posts: (Post & { id: string })[], me: string) {
+  let seen: string[] = [];
+  try { seen = JSON.parse(localStorage.getItem('srtp:seenPosts:' + tripId) || '[]'); } catch { /* storage unavailable */ }
+  return posts.filter((p) => p.author !== me && !seen.includes(p.id)).length;
+}
+
+/**
+ * Announcements (v0.108.4): a special discussion at the top of the Discussions page. Leaders post
+ * here; the home page's Discussions tile shows a snippet of the latest one and opens it here.
+ */
+export function Announcements({ focus }: { focus?: string } = {}) {
   const { store, me, nameOf, people, tripId } = useTripCtx();
   const leader = useIsLeader();
-  const posts = store.list<Post>('post').sort((a, b) => (Number(!!b.pinned) - Number(!!a.pinned)) || b.created.localeCompare(a.created));
+  const posts = sortedPosts(store.list<Post>('post'));
   const fresh = useNewPosts(tripId, posts.map((p) => p.id), (id) => posts.find((p) => p.id === id)?.author === me);
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(!!focus);
+  useEffect(() => {
+    if (!focus) return;
+    setAll(true);
+    const t = setTimeout(() => { const el = document.getElementById('ann-' + focus); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('cm-flash'); setTimeout(() => el.classList.remove('cm-flash'), 2600); } }, 250);
+    return () => clearTimeout(t);
+  }, [focus]);
   const [editing, setEditing] = useState<string | null>(null);
   const [del, setDel] = useState<string | null>(null);
   const shown = all ? posts : posts.slice(0, 3);
   return (
     <section className="card dash-card announce" id="announcements">
       <div className="dc-head">
-        <h2>Announcements</h2>
+        <h2><span className="h-ic" aria-hidden="true">📣</span>Announcements</h2>
         {posts.length > 0 && <span className="tag">{posts.length}</span>}
-        <span className="spacer" />
-        <WToggle />
       </div>
       {leader && <Composer key="new" onDone={() => undefined} />}
       {!posts.length && <p className="muted empty-note">{leader ? 'Post news, plans and reminders for the crew. Paste a picture straight into the box.' : 'No announcements yet. Trip leaders post news and reminders here.'}</p>}
@@ -538,7 +575,7 @@ function Announcements() {
         {shown.map((p) => {
           const mine = p.author === me;
           return (
-            <li key={p.id} className={'post' + (p.pinned ? ' pinned' : '')}>
+            <li key={p.id} id={'ann-' + p.id} className={'post' + (p.pinned ? ' pinned' : '')}>
               {editing === p.id ? <Composer post={p} onDone={() => setEditing(null)} /> : (
                 <>
                   <header className="post-head">
