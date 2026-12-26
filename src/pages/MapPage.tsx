@@ -36,6 +36,7 @@ type Rapid = RapidSeed & { id: string };
 type Camp = CampsiteSeed & { id: string };
 type Poi = PoiSeed & { id: string };
 type Feature = ({ kind: 'rapid'; f: Rapid } | { kind: 'campsite'; f: Camp } | { kind: 'poi'; f: Poi }) & { scope: Scope };
+/** A photo on a map pin. `campsiteId` holds the pin's id for every kind of pin (v0.99; the name is from when only campsites had photos). */
 export type Photo = { campsiteId: string; category: string; url: string; by: string; caption?: string; created: string; trip?: string; tripId?: string };
 export const PHOTO_CATS = [
   { id: 'campsite', label: 'Campsite' },
@@ -570,7 +571,7 @@ function FeaturePopup({ feature, num, km, distFromMe, note, riverName, onClose, 
   const f = feature.f as any;
   const color = colorOf(feature.kind, f);
   const kind = feature.kind === 'rapid' ? 'Rapid' : feature.kind === 'campsite' ? 'Campsite' : POI_LABEL[f.type] || 'Point';
-  const photos = feature.kind === 'campsite' ? riverStore.list<Photo>('photo').filter((p) => p.campsiteId === f.id) : [];
+  const photos = riverStore.list<Photo>('photo').filter((p) => p.campsiteId === f.id);
   const rows: [string, string | undefined, string?][] = feature.kind === 'rapid'
     ? [['Portage', f.portage], ['Scouting', f.scout], ['How to run it', f.line], ['Water levels', f.levels], ['Length', f.length], ['About', f.description], ['Hazards', f.hazards, 'warn']]
     : feature.kind === 'campsite' ? [['Side of the river', f.side], ['About', f.description]] : [['About', f.description]];
@@ -612,6 +613,7 @@ function FeaturePopup({ feature, num, km, distFromMe, note, riverName, onClose, 
       )}
       <div className="fp-foot">
         <button className="text-btn small" onClick={() => onMore(false)}>Details &amp; comments</button>
+        <PopupCamera kind={feature.kind} pinId={f.id} />
         <button className="text-btn small" onClick={() => onMore(true)}>{feature.scope === 'river' ? '✎ Edit or add a trip note' : '✎ Edit'}</button>
       </div>
     </div>
@@ -734,7 +736,7 @@ function FeatureSheet({ feature, edit: editMode, canRiver, riverName, km, distFr
           onClose();
         }}>Add to the {riverName} map</button>
       )}
-      {feature.kind === 'campsite' && <CampPhotos campId={f.id} />}
+      <PinPhotos kind={feature.kind} pinId={f.id} />
 
       {comments.length > 0 && (
         <>
@@ -798,54 +800,89 @@ function LinkAdder({ onAdd }: { onAdd: (l: { label: string; url: string }) => vo
   );
 }
 
-function CampPhotos({ campId }: { campId: string }) {
+/**
+ * Photos on any map pin (v0.99): rapids, campsites and points, river or trip marks. On a phone,
+ * "Take a photo" opens the camera straight away; "Add from photos" picks from the library.
+ * Campsites keep their categories (campsite, fire pit, landing...); other pins have one list.
+ */
+const PHONE = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+function usePinUpload(kind: Feature['kind'], pinId: string) {
   const { riverStore, nameOf, me, meta, tripId } = useTripCtx();
-  const [cat, setCat] = useState(PHOTO_CATS[0].id);
   const [busy, setBusy] = useState(false);
-  const [view, setView] = useState<string | null>(null);
-  const photos = riverStore.list<Photo>('photo').filter((p) => p.campsiteId === campId);
-  const upload = async (files: FileList | null) => {
+  const upload = async (files: FileList | null, cat: string) => {
     if (!files?.length) return;
     setBusy(true);
     try {
       for (const file of Array.from(files)) {
-        const url = await uploadPhoto('river-' + riverStore.tripId.replace('river:', ''), file, `campsites/${campId}/${cat}`);
-        riverStore.add('photo', { campsiteId: campId, category: cat, url, by: nameOf(me) || 'Guest', trip: meta.name, tripId, created: new Date().toISOString() });
+        const url = await uploadPhoto('river-' + riverStore.tripId.replace('river:', ''), file, `${kind === 'campsite' ? 'campsites' : kind === 'rapid' ? 'rapids' : 'points'}/${pinId}/${cat}`);
+        riverStore.add('photo', { campsiteId: pinId, category: cat, url, by: nameOf(me) || 'Guest', trip: meta.name, tripId, created: new Date().toISOString() });
       }
     } catch (e: any) {
       alert('Upload failed: ' + e.message);
     }
     setBusy(false);
   };
+  return { busy, upload };
+}
+
+/** A camera button for the map pop-up (v0.99): one tap to photograph where you're standing. */
+function PopupCamera({ kind, pinId }: { kind: Feature['kind']; pinId: string }) {
+  const { busy, upload } = usePinUpload(kind, pinId);
   return (
-    <div>
+    <label className="text-btn small fp-cam" title="Add a photo">
+      {busy ? 'Uploading…' : '📷 Photo'}
+      <input type="file" accept="image/*" {...(PHONE ? { capture: 'environment' as const } : { multiple: true })} hidden disabled={busy}
+        onChange={(e) => { upload(e.target.files, kind === 'campsite' ? 'campsite' : 'photo'); e.target.value = ''; }} />
+    </label>
+  );
+}
+
+function PinPhotos({ kind, pinId }: { kind: Feature['kind']; pinId: string }) {
+  const { riverStore } = useTripCtx();
+  const cats = kind === 'campsite' ? PHOTO_CATS : [{ id: 'photo', label: 'Photos' }];
+  const [cat, setCat] = useState(cats[0].id);
+  const { busy, upload: up } = usePinUpload(kind, pinId);
+  const upload = (files: FileList | null) => up(files, cat);
+  const [view, setView] = useState<string | null>(null);
+  const photos = riverStore.list<Photo>('photo').filter((p) => p.campsiteId === pinId);
+  return (
+    <div className="pinphotos">
       <h3>Photos</h3>
-      {PHOTO_CATS.map((c) => {
-        const ps = photos.filter((p) => p.category === c.id);
+      {cats.map((c) => {
+        const ps = photos.filter((p) => (cats.length > 1 ? p.category === c.id : true));
+        if (cats.length > 1 && !ps.length) return null;
         return (
           <div key={c.id} className="photocat">
-            <strong>{c.label}</strong> <span className="muted">({ps.length})</span>
-            <div className="thumbs">
-              {ps.map((p) => (
-                <figure key={p.id} onClick={() => setView(p.url)}>
-                  <img src={imgUrl(p.url)} alt={c.label} loading="lazy" />
-                  <figcaption>{p.by}</figcaption>
-                </figure>
-              ))}
-            </div>
+            {cats.length > 1 && <><strong>{c.label}</strong> <span className="muted">({ps.length})</span></>}
+            {ps.length > 0 && (
+              <div className="thumbs">
+                {ps.map((p) => (
+                  <figure key={p.id} onClick={() => setView(p.url)}>
+                    <img src={imgUrl(p.url)} alt={c.label} loading="lazy" />
+                    <figcaption>{p.by}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
           </div>
         );
       })}
-      <div className="row wrap">
-        <select value={cat} onChange={(e) => setCat(e.target.value)}>{PHOTO_CATS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
-        <label className="button">
-          {busy ? 'Uploading…' : '📷 Add photo'}
-          <input type="file" accept="image/*" multiple hidden onChange={(e) => upload(e.target.files)} />
+      <div className="row wrap photo-add">
+        {cats.length > 1 && <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="What the photo shows">{cats.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>}
+        {PHONE && (
+          <label className="button filled">
+            {busy ? 'Uploading…' : '📷 Take a photo'}
+            <input type="file" accept="image/*" capture="environment" hidden disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
+          </label>
+        )}
+        <label className={'button' + (PHONE ? '' : ' filled')}>
+          {busy && !PHONE ? 'Uploading…' : PHONE ? 'Add from photos' : '📷 Add photos'}
+          <input type="file" accept="image/*" multiple hidden disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
         </label>
       </div>
       {view && (
         <div className="lightbox" onClick={() => setView(null)}>
-          <img src={view} alt="" />
+          <img src={imgUrl(view)} alt="" />
         </div>
       )}
     </div>

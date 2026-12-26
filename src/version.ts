@@ -4,6 +4,17 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  {
+    version: '0.99.0',
+    date: '2026-12-25',
+    notes: [
+      'Map pins: add photos to any pin (rapids, campsites, points and trip notes), not just campsites. On a phone, "Take a photo" opens the camera straight away; there is also a 📷 Photo button in each pin\'s pop-up.',
+      'Route info: Trip dates now sit inside the About the trip card, in a second column on wider screens.',
+      'Route info: the Permits and fees card (now in Reservations and permits) and the Maps and guides card are gone.',
+      'Emergency services fill in by themselves for every preset river: nearest hospitals, police and search and rescue, the park office and the access points as evacuation points. Change any of it for a trip with the pencil.',
+      'Missinaibi: the Peterbell launch is now the spot under the train bridge (48.59858, -83.33686). The emergency plan uses it whenever the trip starts at Peterbell, including when the crew rides the train from Foleyet.',
+    ],
+  },
   { version: '0.98', date: '2026-12-25', notes: [
     'My details: the first card is titled "Summary", and "Change my travel answers" sits at the bottom of the My travel card.',
     'The corner icon (trip top bar and home page) is the same pink "P" mark as the browser tab and the installed app.',

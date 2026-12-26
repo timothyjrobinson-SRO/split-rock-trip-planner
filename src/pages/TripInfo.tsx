@@ -11,6 +11,7 @@ import { Comments } from '../components/Comments';
 import { RichText } from '../components/RichText';
 import { Dialog, TextField } from '../components/m3';
 import { CalendarList } from './PlanTrip';
+import type { River } from '../data/rivers';
 
 /**
  * Trip info (v0.23): everything about the river and route, typed in by the crew.
@@ -65,15 +66,7 @@ export const INFO_SECTIONS: InfoSection[] = [
       { key: 'portages', label: 'Portages', multiline: true },
     ],
   },
-  {
-    id: 'fees', title: 'Permits and fees', icon: '🎟',
-    blurb: 'Camping permits, parking fees and how to book.',
-    fields: [
-      { key: 'permits', label: 'Permits', multiline: true },
-      { key: 'fees', label: 'Fees', multiline: true },
-      { key: 'booking', label: 'How to book', multiline: true, hint: 'Paste the booking website and any reservation numbers.' },
-    ],
-  },
+
   {
     id: 'services', title: 'Outfitters and services', icon: '🛶',
     blurb: 'Rentals, shuttles, stores and places to eat.',
@@ -83,15 +76,7 @@ export const INFO_SECTIONS: InfoSection[] = [
       { key: 'nearby', label: 'Food, gas and groceries nearby', multiline: true },
     ],
   },
-  {
-    id: 'maps', title: 'Maps and guides', icon: '🗺',
-    blurb: 'Paper maps, apps and guidebooks.',
-    fields: [
-      { key: 'maps', label: 'Maps', multiline: true },
-      { key: 'guides', label: 'Guidebooks and trip reports', multiline: true },
-      { key: 'links', label: 'Other useful links', multiline: true },
-    ],
-  },
+
   {
     id: 'emergency', title: 'Emergency services', icon: '🛟', wide: true,
     blurb: 'Who to call and where to go if something goes wrong.',
@@ -114,6 +99,37 @@ export function useTripInfo() {
 
 export const sectionFilled = (info: TripInfo, s: InfoSection) => s.fields.some((f) => info[f.key]?.trim());
 
+/**
+ * The river's own emergency numbers and access points (v0.99), shown in the Emergency services card
+ * until the crew types their own. Saving a field makes that field the trip's own.
+ */
+export function riverEmergencyDefaults(river: River): TripInfo {
+  const line = (e: River['emergencyServices'][number]) => `- ${e.name}: ${e.phone}${e.detail ? `. ${e.detail.replace(/\.$/, '')}.` : ''}`;
+  const isHosp = (n: string) => /hospital|hôpital|health|clinic|clsc|santé|811/i.test(n);
+  const isPark = (n: string) => /park|chutes|office/i.test(n) && !isHosp(n);
+  const list = river.emergencyServices || [];
+  const out: TripInfo = {};
+  const hosp = list.filter((e) => isHosp(e.name));
+  const park = list.filter((e) => isPark(e.name));
+  const police = list.filter((e) => !isHosp(e.name) && !isPark(e.name));
+  if (hosp.length) out.hospital = hosp.map(line).join('\n');
+  if (police.length) out.police = police.map(line).join('\n');
+  if (park.length) out.park = park.map(line).join('\n');
+  const seen = new Set<string>();
+  const pts = [...(river.accessOptions?.putIns || []), ...(river.accessOptions?.takeOuts || [])]
+    .filter((o) => o.place && hasCoords(o.place) && !seen.has(o.name) && seen.add(o.name));
+  if (pts.length) out.evac = pts.map((o) => `- ${o.name}: ${o.place.lat.toFixed(5)}, ${o.place.lng.toFixed(5)}`).join('\n');
+  return out;
+}
+
+/** The trip's info with the river's emergency details filling any empty emergency fields. */
+export function withRiverDefaults(info: TripInfo, river: River): TripInfo {
+  const d = riverEmergencyDefaults(river);
+  const out = { ...info };
+  for (const k of Object.keys(d)) if (!info[k]?.trim()) out[k] = d[k];
+  return out;
+}
+
 /** The section cards Route info shows (v0.88); the trip home ring counts these, so it can reach 100%. */
 export function useShownInfoSections() {
   const { river } = useTripCtx();
@@ -124,7 +140,8 @@ export function useShownInfoSections() {
 
 export default function TripInfoPage() {
   const { meta, river } = useTripCtx();
-  const { info, set } = useTripInfo();
+  const { info: own, set } = useTripInfo();
+  const info = withRiverDefaults(own, river);
   const [open, setOpen] = useState<string | null>(null);
   const cal = tripCalendar(meta);
   const dates = calendarRange(cal);
@@ -138,7 +155,10 @@ export default function TripInfoPage() {
   const card = (s: InfoSection) => {
     const has = sectionFilled(info, s);
     return (
-      <section key={s.id} className={'card info-card' + (s.wide || s.id === 'maps' ? ' wide' : '') + (has ? '' : ' empty')} id={'info-' + s.id}>
+      <section key={s.id} className={'card info-card' + (s.wide ? ' wide' : '') + (has || s.id === 'about' ? '' : ' empty') + (s.id === 'about' ? ' about-card' : '')} id={'info-' + s.id}>
+        {/* v0.99: About the trip holds the trip dates too, in a second column on wide screens. */}
+        <div className={s.id === 'about' ? 'about-cols' : 'info-col'}>
+        <div className="about-main">
         <div className="info-head">
           <h3><span className="info-ic" aria-hidden="true">{s.icon}</span>{s.title}</h3>
           {has && <button className="icon-btn edit-ic" aria-label={`Edit ${s.title}`} title="Edit" onClick={() => setOpen(s.id)}><EditIcon /></button>}
@@ -158,14 +178,19 @@ export default function TripInfoPage() {
             <button className="tonal" onClick={() => setOpen(s.id)}>Add {s.title.toLowerCase()}</button>
           </div>
         )}
+        {s.id === 'emergency' && has && s.fields.some((f) => !own[f.key]?.trim() && info[f.key]) && (
+          <p className="muted small info-src">Filled in from the river's saved details. Check the numbers before you go; the pencil lets you change them for this trip.</p>
+        )}
         {s.id === 'emergency' && <TripEmergencyPlan />}
+        </div>
+        {s.id === 'about' && <TripDatesPart />}
+        </div>
         {has && <Comments thread={'info:' + s.id} label={s.title} />}
       </section>
     );
   };
   return (
     <div className="stack infopage">
-      <TripDatesCard />
       {card(about)}
 
       {/* Live conditions (v0.43, moved from Trip Home). */}
@@ -198,18 +223,26 @@ export default function TripInfoPage() {
 
 /** The trip's own emergency plan: GPS points, satellite messenger, home contact, overdue time and crew medical alerts. */
 function TripEmergencyPlan() {
-  const { river, people } = useTripCtx();
+  const { river, people, meta } = useTripCtx();
   const { setup } = useItin();
-  const pi = setup.putIn && hasCoords(setup.putIn) ? setup.putIn : river.accessPoints.putIn;
-  const to = setup.takeOut && hasCoords(setup.takeOut) ? setup.takeOut : river.accessPoints.takeOut;
+  // Where the boats really go in and come out (v0.99): the trip's own put-in if it's a spot on the
+  // water, otherwise the route's launch (for the Missinaibi train trips, the Peterbell bridge rather
+  // than the Foleyet station), then the river's usual one.
+  const route = river.routes.find((r) => r.id === meta.routeId);
+  const trains = (river.accessOptions?.putIns || []).filter((o) => o.train);
+  const isTrain = (q: { text?: string; lat?: number; lng?: number }) => trains.some((o) => o.place.text === q.text || o.name === q.text
+    || (q.lat != null && q.lng != null && Math.abs(o.place.lat - q.lat) < 0.01 && Math.abs(o.place.lng - q.lng) < 0.01));
+  const ownPi = setup.putIn && hasCoords(setup.putIn) && !isTrain(setup.putIn) ? setup.putIn : undefined;
+  const pi = ownPi || route?.putInPlace || river.accessPoints.putIn;
+  const to = (setup.takeOut && hasCoords(setup.takeOut) ? setup.takeOut : undefined) || route?.takeOutPlace || river.accessPoints.takeOut;
   const crew = people as { id: string; name: string; epi?: string; medical?: string; medsReminder?: boolean }[];
   return (
     <div className="tripemergency">
       <h4>This trip's emergency plan</h4>
       <p className="muted small">The satellite messenger, home contact and check-in time are in the Safety on the river card on this page.</p>
       <dl className="info-dl">
-        {hasCoords(pi) && <><dt>Put-in GPS</dt><dd><a href={placeUrl(pi)} target="_blank" rel="noreferrer">{pi.lat?.toFixed(5)}, {pi.lng?.toFixed(5)}</a></dd></>}
-        {hasCoords(to) && <><dt>Take-out GPS</dt><dd><a href={placeUrl(to)} target="_blank" rel="noreferrer">{to.lat?.toFixed(5)}, {to.lng?.toFixed(5)}</a></dd></>}
+        {hasCoords(pi) && <><dt>Put-in GPS</dt><dd>{pi.text && <>{pi.text}: </>}<a href={placeUrl(pi)} target="_blank" rel="noreferrer">{pi.lat?.toFixed(5)}, {pi.lng?.toFixed(5)}</a></dd></>}
+        {hasCoords(to) && <><dt>Take-out GPS</dt><dd>{to.text && <>{to.text}: </>}<a href={placeUrl(to)} target="_blank" rel="noreferrer">{to.lat?.toFixed(5)}, {to.lng?.toFixed(5)}</a></dd></>}
         {crew.filter((p) => p.epi).map((p) => <Fragment key={'e' + p.id}><dt>Epi-pen: {p.name}</dt><dd>Allergy: {p.epi}. The Epi-Pen is in the first aid gear.</dd></Fragment>)}
         {crew.filter((p) => p.medical).map((p) => <Fragment key={'m' + p.id}><dt>Medical: {p.name}</dt><dd>{p.medical}</dd></Fragment>)}
         {crew.some((p) => p.medsReminder) && <><dt>Daily medication</dt><dd>{crew.filter((p) => p.medsReminder).map((p) => p.name).join(', ')}</dd></>}
@@ -225,7 +258,7 @@ const longDate = (iso?: string) => iso ? new Date(iso + 'T12:00:00').toLocaleDat
  * Trip dates (v0.29): the first and last day on the water, plus travel days, in one place.
  * Everything that works from the dates (route planner, menu days, timelines, calendar) follows.
  */
-function TripDatesCard() {
+function TripDatesPart() {
   const { meta, store, river } = useTripCtx();
   const [open, setOpen] = useState(false);
   const set = (p: Partial<typeof meta>) => store.patch('meta', 'trip', p);
@@ -239,9 +272,9 @@ function TripDatesCard() {
   const cal = tripCalendar(meta);
   const route = river.routes.find((r) => r.id === meta.routeId)?.name;
   return (
-    <section className="card info-card wide dates-card" id="info-dates">
+    <div className="dates-part" id="info-dates">
       <div className="info-head">
-        <h3><span className="info-ic" aria-hidden="true">📅</span>Trip dates</h3>
+        <h4><span className="info-ic" aria-hidden="true">📅</span>Trip dates</h4>
         <button className="icon-btn edit-ic" aria-label="Edit the trip dates" title="Edit" onClick={() => setOpen(true)}><EditIcon /></button>
       </div>
       {start && (() => {
@@ -285,6 +318,6 @@ function TripDatesCard() {
           {start && <><p className="field-label">Trip calendar</p><CalendarList days={cal} /></>}
         </div>
       </Dialog>
-    </section>
+    </div>
   );
 }

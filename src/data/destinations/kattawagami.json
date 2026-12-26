@@ -3263,6 +3263,49 @@
    "verified": false
   }
  ],
+ "emergencyServices": [
+  {
+   "name": "Emergency (police, fire, ambulance)",
+   "phone": "911",
+   "detail": "Cell coverage may be poor. Use a satellite messenger SOS with no signal."
+  },
+  {
+   "name": "Ontario Provincial Police (non-emergency)",
+   "phone": "1-888-310-1122",
+   "detail": "Leads ground search and rescue in Ontario. Call to report an overdue party."
+  },
+  {
+   "name": "JRCC Trenton (air search and rescue)",
+   "phone": "1-800-267-7270"
+  },
+  {
+   "name": "Moosonee police (emergency)",
+   "phone": "911",
+   "detail": "Moose Factory emergency line: 705-658-1111."
+  },
+  {
+   "name": "Weeneebayko General Hospital, Emergency",
+   "phone": "705-658-4544",
+   "detail": "19 Hospital Dr, Moose Factory. Nearest hospital to the Moosonee take-out."
+  },
+  {
+   "name": "Moosonee Health Centre",
+   "phone": "705-336-2341"
+  },
+  {
+   "name": "Lady Minto Hospital, Emergency",
+   "phone": "705-272-7200",
+   "detail": "241 Eighth St, Cochrane. 24-hour emergency."
+  },
+  {
+   "name": "Report a forest fire",
+   "phone": "310-FIRE (310-3473)"
+  },
+  {
+   "name": "Health811 (nurse advice)",
+   "phone": "811"
+  }
+ ],
  "resources": {
   "outfitters": [
    {

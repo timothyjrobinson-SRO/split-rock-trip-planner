@@ -3677,6 +3677,45 @@
    "verified": false
   }
  ],
+ "emergencyServices": [
+  {
+   "name": "Emergency (police, fire, ambulance)",
+   "phone": "911",
+   "detail": "Cell coverage may be poor. Use a satellite messenger SOS with no signal."
+  },
+  {
+   "name": "Sûreté du Québec",
+   "phone": "310-4141 (or *4141 from a cell)",
+   "detail": "Provincial police; leads ground search in Quebec."
+  },
+  {
+   "name": "JRCC Trenton (air search and rescue)",
+   "phone": "1-800-267-7270"
+  },
+  {
+   "name": "Deep River and District Hospital, Emergency",
+   "phone": "613-584-3333",
+   "detail": "117 Banting Dr, Deep River. 24-hour emergency."
+  },
+  {
+   "name": "CLSC Rapides-des-Joachims",
+   "phone": "613-586-2357",
+   "detail": "Local clinic on the Quebec side, limited hours."
+  },
+  {
+   "name": "Hôpital du Pontiac, Emergency",
+   "phone": "819-647-2211",
+   "detail": "200 rue Argue, Shawville, QC. 24-hour emergency."
+  },
+  {
+   "name": "SOPFEU (report a forest fire)",
+   "phone": "1-800-463-3389"
+  },
+  {
+   "name": "Info-Santé (nurse advice)",
+   "phone": "811"
+  }
+ ],
  "resources": {
   "outfitters": [
    {

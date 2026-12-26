@@ -73,16 +73,17 @@
    "id": "peterbell",
    "name": "Peterbell train bridge",
    "kind": "put-in",
+      "note": "Launch spot under the train bridge, checked by Tim Robinson (SRO), Dec 2026.",
    "pos": [
-    48.598488,
-    -83.336861
+    48.598579,
+    -83.336859
    ],
    "mapUrl": "https://maps.app.goo.gl/KWzgc5pr1UyMhH857",
    "source": {
     "kind": "splitrock-page",
     "url": "https://www.splitrockoutdoors.ca/routes/missinaibi"
    },
-   "verified": false
+   "verified": true
   },
   {
    "id": "mattice",
@@ -1578,8 +1579,8 @@
    "summary": "Take the VIA train from Foleyet and get off at Peterbell to save about 41 km.",
    "line": [
     [
-     48.59849,
-     -83.33686
+     48.598579,
+     -83.336859
     ],
     [
      48.5983,
@@ -11603,6 +11604,45 @@
     "url": "https://www.google.com/maps/d/viewer?mid=1GELUDKUe270vQAjZueBez7D7OBm2HQI"
    },
    "verified": false
+  }
+ ],
+ "emergencyServices": [
+  {
+   "name": "Emergency (police, fire, ambulance)",
+   "phone": "911",
+   "detail": "Cell coverage may be poor. Use a satellite messenger SOS with no signal."
+  },
+  {
+   "name": "Ontario Provincial Police (non-emergency)",
+   "phone": "1-888-310-1122",
+   "detail": "Leads ground search and rescue in Ontario. Call to report an overdue party."
+  },
+  {
+   "name": "JRCC Trenton (air search and rescue)",
+   "phone": "1-800-267-7270"
+  },
+  {
+   "name": "Missinaibi Provincial Park",
+   "phone": "705-465-0273",
+   "detail": "Mid-May to mid-September. Superintendent: 705-864-3114."
+  },
+  {
+   "name": "Hôpital Notre-Dame, Hearst, Emergency",
+   "phone": "705-372-2944",
+   "detail": "1405 Edward St, Hearst. Nearest hospital to the Mattice take-out."
+  },
+  {
+   "name": "Weeneebayko General Hospital, Emergency",
+   "phone": "705-658-4544",
+   "detail": "19 Hospital Dr, Moose Factory. For trips that end at Moosonee."
+  },
+  {
+   "name": "Report a forest fire",
+   "phone": "310-FIRE (310-3473)"
+  },
+  {
+   "name": "Health811 (nurse advice)",
+   "phone": "811"
   }
  ],
  "resources": {

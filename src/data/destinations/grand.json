@@ -1785,6 +1785,44 @@
    "verified": false
   }
  ],
+ "emergencyServices": [
+  {
+   "name": "Emergency (police, fire, ambulance)",
+   "phone": "911",
+   "detail": "Cell coverage may be poor. Use a satellite messenger SOS with no signal."
+  },
+  {
+   "name": "Ontario Provincial Police (non-emergency)",
+   "phone": "1-888-310-1122",
+   "detail": "Leads ground search and rescue in Ontario. Call to report an overdue party."
+  },
+  {
+   "name": "JRCC Trenton (air search and rescue)",
+   "phone": "1-800-267-7270"
+  },
+  {
+   "name": "Waterloo Regional Police (non-emergency)",
+   "phone": "519-570-9777"
+  },
+  {
+   "name": "Cambridge Memorial Hospital, Emergency",
+   "phone": "519-740-4922",
+   "detail": "700 Coronation Blvd, Cambridge. 24-hour emergency."
+  },
+  {
+   "name": "Brantford General Hospital, Emergency",
+   "phone": "519-751-5544",
+   "detail": "200 Terrace Hill St, Brantford. 24-hour emergency."
+  },
+  {
+   "name": "Report a forest fire",
+   "phone": "310-FIRE (310-3473)"
+  },
+  {
+   "name": "Health811 (nurse advice)",
+   "phone": "811"
+  }
+ ],
  "resources": {
   "outfitters": [
    {

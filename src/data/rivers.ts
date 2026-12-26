@@ -39,6 +39,9 @@ export type Route = {
   name: string;
   putIn: string;
   takeOut: string;
+  /** Where boats go in and come out on this route, with GPS (v0.99). */
+  putInPlace?: { text: string; lat: number; lng: number };
+  takeOutPlace?: { text: string; lat: number; lng: number };
   paddleKm: number;
   nights: string;
   shuttle: string;
@@ -47,6 +50,8 @@ export type Route = {
 };
 
 export type AccessOption = { id: string; name: string; place: { text: string; lat: number; lng: number }; typical?: boolean; note?: string;
+  /** A train station you board at, not a spot on the water (v0.99). */
+  train?: boolean;
   /** One-line facts (v0.15): access difficulty, shuttle, parking and whether it's flat water only. Unset values are worked out or shown as unknown. */
   access?: 'Easy' | 'Moderate' | 'Difficult'; shuttle?: 'required' | 'recommended' | 'none'; parking?: { paid: boolean; rule?: string }; flatOnly?: boolean };
 

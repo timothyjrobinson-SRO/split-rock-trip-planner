@@ -56,7 +56,7 @@ const shuttleText = (r: DestinationRoute) => {
 const info = (x: InfoItem): RiverInfo => ({ name: x.name, detail: x.detail, url: x.url, phone: x.phone });
 
 const option = (a: AccessPoint, typical: boolean): AccessOption | null =>
-  a.pos ? { id: a.id, name: a.name, typical, note: a.note, parking: a.parking, access: a.access, shuttle: a.shuttle, flatOnly: a.flatOnly, place: { text: a.address || a.name, lat: a.pos[0], lng: a.pos[1] } } : null;
+  a.pos ? { id: a.id, name: a.name, typical, train: a.kind === 'train', note: a.note, parking: a.parking, access: a.access, shuttle: a.shuttle, flatOnly: a.flatOnly, place: { text: a.address || a.name, lat: a.pos[0], lng: a.pos[1] } } : null;
 
 const portageNote = (f: Feature, all: Feature[]) => {
   if (!f.pos) return undefined;
@@ -118,6 +118,9 @@ export function toRiver(d: Destination): River {
       name: r.name,
       putIn: (r.putIn && acc.get(r.putIn)?.name) || '',
       takeOut: (r.takeOut && acc.get(r.takeOut)?.name) || '',
+      // v0.99: where boats actually go in and come out on this route, with GPS (used by the emergency plan).
+      putInPlace: r.putIn && acc.get(r.putIn)?.pos ? place(acc.get(r.putIn)) : undefined,
+      takeOutPlace: r.takeOut && acc.get(r.takeOut)?.pos ? place(acc.get(r.takeOut)) : undefined,
       paddleKm: r.paddleKm ?? r.lineKm ?? 0,
       nights: nightsText(r),
       shuttle: shuttleText(r),

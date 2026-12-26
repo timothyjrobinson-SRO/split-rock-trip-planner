@@ -3154,6 +3154,40 @@
    "verified": false
   }
  ],
+ "emergencyServices": [
+  {
+   "name": "Emergency (police, fire, ambulance)",
+   "phone": "911",
+   "detail": "Cell coverage may be poor. Use a satellite messenger SOS with no signal."
+  },
+  {
+   "name": "Ontario Provincial Police (non-emergency)",
+   "phone": "1-888-310-1122",
+   "detail": "Leads ground search and rescue in Ontario. Call to report an overdue party."
+  },
+  {
+   "name": "JRCC Trenton (air search and rescue)",
+   "phone": "1-800-267-7270"
+  },
+  {
+   "name": "St Francis Memorial Hospital, Emergency",
+   "phone": "613-756-3044",
+   "detail": "7 St Francis Memorial Dr, Barry's Bay. 24-hour emergency."
+  },
+  {
+   "name": "Pembroke Regional Hospital, Emergency",
+   "phone": "613-732-2811",
+   "detail": "705 Mackay St, Pembroke. 24-hour emergency."
+  },
+  {
+   "name": "Report a forest fire",
+   "phone": "310-FIRE (310-3473)"
+  },
+  {
+   "name": "Health811 (nurse advice)",
+   "phone": "811"
+  }
+ ],
  "resources": {
   "outfitters": [
    {

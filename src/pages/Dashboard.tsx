@@ -15,7 +15,7 @@ import { PersonButton } from '../components/PersonCard';
 import { Dialog, Menu } from '../components/m3';
 import { EditIcon, Loader } from '../components/ui';
 import { ImageIcon, useImageUpload } from '../components/ImagePicker';
-import { INFO_SECTIONS, sectionFilled, useShownInfoSections, useTripInfo } from './TripInfo';
+import { INFO_SECTIONS, sectionFilled, useShownInfoSections, useTripInfo, withRiverDefaults } from './TripInfo';
 import { useMenuSlots } from './Menu';
 import { recommendedQty } from '../data/gearRules';
 import { typicalFlow } from '../data/flowMedians';
@@ -310,8 +310,8 @@ function Ring({ pct }: { pct: number }) {
 }
 
 function useProgress() {
-  const { store, people, nameOf, tripId } = useTripCtx();
-  const { info } = useTripInfo();
+  const { store, people, nameOf, tripId, river } = useTripCtx();
+  const info = withRiverDefaults(useTripInfo().info, river);
   // Each ring counts exactly what its page shows (v0.88), so the two always agree.
   // Meals: the slots in the menu table that have a recipe, a dish, or are marked on the road / not needed.
   const { total: slots, planned } = useMenuSlots();
