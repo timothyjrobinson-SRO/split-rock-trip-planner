@@ -2652,3 +2652,21 @@ details.cook[open] > summary::after { transform: rotate(180deg); }
 .dash.home2 { gap: 0; }
 .home2 .tiles { margin-top: 12px; padding-top: 16px; }
 @media (max-width: 899px) { .home2 .tiles { margin-top: 8px; padding-top: 12px; } }
+
+/* ---------- v0.108.5: profile cards fold up and flow in columns ---------- */
+.prof-grid, .page.wide .prof-grid { display: block; columns: 1; column-gap: var(--sp-3, 12px); }
+@media (min-width: 720px) { .prof-grid, .page.wide .prof-grid { columns: 2; } }
+@media (min-width: 1100px) { .page.wide .prof-grid { columns: 3; } }
+.prof-grid > .prof-sec { break-inside: avoid; display: block; margin: 0 0 var(--sp-3, 12px); width: 100%; }
+.prof-grid > .prof-sec.wide { column-span: all; }
+.prof-sec .ps-body { margin-top: var(--sp-3, 12px); display: grid; gap: var(--sp-3, 12px); }
+.prof-sec .ps-body[hidden] { display: none; }
+.ps-toggle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 40px; }
+.ps-toggle:focus-visible { outline: 2px solid #EA2088; outline-offset: 2px; border-radius: 6px; }
+.ps-toggle { gap: var(--sp-3, 12px); font: inherit; }
+.ps-toggle .ps-chev { margin-left: -4px; }
+.ps-chev { color: #5d6275; font-size: 14px; transition: transform .15s ease; }
+.prof-sec.closed .ps-chev { transform: rotate(-90deg); }
+.prof-sec.closed { padding-top: var(--sp-3, 12px); padding-bottom: var(--sp-3, 12px); }
+.prof-sec .ps-head h3 { flex: 1; min-width: 0; display: block; }
+.prof-sec .ps-head h3 > .ps-toggle { width: 100%; justify-content: flex-start; text-align: left; font: 500 16px/24px var(--font-head); color: inherit; }

@@ -2,7 +2,7 @@
  * Profile overview: the paddler card, one call to action, and every topic as a list row that
  * opens in a dialog. Nothing is edited on the page itself, so it stays short and scannable.
  */
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { getStore, knownTrips } from '../lib/store';
 import { deviceLink, kitItems, encodeProfile, missingCore, profileLink, skillSummary, trainingList, type Profile } from '../lib/profile';
 import { MY_GEAR } from '../data/myGear';
@@ -96,14 +96,10 @@ export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string;
             {items.map((t) => {
               const miss = editable ? t.missing?.(p) || [] : [];
               return (
-                <article key={t.id} className={'card prof-sec' + (t.id === 'history' ? ' wide' : '')}>
-                  <div className="ps-head">
-                    <h3><span className="ps-ic" aria-hidden="true">{t.icon}</span>{t.title}</h3>
-                    {miss.length > 0 && <span className="tag warn">{miss.length} left</span>}
-                    {editable && t.id !== 'fleet' && <button className="icon-btn edit-ic" aria-label={`Edit ${t.title}`} title="Edit" onClick={() => setOpen(t)}><EditIcon /></button>}
-                  </div>
+                <ProfSec key={t.id} wide={t.id === 'history'} title={t.title} icon={t.icon}
+                  extra={<>{miss.length > 0 && <span className="tag warn">{miss.length} left</span>}{editable && t.id !== 'fleet' && <button className="icon-btn edit-ic" aria-label={`Edit ${t.title}`} title="Edit" onClick={() => setOpen(t)}><EditIcon /></button>}</>}>
                   <TopicBody t={t} id={id} p={p} owner={editable} onEdit={() => setOpen(t)} />
-                </article>
+                </ProfSec>
               );
             })}
           </div>
@@ -123,6 +119,33 @@ export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string;
   );
 }
 
+/**
+ * One profile card that folds up (v0.108.5). Cards with nothing in them start closed; the rest start
+ * open. The cards flow in columns, so a short card doesn't leave a big empty space beside a tall one.
+ */
+function ProfSec({ title, icon, extra, wide, children }: { title: string; icon: string; extra: ReactNode; wide?: boolean; children: ReactNode }) {
+  const body = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(true);
+  useLayoutEffect(() => {
+    // Empty: it says "Not filled in yet" and has nothing to press (My boats keeps its Add button showing).
+    const b = body.current;
+    if (b && b.querySelector('.ps-empty') && !b.querySelector('button, a')) setOpen(false);
+  }, []);
+  return (
+    <article className={'card prof-sec' + (wide ? ' wide' : '') + (open ? '' : ' closed')}>
+      <div className="ps-head">
+        <h3>
+          <button type="button" className="ps-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <span className="ps-ic" aria-hidden="true">{icon}</span>{title}<span className="ps-chev" aria-hidden="true">▾</span>
+          </button>
+        </h3>
+        {extra}
+      </div>
+      <div className="ps-body" ref={body} hidden={!open}>{children}</div>
+    </article>
+  );
+}
+
 /** Topics anyone can see on someone else's profile. Contact, health and settings stay private. */
 const PUBLIC_TOPICS = ['paddling', 'training', 'mygear', 'fleet', 'repairkit', 'roles', 'interests', 'prefs', 'history'];
 
@@ -132,7 +155,7 @@ function Stat({ n, label }: { n: number; label: string }) {
 
 /** What a topic says, laid out for reading. */
 function TopicBody({ t, id, p, owner, onEdit }: { t: Topic; id: string; p: Profile; owner: boolean; onEdit?: () => void }) {
-  const empty = <p className="muted">{owner ? 'Not filled in yet.' : 'Not shared.'}</p>;
+  const empty = <p className="muted ps-empty">{owner ? 'Not filled in yet.' : 'Not shared.'}</p>;
   switch (t.id) {
     case 'contact':
       return (
@@ -146,11 +169,11 @@ function TopicBody({ t, id, p, owner, onEdit }: { t: Topic; id: string; p: Profi
       return <CoreProfileSummary p={p} bare />;
     case 'training': {
       const tr = trainingList(p).filter((g) => g.items.length);
-      if (!tr.length) return p.swim ? <p className="muted">No certificates added.</p> : empty;
+      if (!tr.length) return p.swim ? <p className="muted ps-empty">No certificates added.</p> : empty;
       return <div className="chips">{tr.flatMap((g) => g.items).map((i) => <span key={i.label} className={'chip static' + (i.expired ? ' expired' : '')}>{i.label}{i.expired ? ' (expired)' : ''}</span>)}</div>;
     }
     case 'health':
-      return <p><span className="tag">Private</span> <span className="small muted">{t.summary(p)}</span></p>;
+      return <p className={/^Not filled in yet/.test(t.summary(p)) ? 'ps-empty' : ''}><span className="tag">Private</span> <span className="small muted">{t.summary(p)}</span></p>;
     case 'mygear': {
       const yes = MY_GEAR.filter((g) => p.myGear?.[g.id] === 'yes');
       return yes.length ? <div className="chips">{yes.map((g) => <span key={g.id} className="chip static">{g.id === 'pfd' && p.rescuePfd === 'yes' ? 'Rescue PFD' : g.label.replace(/ \(.*\)/, '')}</span>)}</div> : empty;

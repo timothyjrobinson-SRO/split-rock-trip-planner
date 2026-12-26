@@ -4,6 +4,11 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.108.5', date: '2026-12-26', notes: [
+    'Boats: the card is now "Canoe accessories needed".',
+    'My boats: Royalex shows once in the material list, without "no longer made". "Is your canoe outfitted?" is gone; the tandem / solo / not outfitted question answers it.',
+    'Profile: every card folds up with its title. Empty cards start closed, and the cards flow in columns so short cards no longer leave big empty spaces.',
+  ] },
   { version: '0.108.4', date: '2026-12-26', notes: [
     'Announcements are now a discussion of their own, always first on the Discussions page. Leaders post there.',
     'Trip home: the announcements panel is gone; the Discussions tile shows a short snippet of the latest announcement and opens it in full.',

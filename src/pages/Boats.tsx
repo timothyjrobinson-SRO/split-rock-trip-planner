@@ -223,7 +223,7 @@ function CanoeAccessories() {
   ];
   return (
     <section className="card accessories">
-      <h2><span className="h-ic" aria-hidden="true">🪢</span>Canoe accessories</h2>
+      <h2><span className="h-ic" aria-hidden="true">🪢</span>Canoe accessories needed</h2>
       <p className="muted small">{n ? `What the group needs for ${n} canoe${n === 1 ? '' : 's'}. The totals update as boats are added or removed.` : 'No canoes on the trip yet. The totals appear as canoes are added.'}</p>
       <ul className="acc-list">
         {rows.map((r) => (

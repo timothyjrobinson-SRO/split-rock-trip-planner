@@ -389,9 +389,14 @@ function BoatForm({ owner, b, save, remove }: { owner: string; b: FleetBoat; sav
 
           {isCanoe && !flat && (
             <>
-              <Q label="Is your canoe outfitted?">
-                <Choice value={b.outfitted === 'yes' ? 'Yes' : b.outfitted === 'no' ? 'No' : b.outfitted === 'unsure' ? 'Unsure' : ''} options={['Yes', 'No', 'Unsure']} onChange={(v) => save({ outfitted: (v.toLowerCase() || undefined) as FleetBoat['outfitted'] })} />
-                {b.outfitted === 'unsure' && <p className="small">Not sure what counts? Read about <a href={OUTFITTING_URL} target="_blank" rel="noreferrer">canoe outfitting in the Split Rock Handbook</a>.</p>}
+              {/* v0.108.5: no "Is your canoe outfitted?" first; the outfitting questions answer it. */}
+              <Q label="Are you outfitted for tandem or solo paddling, or both?" hint="Choose one or both, or Not outfitted.">
+                <div className="chips">
+                  {(['tandem', 'solo'] as const).map((x) => <button key={x} className={'chip' + (b.outfitFor?.includes(x) ? ' on' : '')} onClick={() => { const outfitFor = toggle(b.outfitFor, x) as FleetBoat['outfitFor']; save({ outfitFor, outfitted: outfitFor?.length ? 'yes' : undefined }); }}>{x === 'tandem' ? 'Tandem' : 'Solo'}</button>)}
+                  <button className={'chip' + (b.outfitted === 'no' ? ' on' : '')} onClick={() => save(b.outfitted === 'no' ? { outfitted: undefined } : { outfitted: 'no', outfitFor: [] })}>Not outfitted</button>
+                </div>
+                {b.outfitFor?.includes('solo') && kind === 'Tandem canoe' && <p className="muted small">Solo in a tandem canoe usually means turning it around and kneeling just behind centre, facing what is normally the stern.</p>}
+                <p className="small muted">Not sure what counts? Read about <a href={OUTFITTING_URL} target="_blank" rel="noreferrer">canoe outfitting in the Split Rock Handbook</a>.</p>
               </Q>
               {b.outfitted === 'no' && (
                 <div className="indent">
@@ -399,15 +404,9 @@ function BoatForm({ owner, b, save, remove }: { owner: string; b: FleetBoat; sav
                   {b.planOutfit === 'yes' && <p className="muted small">Added to your repairs to complete.</p>}
                 </div>
               )}
-              {b.outfitted === 'yes' && (
+              {!!b.outfitFor?.length && (
                 <div className="indent">
-                  <Q label="Are you outfitted for tandem or solo paddling, or both?" hint="Choose one or both.">
-                    <div className="chips">
-                      {(['tandem', 'solo'] as const).map((x) => <button key={x} className={'chip' + (b.outfitFor?.includes(x) ? ' on' : '')} onClick={() => save({ outfitFor: toggle(b.outfitFor, x) as FleetBoat['outfitFor'] })}>{x === 'tandem' ? 'Tandem' : 'Solo'}</button>)}
-                    </div>
-                    {b.outfitFor?.includes('solo') && kind === 'Tandem canoe' && <p className="muted small">Solo in a tandem canoe usually means turning it around and kneeling just behind centre, facing what is normally the stern.</p>}
-                  </Q>
-                  {b.outfitFor?.includes('tandem') && (
+              {b.outfitFor?.includes('tandem') && (
                     <Q label="Tandem outfitting checklist" hint="Check all that apply.">
                       <Checks options={OUTFIT_CHECKLIST} value={b.outfitTandem} onChange={(outfitTandem) => save({ outfitTandem })} />
                     </Q>
@@ -462,7 +461,11 @@ const LEGACY_MATERIALS = ['Royalex', 'Royalex Lite'];
 const MAT_OTHER = '__othermat';
 function MaterialPick({ b, cat, save }: { b: FleetBoat; cat?: CatalogBoat; save: (x: Partial<FleetBoat>) => void }) {
   const listed = (cat?.materials || []).map((m) => ({ name: m.name, note: m.weight }));
-  for (const n of LEGACY_MATERIALS) if (!listed.some((m) => m.name.toLowerCase() === n.toLowerCase())) listed.push({ name: n, note: 'no longer made' });
+  // v0.108.5: one Royalex and one Royalex Lite, however the maker's list spells them.
+  const key = (n: string) => n.toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z]/g, '');
+  const seen = new Set<string>();
+  for (let k = listed.length - 1; k >= 0; k--) { const kk = key(listed[k].name); if (seen.has(kk)) listed.splice(k, 1); else seen.add(kk); }
+  for (const n of LEGACY_MATERIALS) if (!seen.has(key(n))) listed.push({ name: n, note: '' });
   const known = !b.material || listed.some((m) => m.name === b.material);
   const [typing, setTyping] = useState(!known);
   return (
