@@ -11,6 +11,10 @@ import { Editable, EditIcon } from '../components/ui';
 import { useTripCtx } from '../lib/trip';
 import { useMenuGear } from './Menu';
 import { More, Section } from '../components/ui';
+import { BAKED_GEAR, GEAR_SECTIONS as ALL_SECTIONS } from '../data/template';
+import { addDefault, bakedKey, isOwner, setDefault, useDefaults } from '../lib/defaults';
+import { DefaultsTick, useBakedDelete } from '../components/DefaultScope';
+import { TextField } from '../components/m3';
 
 type GearItem = { name: string; group: 'communal' | 'personal'; category: string; notes?: string; qty?: number; order?: number; fromMenu?: boolean; /** recommended number set by hand */ need?: number; /** why the app added it (v0.17.1) */ why?: string; /** taken off the list (kept so the app doesn't add it back) */ removed?: boolean };
 type Status = 'have' | 'borrow' | 'lend';
@@ -78,7 +82,8 @@ export default function Gear() {
               <li key={g.id} className={s ? 's-' + s.status : ''}>
                 <div className="gname">
                   <strong>{g.name}{(g.qty ?? 1) > 1 ? ` ×${g.qty}` : ''}</strong>{whyOf(g) && <span className="tag auto">{whyOf(g)!.tag}</span>}
-                  <button className="rmgear" title={`Take ${g.name} off the list`} aria-label={`Remove ${g.name}`} onClick={() => removeItem(g)}>✕</button>
+                  {canEdit && <button className="rmgear editgear" title={`Edit ${g.name}`} aria-label={`Edit ${g.name}`} onClick={() => setGearEdit(g)}><EditIcon /></button>}
+          <button className="rmgear" title={`Take ${g.name} off the list`} aria-label={`Remove ${g.name}`} onClick={() => removeItem(g)}>✕</button>
                   {[whyOf(g)?.note, g.notes !== whyOf(g)?.note && g.notes].filter(Boolean).map((n) => <div key={n as string} className="muted small">{n}</div>)}
                   {g.name === 'PFD' && rescuePfds.length > 0 && <div className="muted small">Rescue PFDs: {rescuePfds.join(', ')}</div>}
                   {group === 'communal' && others.length > 0 && <div className="muted small">Also: {others.map((o) => nameOf(o.personId) + (o.status === 'lend' ? ' (spare)' : '')).join(', ')}</div>}
@@ -161,7 +166,15 @@ export default function Gear() {
     if (ruled(g)) return { tag: 'group size', note: `Number worked out for ${groupSize} ${groupSize === 1 ? 'person' : 'people'}` };
     return undefined;
   };
-  const removeItem = (g: GearItem & { id: string }) => store.patch('gear', g.id, { removed: true });
+  // v0.104: leaders (and the app owner) can reword any item, including the ones the app starts with.
+  useDefaults();
+  const [gearEdit, setGearEdit] = useState<(GearItem & { id: string }) | null>(null);
+  const baked = useBakedDelete();
+  const canEdit = leader || isOwner();
+  const removeItem = (g: GearItem & { id: string }) => {
+    const key = bakedKey('gear', BAKED_GEAR(), g.name);
+    baked.request({ name: g.name, baked: !!key, trip: () => store.patch('gear', g.id, { removed: true }), all: () => key && setDefault('gear', key, { removed: true }) });
+  };
   /** Item cell, the same in every table: name, why it was added, notes, and a remove button. */
   const itemCell = (g: GearItem & { id: string }) => {
     const w = whyOf(g);
@@ -171,6 +184,7 @@ export default function Gear() {
         <div className="itemtop">
           <span className="gitem">{g.name}</span>
           {w && <span className="tag auto" title="The app added this">{w.tag}</span>}
+          {canEdit && <button className="rmgear editgear" title={`Edit ${g.name}`} aria-label={`Edit ${g.name}`} onClick={() => setGearEdit(g)}><EditIcon /></button>}
           <button className="rmgear" title={`Take ${g.name} off the list`} aria-label={`Remove ${g.name}`} onClick={() => removeItem(g)}>✕</button>
         </div>
         {notes.map((n) => <div key={n} className="muted small">{n}</div>)}
@@ -285,6 +299,8 @@ export default function Gear() {
   return (
     <div className={'stack gearpage' + (editing ? ' gear-editing' : '')}>
       <TentEditDialog t={tentEdit} onClose={() => setTentEdit(null)} />
+      {baked.el}
+      {gearEdit && <GearEdit g={gearEdit} onClose={() => setGearEdit(null)} />}
       <Dialog open={!!tentDel} onClose={() => setTentDel(null)} title="Remove this tent?" actionLabel="Remove" action={() => { if (tentDel) removeTent(store, tentDel); setTentDel(null); }}>
         <p>{tentDel ? (tentDel.name || `${nameOf(tentDel.ownerId)}'s tent`) : ''} comes off the Tents page and the gear list. Anyone sleeping in it will need a new spot.</p>
       </Dialog>
@@ -411,11 +427,45 @@ export default function Gear() {
   );
 }
 
+/** Edit one gear item (v0.104): wording, notes and section; the owner can change the app's default too. */
+function GearEdit({ g, onClose }: { g: GearItem & { id: string }; onClose: () => void }) {
+  const { store } = useTripCtx();
+  const key = bakedKey('gear', BAKED_GEAR(), g.name);
+  const [name, setName] = useState(g.name);
+  const [notes, setNotes] = useState(g.notes || '');
+  const [category, setCategory] = useState(g.category);
+  const [both, setBoth] = useState(false);
+  const cats = g.group === 'personal' ? PERSONAL_CATEGORIES : [...ALL_SECTIONS, ...(ALL_SECTIONS.includes(g.category) ? [] : [g.category])];
+  const save = () => {
+    if (!name.trim()) return;
+    store.patch('gear', g.id, { name: name.trim(), notes: notes.trim() || undefined, category });
+    if (both && key) setDefault('gear', key, { text: name.trim(), notes: notes.trim() || undefined, category, group: g.group });
+    onClose();
+  };
+  return (
+    <Dialog open onClose={onClose} title="Edit gear item" footer={<>
+      <button className="text-btn" onClick={onClose}>Cancel</button>
+      <button className="filled" onClick={save} disabled={!name.trim()}>Save</button>
+    </>}>
+      <div className="info-form">
+        <label className="field"><span className="field-label">Item</span><input value={name} onChange={(e) => setName(e.target.value)} /></label>
+        <TextField label="Notes" value={notes} onSave={setNotes} />
+        <label className="field"><span className="field-label">Section</span>
+          <select value={category} onChange={(e) => setCategory(e.target.value)}>{cats.map((c) => <option key={c} value={c}>{c}</option>)}</select>
+        </label>
+        <DefaultsTick show={!!key} checked={both} onChange={setBoth} />
+      </div>
+    </Dialog>
+  );
+}
+
 function AddGear({ group, category, count }: { group: 'communal' | 'personal'; category: string; count: number }) {
   const { store } = useTripCtx();
   const [name, setName] = useState('');
+  const [both, setBoth] = useState(false);
   const add = () => {
     if (!name.trim()) return;
+    if (both) addDefault('gear', { text: name.trim(), group, category });
     const gone = store.list<GearItem>('gear').find((g) => g.removed && g.category === category && g.name.toLowerCase() === name.trim().toLowerCase());
     if (gone) store.patch('gear', gone.id, { removed: false });
     else store.add('gear', { name: name.trim(), group, category, order: count });
@@ -425,6 +475,7 @@ function AddGear({ group, category, count }: { group: 'communal' | 'personal'; c
     <div className="row addrow">
       <input placeholder={`Add to ${category}`} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
       <button className="small" onClick={add} disabled={!name.trim()}>Add</button>
+      {name.trim() && <DefaultsTick show checked={both} onChange={setBoth} adding />}
     </div>
   );
 }

@@ -1,4 +1,6 @@
 import { Avatar } from '../components/Avatar';
+import { addDefault, bakedKey, effectiveTexts, isOwner, setDefault, useDefaults } from '../lib/defaults';
+import { DefaultsTick, useBakedDelete } from '../components/DefaultScope';
 import { ScrollTabs } from '../components/ScrollTabs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { COOKING_MANUAL_URL, RECIPES, type Ingredient, type Recipe } from '../data/recipes';
@@ -125,7 +127,9 @@ type Extra = { name: string; qty: string; type: 'grocery' | 'staple'; assignee?:
 export function useRecipes(): Recipe[] {
   const lib = useTrip(getStore('library'));
   const custom = lib.list<Recipe>('recipe');
-  return [...RECIPES, ...custom.map((r) => ({ ...r, custom: true }))];
+  // The app owner can take a starter recipe out of the database (v0.104); meals already using it keep the name.
+  const hidden = new Set(lib.list<{ id: string }>('recipeHidden').map((h) => h.id));
+  return [...RECIPES.filter((r) => !hidden.has(r.id)), ...custom.map((r) => ({ ...r, custom: true }))];
 }
 
 const fmtQty = (n: number) => (Number.isInteger(n) ? String(n) : n < 10 ? n.toFixed(1).replace(/\.0$/, '') : String(Math.round(n)));
@@ -519,6 +523,7 @@ function RecipeDb({ open, setOpen, servings }: { open: string | null; setOpen: (
           <summary><strong>{r.name}</strong> <span className="muted">{r.meal.join(', ')} {'·'} serves {r.serves}{r.custom ? ' · added by your group' : ''}</span></summary>
           <RecipeView r={r} servings={servings} />
           {r.custom && <button className="danger small" onClick={() => confirm('Delete this recipe?') && lib.remove('recipe', r.id)}>Delete recipe</button>}
+          {!r.custom && isOwner() && <button className="danger small" onClick={() => confirm(`"${r.name}" came with the app. Take it out of the recipe database for every trip? Meals that already use it keep their name.`) && lib.put('recipeHidden', r.id, { at: new Date().toISOString() })}>Remove from the recipe database</button>}
         </details>
       ))}
     </section>
@@ -639,7 +644,10 @@ function PantryList({ list, title, hint, owner }: { list: PantryItem['list']; ti
   const [x, setX] = useState({ name: '', qty: '' });
   // v0.103: the add fields stay hidden until "+ Add" is pressed.
   const [adding, setAdding] = useState(false);
-  const add = () => { if (!x.name.trim()) return; store.add('pantry', { list, name: x.name.trim(), qty: x.qty.trim(), order: items.length }); setX({ name: '', qty: '' }); };
+  const [both, setBoth] = useState(false);
+  const baked = useBakedDelete();
+  useDefaults();
+  const add = () => { if (!x.name.trim()) return; if (both && list === 'pantry') addDefault('pantry', { text: x.name.trim() }); store.add('pantry', { list, name: x.name.trim(), qty: x.qty.trim(), order: items.length }); setX({ name: '', qty: '' }); };
   return (
     <section className={'card pantry ' + list}>
       <h3>{(() => { const m = title.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u); return m ? <><span className="h-ic" aria-hidden="true">{m[1]}</span>{m[2]}</> : title; })()}</h3>
@@ -655,19 +663,24 @@ function PantryList({ list, title, hint, owner }: { list: PantryItem['list']; ti
                   : <span>{i.name}</span>}</td>
                 <td className="qty-cell"><Editable className="qty-field" value={i.qty || ''} placeholder="Amount" onSave={(qty) => store.patch('pantry', i.id, { qty })} /></td>
                 <td><PersonPick value={i.by || owner} people={people} empty="+ Who" label={`Who's bringing ${i.name}`} onChange={(by) => store.patch('pantry', i.id, { by })} /></td>
-                <td><button className="ghost small" title="Remove" onClick={() => store.remove('pantry', i.id)}>✕</button></td>
+                <td><button className="ghost small" title="Remove" onClick={() => {
+                  const key = list === 'pantry' ? bakedKey('pantry', DEFAULT_PANTRY, i.name) : null;
+                  baked.request({ name: i.name, baked: !!key, trip: () => store.remove('pantry', i.id), all: () => key && setDefault('pantry', key, { removed: true }) });
+                }}>✕</button></td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
-      {list === 'pantry' && items.length === 0 && <button className="small" onClick={() => DEFAULT_PANTRY.forEach((name, i) => store.add('pantry', { list, name, qty: '', order: i }))}>Add the usual pantry items</button>}
+      {baked.el}
+      {list === 'pantry' && items.length === 0 && <button className="small" onClick={() => effectiveTexts('pantry', DEFAULT_PANTRY).forEach((name, i) => store.add('pantry', { list, name, qty: '', order: i }))}>Add the usual pantry items</button>}
       {adding ? (
         <div className="row wrap pantry-add">
           <input autoFocus placeholder={list === 'pantry' ? 'Add to the pantry (maple syrup, garlic…)' : 'Add a drink (beer, wine in a bag, rye…)'} value={x.name} onChange={(e) => setX({ ...x, name: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') add(); if (e.key === 'Escape') setAdding(false); }} />
           <input className="qty-new" placeholder="Amount" value={x.qty} onChange={(e) => setX({ ...x, qty: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && add()} />
           <button className="filled small" disabled={!x.name.trim()} onClick={add}>Add</button>
           <button className="text-btn small" onClick={() => { setAdding(false); setX({ name: '', qty: '' }); }}>Done</button>
+          {list === 'pantry' && x.name.trim() && <DefaultsTick show checked={both} onChange={setBoth} adding />}
         </div>
       ) : <button className="tonal small pantry-addbtn" onClick={() => setAdding(true)}>+ Add {list === 'libations' ? 'a drink' : 'an item'}</button>}
     </section>

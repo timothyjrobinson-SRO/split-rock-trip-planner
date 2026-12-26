@@ -7,6 +7,7 @@
 import type { TripStore } from './store';
 import type { Setup, Travel } from './itinerary';
 import { CONDITIONAL_SECTIONS } from '../data/template';
+import { defaultsStore, type Seed } from './defaults';
 
 export type Stage = 'pre' | 'river' | 'post';
 export const STAGES: { id: Stage; label: string; icon: string }[] = [
@@ -80,7 +81,12 @@ export function tripTasks(store: TripStore, people: { id: string; name: string }
   if (meta.dogs === 'yes') for (const d of store.list<{ name?: string; owner?: string }>('dog')) if (d.owner) auto.push({ id: `auto:dogfood:${d.id}`, text: `Pack ${d.name || 'your dog'}'s food`, stage: 'pre', who: [d.owner], auto: true, personal: true, order: -5 });
   // Leaders can reword or remove the standard post-trip tasks (v0.102): a removed one is listed here.
   const hiddenPost = new Set(store.list<{ id: string }>('postTaskHide').map((x) => x.id));
-  const post: GroupTask[] = POST_TASKS.filter((t) => !hiddenPost.has(t)).map((t, i) => ({ id: `post:${t}`, text: t, stage: 'post', who: 'group', order: 100 + i }));
+  // The app owner can reword or drop the standard ones for every trip (v0.104); ids keep the original wording.
+  const postBy = new Map(defaultsStore().list<Seed>('seed').filter((s) => s.list === 'post').map((s) => [s.key, s]));
+  const post: GroupTask[] = [
+    ...POST_TASKS.filter((t) => !hiddenPost.has(t) && !postBy.get(t.toLowerCase())?.removed).map((t) => ({ base: t, text: postBy.get(t.toLowerCase())?.text || t })),
+    ...[...postBy.values()].filter((s) => s.key.startsWith('+') && !s.removed && s.text && !hiddenPost.has(s.text)).map((s) => ({ base: s.text!, text: s.text! })),
+  ].map((t, i) => ({ id: `post:${t.base}`, text: t.text, stage: 'post', who: 'group', order: 100 + i }));
   return [...auto, ...stored, ...post.filter((p) => !stored.some((x) => x.text === p.text))].sort((a, b) => a.order - b.order);
 }
 
@@ -100,7 +106,7 @@ const repairOf = (store: TripStore, t: GroupTask) => {
 export function isDone(store: TripStore, t: GroupTask, personId?: string) {
   const rep = repairOf(store, t);
   if (rep) return !!rep.a.repairs?.find((r) => r.id === rep.rid)?.done;
-  if (t.who === 'group') return t.id.startsWith('post:') ? !!store.get<{ done: boolean }>('postTask', t.text)?.done : !!store.get<StoredTask>('task', t.id)?.done;
+  if (t.who === 'group') return t.id.startsWith('post:') ? !!store.get<{ done: boolean }>('postTask', t.id.slice(5))?.done : !!store.get<StoredTask>('task', t.id)?.done;
   return !!personId && !!store.get<{ done: boolean }>('taskDone', `${t.id}|${personId}`)?.done;
 }
 
@@ -108,7 +114,7 @@ export function setDone(store: TripStore, t: GroupTask, personId: string | undef
   const rep = repairOf(store, t);
   if (rep) { store.put(rep.kind, rep.owner, { ...rep.a, repairs: (rep.a.repairs || []).map((r) => (r.id === rep.rid ? { ...r, done } : r)) }); return; }
   if (t.who === 'group') {
-    if (t.id.startsWith('post:')) store.put('postTask', t.text, { done });
+    if (t.id.startsWith('post:')) store.put('postTask', t.id.slice(5), { done });
     else store.patch('task', t.id, { done });
     return;
   }

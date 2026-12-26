@@ -67,6 +67,8 @@ export type GearSeed = { name: string; group: 'communal' | 'personal'; category:
 export const COMMUNAL_CATEGORIES = ['Boats', 'Camp gear', 'Kitchen'];
 /** v0.16: one gear list in sections. Boats come from the boat plan (see Gear). */
 export const GEAR_SECTIONS = ['Camp Gear', 'Kitchen Gear', 'Emergency Gear', 'Packing Gear', 'Dog Gear'];
+import { effectiveGear, effectiveTexts } from '../lib/defaults';
+
 export const SECTION_SEEDS: Record<string, { name: string; notes?: string }[]> = {
   'Camp Gear': ['Tarp', 'Ropes', 'Saw', 'Hatchet', 'Bug tent', 'Guitar', 'Songbooks', 'Cards'].map((name) => ({ name })),
   'Kitchen Gear': [
@@ -90,7 +92,7 @@ export function migrateGear(store: { get: <T>(k: string, id: string) => T | unde
   }
   const has = (n: string) => gear.some((g) => g.name.toLowerCase() === n.toLowerCase() || (n === 'First aid kit' && /first aid kit/i.test(g.name)));
   let order = gear.length;
-  for (const [cat, items] of Object.entries(SECTION_SEEDS)) for (const it of items) if (!has(it.name)) store.add('gear', { ...it, group: 'communal', category: cat, order: order++ });
+  for (const it of sectionSeeds()) if (!has(it.name)) store.add('gear', { ...it, order: order++ });
   store.put('itin', 'gear16', { at: Date.now() });
 }
 /** v0.17: Packing Gear replaces the blue barrels line in Camp Gear (note 116). */
@@ -99,9 +101,11 @@ export function migrateGear17(store: Parameters<typeof migrateGear>[0] & { remov
   const gear = store.list<{ name: string; group: string; category: string }>('gear');
   for (const g of gear) if (g.group === 'communal' && /blue barrels/i.test(g.name)) store.remove('gear', g.id);
   let order = gear.length;
-  for (const it of SECTION_SEEDS['Packing Gear']) if (!gear.some((g) => g.name.toLowerCase() === it.name.toLowerCase())) store.add('gear', { ...it, group: 'communal', category: 'Packing Gear', order: order++ });
+  for (const it of sectionSeeds().filter((x) => x.category === 'Packing Gear')) if (!gear.some((g) => g.name.toLowerCase() === it.name.toLowerCase())) store.add('gear', { ...it, order: order++ });
   store.put('itin', 'gear17', { at: Date.now() });
 }
+/** The shared-gear section items as gear seeds, with the app owner's changes to the defaults applied (v0.104). */
+export const sectionSeeds = () => effectiveGear(Object.entries(SECTION_SEEDS).flatMap(([category, items]) => items.map((it) => ({ ...it, group: 'communal' as const, category }))));
 export const PERSONAL_CATEGORIES = ['At the site', 'In the boat', 'Clothing', 'Rain and bugs', 'Personal items'];
 
 export const GEAR: GearSeed[] = [
@@ -150,11 +154,15 @@ export const SLOTS = ['Breakfast', 'Lunch', 'Supper', 'Dessert'] as const;
 export const DEFAULT_PANTRY = ['Salt and pepper', 'Cooking oil', 'Butter or ghee', 'Spice kit', 'Hot sauce', 'Coffee', 'Tea and hot chocolate', 'Sugar and honey', 'Powdered milk or creamer', 'Drink mix'];
 
 /** Records for a brand-new trip. `sample` fills it with the Petawawa 2026 example. */
+/** Every wording the app has ever started a trip with, for telling default items from the crew's own (v0.104). */
+export const BAKED_GEAR = () => [...GEAR.map((g) => g.name), ...Object.values(SECTION_SEEDS).flat().map((g) => g.name)];
+export const BAKED_TASKS = ['Check parking and day-use permits', 'Book backcountry permits', 'Book shuttle', 'Check water level the week before', 'Pick cooks for each meal on the Menu tab', 'Dehydrate meals', 'Confirm vehicles and boat racks', 'Everyone: review the Whitewater Handbook and the safety skills list'];
+
 export function newTripRecords(opts: { name: string; riverId: string; routeId: string; start?: string; days: number; sample: boolean }) {
   const recs: { kind: string; id?: string; data: any }[] = [];
   recs.push({ kind: 'meta', id: 'trip', data: { plannerId: '', name: opts.name, riverId: opts.riverId, routeId: opts.routeId, startDate: opts.start || '', days: opts.days, slots: [...SLOTS] } });
   PLAN_SECTIONS.forEach((s) => recs.push({ kind: 'section', id: s.key, data: { body: '' } }));
-  GEAR.forEach((g, i) => recs.push({ kind: 'gear', data: { ...g, order: i } }));
+  effectiveGear(GEAR).forEach((g, i) => recs.push({ kind: 'gear', data: { ...g, order: i } }));
 
   if (!opts.sample) return recs;
 
@@ -263,7 +271,7 @@ export function starterRecords(opts: { days: number; dayTrip: boolean; shuttle: 
       }
     }
   }
-  const tasks = [
+  const tasks = effectiveTexts('task', [
     opts.dayTrip ? 'Check parking and day-use permits' : 'Book backcountry permits',
     ...(opts.shuttle ? ['Book shuttle'] : []),
     'Check water level the week before',
@@ -271,10 +279,10 @@ export function starterRecords(opts: { days: number; dayTrip: boolean; shuttle: 
     ...(opts.dayTrip ? [] : ['Dehydrate meals']),
     'Confirm vehicles and boat racks',
     'Everyone: review the Whitewater Handbook and the safety skills list',
-  ];
+  ]);
   tasks.forEach((text, i) => recs.push({ kind: 'task', data: { text, assignee: '', done: false, order: 100 + i } }));
   recs.push({ kind: 'section', id: 'resources', data: { body: `More info and water levels: ${opts.routeUrl}\nReview the Split Rock Handbook: ${opts.handbookUrl}` } });
-  DEFAULT_PANTRY.forEach((name, i) => recs.push({ kind: 'pantry', data: { list: 'pantry', name, qty: '', order: i } }));
+  effectiveTexts('pantry', DEFAULT_PANTRY).forEach((name, i) => recs.push({ kind: 'pantry', data: { list: 'pantry', name, qty: '', order: i } }));
   recs.push({ kind: 'section', id: 'otherFood', data: { body: 'Basic kitchen items (spices, butter, oil, salt):\nCoffee:\nSnacks: everyone\nDrinks: everyone' } });
   return recs;
 }

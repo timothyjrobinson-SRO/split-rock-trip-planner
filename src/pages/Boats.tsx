@@ -177,7 +177,7 @@ export default function Boats() {
 
       {free.length > 0 && (
         <section className="card needsride-card">
-          <h2><span className="h-ic" aria-hidden="true">💺</span>Needs a seat</h2>
+          <h2><span className="h-ic" aria-hidden="true">💺</span>Need a seat</h2>
           <p className="muted small">Everyone without a boat of their own, and whose boat they're in.</p>
           <ul className="nobot">
             {free.map((p) => {

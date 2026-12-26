@@ -96,7 +96,7 @@ export function useFullItinerary(): { title: string; key: string; sections: Sec[
 
   // 5. Boats (drawn on the page; listed in the email)
   const boatLines: Line[] = boatPlan.boats.map((b) => ({ label: boatName(nameOf, b), text: Object.entries(b.seats).map(([seat, id]) => `${nameOf(id)} (${seat})`).join(', ') || 'No one placed yet' }));
-  if (boatPlan.needsRide.length) boatLines.push({ label: 'Needs a seat', text: boatPlan.needsRide.map((n) => nameOf(n.id)).join(', '), warn: true });
+  if (boatPlan.needsRide.length) boatLines.push({ label: 'Need a seat', text: boatPlan.needsRide.map((n) => nameOf(n.id)).join(', '), warn: true });
   S.push({ title: 'Boats', lines: boatLines.length ? boatLines : [{ text: 'No boats yet' }] });
 
   return { title: `${meta.name}: Trip itinerary`, key, sections: S };

@@ -7,10 +7,14 @@ import { uid } from '../lib/store';
 import { Dialog } from './m3';
 import { Avatar } from './Avatar';
 import { useIsLeader } from '../pages/Dashboard';
+import { BAKED_TASKS } from '../data/template';
+import { addDefault, bakedKey, isOwner, setDefault, useDefaults } from '../lib/defaults';
+import { DefaultsTick, useBakedDelete } from './DefaultScope';
 
 export function useTasks() {
   const ctx = useTripCtx();
   const { store, people, nameOf, me } = ctx;
+  useDefaults(); // the post-trip defaults can change (v0.104)
   const tasks = tripTasks(store, people, nameOf).filter((t) => visibleTo(t, me));
   return { ...ctx, tasks };
 }
@@ -39,7 +43,7 @@ function TaskRow({ t }: { t: GroupTask }) {
   const mine = who.includes(me);
   const leader = useIsLeader();
   const preset = t.id.startsWith('post:');
-  const editable = !t.auto && (!preset || leader);
+  const editable = !t.auto && (!preset || leader || isOwner());
   const many = who.length > 1;
   const doneCount = who.filter((id) => isDone(store, t, id)).length;
   const whoLabel = t.who === 'all' ? 'Everyone' : t.who === 'group' ? 'The group' : Array.isArray(t.who) ? t.who.map((x) => nameOf(x).split(' ')[0]).join(', ') : '';
@@ -93,19 +97,34 @@ function TaskEdit({ t, onClose }: { t: GroupTask; onClose: () => void }) {
   const [who, setWho] = useState(t.who === 'all' ? 'all' : t.who === 'group' ? 'group' : t.who[0] || 'group');
   // A standard post-trip task (v0.102): saving turns it into an ordinary task with the new wording; deleting hides it.
   const preset = t.id.startsWith('post:');
+  // Which default this came from (v0.104): a standard post-trip task, or one of the starter pre-trip tasks.
+  const dKey = preset ? t.id.slice(5).toLowerCase() : t.stage === 'pre' ? bakedKey('task', BAKED_TASKS, t.text) : null;
+  const dList = preset ? 'post' as const : 'task' as const;
+  const [both, setBoth] = useState(false);
+  const baked = useBakedDelete();
+  const hideKey = t.id.slice(5);
   const save = () => {
     if (!text.trim()) return;
     const fields = { text: text.trim(), everyone: who === 'all', assignee: who === 'all' || who === 'group' ? '' : who };
-    if (preset) {
+    if (both && dKey) {
+      // The owner changed the default: for a post-trip task that's the wording every trip shows.
+      setDefault(dList, dKey, { text: text.trim() });
+      if (!preset) store.patch('task', t.id, fields);
+    } else if (preset) {
       store.put('task', uid(), { ...fields, done: isDone(store, t), order: t.order, stage: t.stage });
-      store.put('postTaskHide', t.text, { at: new Date().toISOString() });
+      store.put('postTaskHide', hideKey, { at: new Date().toISOString() });
     } else store.patch('task', t.id, fields);
     onClose();
   };
-  const del = () => { if (preset) store.put('postTaskHide', t.text, { at: new Date().toISOString() }); else store.remove('task', t.id); onClose(); };
+  const delTrip = () => { if (preset) store.put('postTaskHide', hideKey, { at: new Date().toISOString() }); else store.remove('task', t.id); };
+  const del = () => {
+    if (dKey && isOwner()) { baked.request({ name: t.text, baked: true, trip: () => { delTrip(); onClose(); }, all: () => setDefault(dList, dKey, { removed: true }),
+      note: preset ? '"Defaults too" takes it off every trip\'s post-trip list, unless a trip has its own copy.' : undefined }); return; }
+    if (confirm(`Delete "${t.text}" from this trip's list?`)) { delTrip(); onClose(); }
+  };
   return (
     <Dialog open onClose={onClose} title="Edit task" footer={<>
-      <button className="text-btn danger" onClick={() => { if (confirm(`Delete "${t.text}" from this trip's list?`)) del(); }}>Delete task</button>
+      <button className="text-btn danger" onClick={del}>Delete task</button>
       <span className="spacer" />
       <button className="text-btn" onClick={onClose}>Cancel</button>
       <button className="filled" onClick={save}>Save</button>
@@ -118,6 +137,8 @@ function TaskEdit({ t, onClose }: { t: GroupTask; onClose: () => void }) {
           {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       </label>
+      <DefaultsTick show={!!dKey} checked={both} onChange={setBoth} />
+      {baked.el}
     </Dialog>
   );
 }
@@ -129,9 +150,12 @@ export function StageChecklist({ stage, title, compact, top }: { stage: Stage; t
   const [text, setText] = useState('');
   const [adding, setAdding] = useState(false);
   const [who, setWho] = useState('all');
+  const [both, setBoth] = useState(false);
   const S = STAGES.find((s) => s.id === stage)!;
   const add = () => {
     if (!text.trim()) return;
+    if (both && (stage === 'pre' || stage === 'post')) addDefault(stage === 'pre' ? 'task' : 'post', { text: text.trim() });
+    if (both && stage === 'post') { setText(''); setBoth(false); return; }
     store.add('task', { text: text.trim(), done: false, order: list.length + 1, stage, everyone: who === 'all', assignee: who === 'all' || who === 'group' ? '' : who });
     setText('');
   };
@@ -161,6 +185,7 @@ export function StageChecklist({ stage, title, compact, top }: { stage: Stage; t
                 {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
             </label>
+            <DefaultsTick show={stage === 'pre' || stage === 'post'} checked={both} onChange={setBoth} adding />
           </Dialog>
         </>
       )}

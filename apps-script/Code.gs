@@ -604,7 +604,7 @@ function sendDigests() {
       var trip = String(v[i][0]), kind = String(v[i][1]), id = String(v[i][2]);
       var deleted = v[i][6] === true || String(v[i][6]).toUpperCase() === 'TRUE';
       if (trip === PROFILES) { if (kind === 'profile') profileCells[id] = String(v[i][3]); continue; }
-      if (deleted || trip.indexOf('river:') === 0 || trip === 'library') continue;
+      if (deleted || trip.indexOf('river:') === 0 || trip === 'library' || trip === 'defaults') continue;
       if (kind === 'meta' && id === 'trip') { var m = readData_(String(v[i][3])); T(trip).name = (m && m.name) || ''; }
       else if (kind === 'person') { var pr = readData_(String(v[i][3])); if (pr && pr.profileId) T(trip).people[id] = String(pr.profileId); }
       else if (kind === 'comment') { var c = readData_(String(v[i][3])); if (c && !c.deleted) { c.id = id; c.server_at = String(v[i][7]); T(trip).comments.push(c); } }
@@ -867,8 +867,16 @@ function midOf_(sub) { return hash_(sub, 'member').slice(0, 16); }
  * Throws unless the caller may read (and, with `write`, change) this trip. Open (pre-v0.27) trips
  * allow anyone. Observers (v0.79) can read but never change anything.
  */
+/** The app owner (v0.104): the only account that may change the app's default lists (store "defaults"). */
+var APP_OWNER = 'timothyjrobinson@gmail.com';
 function tripGate_(trip, b, write) {
   if (trip === PROFILES) return null;
+  if (trip === 'defaults') {
+    if (!write) return null;
+    var o = account_(b && b.session);
+    if (!o || String(o.email || '').trim().toLowerCase() !== APP_OWNER) throw new Error('Only the app owner can change the default lists');
+    return o;
+  }
   var list = members_(trip);
   if (!managed_(list)) return null;
   var a = account_(b && b.session);

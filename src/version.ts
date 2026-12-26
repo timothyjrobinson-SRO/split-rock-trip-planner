@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.104.0',
+    date: '2026-12-26',
+    notes: [
+      'Gear: in "Edit lists", trip leaders can change any item\'s wording, notes and section with its pencil, including the items every trip starts with.',
+      'The starting gear lists, to do tasks, post-trip tasks and pantry items can now be updated without a new app version.',
+      'Boats: "Needs a seat" is now "Need a seat".',
+    ],
+  },
+  {
     version: '0.103.0',
     date: '2026-12-26',
     notes: [

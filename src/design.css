@@ -2523,3 +2523,7 @@ details.cook > summary .muted { font-size: 14px; }
 .crew-safety > h2, .card > h2 { font: 500 22px/28px var(--font-head); }
 .pointer-card .h-ic { font-size: 20px; }
 .pantry-addbtn { margin-left: 4px; } .card.pantry > .small + .pantry-addbtn, .card.pantry > button.small { vertical-align: middle; }
+/* v0.104 */
+.rmgear.editgear svg { width: 16px; height: 16px; }
+.defaults-tick { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #f3f4fb; font-size: 14px; color: #1d1f2b; align-items: flex-start; }
+.addrow .defaults-tick { flex-basis: 100%; margin-top: 4px; }
