@@ -2707,3 +2707,5 @@ body:has(.home2), .app:has(.home2), main:has(.home2), .page:has(.home2) { backgr
 .ride-chip:focus-visible { outline: 2px solid #EA2088; outline-offset: 2px; }
 .ride-chip .rc-ic { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: #EEF0F8; color: #0F1253; font: 14px/1 'Noto Emoji', sans-serif; }
 .ride-chip.on .rc-ic { background: rgba(255,255,255,.25); color: #fff; }
+/* v0.109.1: no green tick before the item name; the green Have it button already shows it. */
+.gearlist li.s-have .gname strong::before { content: none; }

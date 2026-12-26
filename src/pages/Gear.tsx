@@ -24,6 +24,8 @@ type GS = { gearId: string; personId: string; status: Status; spare?: number; le
 
 const LABEL: Record<Status, string> = { have: '✓ Have it', borrow: 'Need to borrow', lend: 'Can lend' };
 
+/** How a gear category is titled on screen (v0.109.1). */
+const catTitle = (c: string) => (c === 'Camp Gear' ? 'Suggested camp gear' : c);
 const GEAR_ICONS: Record<string, string> = { 'Camp Gear': '⛺', 'Kitchen Gear': '🍽', 'Emergency Gear': '🩹', 'Packing Gear': '🛢', 'Dog Gear': '🐕', Children: '🧒' };
 
 export default function Gear() {
@@ -337,7 +339,7 @@ export default function Gear() {
       </Dialog>
       <ScrollTabs className="sectabs" role="tablist" aria-label="Gear sections">
         <button role="tab" aria-selected={false} onClick={() => go(`trip/${tripId}/boats`)}>Boats</button>
-        <button role="tab" aria-selected={view === 'list'} className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>Shared gear list</button>
+        <button role="tab" aria-selected={view === 'list'} className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>Group gear</button>
         <button role="tab" aria-selected={view === 'mine'} className={view === 'mine' ? 'active' : ''} onClick={() => setView('mine')}>Personal gear</button>
         <button role="tab" aria-selected={view === 'borrow'} className={view === 'borrow' ? 'active' : ''} onClick={() => setView('borrow')}>Borrow / lend {unmatched > 0 && <span className="badge">{unmatched}</span>}</button>
       </ScrollTabs>
@@ -353,32 +355,17 @@ export default function Gear() {
           <p className="lead">Tick what you're bringing. Once an item has enough ticks, it's covered.</p>
           <More label="How the numbers work"><p className="muted small">Each item takes only as many ticks as its recommended number, so once it's covered nobody else needs to bring one. Kitchen, emergency and packing numbers follow the group size ({groupSize}); camp gear is set by hand.</p></More>
           {sections.filter((c) => c !== 'Dog Gear').map((cat) => (<Fragment key={cat}>
-            <Section collapsible thread={[`gear:${cat}`, `Gear · ${cat}`]} icon={GEAR_ICONS[cat] || '📦'} title={cat} summary={countLabel(gear.filter((g) => g.group === 'communal' && g.category === cat).length)}>
+            <Section collapsible thread={[`gear:${cat}`, `Gear · ${cat}`]} icon={GEAR_ICONS[cat] || '📦'} title={catTitle(cat)} summary={countLabel(gear.filter((g) => g.group === 'communal' && g.category === cat).length)}>
               {cat === 'Emergency Gear' && <p className="muted small">Bring more than one first aid kit on a group trip.</p>}
               {cat === 'Packing Gear' && <p className="muted small">Barrels and big dry bags for packing the group's gear and food, worked out from the group size. Add anything else you pack with.</p>}
               {sharedTable(cat, gear.filter((g) => g.group === 'communal' && g.category === cat))}
               <AddGear group="communal" category={cat} count={gear.length} />
               <RemovedLine items={removedIn('communal', [cat])} />
             </Section>
-            {/* v0.109: the boats sit right under Camp gear. */}
-            {cat === 'Camp Gear' && <BoatsSection />}
           </Fragment>))}
-          {!sections.includes('Camp Gear') && <BoatsSection />}
           <RepairKits />
           {dogsComing && dogGear()}
           {kidGear()}
-          <h2 className="grouphead">Personal gear</h2>
-          <p className="lead">Everyone needs their own. Tick your column when you have it.{kids.length ? ' Children have their own column, ticked by the adult responsible.' : ''}</p>
-          <Section collapsible thread={['gear:personal', 'Gear · Personal gear']} icon="🎒" title="Personal gear" summary={countLabel(gear.filter((g) => g.group === 'personal' && g.category !== 'Clothing').length)}>
-            {personalTable(personalCats.filter((c) => c !== 'Clothing'))}
-            <AddGear group="personal" category="Personal items" count={gear.length} />
-            <RemovedLine items={removedIn('personal', personalCats.filter((c) => c !== 'Clothing'))} />
-          </Section>
-          <Section collapsible thread={['gear:clothing', 'Gear · Clothing']} icon="🧥" title="Clothing" summary={countLabel(gear.filter((g) => g.group === 'personal' && g.category === 'Clothing').length)}>
-            {personalTable(['Clothing'])}
-            <AddGear group="personal" category="Clothing" count={gear.length} />
-            <RemovedLine items={removedIn('personal', ['Clothing'])} />
-          </Section>
         </div>
       )}
 
@@ -389,11 +376,10 @@ export default function Gear() {
           {/* v0.109: leaders can edit these lists here too, including Everyone brings their own. */}
           {canEdit && <button className={'small' + (editing ? ' primary' : '')} onClick={() => setEditing(!editing)}>{editing ? '✓ Done editing' : '✏ Edit lists'}</button>}
         </div>
-        <BoatsSection />
         {sections.map((cat) => {
           const items = gear.filter((g) => g.group === 'communal' && (g.category === cat || (cat === 'Dog Gear' && g.category === 'Dogs')));
           return (
-            <Section collapsible key={cat} icon={GEAR_ICONS[cat] || '📦'} title={cat === 'Dog Gear' && dogs.length === 1 ? `${dogs[0].name}'s gear` : cat} summary={countLabel(items.length)}>
+            <Section collapsible key={cat} icon={GEAR_ICONS[cat] || '📦'} title={cat === 'Dog Gear' && dogs.length === 1 ? `${dogs[0].name}'s gear` : catTitle(cat)} summary={countLabel(items.length)}>
               {cat === 'Camp Gear' && <TentsLine />}
               {cat === 'Emergency Gear' && <p className="muted small">Bring more than one first aid kit on a group trip.</p>}
               {renderItems(items, 'communal')}
@@ -411,6 +397,24 @@ export default function Gear() {
           <AddGear group="personal" category="Personal items" count={gear.length} />
         </Section>
       </div>
+      )}
+
+      {/* v0.109.1: the crew's personal gear list lives on the Personal gear tab. */}
+      {view === 'mine' && (
+        <div className="stack">
+          <h2 className="grouphead">Personal gear list</h2>
+          <p className="lead">The whole crew's personal gear, a column each. Tick your column when you have it.{kids.length ? ' Children have their own column, ticked by the adult responsible.' : ''}</p>
+          <Section collapsible thread={['gear:personal', 'Gear · Personal gear']} icon="🎒" title="Personal gear" summary={countLabel(gear.filter((g) => g.group === 'personal' && g.category !== 'Clothing').length)}>
+            {personalTable(personalCats.filter((c) => c !== 'Clothing'))}
+            <AddGear group="personal" category="Personal items" count={gear.length} />
+            <RemovedLine items={removedIn('personal', personalCats.filter((c) => c !== 'Clothing'))} />
+          </Section>
+          <Section collapsible thread={['gear:clothing', 'Gear · Clothing']} icon="🧥" title="Clothing" summary={countLabel(gear.filter((g) => g.group === 'personal' && g.category === 'Clothing').length)}>
+            {personalTable(['Clothing'])}
+            <AddGear group="personal" category="Clothing" count={gear.length} />
+            <RemovedLine items={removedIn('personal', ['Clothing'])} />
+          </Section>
+        </div>
       )}
 
       {view === 'borrow' && (

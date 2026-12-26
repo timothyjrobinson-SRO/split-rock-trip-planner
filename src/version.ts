@@ -4,6 +4,11 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.109.1', date: '2026-12-26', notes: [
+    'Gear: "Shared gear list" is now "Group gear", and Camp gear is "Suggested camp gear". Boats come off both gear tabs (they keep their own tab).',
+    'Gear: the crew\'s personal gear and clothing tables moved from Group gear to the Personal gear tab, under "Personal gear list".',
+    'Gear: no green tick before item names on the Personal gear tab; the green Have it button already shows it.',
+  ] },
   { version: '0.109.0', date: '2026-12-26', notes: [
     'Trip home: Discussions and Roster are the two big tiles, Discussions first. It shows the latest announcement (or newest discussion) with no update count. For you is a small tile ("3 tasks"). The Route info tile is gone.',
     'Trip home: tablets get three tiles across and a one-column roster; Menu, Group gear and Tents show the count first with the ring underneath; one background colour for the whole page.',
