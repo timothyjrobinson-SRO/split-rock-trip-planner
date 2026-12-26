@@ -54,77 +54,70 @@ export function useIsLeader() {
   return !!me && (me === meta.plannerId || /lead|planner|organi[sz]er/i.test(p?.role || ''));
 }
 
-type WId = 'announce' | 'progress' | 'todo' | 'crew' | 'recent' | 'weather' | 'fire' | 'water' | 'offline';
-const WIDGETS: { id: WId; title: string; col: 'main' | 'side'; El: () => ReactNode }[] = [
-  { id: 'announce', title: 'Announcements', col: 'main', El: Announcements },
-  { id: 'progress', title: 'Planning progress', col: 'main', El: ProgressTiles },
-  { id: 'todo', title: 'Group to do list', col: 'main', El: TodoCard },
-  { id: 'recent', title: 'Recent updates', col: 'main', El: RecentUpdates },
-  { id: 'crew', title: 'Roster', col: 'side', El: CrewWidget },
-  { id: 'weather', title: 'Weather', col: 'side', El: () => <WeatherCard /> },
-  { id: 'water', title: 'Water level', col: 'side', El: () => <WaterCard /> },
-  { id: 'fire', title: 'Fire danger', col: 'side', El: () => <FireCard /> },
-  { id: 'offline', title: 'Offline', col: 'side', El: () => <SideCard title="Offline" className="offlinecard"><OfflineCardBody /></SideCard> },
-];
-type Layout = { order: WId[]; hidden: WId[]; min: WId[] };
-const LAYOUT_KEY = 'srtp:homeLayout';
-/** Each person's own Trip Home arrangement, kept on their device and used for every trip. */
-function loadLayout(): Layout {
-  let l: Partial<Layout> = {};
-  try { l = JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}'); } catch { /* fresh */ }
-  const ids = WIDGETS.map((w) => w.id);
-  const order = [...(l.order || []).filter((x) => ids.includes(x)), ...ids.filter((x) => !(l.order || []).includes(x))];
-  return { order, hidden: (l.hidden || []).filter((x) => ids.includes(x)), min: (l.min || []).filter((x) => ids.includes(x)) };
-}
-function useLayout() {
-  const [layout, setLayout] = useState<Layout>(loadLayout);
-  const save = (l: Layout) => { setLayout(l); try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(l)); } catch { /* full */ } };
-  return { layout, save };
-}
-
-const WidgetCtx = createContext<{ min: boolean; toggle: () => void; title: string } | null>(null);
-/** The minimize button in a widget's header. */
-function WToggle() {
-  const w = useContext(WidgetCtx);
-  if (!w) return null;
-  return (
-    <button className="icon-btn w-toggle" aria-expanded={!w.min} aria-label={`${w.min ? 'Expand' : 'Minimize'} ${w.title}`} title={w.min ? 'Expand' : 'Minimize'} onClick={w.toggle}>
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d={w.min ? 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z' : 'M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z'} /></svg>
-    </button>
-  );
-}
-
-function useWide(q = '(min-width: 960px)') {
-  const [wide, setWide] = useState(() => matchMedia(q).matches);
-  useEffect(() => { const m = matchMedia(q); const f = () => setWide(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
-  return wide;
-}
-
 /**
  * Trip home (v0.108): the trip photo, then at-a-glance tiles. Each tile leads with one big fact and
  * one line, carries a coloured label for the part of the app it sums up, and the whole tile opens
  * that page. Nothing on home is edited in place; the full cards live on the other pages.
+ * v0.109: Discussions and Roster are the two big tiles, and each person can reorder or hide tiles.
  */
+type TId = 'discussions' | 'roster' | 'foryou' | 'todo' | 'weather' | 'water' | 'fire' | 'menu' | 'gear' | 'boats' | 'tents' | 'costs' | 'map';
+const TILES: { id: TId; title: string; El: () => ReactNode }[] = [
+  { id: 'discussions', title: 'Discussions', El: DiscussionsTile },
+  { id: 'roster', title: 'Roster', El: RosterTile },
+  { id: 'foryou', title: 'For you', El: ForYouTile },
+  { id: 'todo', title: 'Group to do', El: TodoTile },
+  { id: 'weather', title: 'Weather', El: WeatherTile },
+  { id: 'water', title: 'Water', El: WaterTile },
+  { id: 'fire', title: 'Fire', El: FireTile },
+  { id: 'menu', title: 'Menu', El: () => <ProgressTile id="menu" over="Menu" sec="food" unit="meals planned" /> },
+  { id: 'gear', title: 'Group gear', El: () => <ProgressTile id="gear" over="Group gear" sec="gear" unit="shared items covered" /> },
+  { id: 'boats', title: 'Boats', El: BoatsTile },
+  { id: 'tents', title: 'Tents', El: () => <ProgressTile id="tents" over="Tents" sec="details" unit="paddlers in a tent" /> },
+  { id: 'costs', title: 'Costs', El: CostsTile },
+  { id: 'map', title: 'Map', El: MapTile },
+];
+type TileLayout = { order: TId[]; hidden: TId[] };
+const TILE_KEY = 'srtp:homeTiles';
+/** Each person's own tile order and hidden tiles, kept on their device and used for every trip. */
+function loadTiles(): TileLayout {
+  let l: Partial<TileLayout> = {};
+  try { l = JSON.parse(localStorage.getItem(TILE_KEY) || '{}'); } catch { /* fresh */ }
+  const ids = TILES.map((t) => t.id);
+  const saved = (l.order || []).filter((x) => ids.includes(x));
+  return { order: [...saved, ...ids.filter((x) => !saved.includes(x))], hidden: (l.hidden || []).filter((x) => ids.includes(x)) };
+}
+
 export default function Dashboard() {
+  const [layout, setLayout] = useState<TileLayout>(loadTiles);
+  const [editing, setEditing] = useState(false);
+  const save = (l: TileLayout) => { setLayout(l); try { localStorage.setItem(TILE_KEY, JSON.stringify(l)); } catch { /* storage full */ } };
+  const byId = Object.fromEntries(TILES.map((t) => [t.id, t]));
   return (
     <div className="dash home2">
       <Hero />
       <div className="tiles">
-        <ForYouTile />
-        <RosterTile />
-        <TodoTile />
-        <WeatherTile />
-        <WaterTile />
-        <FireTile />
-        <ProgressTile id="menu" over="Menu" sec="food" unit="meals planned" />
-        <ProgressTile id="gear" over="Group gear" sec="gear" unit="shared items covered" />
-        <BoatsTile />
-        <UpdatesTile />
-        <ProgressTile id="tents" over="Tents" sec="details" unit="paddlers in a tent" />
-        <ProgressTile id="info" over="Route info" sec="details" unit="sections filled in" />
-        <CostsTile />
-        <MapTile />
+        {layout.order.filter((id) => !layout.hidden.includes(id)).map((id) => { const T = byId[id].El; return <T key={id} />; })}
       </div>
+      <div className="home-edit"><button className="text-btn" onClick={() => setEditing(true)}><EditIcon /> Arrange the home page</button></div>
+      <Dialog open={editing} onClose={() => setEditing(false)} title="Arrange the home page" supporting="Change the order of the tiles or hide the ones you don't need. This is just for you, on this device.">
+        <ol className="tile-arrange">
+          {layout.order.map((id, i) => {
+            const t = byId[id];
+            const off = layout.hidden.includes(id);
+            const move = (d: number) => { const o = [...layout.order]; [o[i], o[i + d]] = [o[i + d], o[i]]; save({ ...layout, order: o }); };
+            return (
+              <li key={id} className={off ? 'off' : ''}>
+                <span className="ta-ic" aria-hidden="true">{TILE_ICONS[t.title] || '•'}</span>
+                <span className="ta-name">{t.title}</span>
+                <button className="icon-btn" aria-label={`Move ${t.title} up`} disabled={i === 0} onClick={() => move(-1)}>↑</button>
+                <button className="icon-btn" aria-label={`Move ${t.title} down`} disabled={i === layout.order.length - 1} onClick={() => move(1)}>↓</button>
+                <label className="switch-row"><input type="checkbox" checked={!off} onChange={() => save({ ...layout, hidden: off ? layout.hidden.filter((x) => x !== id) : [...layout.hidden, id] })} /><span>{off ? 'Hidden' : 'Shown'}</span></label>
+              </li>
+            );
+          })}
+        </ol>
+        <p className="ta-reset"><button className="text-btn" onClick={() => save({ order: TILES.map((t) => t.id), hidden: [] })}>Reset to the standard layout</button></p>
+      </Dialog>
     </div>
   );
 }
@@ -152,13 +145,10 @@ function ForYouTile() {
   const { store, people, nameOf, me, tripId } = useTripCtx();
   const group = tripTasks(store, people, nameOf).filter((t) => assignees(t, people).includes(me) && !isDone(store, t, me));
   const own = store.list<{ text: string; owner: string; done?: boolean }>('myTask').filter((t) => t.owner === me && !t.done);
-  const items = [...group.map((t) => t.text), ...own.map((t) => t.text)];
+  const n = group.length + own.length;
   return (
-    <Tile wide sec="mine" over="For you" to={page(tripId, 'deckplate')} foot="My details"
-      big={items.length ? `${items.length} thing${items.length === 1 ? '' : 's'}` : 'All done'}
-      ctx={items.length ? `${items.length === 1 ? 'is' : 'are'} waiting on you` : 'Nothing is waiting on you right now'}>
-      {items.length > 0 && <span className="tile-list">{items.slice(0, 3).map((t, i) => <span key={i}><b aria-hidden="true" /><span className="tl-t">{t}</span></span>)}{items.length > 3 && <span className="muted">and {items.length - 3} more</span>}</span>}
-    </Tile>
+    <Tile sec="mine" over="For you" to={page(tripId, 'deckplate')} foot="My details"
+      big={n ? `${n} task${n === 1 ? '' : 's'}` : 'All done'} ctx={n ? 'waiting on you' : 'Nothing is waiting on you right now'} />
   );
 }
 
@@ -247,7 +237,39 @@ function ProgressTile({ id, over, sec, unit }: { id: string; over: string; sec: 
   const m = t.detail.match(/^(\d+) of (\d+)/);
   return (
     <Tile sec={sec} over={over} to={t.to} anchor={(t as { anchor?: string }).anchor} foot={t.label.replace(/ (planned|covered|done|filled in)$/, '').replace('Paddlers in a tent', 'Tents').replace('Meals', 'Menu plan').replace('Group gear', 'Gear list').replace('Route info', 'Route info')}
-      big={<><Ring pct={t.pct} />{m ? `${m[1]} of ${m[2]}` : '—'}</>} ctx={m ? unit : t.detail} />
+      big={m ? `${m[1]} of ${m[2]}` : '—'} ctx={<span className="tile-ringline"><Ring pct={t.pct} />{m ? unit : t.detail}</span>} />
+  );
+}
+
+/** Discussions (v0.109): a snippet of the latest announcement, or else the newest discussion. */
+function DiscussionsTile() {
+  const { store, nameOf, tripId, me } = useTripCtx();
+  const posts = sortedPosts(store.list<Post>('post'));
+  const latest = [...posts].sort((a, b) => b.created.localeCompare(a.created))[0];
+  const unseen = unseenPostCount(tripId, posts, me);
+  const topic = store.list<{ title: string; authorName: string; created: string }>('topic').sort((a, b) => b.created.localeCompare(a.created))[0];
+  const clean = (t: string) => t.replace(/<[^>]+>/g, ' ').replace(/[#*_>`[\]]/g, '').replace(/\(https?:[^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+  if (latest) {
+    const snip = clean(latest.body || '');
+    return (
+      <Tile wide sec="plan" over="Discussions" to={`trip/${tripId}/discussions?t=announcements&p=${latest.id}`} foot="Announcements">
+        <span className="tile-ann">
+          <span className="ta-meta">📣 Announcement from {latest.authorName?.split(' ')[0] || nameOf(latest.author)} · {ago(latest.created)}{unseen > 0 && <span className="new-pill">NEW</span>}</span>
+          {latest.title && <span className="ta-title">{latest.title}</span>}
+          {snip && <span className={'ta-snip' + (latest.title ? '' : ' long')}>{snip}</span>}
+        </span>
+      </Tile>
+    );
+  }
+  return (
+    <Tile wide sec="plan" over="Discussions" to={topic ? `trip/${tripId}/discussions?t=${topic.id}` : page(tripId, 'discussions')} foot="Discussions">
+      <span className="tile-ann">
+        {topic ? <>
+          <span className="ta-meta">Latest discussion, started by {topic.authorName.split(' ')[0]} · {ago(topic.created)}</span>
+          <span className="ta-title">{topic.title}</span>
+        </> : <span className="ta-snip long">No announcements or discussions yet. Start one for anything the crew should talk through.</span>}
+      </span>
+    </Tile>
   );
 }
 
@@ -293,66 +315,7 @@ function BoatsTile() {
   );
 }
 
-function UpdatesTile() {
-  const { store, nameOf, tripId, me } = useTripCtx();
-  const week = Date.now() - 7 * 86400000;
-  const recent = store.recent(200).filter((r) => KINDS[r.kind] && r.updated_by && r.updated_by !== me && new Date(r.updated_at).getTime() > week);
-  const posts = sortedPosts(store.list<Post>('post'));
-  const latest = [...posts].sort((a, b) => b.created.localeCompare(a.created))[0];
-  const unseen = unseenPostCount(tripId, posts, me);
-  const changes = `${recent.length ? recent.length : 'No'} update${recent.length === 1 ? '' : 's'} from the crew this week`;
-  // v0.108.4: the announcements live in Discussions; this tile shows a snippet of the latest one and opens it there.
-  if (latest) {
-    const snip = (latest.body || '').replace(/[#*_>`[\]]/g, '').replace(/\(https?:[^)]*\)/g, '').replace(/\s+/g, ' ').trim();
-    return (
-      <Tile sec="plan" over="Discussions" to={`trip/${tripId}/discussions?t=announcements&p=${latest.id}`} foot="Announcements">
-        <span className="tile-ann">
-          <span className="ta-meta">📣 {latest.authorName?.split(' ')[0] || nameOf(latest.author)} · {ago(latest.created)}{unseen > 0 && <span className="new-pill">{unseen} NEW</span>}</span>
-          {latest.title && <span className="ta-title">{latest.title}</span>}
-          {snip && <span className={'ta-snip' + (latest.title ? '' : ' long')}>{snip}</span>}
-        </span>
-        <span className="tile-ctx">{changes}</span>
-      </Tile>
-    );
-  }
-  const last = recent[0];
-  const what = last ? (last.kind === 'comment' ? 'commented' : KINDS[last.kind].what) : '';
-  return (
-    <Tile sec="plan" over="Discussions" to={page(tripId, 'discussions')} foot="Discussions"
-      big={recent.length ? `${recent.length} new` : 'Quiet'} ctx={last ? `Latest: ${nameOf(last.updated_by) || 'Someone'} ${what}` : 'No changes from the crew this week'} />
-  );
-}
-
 type CrewP = { id: string; name: string; photo?: string; rsvp?: 'yes' | 'maybe' | 'no'; committed?: boolean; placeholder?: boolean; role?: string; email?: string; phone?: string; profileId?: string };
-
-function CrewWidget() {
-  const { people, meta, tripId, store } = useTripCtx();
-  const [all, setAll] = useState(false);
-  void meta; void store;
-  const crew = (people as CrewP[]).filter((p) => !p.placeholder);
-  const st = useRsvpStatus();
-  const LABEL = RS_TEXT;
-  const rank: Record<string, number> = { yes: 0, tbd: 1, invited: 2, no: 3 };
-  const sorted = [...crew].sort((a, b) => rank[st(a)] - rank[st(b)] || a.name.localeCompare(b.name));
-  const counts = crew.reduce((m, p) => { const s = st(p); m[s] = (m[s] || 0) + 1; return m; }, {} as Record<string, number>);
-  const shown = all ? sorted : sorted.slice(0, 8);
-  return (
-    <section className="card dash-card side crewwidget">
-      <div className="dc-head"><h2>Roster</h2><span className="spacer" /><button className="text-btn" onClick={() => go(page(tripId, 'roster'))}>Roster page</button><WToggle /></div>
-      {/* v0.101: the same sub-row as the to-do list's "8 open". */}
-      <div className="todo-sub crew-counts"><span className="tag">{crew.length} paddler{crew.length === 1 ? '' : 's'}</span>{(['yes', 'tbd', 'invited', 'no'] as const).filter((k) => counts[k]).map((k) => <span key={k} className={'tag ' + (k === 'yes' ? 'ok' : k === 'no' ? 'bad' : '')}>{counts[k]} {k === 'tbd' ? 'TBD' : LABEL[k].toLowerCase()}</span>)}</div>
-      <ul className="crew-list">
-        {shown.map((p) => (
-          <li key={p.id}>
-            <PersonButton person={p} size={32}><span className="cw-name">{p.name}</span></PersonButton>
-            <RsvpControl person={p} compact />
-          </li>
-        ))}
-      </ul>
-      {sorted.length > 8 && <button className="text-btn" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${sorted.length}`}</button>}
-    </section>
-  );
-}
 
 // ---------- Hero with the trip photo ----------
 
@@ -478,29 +441,6 @@ function useProgress() {
     { id: 'tents', label: 'Paddlers in a tent', pct: pct(housed, people.length), detail: `${housed} of ${people.length} paddlers`, to: page(tripId, 'tents') },
     { id: 'info', label: 'Route info filled in', pct: pct(infoDone, shown.length), detail: `${infoDone} of ${shown.length} sections`, to: page(tripId, 'overview') },
   ];
-}
-
-function ProgressTiles() {
-  const tiles = useProgress();
-  const overall = Math.round(tiles.reduce((a, t) => a + t.pct, 0) / tiles.length);
-  return (
-    <section className="card dash-card progcard" aria-label="Planning progress">
-      <div className="dc-head"><h2>Planning progress</h2><span className="spacer" /><WToggle /></div>
-      <div className="dash-progress">
-      <div className="prog-overall">
-        <p className="prog-big">{overall}<span>%</span></p>
-        <div className="lin-prog" role="progressbar" aria-valuenow={overall} aria-valuemin={0} aria-valuemax={100} aria-label="Overall planning progress"><span style={{ width: overall + '%' }} /></div>
-        <p className="small muted">{overall >= 100 ? 'Everything is ready.' : overall >= 70 ? 'Nearly there.' : overall >= 30 ? 'Coming along.' : 'Just getting started.'}</p>
-      </div>
-      {tiles.map((t) => (
-        <button key={t.id} className="prog-tile" onClick={() => ((t as { anchor?: string }).anchor ? goTo(t.to, (t as { anchor?: string }).anchor!) : go(t.to))}>
-          <Ring pct={t.pct} />
-          <span className="pt-text"><strong>{t.label}</strong><span className="small muted">{t.detail}</span></span>
-        </button>
-      ))}
-      </div>
-    </section>
-  );
 }
 
 // ---------- Announcements ----------
@@ -693,138 +633,8 @@ function Gallery({ images }: { images: string[] }) {
 
 // ---------- Running to-do list ----------
 
-function TodoCard() {
-  const { store, people, nameOf, me, tripId } = useTripCtx();
-  const [text, setText] = useState('');
-  const [adding, setAdding] = useState(false);
-  const tasks = tripTasks(store, people, nameOf).filter((t) => t.stage === 'pre' && visibleTo(t, me));
-  const open = tasks.filter((t) => !complete(store, t, people));
-  const mineFirst = [...open].sort((a, b) => Number(assignees(b, people).includes(me)) - Number(assignees(a, people).includes(me)));
-  const shown = mineFirst.slice(0, 7);
-  const add = () => {
-    const t = text.trim();
-    if (!t) return;
-    const order = store.list<{ order: number }>('task').reduce((m, x) => Math.max(m, x.order || 0), 0) + 1;
-    store.add('task', { text: t, done: false, order, stage: 'pre', everyone: false });
-    setText('');
-  };
-  const doneFor = (t: GroupTask) => (t.who === 'group' ? isDone(store, t) : isDone(store, t, me));
-  const canTick = (t: GroupTask) => t.who === 'group' || assignees(t, people).includes(me);
-  return (
-    <section className="card dash-card">
-      <div className="dc-head todo-head">
-        <h2>Group to do list</h2>
-        <span className="spacer" />
-        <button className="text-btn" onClick={() => goTo(page(tripId, 'pretrip'), 'checklist-pre')}>All tasks</button>
-        <WToggle />
-      </div>
-      <div className="todo-sub">
-        <span className="tag">{open.length} open</span>
-      </div>
-      {shown.length ? (
-        <ul className="todo">
-          {shown.map((t) => {
-            const who = assignees(t, people);
-            const mine = who.includes(me);
-            return (
-              <li key={t.id} className={mine ? 'mine' : ''}>
-                {canTick(t) ? (
-                  <label className="check"><input type="checkbox" checked={doneFor(t)} onChange={(e) => setDone(store, t, t.who === 'group' ? undefined : me, e.target.checked)} /><span>{t.text}</span></label>
-                ) : <span className="todo-other"><span className="dot" aria-hidden="true" />{t.text}</span>}
-                <span className="todo-who small muted">{t.who === 'group' ? 'Anyone' : t.who === 'all' ? 'Everyone' : who.map((x) => nameOf(x).split(' ')[0]).join(', ')}{mine && <span className="tag primary">You</span>}</span>
-              </li>
-            );
-          })}
-        </ul>
-      ) : <p className="muted empty-note">{tasks.length ? 'All caught up. Nice work.' : 'No tasks yet.'}</p>}
-      {open.length > shown.length && <button className="text-btn small todo-more" onClick={() => goTo(page(tripId, 'pretrip'), 'checklist-pre')}>And {open.length - shown.length} more</button>}
-      {/* v0.70.1: just an Add button until tapped; then the box, and Add (or Enter) saves it. */}
-      <form className={'todo-add' + (adding ? ' open' : '')} onSubmit={(e) => { e.preventDefault(); if (!adding) { setAdding(true); return; } if (text.trim()) add(); setAdding(false); }}>
-        {adding && <input autoFocus value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { setText(''); setAdding(false); } }} placeholder="Add a task for the group" aria-label="New task" />}
-        <button className="tonal">{adding ? 'Add' : '+ Add a task'}</button>
-      </form>
-    </section>
-  );
-}
-
 // ---------- Recent updates ----------
 
-const KINDS: Record<string, { what: string; tab: string; icon: string }> = {
-  post: { what: 'posted an announcement', tab: 'home', icon: '📣' },
-  comment: { what: 'commented', tab: '', icon: '💬' },
-  meal: { what: 'updated the menu', tab: 'menu', icon: '🍳' },
-  shopExtra: { what: 'updated the shopping list', tab: 'menu', icon: '🛒' },
-  gear: { what: 'changed the gear list', tab: 'gear', icon: '🎒' },
-  gearStatus: { what: 'ticked gear they are bringing', tab: 'gear', icon: '🎒' },
-  task: { what: 'added a task', tab: 'pretrip', icon: '☑' },
-  topic: { what: 'started a discussion', tab: 'discussions', icon: '💬' },
-  taskDone: { what: 'finished a task', tab: 'pretrip', icon: '☑' },
-  receipt: { what: 'added a cost', tab: 'costs', icon: '💵' },
-  payment: { what: 'recorded a payment', tab: 'costs', icon: '💵' },
-  tent: { what: 'changed the tents', tab: 'tents', icon: '⛺' },
-  info: { what: 'updated the trip info', tab: 'overview', icon: '🏞' },
-  itin: { what: 'changed the itinerary', tab: 'itinerary', icon: '🧭' },
-  riverDay: { what: 'changed the route plan', tab: 'itinerary', icon: '〰' },
-  stop: { what: 'changed the stops on the way', tab: 'pretrip', icon: '🚗' },
-  travel: { what: 'updated travel plans', tab: 'pretrip', icon: '🚗' },
-  person: { what: 'updated the crew', tab: 'roster', icon: '👥' },
-  reservation: { what: 'updated reservations', tab: 'reservations', icon: '📋' },
-  boatAns: { what: 'answered the boats question', tab: 'boats', icon: '🛶' },
-  boatLoad: { what: 'changed boats and seats', tab: 'boats', icon: '🛶' },
-  decision: { what: 'made a trip decision', tab: 'deckplate', icon: '🧭' },
-  poll: { what: 'voted on a trip decision', tab: 'deckplate', icon: '🗳' },
-  meta: { what: 'changed the trip basics', tab: 'deckplate', icon: '🛶' },
-};
-
-function RecentUpdates() {
-  const { store, nameOf, tripId } = useTripCtx();
-  const [n, setN] = useState(6);
-  const items = useMemo(() => {
-    const out: { rec: Rec; count: number }[] = [];
-    for (const r of store.recent(300)) {
-      const k = KINDS[r.kind];
-      if (!k || !r.updated_by) continue;
-      const last = out[out.length - 1];
-      // Fold a run of the same kind of change by the same person into one line.
-      if (last && last.rec.kind === r.kind && last.rec.updated_by === r.updated_by && Math.abs(new Date(last.rec.updated_at).getTime() - new Date(r.updated_at).getTime()) < 3600000) { last.count++; continue; }
-      out.push({ rec: r, count: 1 });
-      if (out.length >= 30) break;
-    }
-    return out;
-  }, [store.recent(1)[0]?.updated_at]); // eslint-disable-line react-hooks/exhaustive-deps
-  const link = (r: Rec) => {
-    if (r.kind === 'comment') {
-      const c = r.data as { link?: string; thread?: string };
-      return c.link ? `${c.link}?thread=${encodeURIComponent(c.thread || '')}` : page(tripId, 'home');
-    }
-    if (r.kind === 'post') return page(tripId, 'home');
-    return page(tripId, KINDS[r.kind].tab);
-  };
-  const label = (r: Rec, count: number) => {
-    if (r.kind === 'comment') { const c = r.data as { label?: string }; return `commented${c.label ? ` on ${c.label}` : ''}`; }
-    if (r.kind === 'post') { const p = r.data as Post; return `posted ${p.title ? `"${p.title}"` : 'an announcement'}`; }
-    return KINDS[r.kind].what + (count > 1 ? ` (${count} changes)` : '');
-  };
-  return (
-    <section className="card dash-card">
-      <div className="dc-head"><h2>Recent updates</h2><span className="spacer" /><WToggle /></div>
-      {!items.length ? <p className="muted empty-note">Changes the crew makes will show up here.</p> : (
-        <ol className="feed">
-          {items.slice(0, n).map(({ rec, count }) => (
-            <li key={rec.kind + rec.id + rec.updated_at}>
-              <button className="feed-row" onClick={() => go(link(rec))}>
-                <span className="feed-ic" aria-hidden="true">{KINDS[rec.kind].icon}</span>
-                <span className="feed-text"><strong>{nameOf(rec.updated_by) || 'Someone'}</strong> {label(rec, count)}</span>
-                <span className="feed-when small muted">{ago(rec.updated_at)}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      )}
-      {items.length > n && <button className="text-btn" onClick={() => setN(n + 10)}>Show more</button>}
-    </section>
-  );
-}
 
 // ---------- Conditions ----------
 
@@ -844,7 +654,6 @@ function SideCard({ title, to, children, className = '', onEdit }: { title: stri
         <span className="spacer" />
         {to && <button className="text-btn" onClick={() => goTo(to, cardId(title))}>Details</button>}
         {onEdit && <button className="icon-btn edit-ic" aria-label={`Edit ${title.toLowerCase()}`} title="Edit" onClick={onEdit}><EditIcon /></button>}
-        <WToggle />
       </div>
       {children}
     </section>

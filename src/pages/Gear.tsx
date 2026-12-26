@@ -1,5 +1,5 @@
 import { ScrollTabs } from '../components/ScrollTabs';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { GEAR_SECTIONS, PERSONAL_CATEGORIES, migrateGear, migrateGear17 } from '../data/template';
 import { ruleFor, recommendedQty } from '../data/gearRules';
 import { type Tent, TentEditDialog, removeTent } from './Tents';
@@ -352,16 +352,18 @@ export default function Gear() {
           </div>
           <p className="lead">Tick what you're bringing. Once an item has enough ticks, it's covered.</p>
           <More label="How the numbers work"><p className="muted small">Each item takes only as many ticks as its recommended number, so once it's covered nobody else needs to bring one. Kitchen, emergency and packing numbers follow the group size ({groupSize}); camp gear is set by hand.</p></More>
-          <BoatsSection />
-          {sections.filter((c) => c !== 'Dog Gear').map((cat) => (
-            <Section collapsible key={cat} thread={[`gear:${cat}`, `Gear · ${cat}`]} icon={GEAR_ICONS[cat] || '📦'} title={cat} summary={countLabel(gear.filter((g) => g.group === 'communal' && g.category === cat).length)}>
+          {sections.filter((c) => c !== 'Dog Gear').map((cat) => (<Fragment key={cat}>
+            <Section collapsible thread={[`gear:${cat}`, `Gear · ${cat}`]} icon={GEAR_ICONS[cat] || '📦'} title={cat} summary={countLabel(gear.filter((g) => g.group === 'communal' && g.category === cat).length)}>
               {cat === 'Emergency Gear' && <p className="muted small">Bring more than one first aid kit on a group trip.</p>}
               {cat === 'Packing Gear' && <p className="muted small">Barrels and big dry bags for packing the group's gear and food, worked out from the group size. Add anything else you pack with.</p>}
               {sharedTable(cat, gear.filter((g) => g.group === 'communal' && g.category === cat))}
               <AddGear group="communal" category={cat} count={gear.length} />
               <RemovedLine items={removedIn('communal', [cat])} />
             </Section>
-          ))}
+            {/* v0.109: the boats sit right under Camp gear. */}
+            {cat === 'Camp Gear' && <BoatsSection />}
+          </Fragment>))}
+          {!sections.includes('Camp Gear') && <BoatsSection />}
           <RepairKits />
           {dogsComing && dogGear()}
           {kidGear()}
@@ -382,7 +384,11 @@ export default function Gear() {
 
       {view === 'mine' && me && (
       <div className="stack">
-        <p className="muted small">Mark what you have, what you need to borrow and what you can lend. Tap a section to open it.</p>
+        <div className="row spread nowrap gearhead">
+          <p className="muted small">Mark what you have, what you need to borrow and what you can lend. Tap a section to open it.</p>
+          {/* v0.109: leaders can edit these lists here too, including Everyone brings their own. */}
+          {canEdit && <button className={'small' + (editing ? ' primary' : '')} onClick={() => setEditing(!editing)}>{editing ? '✓ Done editing' : '✏ Edit lists'}</button>}
+        </div>
         <BoatsSection />
         {sections.map((cat) => {
           const items = gear.filter((g) => g.group === 'communal' && (g.category === cat || (cat === 'Dog Gear' && g.category === 'Dogs')));
@@ -530,10 +536,14 @@ function AddGear({ group, category, count }: { group: 'communal' | 'personal'; c
     else store.add('gear', { name: name.trim(), group, category, order: count });
     setName('');
   };
+  // v0.109: the box only appears once "+ Add" is pressed.
+  const [open, setOpen] = useState(false);
+  if (!open) return <div className="row addrow closed"><button className="text-btn small" onClick={() => setOpen(true)}>+ Add to {category}</button></div>;
   return (
     <div className="row addrow">
-      <input placeholder={`Add to ${category}`} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
+      <input autoFocus placeholder={`Add to ${category}`} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
       <button className="small" onClick={add} disabled={!name.trim()}>Add</button>
+      <button className="text-btn small" onClick={() => { setName(''); setOpen(false); }}>Close</button>
       {name.trim() && <DefaultsTick show checked={both} onChange={setBoth} adding />}
     </div>
   );

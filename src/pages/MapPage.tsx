@@ -179,12 +179,30 @@ export default function MapPage() {
     // The topo map's code is loaded on demand (it's large); until then the map shows nothing under the route.
     bases.current = { SRO: L.layerGroup(), Satellite: L.tileLayer(SATELLITE, { attribution: SATELLITE_ATTR, maxZoom: 19 }) };
     bases.current[base].addTo(m);
-    import('../lib/topoMap').then(({ topoLayer }) => {
+    // v0.109: the topo map sometimes came up blank (route and pins only) until a page refresh. That
+    // happens when the map is drawn before its box has a size, or the first map request fails, so it
+    // now redraws whenever its box changes size, and is rebuilt if nothing has drawn after a while.
+    let topo: any = null, drawn = false, tries = 0, retry: ReturnType<typeof setTimeout> | undefined;
+    const addTopo = () => import('../lib/topoMap').then(({ topoLayer }) => {
       if (!map.current) return;
-      const topo = topoLayer();
       const holder = bases.current!.SRO as L.LayerGroup;
+      if (topo) holder.removeLayer(topo);
+      topo = topoLayer();
+      drawn = false;
       holder.addLayer(topo);
+      const gl = topo.getMaplibreMap?.();
+      gl?.once('idle', () => { drawn = true; });
+      clearTimeout(retry);
+      retry = setTimeout(() => { if (!drawn && map.current && tries++ < 3 && navigator.onLine !== false) addTopo(); }, 8000);
     }).catch(() => { /* offline without the map code: satellite still works */ });
+    addTopo();
+    const fit = () => { m.invalidateSize(); try { topo?.getMaplibreMap?.()?.resize(); } catch { /* not ready */ } };
+    const ro = new ResizeObserver(fit);
+    ro.observe(mapEl.current);
+    const back = () => { if (document.visibilityState === 'visible') { fit(); if (!drawn) addTopo(); } };
+    document.addEventListener('visibilitychange', back);
+    window.addEventListener('online', back);
+    [250, 1000].forEach((ms) => setTimeout(() => map.current && fit(), ms));
     L.control.scale({ metric: true, imperial: false }).addTo(m);
     if (line.length) {
       // The route: pink, with a white edge so it shows on both map styles.
@@ -197,6 +215,10 @@ export default function MapPage() {
     layer.current = L.layerGroup().addTo(m);
     meLayer.current = L.layerGroup().addTo(m);
     return () => {
+      ro.disconnect();
+      clearTimeout(retry);
+      document.removeEventListener('visibilitychange', back);
+      window.removeEventListener('online', back);
       m.remove();
       map.current = null;
     };

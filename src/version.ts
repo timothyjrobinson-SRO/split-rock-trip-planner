@@ -4,6 +4,15 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.109.0', date: '2026-12-26', notes: [
+    'Trip home: Discussions and Roster are the two big tiles, Discussions first. It shows the latest announcement (or newest discussion) with no update count. For you is a small tile ("3 tasks"). The Route info tile is gone.',
+    'Trip home: tablets get three tiles across and a one-column roster; Menu, Group gear and Tents show the count first with the ring underneath; one background colour for the whole page.',
+    'Trip home: "Arrange the home page" at the bottom lets each person reorder or hide tiles.',
+    'Trip map: the topo background redraws itself if it came up blank, instead of needing a page refresh.',
+    'Ride home: "I\'m riding home with" is now a row of SRO pill buttons with each driver\'s picture.',
+    'Food: General Pantry inside the shopping list has the same columns: Qty, Buyer, Bought, Packed.',
+    'Gear: Boats sit under Camp gear in the shared gear list. Leaders can edit lists on the Personal gear tab too, including Everyone brings their own. Add boxes only open after pressing "+ Add".',
+  ] },
   { version: '0.108.6', date: '2026-12-26', notes: [
     'Profile: Health and diet has a stethoscope icon instead of a lock.',
     'About the trip: "Distance" is now "Paddling distance", and the route moved from Trip dates to just above it.',

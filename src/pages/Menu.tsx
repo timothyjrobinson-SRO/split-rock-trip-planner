@@ -119,7 +119,7 @@ function MenuSurvey({ crewCount }: { crewCount: number }) {
 type Meal = { day: number; slot: string; recipeId?: string | null; title?: string; cooks: string[]; notes?: string; skip?: 'road' | 'none'; /** who plans, preps and buys it (v0.17, note 113) */ planner?: string; /** groceries typed in by hand, one per line (v0.24) */ groceries?: string };
 /** Snacks for one day, and the trip-wide General Pantry and Libations lists. */
 type Snack = { day: number; name: string; by?: string };
-type PantryItem = { list: string; name: string; qty?: string; by?: string; order?: number };
+type PantryItem = { list: string; name: string; qty?: string; by?: string; order?: number; purchased?: boolean; packed?: boolean };
 type ShopState = { assignee?: string; purchased?: boolean; packed?: boolean };
 type Extra = { name: string; qty: string; type: 'grocery' | 'staple'; assignee?: string; purchased?: boolean; packed?: boolean };
 
@@ -659,7 +659,30 @@ function PantryList({ list, title, hint, owner, embedded }: { list: PantryItem['
     <section className={(embedded ? 'shop-group pantry-in ' : 'card ') + 'pantry ' + list}>
       <h3>{(() => { const m = title.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u); return m ? <><span className="h-ic" aria-hidden="true">{m[1]}</span>{m[2]}</> : title; })()}</h3>
       {hint && <p className="muted small">{hint}</p>}
-      {items.length > 0 && (
+      {items.length > 0 && embedded && (
+        // v0.109: inside the shopping list the pantry uses the shopping list's own columns.
+        <table className="tbl shop pantry-shop" ref={tbl}>
+          <thead><tr><th><span className="th-edit">Item <button type="button" className={'icon-btn sm' + (editNames ? ' on' : '')} aria-pressed={editNames} aria-label={editNames ? 'Done editing item names' : 'Edit item names'} title={editNames ? 'Done' : 'Edit item names'} onClick={() => { (document.activeElement as HTMLElement | null)?.blur(); setEditNames(!editNames); }}><EditIcon /></button></span></th><th>Qty</th><th>Buyer</th><th title="Purchased">Bought</th><th title="Packed">Packed</th></tr></thead>
+          <tbody>
+            {items.map((i, k) => (
+              <tr key={i.id} className={i.packed ? 'done' : ''}>
+                <td><span className="shop-name">{editNames
+                  ? <input className="pantry-name" defaultValue={i.name} autoFocus={k === 0} aria-label={`Item ${k + 1}`} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== i.name) store.patch('pantry', i.id, { name: v }); }} onKeyDown={(e) => { if (e.key === 'Enter') { (e.target as HTMLInputElement).blur(); setEditNames(false); } if (e.key === 'Escape') setEditNames(false); }} />
+                  : <span>{i.name}</span>}
+                  <button className="ghost small" aria-label={`Remove ${i.name}`} title="Remove" onClick={() => {
+                    const key = list === 'pantry' ? bakedKey('pantry', DEFAULT_PANTRY, i.name) : null;
+                    baked.request({ name: i.name, baked: !!key, trip: () => store.remove('pantry', i.id), all: () => key && setDefault('pantry', key, { removed: true }) });
+                  }}>✕</button></span></td>
+                <td className="qty-cell"><Editable className="qty-field" value={i.qty || ''} placeholder="Qty" onSave={(qty) => store.patch('pantry', i.id, { qty })} /></td>
+                <td><PersonPick value={i.by || owner} people={people} empty="+ Buyer" label={`Who buys ${i.name}`} onChange={(by) => store.patch('pantry', i.id, { by })} /></td>
+                <td><input type="checkbox" aria-label={`Bought ${i.name}`} checked={!!i.purchased} onChange={(ev) => store.patch('pantry', i.id, { purchased: ev.target.checked })} /></td>
+                <td><input type="checkbox" aria-label={`Packed ${i.name}`} checked={!!i.packed} onChange={(ev) => store.patch('pantry', i.id, { packed: ev.target.checked })} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {items.length > 0 && !embedded && (
         <table className="tbl pantry-tbl" ref={tbl}>
           <thead><tr><th><span className="th-edit">Item <button type="button" className={'icon-btn sm' + (editNames ? ' on' : '')} aria-pressed={editNames} aria-label={editNames ? 'Done editing item names' : 'Edit item names'} title={editNames ? 'Done' : 'Edit item names'} onClick={() => { (document.activeElement as HTMLElement | null)?.blur(); setEditNames(!editNames); }}><EditIcon /></button></span></th><th>Amount</th><th>Who's bringing</th><th></th></tr></thead>
           <tbody>

@@ -642,13 +642,22 @@ function GettingHome() {
         {home.needRide.length > 0 && <p className="warn small">Still need a ride home: {home.needRide.map(nameOf).join(', ')}</p>}
         {home.own.length > 0 && <p className="small">Making their own way: {home.own.map(nameOf).join(', ')}</p>}
         {me && people.some((p) => p.id === me) && !plan.cars.some((c) => c.driverId === me) && (
-          <Q label="Riding home with">
-            <select value={post[me].rideHomeWith || ''} onChange={(e) => setPost(me, { rideHomeWith: e.target.value })}>
-              <option value="">Worked out from the return plans</option>
-              {drivers.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-              <option value="own">Making my own way</option>
-            </select>
-          </Q>
+          <div className="ride-pick">
+            {/* v0.109: chosen with SRO pill buttons instead of a plain drop-down. */}
+            <p className="field-label">I'm riding home with</p>
+            <div className="ride-chips" role="radiogroup" aria-label="Riding home with">
+              {[{ id: '', name: 'Worked out from the return plans' }, ...drivers, { id: 'own', name: 'Making my own way' }].map((d) => {
+                const on = (post[me].rideHomeWith || '') === d.id;
+                const person = d.id && d.id !== 'own' ? people.find((p) => p.id === d.id) as { photo?: string } | undefined : undefined;
+                return (
+                  <button key={d.id || 'auto'} type="button" role="radio" aria-checked={on} className={'ride-chip' + (on ? ' on' : '')} onClick={() => setPost(me, { rideHomeWith: d.id })}>
+                    {d.id && d.id !== 'own' ? <Avatar name={d.name} photo={person?.photo} size={26} /> : <span className="rc-ic" aria-hidden="true">{d.id === 'own' ? '🚶' : '🔄'}</span>}
+                    {d.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         )}
       </section>
 
