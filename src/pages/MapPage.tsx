@@ -138,9 +138,11 @@ export default function MapPage() {
   const [full, setFull] = useState(false);
   const bodyEl = useRef<HTMLDivElement>(null);
 
-  const rapids = riverStore.list<Rapid>('rapid').sort((a, b) => a.order - b.order);
-  const camps = riverStore.list<Camp>('campsite');
-  const pois = riverStore.list<Poi>('poi');
+  // River pins this trip has hidden ("Delete for this trip", v0.101). The river map keeps them.
+  const hidden = new Set(store.list<{ id: string }>('hiddenPin').map((h) => h.id));
+  const rapids = riverStore.list<Rapid>('rapid').filter((x) => !hidden.has(x.id)).sort((a, b) => a.order - b.order);
+  const camps = riverStore.list<Camp>('campsite').filter((x) => !hidden.has(x.id));
+  const pois = riverStore.list<Poi>('poi').filter((x) => !hidden.has(x.id));
   // This trip's own marks live in the trip's data, with the same shapes as the river's.
   const tRapids = store.list<Rapid>('rapid');
   const tCamps = store.list<Camp>('campsite');
@@ -356,15 +358,15 @@ export default function MapPage() {
       const f = findFeature(pop || selected);
       if (!f) return;
       e.preventDefault();
-      if (f.scope === 'river' && !canRiver) { alert(`Only trip leaders and SRO members can remove pins from the ${river.name} map.`); return; }
       setAskDelete(f);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }); // eslint-disable-line react-hooks/exhaustive-deps
-  const doDelete = () => {
+  const doDelete = (forAll: boolean) => {
     if (!askDelete) return;
-    storeOf(askDelete.scope).remove(askDelete.kind, askDelete.f.id);
+    if (askDelete.scope === 'river' && !forAll) store.put('hiddenPin', askDelete.f.id, { kind: askDelete.kind, name: askDelete.f.name });
+    else storeOf(askDelete.scope).remove(askDelete.kind, askDelete.f.id);
     if (pop?.id === askDelete.f.id) { popup.current?.close(); setPop(null); }
     if (selected?.id === askDelete.f.id) setSelected(null);
     setAskDelete(null);
@@ -389,7 +391,7 @@ export default function MapPage() {
   return (
     <div className="mapwrap">
       <section className="card sromaps">
-      <h2>SRO Maps</h2>
+      <h2>Trip map</h2>
       <div className="maptools">
         <button className={tracking ? 'filled' : 'tonal'} onClick={() => { setTracking(!tracking); setFollow(true); }}>
           {tracking ? '◉ Tracking my location' : '◎ Track my location'}
@@ -418,6 +420,8 @@ export default function MapPage() {
           { icon: '📍', label: adding === 'me' ? 'Stop setting my position' : 'Set my position by tapping the map', onSelect: () => setAdding(adding === 'me' ? null : 'me') },
           { icon: '✎', label: editMode ? 'Stop editing the map' : 'Edit the map (rapids, campsites, points)', onSelect: () => setEditMode(!editMode) },
           { icon: '⬇', label: 'Save the map for offline use', onSelect: saveOffline },
+          { icon: '↺', label: `Bring back the ${hidden.size} pin${hidden.size === 1 ? '' : 's'} hidden on this trip`, hidden: hidden.size === 0,
+            onSelect: () => { if (confirm(`Show the ${hidden.size} hidden ${river.name} pin${hidden.size === 1 ? '' : 's'} on this trip's map again?`)) hidden.forEach((id) => store.remove('hiddenPin', id)); } },
         ]} />
       </div>
       {adding && <div className="hint">{adding === 'me' ? 'Tap the map where you are (or want to plan from).' : `Tap the map to place the new ${adding}.`}</div>}
@@ -440,12 +444,16 @@ export default function MapPage() {
         </button>
       </div>
       <Dialog open={!!askDelete} onClose={() => setAskDelete(null)} title={`Delete ${askDelete?.f.name || 'this pin'}?`}
-        supporting={askDelete?.scope === 'trip' ? 'It comes off this trip\'s map.' : `It comes off the ${river.name} map for every trip.`}
-        footer={<>
+        supporting={askDelete?.scope === 'trip' ? 'It comes off this trip\'s map.' : `This pin is on the ${river.name} map, which every trip shares.`}
+        footer={askDelete?.scope === 'river' ? <>
           <button className="text-btn" onClick={() => setAskDelete(null)}>Cancel</button>
-          <button className="filled danger" autoFocus onClick={doDelete}>Delete</button>
+          {canRiver && <button className="outlined del-all" onClick={() => doDelete(true)}>Delete for all trips</button>}
+          <button className="filled del-btn" autoFocus onClick={() => doDelete(false)}>Delete for this trip</button>
+        </> : <>
+          <button className="text-btn" onClick={() => setAskDelete(null)}>Cancel</button>
+          <button className="filled del-btn" autoFocus onClick={() => doDelete(true)}>Delete</button>
         </>}>
-        <span />
+        {askDelete?.scope === 'river' && <p className="small muted">"Delete for this trip" hides it on this trip only; you can bring it back from the map's ⋮ menu. {canRiver ? '"Delete for all trips" removes it from every trip\'s map.' : 'Only trip leaders and SRO members can delete it for all trips.'}</p>}
       </Dialog>
       {popFeature && createPortal(
         <FeaturePopup feature={popFeature} num={popFeature.kind === 'rapid' && popFeature.scope === 'river' ? rapids.findIndex((r) => r.id === popFeature.f.id) + 1 : 0} km={kmOf(popFeature.f.pos)}

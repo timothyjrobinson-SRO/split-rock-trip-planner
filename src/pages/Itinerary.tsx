@@ -94,7 +94,6 @@ export function PreTripPage() {
       <SetupCard />
       <ShuttleCard />
       <PreTrip />
-      <PlanNotes keys={['resources']} />
       <DogsCard />
       <SkillsReview />
       <ReservationCard />
@@ -123,11 +122,8 @@ function PreTrip() {
 
   return (
     <>
+      {/* v0.101: the travel schedule sits in each driver's card, and the summaries in Transportation. */}
       <PlanSummary plan={plan} />
-      <TravelSchedule />
-
-
-      <TravelSummaries />
       {welcome && <Welcome onClose={() => setWelcome(false)} />}
 
       <SavePreTrip />
@@ -264,9 +260,9 @@ function TravelSummaries() {
   const [draft, setDraft] = useState('');
   const [answers, setAnswers] = useState(false);
   return (
-    <section className="card">
+    <div className="travelsums-part">
       <div className="row spread wrap">
-        <h2>Individual travel summaries</h2>
+        <h3>Individual travel summaries</h3>
         {me && people.some((p) => p.id === me) && <button className="text-btn small" onClick={() => setAnswers(true)}>My travel answers</button>}
       </div>
       <p className="muted small">Built from everyone's travel answers (in My details) and the driving plan. Use the pencil to change a summary.</p>
@@ -295,9 +291,8 @@ function TravelSummaries() {
           );
         })}
       </ul>
-      <Comments thread="travel" label="Travel" />
       {answers && <Welcome onClose={() => setAnswers(false)} />}
-    </section>
+    </div>
   );
 }
 
@@ -345,6 +340,7 @@ function PlanSummary({ plan }: { plan: Plan }) {
                 ))}
               </ol>
               {c.warnings.map((w) => <div key={w} className="warn small">{w}</div>)}
+              <CarSchedule c={c} />
               <a className="button small primary" href={directionsUrl(c.route)} target="_blank" rel="noreferrer">🧭 Open in Google Maps</a>
             </div>
           );
@@ -353,6 +349,7 @@ function PlanSummary({ plan }: { plan: Plan }) {
       {plan.cars.some((c) => c.passengers.some((p) => !p.manual)) && <p className="muted small">* matched automatically to the driver with the smallest detour.</p>}
       {plan.unassigned.length > 0 && <p className="warn">Still need a ride: {plan.unassigned.map((u) => `${nameOf(u.id)} (${u.reason})`).join('; ')}</p>}
 
+      <TravelSummaries />
       <Comments thread="pretrip-plan" label="Transportation" />
     </section>
   );
@@ -386,33 +383,25 @@ function TrailerTab({ driverId, canEdit, t, onChange }: { driverId: string; canE
  * Travel schedule (v0.16): who leaves when, the pick-ups and carpool spots, ending at the final
  * destination. Kept simple, with a box to fill any missing time right in the list.
  */
-function TravelSchedule() {
-  const { plan, travel, setTravel, nameOf, setup, setSetup } = useItin();
-  if (!plan.cars.length) return null;
+function CarSchedule({ c }: { c: Car }) {
+  const { plan, travel, setTravel, setup, setSetup, nameOf } = useItin();
   const arrive = plan.destinationLabel === 'Meeting place' ? setup.meetDateTime : plan.destinationLabel === 'Shuttle meeting point' ? setup.outfitter?.dateTime : undefined;
+  const t = travel[c.driverId] || {};
   return (
-    <section className="card">
-      <h3>🕒 Travel schedule</h3>
-      {plan.cars.map((c) => {
-        const t = travel[c.driverId] || {};
-        return (
-          <div key={c.driverId} className="schedule">
-            <strong className="small">{nameOf(c.driverId)}'s {t.vehicle?.makeModel || 'vehicle'}</strong>
-            <ol className="small">
-              <li>{c.leaveAt ? fmtTime(c.leaveAt) : <span className="muted">time to be worked out</span>}: leave {c.start.text || 'home'}</li>
-              {t.trailerPlan?.pickup === 'enroute' && <li>Pick up the trailer{t.trailerPlan.where ? ` at ${t.trailerPlan.where}` : ''}{t.trailerPlan.time ? `, ${fmtTime(new Date(t.trailerPlan.time))}` : ''}</li>}
-              {c.passengers.map((p) => (
-                <li key={p.id}>
-                  {travel[p.id]?.pickupTime || <Field type="time" className="tiny" value="" onSave={(pickupTime) => setTravel(p.id, { pickupTime })} />}: pick up {nameOf(p.id)} {travel[p.id]?.pickupType === 'driver' ? "at the driver's house" : `at ${p.pickup.text || 'their pick-up spot'}`}
-                </li>
-              ))}
-              {t.carpool === 'yes' && t.meetPlace?.text && <li>{t.meetTime ? fmtTime(new Date(t.meetTime)) : <span className="muted">time?</span>}: carpool spot, {t.meetPlace.text}</li>}
-              <li>{arrive ? fmtTime(new Date(arrive)) : plan.destinationLabel === 'Meeting place' ? <Field type="datetime-local" className="short" value="" onSave={(meetDateTime) => setSetup({ meetDateTime })} /> : ''} arrive at the {plan.destinationLabel.toLowerCase() || 'destination'}: {plan.destination?.text || <span className="warn">not set</span>}</li>
-            </ol>
-          </div>
-        );
-      })}
-    </section>
+    <div className="schedule carrow">
+      <span className="muted small">🕒 Travel schedule</span>
+      <ol className="small">
+        <li>{c.leaveAt ? fmtTime(c.leaveAt) : <span className="muted">time to be worked out</span>}: leave {c.start.text || 'home'}</li>
+        {t.trailerPlan?.pickup === 'enroute' && <li>Pick up the trailer{t.trailerPlan.where ? ` at ${t.trailerPlan.where}` : ''}{t.trailerPlan.time ? `, ${fmtTime(new Date(t.trailerPlan.time))}` : ''}</li>}
+        {c.passengers.map((p) => (
+          <li key={p.id}>
+            {travel[p.id]?.pickupTime || <Field type="time" className="tiny" value="" onSave={(pickupTime) => setTravel(p.id, { pickupTime })} />}: pick up {nameOf(p.id)} {travel[p.id]?.pickupType === 'driver' ? "at the driver's house" : `at ${p.pickup.text || 'their pick-up spot'}`}
+          </li>
+        ))}
+        {t.carpool === 'yes' && t.meetPlace?.text && <li>{t.meetTime ? fmtTime(new Date(t.meetTime)) : <span className="muted">time?</span>}: carpool spot, {t.meetPlace.text}</li>}
+        <li>{arrive ? fmtTime(new Date(arrive)) : plan.destinationLabel === 'Meeting place' ? <Field type="datetime-local" className="short" value="" onSave={(meetDateTime) => setSetup({ meetDateTime })} /> : ''} arrive at the {plan.destinationLabel.toLowerCase() || 'destination'}: {plan.destination?.text || <span className="warn">not set</span>}</li>
+      </ol>
+    </div>
   );
 }
 
@@ -578,11 +567,16 @@ export function PostTripPage() {
       <GettingHome />
       <DebriefPage />
       <PhotoAlbums />
+      <TripDebrief />
+      {/* v0.101: the two shortcuts go last. */}
+      <section className="card pointer-card">
+        <div><strong>Settle up</strong><span className="muted small"> Who owes whom is worked out on the Costs page</span></div>
+        <button className="tonal" onClick={() => go(`trip/${tripId}/costs`)}>Go to Costs</button>
+      </section>
       <section className="card pointer-card">
         <div><strong>Trip report</strong><span className="muted small"> Write up the trip with photos and share it</span></div>
         <button className="tonal" onClick={() => go(`trip/${tripId}/report`)}>Open the trip report</button>
       </section>
-      <TripDebrief />
     </div>
   );
 }

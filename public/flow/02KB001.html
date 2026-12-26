@@ -77,10 +77,10 @@
     <span><i class="srf-key lo"></i>Record low</span>
   </div>
 
-  <div class="srf-chart" id="srf-chart" role="img" aria-label="Line chart of daily discharge in cubic metres per second for the Petawawa River near Petawawa, 1916 to 2025. Median on the 15th of each month: January 30, February 26, March 26, April 108, May 110, June 57, July 36, August 22, September 15, October 18, November 30, December 37. The median peaks at 158 on April 28. Record high 639 on April 28, 2019. Record low 3.75 on September 25, 2005."></div>
+  <div class="srf-chart" id="srf-chart" role="img" aria-label="Line chart of daily discharge in cubic metres per second for the Petawawa River near Petawawa, 1916 to 2025. Median on the 15th of each month: January 30, February 26, March 26, April 108, May 110, June 57, July 36, August 22, September 15, October 18, November 30, December 37. Record high 639 on April 28, 2019. Record low 3.75 on September 25, 2005."></div>
 
   <div class="srf-foot">
-    <span>Discharge in m³/s (cubic metres per second). Median labelled on the 15th of each month, plus its spring peak (green).</span>
+    <span>Discharge in m³/s (cubic metres per second). Median labelled on the 15th of each month.</span>
     <span>Data: Environment Canada, HYDAT, station 02KB001</span>
   </div>
 
@@ -189,10 +189,6 @@
       else halo(x(k), y(v) - (narrow ? 8 : 10), Math.round(v).toLocaleString("en-CA"), "middle", c("--srf-ink"), narrow ? 9.5 : fs, 600);
     }
 
-    // median freshet peak
-    var mx = argmax(MED);
-    el("circle", { cx: x(mx), cy: y(MED[mx]), r: narrow ? 4 : 5, fill: c("--srf-accent"), stroke: c("--srf-bg"), "stroke-width": 2 }, svg);
-    halo(x(mx) - 8, y(MED[mx]) - (narrow ? 8 : 10), Math.round(MED[mx]) + (narrow ? "" : " · " + dayName(mx)), "end", c("--srf-accent"), narrow ? 9.5 : fs, 600);
 
     // record high & low callouts
     var hx = argmax(HI);

@@ -195,10 +195,6 @@ export function DebriefPage() {
         ) : <p className="muted small">No borrowed gear recorded.</p>}
       </section>
 
-      <section className="card pointer-card">
-        <div><strong>Settle up</strong><span className="muted small"> Who owes whom is worked out on the Costs page</span></div>
-        <button className="tonal" onClick={() => go(`trip/${tripId}/costs`)}>Go to Costs</button>
-      </section>
     </div>
   );
 }

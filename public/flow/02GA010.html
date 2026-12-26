@@ -77,10 +77,10 @@
     <span><i class="srf-key lo"></i>Record low</span>
   </div>
 
-  <div class="srf-chart" id="srf-chart" role="img" aria-label="Line chart on a log scale of daily discharge in cubic metres per second for the Nith River near Canning, 91 years of records between 1913 and 2025. Median on the 15th of each month: January 6.6, February 6.6, March 19, April 14, May 6.5, June 4.2, July 3.3, August 3.1, September 2.8, October 3.8, November 5.4, December 7.6. The median peaks at 29 on March 28. Record high 365 on February 13, 2009. Record low 0.45 on September 12, 1914."></div>
+  <div class="srf-chart" id="srf-chart" role="img" aria-label="Line chart on a log scale of daily discharge in cubic metres per second for the Nith River near Canning, 91 years of records between 1913 and 2025. Median on the 15th of each month: January 6.6, February 6.6, March 19, April 14, May 6.5, June 4.2, July 3.3, August 3.1, September 2.8, October 3.8, November 5.4, December 7.6. Record high 365 on February 13, 2009. Record low 0.45 on September 12, 1914."></div>
 
   <div class="srf-foot">
-    <span>Discharge in m³/s (cubic metres per second), on a log scale. Median labelled on the 15th of each month, plus its spring peak (green).</span>
+    <span>Discharge in m³/s (cubic metres per second), on a log scale. Median labelled on the 15th of each month.</span>
     <span>Data: Environment Canada, HYDAT, station 02GA010 · 91 years of records, 1913–2025</span>
   </div>
 
@@ -189,10 +189,6 @@
       halo(x(k), y(v) - (narrow ? 8 : 10), lbl(v), "middle", c("--srf-ink"), narrow ? 9.5 : fs, 600);
     }
 
-    // median freshet peak
-    var mx = argmax(MED);
-    el("circle", { cx: x(mx), cy: y(MED[mx]), r: narrow ? 4 : 5, fill: c("--srf-accent"), stroke: c("--srf-bg"), "stroke-width": 2 }, svg);
-    halo(x(mx) + 8, y(MED[mx]) - (narrow ? 4 : 6), lbl(MED[mx]) + (narrow ? "" : " · " + dayName(mx)), "start", c("--srf-accent"), narrow ? 9.5 : fs, 600);
 
     // record high & low callouts
     var hx = argmax(HI);

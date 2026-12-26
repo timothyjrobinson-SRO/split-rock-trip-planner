@@ -127,6 +127,14 @@ export function StageChecklist({ stage, title, compact, top }: { stage: Stage; t
       <ul className="t2-list">{top}{list.map((t) => <TaskRow key={t.id} t={t} />)}</ul>
       {!compact && (
         <>
+          {/* v0.101: what each tick shape means. */}
+          <ul className="t2-legend" aria-label="What the ticks mean">
+            <li><span className="lg-box" aria-hidden="true" />Yours to tick</li>
+            <li><span className="t2-ring lg-auto" aria-hidden="true" />Ticks itself when the answers are in</li>
+            <li><span className="t2-ring" aria-hidden="true" />Someone else's task</li>
+            <li><span className="t2-ring done" aria-hidden="true">✓</span>Done</li>
+            <li><span className="lg-pill" aria-hidden="true" />Name with a dashed outline: their part isn't done yet</li>
+          </ul>
           <button type="button" className="tonal add-task" onClick={() => setAdding(true)}>+ Add a task</button>
           <Dialog open={adding} onClose={() => setAdding(false)} title="Add a task" actionLabel="Add" action={() => { add(); setAdding(false); }}>
             <label className="field"><span className="field-label">Task</span><input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { add(); setAdding(false); } }} /></label>

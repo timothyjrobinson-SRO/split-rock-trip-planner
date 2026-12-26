@@ -200,8 +200,9 @@ function CrewWidget() {
   const shown = all ? sorted : sorted.slice(0, 8);
   return (
     <section className="card dash-card side crewwidget">
-      <div className="dc-head"><div><h2>Roster</h2><p className="small muted roster-count">{crew.length} paddler{crew.length === 1 ? '' : 's'}</p></div><span className="spacer" /><button className="text-btn" onClick={() => go(page(tripId, 'roster'))}>Roster page</button><WToggle /></div>
-      <div className="crew-counts">{(['yes', 'tbd', 'invited', 'no'] as const).filter((k) => counts[k]).map((k) => <span key={k} className={'tag ' + (k === 'yes' ? 'ok' : k === 'no' ? 'bad' : '')}>{counts[k]} {k === 'tbd' ? 'TBD' : LABEL[k].toLowerCase()}</span>)}</div>
+      <div className="dc-head"><h2>Roster</h2><span className="spacer" /><button className="text-btn" onClick={() => go(page(tripId, 'roster'))}>Roster page</button><WToggle /></div>
+      {/* v0.101: the same sub-row as the to-do list's "8 open". */}
+      <div className="todo-sub crew-counts"><span className="tag">{crew.length} paddler{crew.length === 1 ? '' : 's'}</span>{(['yes', 'tbd', 'invited', 'no'] as const).filter((k) => counts[k]).map((k) => <span key={k} className={'tag ' + (k === 'yes' ? 'ok' : k === 'no' ? 'bad' : '')}>{counts[k]} {k === 'tbd' ? 'TBD' : LABEL[k].toLowerCase()}</span>)}</div>
       <ul className="crew-list">
         {shown.map((p) => (
           <li key={p.id}>
@@ -556,11 +557,11 @@ function TodoCard() {
       <div className="dc-head todo-head">
         <h2>Group to do list</h2>
         <span className="spacer" />
+        <button className="text-btn" onClick={() => goTo(page(tripId, 'pretrip'), 'checklist-pre')}>All tasks</button>
         <WToggle />
       </div>
       <div className="todo-sub">
         <span className="tag">{open.length} open</span>
-        <button className="text-btn small" onClick={() => goTo(page(tripId, 'pretrip'), 'checklist-pre')}>All tasks</button>
       </div>
       {shown.length ? (
         <ul className="todo">
@@ -763,7 +764,13 @@ export function FireCard({ here }: { here?: boolean } = {}) {
           <div className="fire-scale" aria-hidden="true">{FIRE_CLASSES.map((c, i) => <span key={c} style={{ background: FIRE_COLORS[i], opacity: i === idx ? 1 : 0.25 }} />)}</div>
           <p className="tiny muted">{posted ? `Posted by the crew ${ago(posted.at)}` : 'Canadian Wildland Fire Information System'}</p>
         </>
-      ) : (fire.error || (fire.data && !fire.data.label)) && <p className="muted small">No rating for this spot right now.</p>}
+      ) : fire.data && !fire.data.label ? (
+        // v0.101: the service answered but has no rating here (usual outside fire season): say so in green.
+        <>
+          <div className="fire-row"><span className="fire-badge ok">No current danger</span></div>
+          <p className="tiny muted">No fire danger rating here right now, which is usual outside fire season. Canadian Wildland Fire Information System</p>
+        </>
+      ) : fire.error ? <p className="muted small">Couldn't reach the fire service just now. It tries again by itself.</p> : null}
     </SideCard>
   );
 }

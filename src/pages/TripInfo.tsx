@@ -104,6 +104,8 @@ export const sectionFilled = (info: TripInfo, s: InfoSection) => s.fields.some((
 
 /** Common hazards to tick (v0.100); the crew can add their own as well. Stored one per line. */
 export const HAZARD_PRESETS = ['Remote, with helicopter evacuations only', 'Large waterfalls', 'Level 4+ rapids', 'Forest fires'];
+const HAZARD_ICONS: Record<string, string> = { 'Remote, with helicopter evacuations only': '🚁', 'Large waterfalls': '💧', 'Level 4+ rapids': '🌊', 'Forest fires': '🔥' };
+const hazardIcon = (h: string) => HAZARD_ICONS[h] || '⚠';
 const hazardLines = (v?: string) => (v || '').split('\n').map((x) => x.trim()).filter(Boolean);
 
 function HazardPicker({ value, onSave }: { value?: string; onSave: (v: string) => void }) {
@@ -198,10 +200,9 @@ export default function TripInfoPage() {
         {has ? (
           <dl className="info-dl">
             {s.fields.filter((f) => info[f.key]?.trim()).map((f) => f.hazards ? (
-              <Fragment key={f.key}>
-                <dt>{f.label}</dt>
-                <dd><ul className="hazardchips">{hazardLines(info[f.key]).map((h) => <li key={h}>{h}</li>)}</ul></dd>
-              </Fragment>
+              <div key={f.key} className="hazard-row">
+                <ul className="hazardchips">{hazardLines(info[f.key]).map((h) => <li key={h}><span className="hz-ic" aria-hidden="true">{hazardIcon(h)}</span>{h}</li>)}</ul>
+              </div>
             ) : (
               <Fragment key={f.key}>
                 <dt>{f.label}</dt>
@@ -241,6 +242,7 @@ export default function TripInfoPage() {
 
       <div className="info-grid">
         {INFO_SECTIONS.filter((s) => s.id !== 'about' && s.id !== 'access' && s.id !== 'services' && !(s.id === 'water' && hasGauge)).map(card)}
+        <ExternalResources />
       </div>
 
       <Dialog open={!!editing} onClose={() => setOpen(null)} title={editing?.title || ''} supporting={editing?.blurb} wide>
@@ -257,6 +259,34 @@ export default function TripInfoPage() {
         )}
       </Dialog>
     </div>
+  );
+}
+
+/**
+ * External route resources (v0.101): links and notes about the route from elsewhere (the SRO route
+ * page, the handbook, guidebooks). Moved from Pre-trip, where it was "Route resources"; same saved text.
+ */
+function ExternalResources() {
+  const { store } = useTripCtx();
+  const body = store.get<{ body: string }>('section', 'resources')?.body || '';
+  const [open, setOpen] = useState(false);
+  return (
+    <section className={'card info-card wide' + (body.trim() ? '' : ' empty')} id="info-resources">
+      <div className="info-head">
+        <h3><span className="info-ic" aria-hidden="true">🔗</span>External route resources</h3>
+        {body.trim() && <button className="icon-btn edit-ic" aria-label="Edit the external route resources" title="Edit" onClick={() => setOpen(true)}><EditIcon /></button>}
+      </div>
+      {body.trim() ? <RichText text={body} /> : (
+        <div className="info-empty">
+          <p className="muted">Links to route pages, guidebooks, maps and videos about this route.</p>
+          <button className="tonal" onClick={() => setOpen(true)}>Add a resource</button>
+        </div>
+      )}
+      <Dialog open={open} onClose={() => setOpen(false)} title="External route resources" supporting="Paste links and add a few words about each. One per line." wide>
+        <TextField label="Resources" multiline value={body} onSave={(v) => store.put('section', 'resources', { body: v })} />
+      </Dialog>
+      {body.trim() && <Comments thread="checklist:resources" label="External route resources" />}
+    </section>
   );
 }
 

@@ -5,6 +5,24 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.101.0',
+    date: '2026-12-25',
+    notes: [
+      'Map: deleting a river pin now asks "Delete for this trip" or "Delete for all trips". Pins hidden on one trip come back from the map\'s ⋮ menu. The delete button is now red with white text. "SRO Maps" is now "Trip map".',
+      'Post-trip: the Settle up and Trip report shortcuts are at the bottom.',
+      'Route info: every card has the same header (pink icon tile and title), with icons added for Weather, Water level, Fire danger and Safety on the river.',
+      'Route info: "Route resources" moved here from Pre-trip as "External route resources".',
+      'Hazards on this trip: just the tags, left-aligned, each with an icon.',
+      'Fire danger: when there\'s no rating (usual outside fire season) it shows a green "No current danger".',
+      'Water level chart: the green spring-peak dot is gone.',
+      'Home: "All tasks" sits top right of the Group to do list, like Details on the other cards; the Roster card\'s spacing matches.',
+      'Prep to-do list: a legend for the tick shapes. "How are you getting there?" now links to My travel answers.',
+      'Transportation: each driver\'s card holds its travel schedule, and the individual travel summaries are part of the card.',
+      'Reservations: a note above the list, for what still needs booking.',
+      'Roster page: card titles at the standard size.',
+    ],
+  },
+  {
     version: '0.100.0',
     date: '2026-12-25',
     notes: [

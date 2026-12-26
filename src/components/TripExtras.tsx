@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Field } from './itin';
 import { uid } from '../lib/store';
-import { dayLabel } from './ui';
+import { dayLabel, EditIcon } from './ui';
+import { RichText } from './RichText';
+import { Dialog, TextField } from './m3';
 import { tripCalendar } from '../lib/calendar';
 import { placeUrl } from '../lib/places';
 import { useTripCtx } from '../lib/trip';
@@ -74,12 +76,26 @@ export function Reservations() {
   const [edit, setEdit] = useState('');
   const rental = store.get<RentalRec>('itin', 'rental');
   const conflicts = resvConflicts(list, tripCalendar(meta));
+  // v0.101: a note above the list, e.g. what still needs booking.
+  const note = store.get<{ text?: string }>('itin', 'resvNote')?.text || '';
+  const [noteOpen, setNoteOpen] = useState(false);
   const save = (r: Reservation) => (r.id === 'legacy' ? store.put('itin', 'reservation', r) : store.put('reservation', r.id, r));
   return (
     <div className="stack">
       <section className="card">
         <h2>📋 Reservations and permits</h2>
         <p className="muted small">Every trip-related reservation in one place: campsites, permits, accommodation, travel and rentals. Keep it simple: the type, a number, the dates, site numbers, the cost and the confirmation. Costs go into Trip details › Costs automatically.</p>
+        <div className="resv-note">
+          {note.trim() ? (
+            <>
+              <div className="resv-note-head"><strong>Note</strong><button className="icon-btn sm" aria-label="Edit the note" title="Edit" onClick={() => setNoteOpen(true)}><EditIcon /></button></div>
+              <RichText text={note} />
+            </>
+          ) : <button className="tonal small" onClick={() => setNoteOpen(true)}>+ Add a note</button>}
+        </div>
+        <Dialog open={noteOpen} onClose={() => setNoteOpen(false)} title="Reservations note" supporting="For example, the reservations and permits that are needed but not booked yet.">
+          <TextField label="Note" multiline value={note} onSave={(text) => store.put('itin', 'resvNote', { text })} />
+        </Dialog>
         {conflicts.length > 0 && <p className="warn small">Looks like you may have a conflict here. Please ensure all reservation details are correct. <span className="muted">({conflicts.join('; ')})</span></p>}
         {!list.length && <p className="muted">No reservations yet.</p>}
         {list.map((r, i) => (

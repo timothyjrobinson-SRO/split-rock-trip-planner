@@ -2397,3 +2397,46 @@ body.map-full-open .fbfab, body.map-full-open .review-fab { display: none; }
 .boats-top > .card { margin: 0; }
 .fp-foot .tonal.small { white-space: nowrap; padding: 6px 14px; }
 @media (pointer: coarse) { .edit-tip { display: none; } }
+.fire-badge.ok { background: #1f8a4c; }
+.crewwidget .todo-sub.crew-counts { gap: var(--sp-1); flex-wrap: wrap; }
+.widget.collapsed .crew-counts { display: none; }
+.t2-legend { list-style: none; margin: var(--sp-3) 0 var(--sp-2); padding: var(--sp-3) 0 0; border-top: 1px solid #e4e6ee; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: #5d6275; }
+.t2-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.t2-legend .t2-ring { width: 16px; height: 16px; font-size: 10px; }
+.t2-legend .lg-auto { border-style: dashed; border-color: #EA2088; }
+.t2-legend .lg-box { width: 16px; height: 16px; border: 2px solid #5d6275; border-radius: 3px; box-sizing: border-box; }
+.t2-legend .lg-pill { width: 26px; height: 16px; border: 1.5px dashed #EA2088; border-radius: 999px; box-sizing: border-box; }
+
+/* v0.101: Route info headers follow one pattern: a 40px pink icon tile, then the title in Lexend 20px. */
+.infopage .info-head h3, .infopage .dc-head h2 { font: 500 20px/28px var(--font-head); color: var(--on-surface); display: flex; align-items: center; gap: 12px; margin: 0; }
+.infopage .info-head { margin-bottom: var(--sp-3); min-height: 40px; }
+.infopage .dc-head { margin-bottom: var(--sp-3); min-height: 40px; }
+.infopage .info-ic, .infopage .dc-head h2::before { font-family: 'Noto Emoji', sans-serif; font-variant-emoji: text; font-weight: 400; color: #1d1f2b; }
+.infopage .dc-head h2::before { content: var(--ic, '•'); display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--sh-m); background: var(--primary-container); font-size: 20px; line-height: 1; flex: none; }
+.infopage #card-weather { --ic: '⛅'; }
+.infopage #card-water-level { --ic: '🌊'; }
+.infopage #card-fire-danger { --ic: '🔥'; }
+.infopage .safety-card { --ic: '🦺'; }
+.infopage .dates-part .info-head h4 { font: 500 20px/28px var(--font-head); gap: 12px; }
+.infopage .tripemergency h4 { font: 600 16px/22px var(--font-head); }
+.infopage .flowchart-h { font: 500 16px/22px var(--font-head); }
+.hazard-row { grid-column: 1 / -1; }
+.hazardchips { justify-content: flex-start; }
+.hazardchips li { display: inline-flex; align-items: center; gap: 6px; }
+.hz-ic { font-family: 'Noto Emoji', sans-serif; font-variant-emoji: text; font-size: 1rem; line-height: 1; }
+.travelsums-part { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid #e4e6ee; }
+.travelsums-part h3 { margin: 0; }
+.car .schedule { border-top: 1px solid rgba(15,18,83,.12); padding-top: 8px; margin-top: 4px; }
+.car .schedule ol { margin: 4px 0 0; padding-left: 20px; }
+/* v0.101: Roster page titles at the standard card-title size. */
+.roster-card .roster-head h2 { font: 500 22px/28px var(--font-head); margin: 0; }
+.groupdetails > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.groupdetails > summary strong { font: 500 22px/28px var(--font-head); color: var(--on-surface); }
+.resv-note { margin: var(--sp-3) 0; }
+.resv-note:has(.richtext) { background: #fff8e6; border: 1px solid #f3dfa6; border-radius: 12px; padding: 12px 16px; }
+.resv-note-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.resv-note .richtext p:last-child, .resv-note .richtext ul:last-child { margin-bottom: 0; }
+.dlg button.del-btn { background: #b3261e; color: #fff; border-color: #b3261e; }
+.dlg button.del-btn:hover { background: #8c1d18; }
+.dlg button.del-all { color: #b3261e; border-color: #b3261e; background: #fff; }
+.infopage .info-card.empty { border: 1px solid var(--outline-variant, #e4e6ee); border-style: solid; background: var(--surface-card, #fff); }

@@ -77,10 +77,10 @@
     <span><i class="srf-key lo"></i>Record low</span>
   </div>
 
-  <div class="srf-chart" id="srf-chart" role="img" aria-label="Line chart of daily discharge in cubic metres per second for the Madawaska River at Palmer Rapids, 1930 to 2025. Median on the 15th of each month: January 99, February 88, March 62, April 126, May 110, June 61, July 29, August 22, September 21, October 37, November 48, December 66. The median peaks at 156 on April 22. Record high 506 on May 10, 2017. Record low 1.6 on March 7, 1967."></div>
+  <div class="srf-chart" id="srf-chart" role="img" aria-label="Line chart of daily discharge in cubic metres per second for the Madawaska River at Palmer Rapids, 1930 to 2025. Median on the 15th of each month: January 99, February 88, March 62, April 126, May 110, June 61, July 29, August 22, September 21, October 37, November 48, December 66. Record high 506 on May 10, 2017. Record low 1.6 on March 7, 1967."></div>
 
   <div class="srf-foot">
-    <span>Discharge in m³/s (cubic metres per second). Median labelled on the 15th of each month, plus its spring peak (green).</span>
+    <span>Discharge in m³/s (cubic metres per second). Median labelled on the 15th of each month.</span>
     <span>Data: Environment Canada, HYDAT, station 02KD004 · Flow is regulated by upstream dams</span>
   </div>
 
@@ -184,16 +184,11 @@
     // median labels on the 15th of each month
     for (var mo = 0; mo < 12; mo++) {
       var k = MSTART[mo] + 14, v = MED[k];
-      if (narrow && Math.abs(k - argmax(MED)) < 10) continue;
       el("circle", { cx: x(k), cy: y(v), r: narrow ? 3.5 : 4.5, fill: c("--srf-line"), stroke: c("--srf-bg"), "stroke-width": 2 }, svg);
       if (mo === 4) halo(x(k) + 8, y(v) + 4, Math.round(v).toLocaleString("en-CA"), "start", c("--srf-ink"), narrow ? 9.5 : fs, 600);
       else halo(x(k), y(v) - (narrow ? 8 : 10), Math.round(v).toLocaleString("en-CA"), "middle", c("--srf-ink"), narrow ? 9.5 : fs, 600);
     }
 
-    // median freshet peak
-    var mx = argmax(MED);
-    el("circle", { cx: x(mx), cy: y(MED[mx]), r: narrow ? 4 : 5, fill: c("--srf-accent"), stroke: c("--srf-bg"), "stroke-width": 2 }, svg);
-    halo(x(mx) + 8, y(MED[mx]) - (narrow ? 4 : 6), Math.round(MED[mx]) + (narrow ? "" : " · " + dayName(mx)), "start", c("--srf-accent"), narrow ? 9.5 : fs, 600);
 
     // record high & low callouts
     var hx = argmax(HI);
