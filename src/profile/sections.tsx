@@ -11,7 +11,7 @@ import {
 import { OWNED_GEAR, INTERESTS, ROLES, SAT_KINDS, TRIP_PREFS } from '../data/profile';
 import { MY_GEAR } from '../data/myGear';
 import { SURVEY_QS, surveyProgress } from '../data/paddlerSurvey';
-import { missingCore, profileKey, skillSummary, trainingList, type NotifySettings, type Profile } from '../lib/profile';
+import { kitItems, missingCore, profileKey, skillSummary, trainingList, type NotifySettings, type Profile } from '../lib/profile';
 import { account } from '../lib/auth';
 import { callSheet, isShared } from '../lib/store';
 import { Choice, YesNo, emailError, phoneError } from '../components/itin';
@@ -218,6 +218,18 @@ function PrefsForm({ p, set }: FormProps) {
   );
 }
 
+/** My repair kit (v0.105): the items I usually bring, one per line. Shown on trips' shared gear list. */
+function RepairKitForm({ p, set }: FormProps) {
+  return (
+    <div className="form-stack">
+      <p className="ask-help">If you bring a repair kit, list what's in it, one item per line. Your crew can look at it from the trip's gear list.</p>
+      <label className="field"><span className="field-label">Repair kit items</span>
+        <textarea rows={8} value={p.repairKit || ''} placeholder={'Duct tape\nG-Flex epoxy\nMulti-tool\nSpare paracord'} onChange={(e) => set({ repairKit: e.target.value })} />
+      </label>
+    </div>
+  );
+}
+
 function CampGearForm({ p, set }: FormProps) {
   return (
     <div className="form-stack">
@@ -374,6 +386,12 @@ export const TOPICS: Topic[] = [
     intro: 'Tents, stoves and the rest. Marked "Have it" on trips you join.',
     summary: (p) => { const k = Object.values(p.gear || {}).filter((g) => g.has).length; return k ? n(k, 'item') : 'None ticked'; },
     Form: CampGearForm,
+  },
+  {
+    id: 'repairkit', title: 'My repair kit', icon: '🔧', group: 'gear',
+    intro: 'Optional. What you usually pack in a repair kit.',
+    summary: (p) => { const k = kitItems(p).length; return k ? n(k, 'item') : 'Not filled in'; },
+    Form: RepairKitForm,
   },
   {
     id: 'vehicles', title: 'Vehicles and trailers', icon: '🚗', group: 'gear',

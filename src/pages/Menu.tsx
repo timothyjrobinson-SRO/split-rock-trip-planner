@@ -311,6 +311,7 @@ export default function Menu() {
               {dogs.map((d) => <PantryList key={d.id} list={`dog-${d.id}`} title={`🐕 ${d.name || 'Dog'} Food`} hint={`Assigned to ${nameOf(d.owner) || 'the owner'}. Food, treats and bowls for each day of the trip.`} owner={d.owner} />)}
               <PantryList list="pantry" title="🧂 General Pantry" hint="Kitchen basics shared across every meal: one list for the whole trip." />
               {cats.includes('Libations') && <PantryList list="libations" title="🍻 Libations" hint="" />}
+              <CookingAgreements />
               <MealsByPerson dayName={dayName} recipes={recipes} />
             </>
           )}
@@ -683,6 +684,41 @@ function PantryList({ list, title, hint, owner }: { list: PantryItem['list']; ti
           {list === 'pantry' && x.name.trim() && <DefaultsTick show checked={both} onChange={setBoth} adding />}
         </div>
       ) : <button className="tonal small pantry-addbtn" onClick={() => setAdding(true)}>+ Add {list === 'libations' ? 'a drink' : 'an item'}</button>}
+    </section>
+  );
+}
+
+/**
+ * Camp cooking agreements (v0.105): the crew's kitchen rules, like "If you cook, you don't do dishes".
+ * One shows as a sentence; two or more are numbered. Only an Add button until someone adds one.
+ */
+function CookingAgreements() {
+  const { store } = useTripCtx();
+  const items = (store.get<{ list?: string[] }>('itin', 'cookAgree')?.list || []).filter((x) => x.trim());
+  const save = (list: string[]) => store.put('itin', 'cookAgree', { list });
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [edit, setEdit] = useState(false);
+  const add = () => { const t = draft.trim(); if (!t) return; save([...items, t]); setDraft(''); };
+  return (
+    <section className="card agree">
+      <div className="info-head">
+        <h3><span className="h-ic" aria-hidden="true">🤝</span>Camp cooking agreements</h3>
+        {items.length > 0 && <button className="icon-btn edit-ic" aria-label="Edit the cooking agreements" title="Edit" onClick={() => setEdit(true)}><EditIcon /></button>}
+      </div>
+      {items.length === 1 && <p className="agree-one">{items[0]}</p>}
+      {items.length > 1 && <ol className="agree-list">{items.map((x, i) => <li key={i}>{x}</li>)}</ol>}
+      {adding ? (
+        <div className="row wrap pantry-add">
+          <input autoFocus placeholder="For example: If you cook, you don't do dishes" value={draft} onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') add(); if (e.key === 'Escape') setAdding(false); }} />
+          <button className="filled small" disabled={!draft.trim()} onClick={add}>Add</button>
+          <button className="text-btn small" onClick={() => { setAdding(false); setDraft(''); }}>Done</button>
+        </div>
+      ) : <button className="tonal small pantry-addbtn" onClick={() => setAdding(true)}>+ Add an agreement</button>}
+      <Dialog open={edit} onClose={() => setEdit(false)} title="Camp cooking agreements" supporting="One agreement per line. Clear a line to remove it.">
+        <TextField label="Agreements" multiline value={items.join('\n')} onSave={(v) => save(v.split('\n').map((x) => x.trim()).filter(Boolean))} />
+      </Dialog>
     </section>
   );
 }

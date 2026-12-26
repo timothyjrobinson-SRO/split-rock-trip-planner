@@ -27,7 +27,6 @@ export const GEAR_RULES: GearRule[] = [
   // Emergency Gear
   { name: 'First aid kit', section: 'Emergency Gear', qty: (n) => Math.max(2, Math.ceil(n / 4)), note: 'More than one on a group trip' },
   { name: 'Satellite communication device', section: 'Emergency Gear', qty: one },
-  { name: 'Repair kit', section: 'Emergency Gear', qty: one },
   { name: 'Emergency fire kit', section: 'Emergency Gear', qty: one },
   // Packing Gear (note 116): 2 people = 1 kitchen barrel, 1 food barrel, one 115 L bag; each extra person adds a 115 L bag.
   { name: 'Kitchen barrel', section: 'Packing Gear', qty: per(6), note: '60 L barrel with harness' },

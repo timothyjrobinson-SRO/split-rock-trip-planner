@@ -95,6 +95,8 @@ export type Profile = {
   roles?: string[];
   /** Tripping interests (v0.102), from INTERESTS. */
   interests?: string[];
+  /** What's in my repair kit (v0.105), one item per line. Optional. */
+  repairKit?: string;
   otherRole?: string;
   prefs?: Record<string, string>;
   prefNotes?: string;
@@ -476,3 +478,6 @@ function syncGearStatuses(store: TripStore, personId: string, p: Profile) {
     if (item) apply(item.id, st);
   }
 }
+
+/** The items in someone's repair kit (v0.105), one per line, list marks removed. */
+export const kitItems = (p?: { repairKit?: string }) => (p?.repairKit || '').split('\n').map((x) => x.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);

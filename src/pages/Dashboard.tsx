@@ -1,3 +1,4 @@
+import { gearShown } from '../data/template';
 import { APP_VERSION } from '../version';
 import { RS_TEXT, RsvpControl, useRsvpStatus } from '../components/Rsvp';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -311,14 +312,14 @@ function Ring({ pct }: { pct: number }) {
 }
 
 function useProgress() {
-  const { store, people, nameOf, tripId, river } = useTripCtx();
+  const { store, people, nameOf, tripId, river, meta } = useTripCtx();
   const info = withRiverDefaults(useTripInfo().info, river);
   // Each ring counts exactly what its page shows (v0.88), so the two always agree.
   // Meals: the slots in the menu table that have a recipe, a dish, or are marked on the road / not needed.
   const { total: slots, planned } = useMenuSlots();
   // Group gear: covered once it has the number of ticks the Gear page asks for.
   const groupSize = people.length + store.list('child').length;
-  const gear = store.list<GearItem>('gear').filter((g) => !g.removed && g.group === 'communal');
+  const gear = store.list<GearItem & { category?: string }>('gear').filter((g) => g.group === 'communal' && gearShown(g, meta as { children?: string; dogs?: string }, store.list('child').length, store.list('dog').length));
   const st = store.list<GearStatus>('gearStatus').filter((s) => s.status === 'have' || s.status === 'lend');
   const covered = gear.filter((g) => st.filter((s) => s.gearId === (g as any).id).length >= recommendedQty(g, groupSize)).length;
   // Pre-trip checklist.

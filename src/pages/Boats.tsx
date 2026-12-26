@@ -532,8 +532,6 @@ function BoatsList() {
         {boatRecs.map((r) => {
           const a = r.a;
           const b = plan.boats.find((x) => x.key === r.key);
-          const outfit = OUTFIT_CHECKS.filter((o) => a[o.id] === 'yes' || a.outfitted === 'yes').length;
-          const open = (a.repairs || []).filter((x) => !x.done).length;
           // A fleet boat's name comes from the fleet as it is now: "SRO's Green Esquif Canyon" (v0.81).
           const fbL = a.fleetBoatId ? fleetFor(store.get<{ profileId?: string; fleet?: FleetBoat[] }>('person', r.ownerId)).find((x) => x.id === a.fleetBoatId) : undefined;
           const name = fbL && !(a as { named?: boolean }).named ? boatTitle(nameOf(r.ownerId), fbL) : b ? boatName(nameOf, b) : `${nameOf(r.ownerId)}'s boat`;
@@ -541,21 +539,17 @@ function BoatsList() {
             <li key={r.key} className="boatrow">
               <div className="boatrow-main">
                 <strong>{name}</strong>
-                <span className="muted small">{(() => { const fbR = fleetFor(store.get<{ profileId?: string; fleet?: FleetBoat[] }>('person', r.ownerId)).find((x) => x.id === a.fleetBoatId); const hl = hullOf(a, fbR); return hl ? `${hullName(hl)} · ${hullSize(hl)}` : `${a.model && !a.fleetBoatId ? `${a.model} · ` : ''}${a.boatType}`; })()}</span>
+                {/* v0.105: just the boat and who's in it; the boat's own card below has the details. */}
                 {b && (
-                  <span className="boatrow-crew small">
+                  <span className="boatrow-crew">
                     {(['stern', 'bow', 'solo'] as const).filter((st) => seatsOf(b.type).includes(st as any)).map((st) => {
                       const who = b.seats[st as keyof typeof b.seats];
-                      const lbl = st === 'solo' ? '' : ` (${st})`;
-                      return <span key={st} className={who ? '' : 'muted'}>{who ? nameOf(who).split(' ')[0] : 'Open seat'}{lbl}</span>;
+                      return who
+                        ? <span key={st} className="crewchip"><Avatar name={nameOf(who)} size={24} />{nameOf(who).split(' ')[0]}</span>
+                        : <span key={st} className="crewchip muted">Open seat</span>;
                     })}
                   </span>
                 )}
-              </div>
-              <div className="boatrow-tags">
-                {isCanoe(a.boatType) && <span className={'tag' + (outfit === 4 ? ' ok' : ' warn')}>{outfit === 4 ? 'Fully outfitted' : `Outfitting ${outfit} of 4`}</span>}
-                <span className={'tag' + (a.inspected === 'yes' ? ' ok' : ' warn')}>{a.inspected === 'yes' ? 'Inspected' : 'Not inspected'}</span>
-                {open > 0 && <span className="tag warn">{open} repair{open === 1 ? '' : 's'}</span>}
               </div>
               <div className="boatrow-acts">
                 <button className="icon-btn sm" aria-label={`Edit ${name}`} title="Edit" onClick={() => setDraft(draftFor(r))}><EditIcon /></button>

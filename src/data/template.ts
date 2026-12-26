@@ -75,7 +75,7 @@ export const SECTION_SEEDS: Record<string, { name: string; notes?: string }[]> =
     ...['Pots', 'Frying pan', 'Kettle', 'Wash basin, soap and dishtowels', 'Stove & fuel', 'Backup stove & fuel', 'Plates, bowls and utensils', 'Water filter', 'Backup filter', 'Hot gloves'].map((name) => ({ name })),
     { name: 'Kitchen utensils', notes: 'Spatula, tongs, serving spoon' },
   ],
-  'Emergency Gear': [{ name: 'First aid kit', notes: 'Recommend more than one' }, { name: 'Satellite communication device' }, { name: 'Repair kit' }, { name: 'Emergency fire kit' }],
+  'Emergency Gear': [{ name: 'First aid kit', notes: 'Recommend more than one' }, { name: 'Satellite communication device' }, { name: 'Emergency fire kit' }],
   'Dog Gear': ['Dog PFD', 'Leash', 'Food bowl', 'Medication'].map((name) => ({ name })),
   'Packing Gear': [{ name: 'Kitchen barrel' }, { name: 'Food barrel' }, { name: '115 L dry bag' }],
 };
@@ -112,7 +112,7 @@ export const GEAR: GearSeed[] = [
   // Communal: boats
   ...['Whitewater canoes', 'Spare paddle (one per boat)', 'Bailers with sponges', 'Painter ropes', 'Throw bags', 'Pin kit', 'Float bags / saddles', 'Two-way radios'].map((name) => ({ name, group: 'communal' as const, category: 'Boats' })),
   // Communal: camp gear
-  ...['Tarps', 'Ropes', 'Axe', 'Saw', 'Gravity water filter', 'First aid kit', 'Satellite messenger (inReach)', 'Solar charger and batteries', 'Blue barrels with harnesses', 'Group tent', 'Trowel and toilet paper', 'Repair kit (duct tape, etc.)', 'Musical instruments'].map((name) => ({ name, group: 'communal' as const, category: 'Camp gear' })),
+  ...['Tarps', 'Ropes', 'Axe', 'Saw', 'Gravity water filter', 'First aid kit', 'Satellite messenger (inReach)', 'Solar charger and batteries', 'Blue barrels with harnesses', 'Group tent', 'Trowel and toilet paper', 'Musical instruments'].map((name) => ({ name, group: 'communal' as const, category: 'Camp gear' })),
   // Communal: kitchen
   ...['Plates, bowls, spoons, forks for all', 'Coffee mugs', 'Cooking utensils', 'Pots and frying pan', 'Wash basin, soap, scrubber', 'Canister stove + fuel', 'Liquid fuel stove + fuel', 'Biolite stove', 'Coffee kit', 'Barrel cooler bag', 'Oil, salt, spices kit'].map((name) => ({ name, group: 'communal' as const, category: 'Kitchen' })),
   // Personal
@@ -286,3 +286,14 @@ export function starterRecords(opts: { days: number; dayTrip: boolean; shuttle: 
   recs.push({ kind: 'section', id: 'otherFood', data: { body: 'Basic kitchen items (spices, butter, oil, salt):\nCoffee:\nSnacks: everyone\nDrinks: everyone' } });
   return recs;
 }
+
+/**
+ * Whether a gear item shows on the trip's lists (v0.105): children's gear only while children are
+ * coming, dog gear only while dogs are, and no group "Repair kit" line (repair kits have their own
+ * bar, from paddlers' profiles). The Gear page and the trip home ring both use this.
+ */
+export const gearShown = (g: { name: string; group?: string; category?: string; removed?: boolean }, meta: { children?: string; dogs?: string }, kids: number, dogs: number) =>
+  !g.removed
+  && !(g.category === 'Children' && !(meta.children === 'yes' || kids > 0))
+  && !((g.category === 'Dog Gear' || g.category === 'Dogs') && !(meta.dogs === 'yes' || dogs > 0))
+  && !(g.group === 'communal' && /^repair kit/i.test(g.name.trim()));

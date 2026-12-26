@@ -4,7 +4,7 @@
  */
 import { Fragment, useEffect, useState } from 'react';
 import { getStore, knownTrips } from '../lib/store';
-import { deviceLink, encodeProfile, missingCore, profileLink, skillSummary, trainingList, type Profile } from '../lib/profile';
+import { deviceLink, kitItems, encodeProfile, missingCore, profileLink, skillSummary, trainingList, type Profile } from '../lib/profile';
 import { MY_GEAR } from '../data/myGear';
 import { Avatar } from '../components/Avatar';
 import { FleetList, useSharedBoats } from '../components/Fleet';
@@ -124,7 +124,7 @@ export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string;
 }
 
 /** Topics anyone can see on someone else's profile. Contact, health and settings stay private. */
-const PUBLIC_TOPICS = ['paddling', 'training', 'mygear', 'fleet', 'roles', 'interests', 'prefs', 'history'];
+const PUBLIC_TOPICS = ['paddling', 'training', 'mygear', 'fleet', 'repairkit', 'roles', 'interests', 'prefs', 'history'];
 
 function Stat({ n, label }: { n: number; label: string }) {
   return <div className="ps-stat" role="listitem"><strong>{n}</strong><span>{label}</span></div>;
@@ -160,6 +160,10 @@ function TopicBody({ t, id, p, owner, onEdit }: { t: Topic; id: string; p: Profi
     case 'roles': {
       const roles = (p.roles || []).map((r) => ROLES.find((x) => x.id === r)?.label || r);
       return roles.length ? <div className="chips">{roles.map((r) => <span key={r} className="chip static">{r}</span>)}</div> : empty;
+    }
+    case 'repairkit': {
+      const xs = kitItems(p);
+      return xs.length ? <ul className="ps-list">{xs.map((x, i) => <li key={i}>{x}</li>)}</ul> : empty;
     }
     case 'interests': {
       const xs = p.interests || [];

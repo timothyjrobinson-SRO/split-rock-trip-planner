@@ -11,10 +11,12 @@ import { Editable, EditIcon } from '../components/ui';
 import { useTripCtx } from '../lib/trip';
 import { useMenuGear } from './Menu';
 import { More, Section } from '../components/ui';
-import { BAKED_GEAR, GEAR_SECTIONS as ALL_SECTIONS } from '../data/template';
+import { BAKED_GEAR, GEAR_SECTIONS as ALL_SECTIONS, gearShown } from '../data/template';
 import { addDefault, bakedKey, isOwner, setDefault, useDefaults } from '../lib/defaults';
 import { DefaultsTick, useBakedDelete } from '../components/DefaultScope';
 import { TextField } from '../components/m3';
+import { useTrip } from '../lib/store';
+import { kitItems, profileStore, type Profile } from '../lib/profile';
 
 type GearItem = { name: string; group: 'communal' | 'personal'; category: string; notes?: string; qty?: number; order?: number; fromMenu?: boolean; /** recommended number set by hand */ need?: number; /** why the app added it (v0.17.1) */ why?: string; /** taken off the list (kept so the app doesn't add it back) */ removed?: boolean };
 type Status = 'have' | 'borrow' | 'lend';
@@ -22,7 +24,7 @@ type GS = { gearId: string; personId: string; status: Status; spare?: number; le
 
 const LABEL: Record<Status, string> = { have: '✓ Have it', borrow: 'Need to borrow', lend: 'Can lend' };
 
-const GEAR_ICONS: Record<string, string> = { 'Camp Gear': '⛺', 'Kitchen Gear': '🍳', 'Emergency Gear': '🩹', 'Packing Gear': '🛢', 'Dog Gear': '🐕', Children: '🧒' };
+const GEAR_ICONS: Record<string, string> = { 'Camp Gear': '⛺', 'Kitchen Gear': '🍽', 'Emergency Gear': '🩹', 'Packing Gear': '🛢', 'Dog Gear': '🐕', Children: '🧒' };
 
 export default function Gear() {
   const { store, people, me, nameOf, meta, tripId } = useTripCtx();
@@ -43,7 +45,7 @@ export default function Gear() {
   const dogs = store.list<{ name: string; owner?: string }>('dog');
   const groupSize = people.length + kids.length;
   const allGear = store.list<GearItem>('gear');
-  const gear = allGear.filter((g) => !g.removed).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const gear = allGear.filter((g) => gearShown(g, meta as { children?: string; dogs?: string }, kids.length, dogs.length)).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const statuses = store.list<GS>('gearStatus');
   const menuGear = useMenuGear();
   // Menu gear (note 85): add what the recipes need to Kitchen Gear, keep the counts in step with the group size,
@@ -176,12 +178,41 @@ export default function Gear() {
     baked.request({ name: g.name, baked: !!key, trip: () => store.patch('gear', g.id, { removed: true }), all: () => key && setDefault('gear', key, { removed: true }) });
   };
   /** Item cell, the same in every table: name, why it was added, notes, and a remove button. */
-  const itemCell = (g: GearItem & { id: string }) => {
+  // Drag to reorder while editing (v0.105). Works with a mouse or a finger: hold the ⠿ handle and move.
+  const [drag, setDrag] = useState<{ id: string; over: string | null } | null>(null);
+  const startDrag = (e: React.PointerEvent, id: string, ids: string[]) => {
+    e.preventDefault();
+    let over: string | null = id;
+    setDrag({ id, over });
+    const move = (ev: PointerEvent) => {
+      const row = (document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null)?.closest('tr[data-gid]') as HTMLElement | null;
+      const gid = row?.dataset.gid || null;
+      if (gid && ids.includes(gid) && gid !== over) { over = gid; setDrag({ id, over }); }
+      // Scroll the page when the finger or mouse nears the top or bottom edge.
+      if (ev.clientY < 90) window.scrollBy(0, -14); else if (ev.clientY > window.innerHeight - 70) window.scrollBy(0, 14);
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      setDrag(null);
+      if (!over || over === id) return;
+      const next = ids.filter((x) => x !== id);
+      next.splice(next.indexOf(over) + (ids.indexOf(over) > ids.indexOf(id) ? 1 : 0), 0, id);
+      next.forEach((gid, i) => store.patch('gear', gid, { order: i }));
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  };
+  const rowProps = (id: string) => ({ 'data-gid': id, className: drag?.id === id ? 'dragging' : drag?.over === id ? 'drop-over' : undefined });
+  const itemCell = (g: GearItem & { id: string }, ids: string[] = []) => {
     const w = whyOf(g);
     const notes = [w?.note, g.notes && g.notes !== w?.note ? g.notes : ''].filter(Boolean);
     return (
       <td className="itemcell">
         <div className="itemtop">
+          {ids.length > 1 && <button className="draghandle" aria-label={`Drag to move ${g.name}`} title="Drag to reorder" onPointerDown={(e) => startDrag(e, g.id, ids)}>⠿</button>}
           <span className="gitem">{g.name}</span>
           {w && <span className="tag auto" title="The app added this">{w.tag}</span>}
           {canEdit && <button className="rmgear editgear" title={`Edit ${g.name}`} aria-label={`Edit ${g.name}`} onClick={() => setGearEdit(g)}><EditIcon /></button>}
@@ -245,8 +276,8 @@ export default function Gear() {
         const rec = recommended(g);
         const full = h.length >= rec;
         return (
-          <tr key={g.id} className={full ? 'covered' : ''}>
-            {itemCell(g)}
+          <tr key={g.id} {...rowProps(g.id)} className={[full ? 'covered' : '', rowProps(g.id).className].filter(Boolean).join(' ') || undefined}>
+            {itemCell(g, items.map((x) => x.id))}
             <td className="recnum">
               <input className="tiny" type="number" min={0} aria-label={`Recommended number of ${g.name}`} value={rec} onChange={(e) => store.patch('gear', g.id, { need: e.target.value === '' ? undefined : Math.max(0, +e.target.value) })} />
               <div className={'small ' + (h.length > rec ? 'warn' : 'muted')}>{h.length} of {rec}{h.length > rec ? ' (more than needed)' : ''}</div>
@@ -259,10 +290,10 @@ export default function Gear() {
   };
   /** One each: every paddler (child, or dog) ticks that they have their own. */
   const eachTable = (groups: { label?: string; items: (GearItem & { id: string })[] }[], c: Col[], each: string) => frame(c, groups.filter((x) => x.items.length).map((grp) => [
-    grp.label ? <tr key={'h' + grp.label} className="subhead"><th colSpan={c.length + 2}>{grp.label}</th></tr> : null,
+    grp.label ? <tr key={'h' + grp.label} className="subhead"><th>{grp.label}</th><th />{c.map((x) => <th key={x.id} className="subcol" title={x.name}>{x.name}</th>)}</tr> : null,
     ...grp.items.map((g) => (
-      <tr key={g.id}>
-        {itemCell(g)}
+      <tr key={g.id} {...rowProps(g.id)}>
+        {itemCell(g, grp.items.map((x) => x.id))}
         <td className="recnum"><span className="recfixed">{each}</span></td>
         {c.map((x) => tickCell(g.id, x, g.name))}
       </tr>
@@ -284,7 +315,7 @@ export default function Gear() {
   /** Children's gear: added when children are coming (Plan a Trip), ticked by the adult responsible. */
   const kidGear = () => {
     const items = gear.filter((g) => g.category === 'Children');
-    if (!kids.length && !items.length) return null;
+    if (!kids.length && (meta as { children?: string }).children !== 'yes') return null;
     return (
       <Section collapsible thread={['gear:children', "Gear · Children's gear"]} icon="🧒" title="Children's gear" summary={countLabel(items.length)}>
         {eachTable([{ items }], kidCols.length ? kidCols : [{ id: 'child', name: 'Child', kid: true }], '1 each')}
@@ -331,6 +362,7 @@ export default function Gear() {
               <RemovedLine items={removedIn('communal', [cat])} />
             </Section>
           ))}
+          <RepairKits />
           {dogsComing && dogGear()}
           {kidGear()}
           <h2 className="grouphead">Personal gear</h2>
@@ -424,6 +456,33 @@ export default function Gear() {
         </section>
       )}
     </div>
+  );
+}
+
+/**
+ * Repair kits (v0.105): a link for each crew member who has listed a repair kit on their profile.
+ * The list itself opens in a pop-up. Nothing to tick here.
+ */
+function RepairKits() {
+  const { people, store } = useTripCtx();
+  const ps = useTrip(profileStore());
+  const [open, setOpen] = useState<{ name: string; items: string[] } | null>(null);
+  const kits = people.map((p) => {
+    const pid = store.get<{ profileId?: string }>('person', p.id)?.profileId;
+    const prof = pid ? ps.get<Profile>('profile', pid) : undefined;
+    return { name: p.name, items: kitItems(prof) };
+  }).filter((k) => k.items.length);
+  return (
+    <Section collapsible thread={['gear:repairkits', 'Gear · Repair kits']} icon="🔧" title="Repair kits" summary={<span className="muted">{kits.length ? `${kits.length} kit${kits.length === 1 ? '' : 's'}` : 'None yet'}</span>}>
+      {kits.length ? (
+        <ul className="kitlinks">
+          {kits.map((k) => <li key={k.name}><button className="linkish" onClick={() => setOpen(k)}>{k.name.split(' ')[0]}'s repair kit</button><span className="muted small"> {k.items.length} item{k.items.length === 1 ? '' : 's'}</span></li>)}
+        </ul>
+      ) : <p className="muted small">Nobody on this trip has listed a repair kit yet. Add yours on your profile, under My repair kit.</p>}
+      <Dialog open={!!open} onClose={() => setOpen(null)} title={open ? `${open.name.split(' ')[0]}'s repair kit` : ''}>
+        {open && <ul className="kitlist">{open.items.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+      </Dialog>
+    </Section>
   );
 }
 

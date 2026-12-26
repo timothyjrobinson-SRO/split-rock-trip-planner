@@ -5,6 +5,19 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.105.0',
+    date: '2026-12-26',
+    notes: [
+      'Food: a "Camp cooking agreements" card. One agreement reads as a sentence; two or more are numbered.',
+      'Profile: an optional "My repair kit" list.',
+      'Gear: a "Repair kits" bar on the shared list links to each crew member\'s repair kit, which opens in a pop-up. "Repair kit" is no longer a line under Emergency gear.',
+      'Gear: children\'s gear only shows while children are coming on the trip.',
+      'Gear: the personal gear section bars repeat everyone\'s names over their columns.',
+      'Gear: in "Edit lists", drag items by the ⠿ handle to reorder them (mouse or finger).',
+      'Boats: the boat list shows just each boat and its paddlers, with their pictures.',
+    ],
+  },
+  {
     version: '0.104.0',
     date: '2026-12-26',
     notes: [
