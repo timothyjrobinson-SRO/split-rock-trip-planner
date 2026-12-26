@@ -5,6 +5,18 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.103.0',
+    date: '2026-12-26',
+    notes: [
+      '"Menu" in the top bar is now "Food".',
+      'Menu plan: the day columns share the width evenly and every meal sits at the top left of its cell.',
+      'Pantry and Libations: "Who\'s bringing" uses the small person picker; amounts are narrow with no dash; the add fields appear after "+ Add".',
+      'Recipe database: recipe names at the standard size.',
+      'Meal plan by person: profile pictures beside each name.',
+      'Headings: icons on the card titles in Trip details, My details, Food and Boats; no pink tile behind heading icons; "Crew safety and skills" is a full-size title; "Trip dates" is a smaller sub-heading without an icon.',
+    ],
+  },
+  {
     version: '0.102.0',
     date: '2026-12-26',
     notes: [

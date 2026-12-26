@@ -108,7 +108,7 @@ export default function Costs() {
   return (
     <div className="stack">
       <section className="card">
-        <h2>Trip costs</h2>
+        <h2><span className="h-ic" aria-hidden="true">💰</span>Trip costs</h2>
         <div className="costtotal"><span className="muted small">Current total</span><strong>{money(total)}</strong></div>
         {byCat.length > 0 && <p className="muted">{byCat.map(([c, v]) => `${c} ${money(v)}`).join(' · ')}</p>}
         {split ? (
@@ -186,7 +186,7 @@ export default function Costs() {
       </Dialog>
 
       <section className="card">
-        <div className="row spread"><h2>Receipts ({receipts.length})</h2><button className="filled small" onClick={() => setAdding(true)}>+ Add a receipt</button></div>
+        <div className="row spread"><h2><span className="h-ic" aria-hidden="true">🧾</span>Receipts ({receipts.length})</h2><button className="filled small" onClick={() => setAdding(true)}>+ Add a receipt</button></div>
         <ul className="receipts">
           {receipts.map((x) => (
             <li key={x.id}>

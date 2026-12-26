@@ -55,7 +55,7 @@ export default function Deckplate() {
       <MyTravelCard />
       <MyToDo />
       <section className="card pointer-card">
-        <div><strong>My itinerary</strong><span className="muted small"> The Trip itinerary with just your own rides and plans</span></div>
+        <div><strong><span className="h-ic" aria-hidden="true">🗓</span>My itinerary</strong><span className="muted small"> The Trip itinerary with just your own rides and plans</span></div>
         <button className="tonal" onClick={() => { try { localStorage.setItem(`srtp:itinView:${tripId}`, 'mine'); } catch { /* ignore */ } go(`trip/${tripId}/itinerary`); }}>Open</button>
       </section>
       <section className="card list-card">
@@ -202,7 +202,7 @@ function MyTravelCard() {
   if (!me || !people.some((p) => p.id === me)) return null;
   return (
     <section className="card mytravel">
-      <h3>My travel</h3>
+      <h3><span className="h-ic" aria-hidden="true">🚗</span>My travel</h3>
       <p>{text(me)}</p>
       <p className="muted small">Your answers about getting there, your boat and getting home. They build the driving plan and the travel summaries on Pre-trip.</p>
       <div className="row card-actions"><button className="tonal" onClick={() => setOpen(true)}>Change my travel answers</button></div>
@@ -227,7 +227,7 @@ function TripDecisions() {
   return (
     <>
       <div className="row spread wrap decisions-head">
-        <h2>Trip decisions</h2>
+        <h2><span className="h-ic" aria-hidden="true">🗳</span>Trip decisions</h2>
         {leader && <AddDecision />}
       </div>
       <div className="decisions-pair">

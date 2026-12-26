@@ -80,7 +80,7 @@ export const TABS = [
   { id: 'itinerary', label: 'Trip itinerary', icon: '🧭', el: TripItinerary },
   { id: 'pretrip', label: 'Pre-trip', icon: '🚗', el: PreTripPage },
   { id: 'posttrip', label: 'Post-trip', icon: '🏠', el: PostTripPage },
-  { id: 'menu', label: 'Menu', icon: '🍳', el: Menu },
+  { id: 'menu', label: 'Food', icon: '🍳', el: Menu },
   { id: 'gear', label: 'Gear', icon: '🎒', el: Gear },
   { id: 'costs', label: 'Costs', icon: '💵', el: Costs },
   { id: 'report', label: 'Trip report', icon: '📖', el: Report },
@@ -91,7 +91,7 @@ export const GROUPS = [
   { id: 'details', label: 'Trip details', icon: '🏞', pages: ['roster', 'overview', 'reservations', 'tents', 'map', 'costs'] },
   { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate'] },
   { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['decisions', 'pretrip', 'itinerary', 'posttrip', 'discussions', 'report'] },
-  { id: 'menu', label: 'Menu', icon: '🍳', pages: ['menu'] },
+  { id: 'menu', label: 'Food', icon: '🍳', pages: ['menu'] },
   { id: 'gear', label: 'Gear', icon: '🎒', pages: ['boats', 'gear'] },
 ];
 

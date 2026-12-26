@@ -343,7 +343,7 @@ function TripDatesPart() {
   return (
     <div className="dates-part" id="info-dates">
       <div className="info-head">
-        <h4><span className="info-ic" aria-hidden="true">📅</span>Trip dates</h4>
+        <h3 className="dates-h">Trip dates</h3>
         <button className="icon-btn edit-ic" aria-label="Edit the trip dates" title="Edit" onClick={() => setOpen(true)}><EditIcon /></button>
       </div>
       {start && (() => {

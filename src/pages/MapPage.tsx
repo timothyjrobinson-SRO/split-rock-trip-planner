@@ -391,7 +391,7 @@ export default function MapPage() {
   return (
     <div className="mapwrap">
       <section className="card sromaps">
-      <h2>Trip map</h2>
+      <h2><span className="h-ic" aria-hidden="true">🗺</span>Trip map</h2>
       <div className="maptools">
         <button className={tracking ? 'filled' : 'tonal'} onClick={() => { setTracking(!tracking); setFollow(true); }}>
           {tracking ? '◉ Tracking my location' : '◎ Track my location'}
@@ -542,7 +542,7 @@ export default function MapPage() {
       <MapImages />
 
       <section className="card">
-        <h2>Rapids, downstream order</h2>
+        <h2><span className="h-ic" aria-hidden="true">🌊</span>Rapids, downstream order</h2>
         <table className="tbl">
           <thead>
             <tr><th>#</th><th>Rapid</th><th>Class</th><th>km</th><th>Portage</th></tr>
@@ -564,7 +564,7 @@ export default function MapPage() {
       <DistancePlanner rapids={rapids} camps={camps} pois={pois} kmOf={kmOf} total={total} />
 
       <details className="card foldcard">
-        <summary><h2>Campsites</h2><span className="chev" aria-hidden="true" /></summary>
+        <summary><h2><span className="h-ic" aria-hidden="true">🏕</span>Campsites</h2><span className="chev" aria-hidden="true" /></summary>
         <ul className="info">
           {camps.sort((a, b) => kmOf(a.pos) - kmOf(b.pos)).map((c) => {
             const n = riverStore.list<Photo>('photo').filter((p) => p.campsiteId === c.id).length;
@@ -602,7 +602,7 @@ function DistancePlanner({ rapids, camps, pois, kmOf, total }: { rapids: Rapid[]
   const d = A && B ? Math.abs(B.km - A.km) : 0;
   return (
     <details className="card foldcard">
-      <summary><h2>Distance planner</h2><span className="chev" aria-hidden="true" /></summary>
+      <summary><h2><span className="h-ic" aria-hidden="true">📏</span>Distance planner</h2><span className="chev" aria-hidden="true" /></summary>
       <p className="muted">River distance between any two points. The map's river line is still simplified ({total.toFixed(1)} km vs about {route.paddleKm} km actually paddled), so distances read short until the line is traced properly.</p>
       <div className="row wrap">
         <select value={a} onChange={(e) => setA(e.target.value)}>{opts.map((o) => <option key={o.id} value={o.id}>{o.label} (km {o.km.toFixed(1)})</option>)}</select>
@@ -985,7 +985,7 @@ function MapImages() {
   return (
     <section className="card mapimages">
       <div className="row spread">
-        <h2>Uploaded maps</h2>
+        <h2><span className="h-ic" aria-hidden="true">📎</span>Uploaded maps</h2>
         <label className={'button filled small' + (busy ? ' disabled' : '')}>
           {busy ? 'Uploading…' : '+ Upload a map'}
           <input type="file" accept="image/*,application/pdf" multiple hidden disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />

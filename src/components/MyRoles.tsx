@@ -91,7 +91,7 @@ export function MyRoles() {
 
   return (
     <section className="card myroles">
-      <h2>Summary</h2>
+      <h2><span className="h-ic" aria-hidden="true">📌</span>Summary</h2>
       {roles.length > 0 && <div className="role-chips">{roles.map((r) => <span key={r} className="chip on static">{r}</span>)}</div>}
       <div className="role-grid">
         <Tile icon="🛶" title="My boat" to="boats" empty={!boat}>

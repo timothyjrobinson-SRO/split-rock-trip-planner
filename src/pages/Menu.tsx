@@ -1,3 +1,4 @@
+import { Avatar } from '../components/Avatar';
 import { ScrollTabs } from '../components/ScrollTabs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { COOKING_MANUAL_URL, RECIPES, type Ingredient, type Recipe } from '../data/recipes';
@@ -260,7 +261,7 @@ export default function Menu() {
           {survey.done && (
             <>
               <section className="card menutable">
-                <h3>Menu</h3>
+                <h3><span className="h-ic" aria-hidden="true">🍽</span>Menu</h3>
                 <div className="menu-for">
                   <span>Cooking for <strong>{servings}</strong> {servings === 1 ? 'person' : 'people'}{extra > 0 ? ` (${extra} extra)` : ''} · {meta.days} day{meta.days === 1 ? '' : 's'} on the water{survey.travel === 'yes' ? ` + ${travelRows.length} travel day${travelRows.length === 1 ? '' : 's'}` : ''}</span>
                   <button type="button" className="text-btn small" onClick={() => setOptOpen(true)}>Opt out of meals</button>
@@ -636,10 +637,12 @@ function PantryList({ list, title, hint, owner }: { list: PantryItem['list']; ti
   }, [editNames]);
   const items = store.list<PantryItem>('pantry').filter((x) => x.list === list).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const [x, setX] = useState({ name: '', qty: '' });
+  // v0.103: the add fields stay hidden until "+ Add" is pressed.
+  const [adding, setAdding] = useState(false);
   const add = () => { if (!x.name.trim()) return; store.add('pantry', { list, name: x.name.trim(), qty: x.qty.trim(), order: items.length }); setX({ name: '', qty: '' }); };
   return (
     <section className={'card pantry ' + list}>
-      <h3>{title}</h3>
+      <h3>{(() => { const m = title.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u); return m ? <><span className="h-ic" aria-hidden="true">{m[1]}</span>{m[2]}</> : title; })()}</h3>
       {hint && <p className="muted small">{hint}</p>}
       {items.length > 0 && (
         <table className="tbl pantry-tbl" ref={tbl}>
@@ -650,8 +653,8 @@ function PantryList({ list, title, hint, owner }: { list: PantryItem['list']; ti
                 <td>{editNames
                   ? <input className="pantry-name" defaultValue={i.name} autoFocus={k === 0} aria-label={`Item ${k + 1}`} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== i.name) store.patch('pantry', i.id, { name: v }); }} onKeyDown={(e) => { if (e.key === 'Enter') { (e.target as HTMLInputElement).blur(); setEditNames(false); } if (e.key === 'Escape') setEditNames(false); }} />
                   : <span>{i.name}</span>}</td>
-                <td><Editable value={i.qty || ''} placeholder="—" onSave={(qty) => store.patch('pantry', i.id, { qty })} /></td>
-                <td><PersonSelect value={i.by || owner} people={people} placeholder="—" onChange={(by) => store.patch('pantry', i.id, { by })} /></td>
+                <td className="qty-cell"><Editable className="qty-field" value={i.qty || ''} placeholder="Amount" onSave={(qty) => store.patch('pantry', i.id, { qty })} /></td>
+                <td><PersonPick value={i.by || owner} people={people} empty="+ Who" label={`Who's bringing ${i.name}`} onChange={(by) => store.patch('pantry', i.id, { by })} /></td>
                 <td><button className="ghost small" title="Remove" onClick={() => store.remove('pantry', i.id)}>✕</button></td>
               </tr>
             ))}
@@ -659,11 +662,14 @@ function PantryList({ list, title, hint, owner }: { list: PantryItem['list']; ti
         </table>
       )}
       {list === 'pantry' && items.length === 0 && <button className="small" onClick={() => DEFAULT_PANTRY.forEach((name, i) => store.add('pantry', { list, name, qty: '', order: i }))}>Add the usual pantry items</button>}
-      <div className="row wrap">
-        <input placeholder={list === 'pantry' ? 'Add to the pantry (maple syrup, garlic…)' : 'Add a drink (beer, wine in a bag, rye…)'} value={x.name} onChange={(e) => setX({ ...x, name: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && add()} />
-        <input className="short" placeholder="Amount" value={x.qty} onChange={(e) => setX({ ...x, qty: e.target.value })} />
-        <button className="small" disabled={!x.name.trim()} onClick={add}>Add</button>
-      </div>
+      {adding ? (
+        <div className="row wrap pantry-add">
+          <input autoFocus placeholder={list === 'pantry' ? 'Add to the pantry (maple syrup, garlic…)' : 'Add a drink (beer, wine in a bag, rye…)'} value={x.name} onChange={(e) => setX({ ...x, name: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') add(); if (e.key === 'Escape') setAdding(false); }} />
+          <input className="qty-new" placeholder="Amount" value={x.qty} onChange={(e) => setX({ ...x, qty: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && add()} />
+          <button className="filled small" disabled={!x.name.trim()} onClick={add}>Add</button>
+          <button className="text-btn small" onClick={() => { setAdding(false); setX({ name: '', qty: '' }); }}>Done</button>
+        </div>
+      ) : <button className="tonal small pantry-addbtn" onClick={() => setAdding(true)}>+ Add {list === 'libations' ? 'a drink' : 'an item'}</button>}
     </section>
   );
 }
@@ -842,7 +848,7 @@ function MealsByPerson({ dayName, recipes }: { dayName: (day: number) => string;
   const one = useMenuSurvey();
   return (
     <section className="card bypers">
-      <h2>Meal plan by person</h2>
+      <h2><span className="h-ic" aria-hidden="true">👥</span>Meal plan by person</h2>
       <p className="muted small">Who plans, buys and cooks each meal, and what else they bring.</p>
       <div className="bypers-grid">
         {people.map((p) => {
@@ -851,7 +857,7 @@ function MealsByPerson({ dayName, recipes }: { dayName: (day: number) => string;
           const pa = pantry.filter((x) => x.by === p.id);
           return (
             <div key={p.id} className="bp-person">
-              <h3>{nameOf(p.id)}</h3>
+              <h3 className="bp-name"><Avatar name={nameOf(p.id)} size={32} />{nameOf(p.id)}</h3>
               {!mine.length && !sn.length && !pa.length ? <p className="muted small">Nothing assigned yet.</p> : (
                 <ul>
                   {mine.map((m) => {

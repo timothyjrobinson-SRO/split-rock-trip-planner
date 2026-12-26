@@ -83,7 +83,7 @@ export function Reservations() {
   return (
     <div className="stack">
       <section className="card">
-        <h2>📋 Reservations and permits</h2>
+        <h2><span className="h-ic" aria-hidden="true">📋</span>Reservations and permits</h2>
         <p className="muted small">Every trip-related reservation in one place: campsites, permits, accommodation, travel and rentals. Keep it simple: the type, a number, the dates, site numbers, the cost and the confirmation. Costs go into Trip details › Costs automatically.</p>
         <div className="resv-note">
           {note.trim() ? (

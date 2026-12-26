@@ -177,7 +177,7 @@ export default function Boats() {
 
       {free.length > 0 && (
         <section className="card needsride-card">
-          <h2>Needs a seat</h2>
+          <h2><span className="h-ic" aria-hidden="true">💺</span>Needs a seat</h2>
           <p className="muted small">Everyone without a boat of their own, and whose boat they're in.</p>
           <ul className="nobot">
             {free.map((p) => {
@@ -193,7 +193,7 @@ export default function Boats() {
 
       {repairs.length > 0 && (
         <section className="card">
-          <h2>Repairs before the trip</h2>
+          <h2><span className="h-ic" aria-hidden="true">🔧</span>Repairs before the trip</h2>
           {repairs.map((r) => <RepairRow key={r.rec.key + r.id} rec={r.rec} repair={r} />)}
           <p className="muted small">Each repair is on the to-do list of whoever is doing it, and shows as a reminder at the top of the app for them as the finish-by date gets close.</p>
         </section>
@@ -521,7 +521,7 @@ function BoatsList() {
   return (
     <section className="card">
       <div className="row spread wrap boats-head">
-        <h2>Boats</h2>
+        <h2><span className="h-ic" aria-hidden="true">🛶</span>Boats</h2>
         <button className="filled" onClick={() => setDraft(blankDraft(me || ''))}>+ Add a boat</button>
       </div>
       <p className="muted small">{plan.boats.length} boat{plan.boats.length === 1 ? '' : 's'} · {seated} of {seatsTotal} seats filled · {people.length} paddlers</p>
@@ -642,7 +642,7 @@ function PackSummary() {
   const sum = (k: 'large' | 'personal' | 'shared' | 'free' | 'small') => rows.reduce((t, r) => t + r[k], 0);
   return (
     <section className="card packsum">
-      <h2>Pack space summary</h2>
+      <h2><span className="h-ic" aria-hidden="true">🎒</span>Pack space summary</h2>
       <ul className="daytotals" aria-label="Large pack spaces across all boats">
         <li><strong>{sum('large')}</strong><span>large spaces in total</span></li>
         <li><strong>{sum('personal')}</strong><span>set to personal packs</span></li>

@@ -42,7 +42,7 @@ function GroupDetails({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
   return (
     <details className="card groupdetails">
       <summary>
-        <h2>Emergency contacts and medical information</h2>
+        <h2><span className="h-ic" aria-hidden="true">⛑</span>Emergency contacts and medical information</h2>
         <span className="gd-chev" aria-hidden="true">▾</span>
       </summary>
       <p className="muted small">Shared only with this trip's crew. Paddlers update their own details on their profile. <span className="gd-warn" aria-hidden="true">⚠</span> means someone hasn't filled theirs in yet.</p>
@@ -128,7 +128,7 @@ export default function Roster() {
 
       {profiles.length > 0 && (
         <section className="card">
-          <h3>Crew safety and skills</h3>
+          <h2><span className="h-ic" aria-hidden="true">🦺</span>Crew safety and skills</h2>
           <dl className="facts">
             <dt>Rescue trained</dt><dd>{certHolders(/Rescue|Swiftwater|First Responder/).join(', ') || <span className="warn">nobody yet</span>}</dd>
             <dt>Wilderness first aid</dt><dd>{certHolders(/Wilderness|First Responder/).join(', ') || <span className="warn">nobody yet</span>}</dd>
@@ -200,7 +200,7 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
   return (
     <section className="card roster-card">
       <div className="roster-head">
-        <h2>Roster</h2>
+        <h2><span className="h-ic" aria-hidden="true">👥</span>Roster</h2>
         <p className="small muted roster-count">{crew.length} paddler{crew.length === 1 ? '' : 's'}</p>
       </div>
       <div className="gridscroll">

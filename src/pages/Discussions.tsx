@@ -164,7 +164,7 @@ function TopicList() {
   return (
     <div className="stack disc">
       <div className="row spread wrap disc-head">
-        <h2>Discussions</h2>
+        <h2><span className="h-ic" aria-hidden="true">💬</span>Discussions</h2>
         <span className={'row disc-head-tools' + (searching ? ' searching' : '')}>
           {searching ? (
             <span className="disc-search">

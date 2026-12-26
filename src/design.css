@@ -2490,3 +2490,36 @@ body.map-full-open .fbfab, body.map-full-open .review-fab { display: none; }
 .map-body.placing .map, .map-body.placing .leaflet-container { cursor: crosshair !important; }
 .edit-enter { white-space: nowrap; }
 details.advice > summary { width: fit-content; color: #c91a73; }
+
+/* v0.103: menu plan columns share the width evenly; meal text sits at the top left of each cell. */
+@media (min-width: 761px) {
+  table.menutable { table-layout: fixed; width: 100%; }
+  table.menutable th:first-child, table.menutable td:first-child { width: 90px; min-width: 0; }
+  table.menutable td { min-width: 0; }
+}
+.menutable .mealcell { justify-content: start; justify-items: start; align-content: start; text-align: left; margin: 0; }
+.menutable .mealcell.empty { border: 1px solid var(--outline-variant); background: #fafafc; }
+.pantry-tbl .qty-cell { width: 130px; }
+.pantry-tbl input.qty-field { width: 110px; min-height: 34px; padding: 4px 10px; border: 1px solid transparent; background: transparent; border-radius: 8px; font-size: 14px; }
+.pantry-tbl input.qty-field:hover { border-color: var(--outline-variant); }
+.pantry-tbl input.qty-field:focus { border-color: #EA2088; background: #fff; }
+.pantry-tbl input.qty-field::placeholder { color: #EA2088; opacity: .8; }
+.pantry-add { gap: 8px; align-items: center; margin-top: var(--sp-3); }
+.pantry-add input:first-child { flex: 1 1 260px; min-width: 0; }
+.pantry-add .qty-new { width: 120px; flex: none; }
+.pantry-addbtn { margin-top: var(--sp-3); }
+/* v0.103: recipe list rows at the standard body size, with the name the strongest line. */
+details.cook > summary { font: 400 16px/24px var(--font-body); padding: 12px 0; }
+details.cook > summary strong { font: 600 16px/24px var(--font-body); color: var(--on-surface); }
+details.cook > summary .muted { font-size: 14px; }
+.bp-name { display: flex; align-items: center; gap: 10px; }
+
+/* v0.103: heading icons are plain monochrome glyphs beside the title, with no pink tile behind them. */
+.h-ic { display: inline-block; width: 28px; margin-right: 8px; text-align: center; font-family: 'Noto Emoji', sans-serif; font-variant-emoji: text; font-weight: 400; font-size: 20px; line-height: 1; color: #1d1f2b; vertical-align: -2px; }
+.info-ic, .infopage .info-ic { background: none !important; width: 28px !important; height: auto !important; min-width: 0; border-radius: 0; font-size: 20px !important; }
+.infopage .dc-head h2::before { background: none; width: 28px; height: auto; }
+.infopage .info-head h3, .infopage .dc-head h2 { gap: 8px; }
+.infopage .dates-part h3.dates-h { font: 600 16px/22px var(--font-head); margin: 0; color: var(--on-surface); }
+.crew-safety > h2, .card > h2 { font: 500 22px/28px var(--font-head); }
+.pointer-card .h-ic { font-size: 20px; }
+.pantry-addbtn { margin-left: 4px; } .card.pantry > .small + .pantry-addbtn, .card.pantry > button.small { vertical-align: middle; }
