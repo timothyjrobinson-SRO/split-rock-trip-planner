@@ -2554,3 +2554,14 @@ table.menutable th:first-child, table.menutable td:first-child { width: 130px !i
 .plan-notes { margin-top: var(--sp-3); }
 .plan-notes-head { display: flex; align-items: center; justify-content: space-between; }
 .roster-card .roster-head .roster-count { margin: var(--sp-3) 0 0; }
+/* v0.107 */
+details.cook > summary { list-style: none; display: flex; align-items: baseline; gap: 8px; cursor: pointer; }
+details.cook > summary::-webkit-details-marker { display: none; }
+details.cook > summary::after { content: '▾'; margin-left: auto; align-self: center; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fdf0f6; color: #EA2088; font-size: 13px; transition: transform .2s; flex: none; }
+details.cook[open] > summary::after { transform: rotate(180deg); }
+@media (min-width: 761px) {
+  table.tbl.shop { table-layout: fixed; width: 100%; }
+  table.tbl.shop th:nth-child(2), table.tbl.shop td:nth-child(2) { width: 150px; }
+  table.tbl.shop th:nth-child(3), table.tbl.shop td:nth-child(3) { width: 150px; }
+  table.tbl.shop th:nth-child(4), table.tbl.shop td:nth-child(4), table.tbl.shop th:nth-child(5), table.tbl.shop td:nth-child(5) { width: 90px; text-align: center; }
+}

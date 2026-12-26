@@ -13,6 +13,9 @@ export type Fire = { value: number | null; label: string | null };
 /** Fire danger rating at a point from the Canadian Wildland Fire Information System (NRCan). */
 export async function fetchFire([lat, lng]: [number, number]): Promise<Fire> {
   const d = 0.01;
+  // v0.107: when the service answers but has no rating for this spot (usual outside fire season), that's
+  // "no current danger", not an error. Only a service that can't be reached at all is an error.
+  let answered = false;
   for (const layer of ['public:fdr_current', 'public:fdr']) {
     const q = new URLSearchParams({
       service: 'WMS', version: '1.1.1', request: 'GetFeatureInfo', layers: layer, query_layers: layer,
@@ -21,6 +24,7 @@ export async function fetchFire([lat, lng]: [number, number]): Promise<Fire> {
     });
     try {
       const j = await (await fetch(`${CWFIS}?${q}`)).json();
+      answered = true;
       const props = j.features?.[0]?.properties || {};
       const raw = Object.values(props).find((v) => typeof v === 'number') as number | undefined;
       if (raw != null && raw >= 0) {
@@ -31,6 +35,7 @@ export async function fetchFire([lat, lng]: [number, number]): Promise<Fire> {
       /* try next layer */
     }
   }
+  if (answered) return { value: -1, label: '' };
   throw new Error('Fire danger service unavailable');
 }
 

@@ -5,6 +5,16 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.107.0',
+    date: '2026-12-26',
+    notes: [
+      'Fire danger: when the fire service answers but has no rating for the spot (usual outside fire season), the card now says "No current danger" instead of "Couldn\'t reach the fire service".',
+      'Recipe database: each recipe has a down arrow to show it opens.',
+      'Shopping list: the columns line up in every section.',
+      'Food: the General Pantry card moved from Menu plan to Shopping.',
+    ],
+  },
+  {
     version: '0.106.0',
     date: '2026-12-26',
     notes: [

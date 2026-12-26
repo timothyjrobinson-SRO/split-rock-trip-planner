@@ -314,7 +314,6 @@ export default function Menu() {
                 <Comments thread="menu" label="Menu plan" />
               </section>
               {dogs.map((d) => <PantryList key={d.id} list={`dog-${d.id}`} title={`🐕 ${d.name || 'Dog'} Food`} hint={`Assigned to ${nameOf(d.owner) || 'the owner'}. Food, treats and bowls for each day of the trip.`} owner={d.owner} />)}
-              <PantryList list="pantry" title="🧂 General Pantry" hint="Kitchen basics shared across every meal: one list for the whole trip." />
               {cats.includes('Libations') && <PantryList list="libations" title="🍻 Libations" hint="" />}
               <CookingAgreements />
               <MealsByPerson dayName={dayName} recipes={recipes} />
@@ -324,6 +323,8 @@ export default function Menu() {
       )}
 
       {view === 'shop' && <Shopping shop={shop} servings={servings} dayName={dayName} />}
+      {/* v0.107: the General Pantry lives with the shopping. */}
+      {view === 'shop' && <PantryList list="pantry" title="🧂 General Pantry" hint="Kitchen basics shared across every meal: one list for the whole trip." />}
 
       {view === 'recipes' && <RecipeDb open={open} setOpen={setOpen} servings={servings} />}
       <span hidden>{people.length}</span>
