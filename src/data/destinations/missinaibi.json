@@ -1564,7 +1564,8 @@
     ]
    ],
    "lineKm": 202.4,
-   "lineSource": "Chained from Split Rock map segments"
+   "lineSource": "Chained from Split Rock map segments",
+   "rapidCount": "14 rapids class 2 and above"
   },
   {
    "id": "peterbell-mattice",
@@ -2702,7 +2703,8 @@
     "to": "mattice",
     "note": "Paddlers board the train at Foleyet and get off at Peterbell; the vehicles go to Mattice.",
     "url": "https://maps.app.goo.gl/xqiLsP9ssZP8Fq8h6"
-   }
+   },
+   "rapidCount": "12 rapids class 2 and above"
   },
   {
    "id": "mattice-moosonee",

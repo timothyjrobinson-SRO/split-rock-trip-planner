@@ -292,7 +292,7 @@ function CostsTile() {
 
 /** The trip map at a glance: how many spots are marked along the route, by kind (v0.108). */
 function MapTile() {
-  const { store, riverStore, tripId } = useTripCtx();
+  const { store, riverStore, tripId, river } = useTripCtx();
   const hidden = new Set(store.list<{ id: string }>('hiddenPin').map((h) => h.id));
   const n = (k: string) => riverStore.list<{ id: string }>(k).filter((x) => !hidden.has(x.id)).length + (riverStore === store ? 0 : store.list(k).length);
   const rapids = n('rapid'), camps = n('campsite'), other = n('poi');
@@ -301,7 +301,10 @@ function MapTile() {
   return (
     <Tile sec="details" over="Map" to={page(tripId, 'map')} foot="Trip map" big={`${all} pin${all === 1 ? '' : 's'}`}
       ctx={bits.length ? bits.join(' · ') : 'Nothing marked on the route yet'}>
-      <svg className="tile-river" viewBox="0 0 200 24" aria-hidden="true"><path d="M2,14 C30,2 50,22 80,12 S130,4 160,14 S190,18 198,10" /><circle cx="52" cy="17" r="3.5" /><circle cx="118" cy="7" r="3.5" /><circle cx="172" cy="16" r="3.5" /></svg>
+      {/* v0.120: the Missinaibi tile shows the river's real shape; other rivers keep the drawn line. */}
+      {/missinaibi/i.test(river.id + ' ' + river.name)
+        ? <img className="tile-river-img" src={import.meta.env.BASE_URL + 'img/missinaibi-river-shape.png'} alt="" aria-hidden="true" />
+        : <svg className="tile-river" viewBox="0 0 200 24" aria-hidden="true"><path d="M2,14 C30,2 50,22 80,12 S130,4 160,14 S190,18 198,10" /><circle cx="52" cy="17" r="3.5" /><circle cx="118" cy="7" r="3.5" /><circle cx="172" cy="16" r="3.5" /></svg>}
     </Tile>
   );
 }
@@ -433,7 +436,7 @@ function Ring({ pct }: { pct: number }) {
 
 function useProgress() {
   const { store, people, nameOf, tripId, river, meta } = useTripCtx();
-  const info = withRiverDefaults(useTripInfo().info, river);
+  const info = withRiverDefaults(useTripInfo().info, river, meta.routeId);
   // Each ring counts exactly what its page shows (v0.88), so the two always agree.
   // Meals: the slots in the menu table that have a recipe, a dish, or are marked on the road / not needed.
   const { total: slots, planned } = useMenuSlots();

@@ -48,6 +48,8 @@ export type Route = {
   paddleKm: number;
   nights: string;
   shuttle: string;
+  /** How many rapids the route has, e.g. "14 rapids class 2 and above" (v0.120). */
+  rapidCount?: string;
   /** Driving directions between the take-out and the put-in (v0.112). */
   shuttleUrl?: string;
   summary: string;

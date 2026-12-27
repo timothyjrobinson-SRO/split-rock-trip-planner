@@ -4,6 +4,10 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.120.0', date: '2026-12-27', notes: [
+    'About the trip: a "# of rapids" field. The Missinaibi template fills it in by route: 14 rapids class 2 and above from Missinaibi Lake to Mattice, 12 from Peterbell.',
+    'Trip home: on Missinaibi trips the Map tile shows the river\'s real shape.',
+  ] },
   { version: '0.119.0', date: '2026-12-27', notes: [
     'Gear: Emergency gear (and the other group lists) only show on Group gear. The Personal gear tab is just your personal gear list, open from the start.',
   ] },

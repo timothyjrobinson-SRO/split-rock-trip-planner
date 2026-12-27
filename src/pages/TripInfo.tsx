@@ -34,6 +34,7 @@ export const INFO_SECTIONS: InfoSection[] = [
       { key: 'difficulty', label: 'Difficulty', hint: 'For example: Class II–III with optional Class IV', short: true },
       { key: 'distance', label: 'Paddling distance (km)', short: true, type: 'text' },
       { key: 'portageCount', label: '# of portages', short: true, type: 'text' },
+      { key: 'rapidCount', label: '# of rapids', short: true, type: 'text' },
       { key: 'summary', label: 'Description', multiline: true, hint: 'What makes this trip special. Start a line with "-" for a bulleted list.' },
     ],
   },
@@ -137,7 +138,7 @@ function HazardPicker({ value, onSave }: { value?: string; onSave: (v: string) =
  * The river's own emergency numbers and access points (v0.99), shown in the Emergency services card
  * until the crew types their own. Saving a field makes that field the trip's own.
  */
-export function riverEmergencyDefaults(river: River): TripInfo {
+export function riverEmergencyDefaults(river: River, routeId?: string): TripInfo {
   const line = (e: River['emergencyServices'][number]) => `- ${e.name}: ${e.phone}${e.detail ? `. ${e.detail.replace(/\.$/, '')}.` : ''}`;
   const isHosp = (n: string) => /hospital|hôpital|health|clinic|clsc|santé|811/i.test(n);
   const isPark = (n: string) => /park|chutes|office/i.test(n) && !isHosp(n);
@@ -147,6 +148,9 @@ export function riverEmergencyDefaults(river: River): TripInfo {
   const park = list.filter((e) => isPark(e.name));
   const police = list.filter((e) => !isHosp(e.name) && !isPark(e.name));
   if (river.portageCount) out.portageCount = river.portageCount;
+  // v0.120: the number of rapids depends on the route (e.g. Missinaibi from the lake or from Peterbell).
+  const route = river.routes.find((r) => r.id === routeId) || river.routes[0];
+  if (route?.rapidCount) out.rapidCount = route.rapidCount;
   if (hosp.length) out.hospital = hosp.map(line).join('\n');
   if (police.length) out.police = police.map(line).join('\n');
   if (park.length) out.park = park.map(line).join('\n');
@@ -158,8 +162,8 @@ export function riverEmergencyDefaults(river: River): TripInfo {
 }
 
 /** The trip's info with the river's emergency details filling any empty emergency fields. */
-export function withRiverDefaults(info: TripInfo, river: River): TripInfo {
-  const d = riverEmergencyDefaults(river);
+export function withRiverDefaults(info: TripInfo, river: River, routeId?: string): TripInfo {
+  const d = riverEmergencyDefaults(river, routeId);
   const out = { ...info };
   for (const k of Object.keys(d)) if (!info[k]?.trim()) out[k] = d[k];
   return out;
@@ -176,7 +180,7 @@ export function useShownInfoSections() {
 export default function TripInfoPage() {
   const { meta, river } = useTripCtx();
   const { info: own, set } = useTripInfo();
-  const info = withRiverDefaults(own, river);
+  const info = withRiverDefaults(own, river, meta.routeId);
   const [open, setOpen] = useState<string | null>(null);
   const cal = tripCalendar(meta);
   const dates = calendarRange(cal);

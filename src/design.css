@@ -2824,3 +2824,4 @@ li.post[id^="ann-"] { scroll-margin-top: 150px; }
 .recipe-scale input[type="checkbox"][role="switch"]::after, .recipe-scale input[type="checkbox"][role="switch"]:checked::after { content: ''; position: absolute; top: 2px; left: 2px; right: auto; bottom: auto; width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
 .recipe-scale input[type="checkbox"][role="switch"]:checked::after { transform: translateX(16px); }
 .recipe-scale input[type="checkbox"][role="switch"] { flex: none; border: 0; }
+.tile-river-img { display: block; width: 100%; height: auto; max-height: 40px; object-fit: contain; object-position: left center; margin-top: 8px; }

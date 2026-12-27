@@ -73,6 +73,8 @@ export type DestinationRoute = {
   paddleKm?: number;
   paddleKmNote?: string;
   nights?: Nights;
+  /** How many rapids, as shown in About the trip (v0.120). */
+  rapidCount?: string;
   shuttle?: { km?: number; minutes?: number; note?: string; /** Driving directions for the shuttle (v0.112). */ url?: string;
     /** Where the shuttle starts and ends, as access point ids, when it isn't take-out to put-in (v0.114). */
     from?: string; to?: string };
