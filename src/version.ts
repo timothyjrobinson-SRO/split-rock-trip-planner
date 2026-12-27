@@ -4,6 +4,10 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.115.0', date: '2026-12-26', notes: [
+    'Trip home: the Group to do tile says "# tasks". The trip name at the top is pure black.',
+    'Boats: the pack space note adds that the smaller boat-bag spaces are not tracked here.',
+  ] },
   { version: '0.114.0', date: '2026-12-26', notes: [
     'Tents: finding a tent spot is no longer a group decision. On shared-tent trips it is on each paddler\'s own to do list until they are in a tent.',
     'Pre-trip: the Trip set-up card is gone. Its answers live in the Shuttle card and a new Accommodations before the trip card, which matches the one after the trip.',

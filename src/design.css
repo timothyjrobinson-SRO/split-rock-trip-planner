@@ -2773,3 +2773,5 @@ li.post[id^="ann-"] { scroll-margin-top: 150px; }
 .cm-tagged { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 8px; border-radius: 50%; background: #EA2088; color: #fff; font: 700 14px/1 'Open Sans', sans-serif; animation: cmPulse 1.6s ease-out infinite; flex: none; }
 @keyframes cmPulse { 0% { box-shadow: 0 0 0 0 rgba(234, 32, 136, .55); } 70% { box-shadow: 0 0 0 10px rgba(234, 32, 136, 0); } 100% { box-shadow: 0 0 0 0 rgba(234, 32, 136, 0); } }
 @media (prefers-reduced-motion: reduce) { .cm-tagged { animation: none; } }
+/* v0.115: the trip name in pure black. */
+.dash-hero .hero-name { color: #000; }

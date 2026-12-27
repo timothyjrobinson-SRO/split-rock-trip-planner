@@ -681,7 +681,7 @@ function PackSummary() {
       </ul>
       <p className="muted small">
         {sum('shared') > 0 && <>{sum('shared')} more large space{sum('shared') === 1 ? ' is' : 's are'} already holding shared gear. </>}
-        Large spaces fit a 60 L barrel or a 70–115 L dry bag. There are also {sum('small')} smaller spaces for 20–30 L boat bags.
+        Large spaces fit a 60 L barrel or a 70–115 L dry bag. There are also {sum('small')} smaller spaces for 20–30 L boat bags, but those are not tracked here.
       </p>
       {rows.length > 1 && (
         <table className="packsum-table small">

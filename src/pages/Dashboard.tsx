@@ -181,7 +181,7 @@ function TodoTile() {
   const done = tasks.length - open.length;
   return (
     <Tile sec="plan" over="Group to do" to={page(tripId, 'pretrip')} anchor="checklist-pre" foot="Pre-trip to do list"
-      big={open.length ? `${open.length} open` : 'All done'} ctx={`${done} of ${tasks.length} done`}>
+      big={open.length ? `${open.length} task${open.length === 1 ? "" : "s"}` : 'All done'} ctx={`${done} of ${tasks.length} done`}>
       <span className="tile-bar" aria-hidden="true"><span style={{ width: (tasks.length ? (done * 100) / tasks.length : 0) + '%' }} /></span>
     </Tile>
   );
