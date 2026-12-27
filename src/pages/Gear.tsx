@@ -425,21 +425,11 @@ export default function Gear() {
       {view === 'mine' && me && (
       <div className="stack">
         <div className="row spread nowrap gearhead">
-          <p className="muted small">Mark what you have, what you need to borrow and what you can lend. Tap a section to open it.</p>
+          <p className="muted small">Mark what you have, what you need to borrow and what you can lend.</p>
           {/* v0.109: leaders can edit these lists here too, including Everyone brings their own. */}
           {canEdit && <button className={'small' + (editing ? ' primary' : '')} onClick={() => setEditing(!editing)}>{editing ? '✓ Done editing' : '✏ Edit lists'}</button>}
         </div>
-        {sections.filter((cat) => cat !== 'Camp Gear' && cat !== 'Kitchen Gear').map((cat) => {
-          const items = gear.filter((g) => g.group === 'communal' && (g.category === cat || (cat === 'Dog Gear' && g.category === 'Dogs')));
-          return (
-            <Section collapsible key={cat} icon={GEAR_ICONS[cat] || '📦'} title={cat === 'Dog Gear' && dogs.length === 1 ? `${dogs[0].name}'s gear` : catTitle(cat)} summary={countLabel(items.length)}>
-              {cat === 'Camp Gear' && <TentsLine />}
-              {cat === 'Emergency Gear' && <p className="muted small">Bring more than one first aid kit on a group trip.</p>}
-              {renderItems(items, 'communal')}
-              <AddGear group="communal" category={cat} count={gear.length} />
-            </Section>
-          );
-        })}
+        {/* v0.119: group lists like Emergency gear live on Group gear only; this tab is your personal gear. */}
       </div>
       )}
 
@@ -447,7 +437,7 @@ export default function Gear() {
           your own Have it / Need to borrow / Can lend ticks, and who has each item. */}
       {view === 'mine' && me && (
         <div className="stack">
-          <Section collapsible thread={['gear:personal', 'Gear · Personal gear']} icon="🎒" title="Personal gear" summary={countLabel(gear.filter((g) => g.group === 'personal').length)}>
+          <Section collapsible defaultOpen thread={['gear:personal', 'Gear · Personal gear']} icon="🎒" title="Personal gear" summary={countLabel(gear.filter((g) => g.group === 'personal').length)}>
             <p className="muted small">Everyone brings their own. Tick what you have, what you need to borrow and what you can lend.</p>
             {myGearTable(personalCats)}
             <AddGear group="personal" category="Personal items" count={gear.length} />

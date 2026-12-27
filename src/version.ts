@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.119.0', date: '2026-12-27', notes: [
+    'Gear: Emergency gear (and the other group lists) only show on Group gear. The Personal gear tab is just your personal gear list, open from the start.',
+  ] },
   { version: '0.118.0', date: '2026-12-27', notes: [
     'Recipes: when the amounts are changed to fit your group, the recipe says so ("Amounts changed from serves 6 to your group of 4"), with a switch to keep it as written.',
   ] },
