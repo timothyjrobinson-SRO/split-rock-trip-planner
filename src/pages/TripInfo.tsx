@@ -192,10 +192,10 @@ export default function TripInfoPage() {
   const about = INFO_SECTIONS.find((x) => x.id === 'about')!;
   const routeName = river.routes.find((r) => r.id === meta.routeId)?.name;
   // One Route info card. About the trip is drawn second from the top (v0.84); the rest sit in the grid.
-  const card = (s: InfoSection) => {
+  const card = (s: InfoSection, third?: boolean) => {
     const has = sectionFilled(info, s);
     return (
-      <section key={s.id} className={'card info-card' + (s.wide ? ' wide' : '') + (has || s.id === 'about' ? '' : ' empty') + (s.id === 'about' ? ' about-card' : '')} id={'info-' + s.id}>
+      <section key={s.id} className={'card info-card' + (s.wide && !third ? ' wide' : '') + (third ? ' third' : '') + (has || s.id === 'about' ? '' : ' empty') + (s.id === 'about' ? ' about-card' : '')} id={'info-' + s.id}>
         {/* v0.99: About the trip holds the trip dates too, in a second column on wide screens. */}
         <div className={s.id === 'about' ? 'about-cols' : 'info-col'}>
         <div className="about-main">
@@ -248,12 +248,14 @@ export default function TripInfoPage() {
         <WeatherCard here />
         <WaterCard here onEdit={() => setOpen('water')} />
         <FireCard here />
+        {/* v0.122: Hazards on this trip sits beside Fire danger, a third of the width. */}
+        {card(INFO_SECTIONS.find((x) => x.id === 'hazards')!, true)}
       </div>
 
       <SafetyPage />
 
       <div className="info-grid">
-        {INFO_SECTIONS.filter((s) => s.id !== 'about' && s.id !== 'access' && s.id !== 'services' && !(s.id === 'water' && hasGauge)).map(card)}
+        {INFO_SECTIONS.filter((s) => s.id !== 'about' && s.id !== 'access' && s.id !== 'services' && s.id !== 'hazards' && !(s.id === 'water' && hasGauge)).map((s) => card(s))}
         <ExternalResources />
       </div>
 

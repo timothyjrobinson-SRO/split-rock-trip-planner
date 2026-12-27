@@ -2854,3 +2854,34 @@ li.post[id^="ann-"] { scroll-margin-top: 150px; }
 .skills-flow .checklist { gap: 0; }
 .skills-flow .checklist li { min-height: 0; padding: 3px 0; }
 .skills-flow .checklist label.check { min-height: 32px; }
+
+/* ---------- v0.122: Ideas & bugs board, modelled on the Catch that eddy board ---------- */
+.fb-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); grid-template-rows: auto; align-items: stretch; align-content: stretch; gap: 12px; overflow: auto; padding-bottom: 10px; max-height: calc(100vh - 16px); cursor: grab; }
+.fb-cols.panning { cursor: grabbing; user-select: none; }
+.fb-col { display: block; background: #f4f5f9; border-radius: 12px; padding: 0 10px 84px; min-height: max(160px, 60vh); cursor: grab; }
+.fb-col h3 { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; margin: 0 -10px 8px; padding: 12px 12px 8px; background: #f4f5f9; border-radius: 12px 12px 0 0; box-shadow: 0 6px 6px -6px rgba(20, 30, 60, .12); font: 600 14px/1.2 var(--font-head); color: #0F1253; }
+.fb-col.drop-on h3 { background: #fdf0f6; }
+.fb-sw { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.fb-n { font: 400 12px 'JetBrains Mono', monospace; color: #5d6275; }
+.fb-col .fb-tile { margin-bottom: 8px; display: grid; }
+.fb-tile:focus-visible { outline: 2px solid #EA2088; outline-offset: 2px; }
+.fb-tile-top { width: 100%; }
+.fb-cdone { margin-left: auto; border: 1.5px solid #bfe3cf; background: #fff; border-radius: 999px; padding: 1px 8px; font: 700 11.5px 'Open Sans', sans-serif; color: #18794e; cursor: pointer; opacity: 0; transition: opacity .15s; min-height: 0; }
+.fb-tile:hover .fb-cdone, .fb-cdone:focus-visible { opacity: 1; }
+.fb-cdone:hover { background: #e6f6ed; }
+.fb-mv { display: none; width: 100%; align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #e4e6ee; font-size: 12.5px; color: #5d6275; }
+.fb-mv select { flex: 1; font: inherit; font-size: 13.5px; padding: 6px 10px; }
+@media (max-width: 640px), (pointer: coarse) { .fb-cdone { opacity: 1; } .fb-mv { display: flex; } }
+@media (max-width: 640px) { .fb-cols { grid-auto-columns: 84vw; } }
+.fb-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 3000; background: #0F1253; color: #fff; border-radius: 999px; padding: 10px 18px; font: 600 14px 'Open Sans', sans-serif; box-shadow: 0 10px 30px rgba(20, 30, 40, .25); }
+.fb-toast button { font: inherit; color: #ff8cc6; background: none; border: 0; margin-left: 8px; cursor: pointer; text-decoration: underline; min-height: 0; padding: 0; }
+/* One scroll bar on the Cards view: the page stays put and only the board scrolls, so the column headings are
+   always in sight. A very short window (a phone on its side) goes back to one long page. */
+@media (min-height: 521px) {
+  .fbboard.fb-cardsmode { height: 100vh; height: 100dvh; overflow: hidden; }
+  .fbboard.fb-cardsmode main.page { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 8px; }
+  .fbboard.fb-cardsmode main.page > * { flex: none; }
+  .fbboard.fb-cardsmode main.page > .fb-cols { flex: 1 1 auto; min-height: 0; max-height: none; }
+  .fbboard.fb-cardsmode .fb-col { min-height: 0; }
+}
+.cond-grid > .info-card.third { margin: 0; }

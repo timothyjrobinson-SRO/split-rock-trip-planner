@@ -827,7 +827,7 @@ function FlowChart({ station, now }: { station: string; now?: number | null }) {
   const c = FLOW_CHARTS[station];
   return (
     <div className="flowchart">
-      <h3 className="flowchart-h">Seasonal flow <span className="muted small">· a typical year, {c.years}, with {new Date().getFullYear()} so far in pink</span></h3>
+      <h3 className="flowchart-h">Seasonal flow <span className="muted small">· a typical year, {c.years}{yr.some((v) => v != null) ? `, with ${new Date().getFullYear()} so far in pink` : ''}</span></h3>
       <iframe ref={frame} onLoad={() => setTimeout(post, 50)} title={`Seasonal flow of the ${c.river}: daily median, record high and record low`} src={url} style={{ height: h }} />
       {late && !heard && <p className="small muted">Chart not showing? <a href={url} target="_blank" rel="noreferrer">Open it on its own</a>.</p>}
     </div>

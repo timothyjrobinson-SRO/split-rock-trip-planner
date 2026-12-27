@@ -4,6 +4,10 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.122.0', date: '2026-12-27', notes: [
+    'Route info: Hazards on this trip sits right after Fire danger, a third of the width.',
+    'Ideas & bugs, after the Catch that eddy board: the board scrolls in its own box with the column headings always in sight; every column runs to the bottom, so a card can be dropped anywhere in it; drag the empty space with a mouse to scroll; ✓ Done on each card (with Undo); and a Move to menu on phones.',
+  ] },
   { version: '0.121.0', date: '2026-12-27', notes: [
     'Water levels chart: this year\'s daily flow as a pink line. The live gauge keeps 30 days, so each day is saved on the trip as people open the chart and the line fills in through the season.',
     'Ideas & bugs: the owner can drag cards between columns (mouse or touch), including onto a Done column. The card pop-up\'s Done button saves any field you were in before closing.',
