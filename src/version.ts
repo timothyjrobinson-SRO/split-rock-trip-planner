@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.113.2', date: '2026-12-26', notes: [
+    'Trip home: the Water tile shows the average flow for today\'s date (and how today compares) instead of the station number.',
+  ] },
   { version: '0.113.1', date: '2026-12-26', notes: [
     'Trip photo: with no photo yet, a leader can paste a copied picture anywhere on the trip home page (Ctrl+V, or ⌘V on a Mac). The hint says how, and it is hidden on phones and tablets, where dragging and pasting don\'t apply.',
   ] },

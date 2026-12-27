@@ -211,7 +211,10 @@ function WaterTile() {
   const flow = g.data?.latest?.flow;
   const level = g.data?.latest?.level;
   const typical = typicalFlow(st);
-  const ctx = flow != null && typical ? `${Math.round((flow / typical) * 100)}% of the average for today` : g.error ? "The gauge isn't reporting right now" : info.gaugeName || `Station ${st}`;
+  // v0.113.2: the day's average flow (the median for this date across every year on record), not the station number.
+  const today = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const avg = typical != null ? `Average for ${today}: ${typical < 10 ? typical.toFixed(1) : Math.round(typical)} m³/s` : '';
+  const ctx = avg ? avg + (flow != null && typical ? ` · now ${Math.round((flow / typical) * 100)}%` : g.error ? " · the gauge isn't reporting right now" : '') : g.error ? "The gauge isn't reporting right now" : info.gaugeName || `Station ${st}`;
   return (
     <Tile sec="details" over="Water" to={page(tripId, 'overview')} anchor="card-water-level" foot="Route info"
       big={flow != null ? <>{flow < 10 ? flow.toFixed(1) : Math.round(flow)}<small> m³/s</small></> : level != null ? <>{level.toFixed(2)}<small> m</small></> : '—'} ctx={ctx} />
