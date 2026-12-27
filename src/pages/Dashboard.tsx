@@ -16,7 +16,7 @@ import { RichText } from '../components/RichText';
 import { PersonButton } from '../components/PersonCard';
 import { Dialog, Menu } from '../components/m3';
 import { EditIcon, Loader } from '../components/ui';
-import { ImageIcon, useImageUpload } from '../components/ImagePicker';
+import { ImageIcon, imagesFrom, useImageUpload } from '../components/ImagePicker';
 import { INFO_SECTIONS, sectionFilled, useShownInfoSections, useTripInfo, withRiverDefaults } from './TripInfo';
 import { useMenuSlots } from './Menu';
 import { recommendedQty } from '../data/gearRules';
@@ -360,6 +360,20 @@ function Hero() {
   const crew = people as { id: string; name: string; photo?: string }[];
   const [broken, setBroken] = useState('');
   const src = cover && broken !== cover ? imgUrl(cover) : '';
+  // v0.113.1: with no trip photo yet, a leader can paste a copied picture anywhere on the home page
+  // (Ctrl+V, or ⌘V on a Mac), as long as they aren't typing in a box.
+  const fine = typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+  useEffect(() => {
+    if (!leader || src) return;
+    const onPaste = (e: ClipboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.closest('input, textarea, [contenteditable="true"]'))) return;
+      const f = imagesFrom(e.clipboardData);
+      if (f.length) { e.preventDefault(); up.add(f.slice(0, 1)); }
+    };
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  }, [leader, src]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section className={'dash-hero' + (src ? ' has-cover' : '') + (up.over ? ' dragover' : '')} {...(leader ? up.handlers : {})} tabIndex={leader ? 0 : undefined} aria-label="Trip summary">
       {/* Wide screens (v0.52): a soft, blurred copy of the trip photo behind the whole header. */}
@@ -368,7 +382,7 @@ function Hero() {
         {src ? <img src={src} alt="" onError={() => setBroken(cover || '')} /> : (
           <div className="cover-empty">
             {leader ? <button className="tonal" onClick={up.choose}><ImageIcon /> {broken ? 'Add the trip photo again' : 'Add a trip photo'}</button> : <span aria-hidden="true">🛶</span>}
-            {leader && <span className="small muted">{broken ? "The trip photo didn't load. " : ''}or paste or drop a picture here</span>}
+            {leader && <span className="small muted">{broken ? "The trip photo didn't load. " : ''}{fine ? `or drag a picture here, or copy one and press ${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘V' : 'Ctrl+V'}` : ''}</span>}
           </div>
         )}
         {up.busy > 0 && <div className="cover-busy"><Loader /></div>}

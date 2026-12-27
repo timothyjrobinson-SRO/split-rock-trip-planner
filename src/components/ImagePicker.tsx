@@ -45,7 +45,7 @@ export function useImageUpload(tripId: string, folder: string, onAdd: (url: stri
   const fileInput: ReactNode = (
     <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => { add(Array.from(e.target.files || [])); e.target.value = ''; }} />
   );
-  return { busy, over, error, handlers, fileInput, choose: () => input.current?.click() };
+  return { busy, over, error, handlers, fileInput, add, choose: () => input.current?.click() };
 }
 
 export function ImageIcon() {
