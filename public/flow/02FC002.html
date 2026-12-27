@@ -175,6 +175,12 @@
 
     var cross = el("line", { x1: 0, x2: 0, y1: m.t, y2: y(YMIN), stroke: c("--srf-muted"), "stroke-width": 1, opacity: 0 }, svg);
     el("path", { d: line(MED), fill: "none", stroke: c("--srf-line"), "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    // This year's flow so far (v0.121): a pink line, sent in by the trip planner (YR_PINK).
+    if (YR && YR.length) {
+      var yd = "", gap = true;
+      for (var q = 0; q < 365; q++) { var yv = YR[q]; if (yv == null || !(yv >= 0)) { gap = true; continue; } yd += (gap ? " M" : " L") + x(q).toFixed(1) + "," + y(Math.min(yv, YMAX)).toFixed(1); gap = false; }
+      if (yd) el("path", { d: yd, fill: "none", stroke: "#EA2088", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    }
 
     function halo(xx, yy, txt, anchor, color, size, weight) {
       var tx = el("text", { x: xx, y: yy, "text-anchor": anchor, "font-size": size, fill: color,
@@ -237,6 +243,16 @@
     host.appendChild(tip);
   }
 
+  // The trip planner posts this year's daily flows; draw them as they arrive (v0.121).
+  var YR = null;
+  window.addEventListener("message", function (e) {
+    var d = e.data;
+    if (!d || !d.srfYear || !d.srfYear.length) return;
+    YR = d.srfYear;
+    var lg = document.querySelector(".srf-legend");
+    if (lg && !document.getElementById("srf-key-year")) { var sp = document.createElement("span"); sp.id = "srf-key-year"; sp.innerHTML = '<i class="srf-key" style="border-top:3px solid #EA2088"></i>' + (d.srfYearLabel || "This year"); lg.appendChild(sp); }
+    draw();
+  });
   draw();
   var rt;
   window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(draw, 120); });

@@ -23,7 +23,7 @@ import { recommendedQty } from '../data/gearRules';
 import { typicalFlow } from '../data/flowMedians';
 import { safeUrl, imgUrl, coverFor } from '../lib/safe';
 import { useMyRole } from '../lib/membership';
-import type { Rec } from '../lib/store';
+import { useTrip, type Rec } from '../lib/store';
 import { useOwnTents, type Tent } from './Tents';
 import { OfflineCardBody } from '../components/Offline';
 import { useBoats } from './Boats';
@@ -166,7 +166,7 @@ function RosterTile() {
     <Tile wide sec="details" over="Roster" to={page(tripId, 'roster')} foot="Roster" big={`${yes} of ${crew.length}`} ctx="paddlers confirmed">
       <span className="tile-people">
         {sorted.slice(0, 10).map((p) => (
-          <span key={p.id} className="tp-row"><Avatar name={p.name} photo={p.photo} size={28} /><span className="tp-name">{p.name}</span><span className={'tp-st st-' + st(p)}>{st(p) === 'tbd' ? 'TBD' : RS_TEXT[st(p) as keyof typeof RS_TEXT]}</span></span>
+          <span key={p.id} className="tp-row"><Avatar name={p.name} photo={p.photo} size={28} /><span className="tp-name">{p.name}</span><span className={'tp-st st-' + st(p)} role="img" aria-label={st(p) === 'tbd' ? 'Not decided yet' : RS_TEXT[st(p) as keyof typeof RS_TEXT]} title={st(p) === 'tbd' ? 'Not decided yet' : RS_TEXT[st(p) as keyof typeof RS_TEXT]}>{({ yes: '✓', tbd: '?', invited: '✉', no: '✕' } as Record<string, string>)[st(p)] || '?'}</span></span>
         ))}
         {sorted.length > 10 && <span className="muted small">and {sorted.length - 10} more</span>}
       </span>
@@ -752,13 +752,69 @@ export const FLOW_CHARTS: Record<string, { river: string; years: string }> = {
   '02FC002': { river: 'Saugeen River near Walkerton', years: '1914–2025' },
 };
 
+/**
+ * This year's daily flows for a gauge (v0.121). The live service only keeps the last 30 days, so each
+ * day's average is saved on the trip the first time someone opens the chart; over the season the
+ * pink line fills in from those saved days. Older approved daily means are used where they exist.
+ */
+function useYearFlows(station: string): (number | null)[] {
+  const { store } = useTripCtx();
+  useTrip(store);
+  const year = new Date().getFullYear();
+  useEffect(() => {
+    if (!station) return;
+    const key = 'srtp:flowYear:' + station;
+    const today = new Date().toISOString().slice(0, 10);
+    try { if (localStorage.getItem(key) === today) return; } catch { /* storage off */ }
+    const base = 'https://api.weather.gc.ca/collections';
+    const from = new Date(Date.now() - 31 * 86400000).toISOString().slice(0, 19) + 'Z';
+    const day = (t: string) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
+    const save = (date: string, flow: number) => {
+      if (!date.startsWith(String(year)) || !(flow >= 0)) return;
+      const id = `${station}:${date}`;
+      const cur = store.get<{ flow: number }>('flowDay', id);
+      if (!cur || Math.abs(cur.flow - flow) > 0.05) store.put('flowDay', id, { station, date, flow: Math.round(flow * 100) / 100 });
+    };
+    Promise.all([
+      fetch(`${base}/hydrometric-realtime/items?f=json&STATION_NUMBER=${station}&properties=DATETIME,DISCHARGE&datetime=${from}/..&limit=10000`).then((r) => r.json()).catch(() => null),
+      fetch(`${base}/hydrometric-daily-mean/items?f=json&STATION_NUMBER=${station}&properties=DATE,DISCHARGE&datetime=${year}-01-01/..&limit=400`).then((r) => r.json()).catch(() => null),
+    ]).then(([rt, dm]) => {
+      for (const f of dm?.features || []) save(String(f.properties.DATE).slice(0, 10), f.properties.DISCHARGE);
+      const sums = new Map<string, { t: number; n: number }>();
+      for (const f of rt?.features || []) {
+        const v = f.properties.DISCHARGE; if (!(v >= 0)) continue;
+        const d = day(f.properties.DATETIME); const a = sums.get(d) || { t: 0, n: 0 }; a.t += v; a.n++; sums.set(d, a);
+      }
+      // Today is only part of a day, so it isn't saved; the pulsing dot shows today.
+      for (const [d, a] of sums) if (d !== day(new Date().toISOString())) save(d, a.t / a.n);
+      try { localStorage.setItem(key, today); } catch { /* storage off */ }
+    });
+  }, [station]); // eslint-disable-line react-hooks/exhaustive-deps
+  const out: (number | null)[] = new Array(365).fill(null);
+  for (const r of store.list<{ station: string; date: string; flow: number }>('flowDay')) {
+    if (r.station !== station || !r.date.startsWith(String(year))) continue;
+    const [, mm, dd] = r.date.split('-').map(Number);
+    if (mm === 2 && dd === 29) continue;
+    const i = Math.round((Date.UTC(2001, mm - 1, dd) - Date.UTC(2001, 0, 1)) / 86400000);
+    out[i] = r.flow;
+  }
+  return out;
+}
+
 function FlowChart({ station, now }: { station: string; now?: number | null }) {
   const [h, setH] = useState(520);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const yr = useYearFlows(station);
+  const yrKey = yr.map((v) => (v == null ? '' : v)).join(',');
+  // Send this year's line to the chart, and again whenever it says it has (re)drawn.
+  const post = () => { if (yr.some((v) => v != null)) frame.current?.contentWindow?.postMessage({ srfYear: yr, srfYearLabel: String(new Date().getFullYear()) }, '*'); };
+  useEffect(post, [yrKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // The chart says how tall it is once it has drawn. If it never does, offer it in a tab of its own.
   const [heard, setHeard] = useState(false);
+  const heardRef = useRef(false);
   const [late, setLate] = useState(false);
   useEffect(() => {
-    const on = (e: MessageEvent) => { const d = e.data as { srfFlow?: string; height?: number }; if (d && d.srfFlow === station && d.height) { setH(d.height); setHeard(true); } };
+    const on = (e: MessageEvent) => { const d = e.data as { srfFlow?: string; height?: number }; if (d && d.srfFlow === station && d.height) { setH(d.height); if (!heardRef.current) { heardRef.current = true; post(); } setHeard(true); } };
     window.addEventListener('message', on);
     const t = window.setTimeout(() => setLate(true), 6000);
     return () => { window.removeEventListener('message', on); window.clearTimeout(t); };
@@ -771,8 +827,8 @@ function FlowChart({ station, now }: { station: string; now?: number | null }) {
   const c = FLOW_CHARTS[station];
   return (
     <div className="flowchart">
-      <h3 className="flowchart-h">Seasonal flow <span className="muted small">· a typical year, {c.years}</span></h3>
-      <iframe title={`Seasonal flow of the ${c.river}: daily median, record high and record low`} src={url} style={{ height: h }} />
+      <h3 className="flowchart-h">Seasonal flow <span className="muted small">· a typical year, {c.years}, with {new Date().getFullYear()} so far in pink</span></h3>
+      <iframe ref={frame} onLoad={() => setTimeout(post, 50)} title={`Seasonal flow of the ${c.river}: daily median, record high and record low`} src={url} style={{ height: h }} />
       {late && !heard && <p className="small muted">Chart not showing? <a href={url} target="_blank" rel="noreferrer">Open it on its own</a>.</p>}
     </div>
   );

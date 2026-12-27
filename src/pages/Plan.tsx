@@ -127,7 +127,7 @@ export function SkillsReview() {
     <section className="card">
       <h2>Whitewater skills and knowledge review ({skillDoneCount}/{skillCount})</h2>
       <p className="muted">Things to review before hitting the whitewater (in the car, or at the first campsite). Tick them off as a group.{river.handbookUrl ? <> See the <a href={river.handbookUrl} target="_blank" rel="noreferrer">Whitewater Handbook</a>.</> : null}</p>
-      <div className="grid2">
+      <div className="skills-flow">
         {SKILLS_REVIEW.map((g) => (
           <div key={g.group}>
             <h4>{g.group}</h4>

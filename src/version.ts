@@ -4,6 +4,14 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.121.0', date: '2026-12-27', notes: [
+    'Water levels chart: this year\'s daily flow as a pink line. The live gauge keeps 30 days, so each day is saved on the trip as people open the chart and the line fills in through the season.',
+    'Ideas & bugs: the owner can drag cards between columns (mouse or touch), including onto a Done column. The card pop-up\'s Done button saves any field you were in before closing.',
+    'Trip home on phones: smaller big numbers and short lines so more fits.',
+    'Roster tile: a green ✓ (or ? for undecided) in a circle instead of the word, so names are never cut off; long names wrap.',
+    'Recipes: more space around the Split Rock cooking manual link.',
+    'Whitewater skills review: the groups flow into columns with no big gaps.',
+  ] },
   { version: '0.120.0', date: '2026-12-27', notes: [
     'About the trip: a "# of rapids" field. The Missinaibi template fills it in by route: 14 rapids class 2 and above from Missinaibi Lake to Mattice, 12 from Peterbell.',
     'Trip home: on Missinaibi trips the Map tile shows the river\'s real shape.',

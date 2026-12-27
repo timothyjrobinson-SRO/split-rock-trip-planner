@@ -2825,3 +2825,32 @@ li.post[id^="ann-"] { scroll-margin-top: 150px; }
 .recipe-scale input[type="checkbox"][role="switch"]:checked::after { transform: translateX(16px); }
 .recipe-scale input[type="checkbox"][role="switch"] { flex: none; border: 0; }
 .tile-river-img { display: block; width: 100%; height: auto; max-height: 40px; object-fit: contain; object-position: left center; margin-top: 8px; }
+/* v0.121: dragging cards between columns on the Ideas & bugs board. */
+.fb-tile.can-drag { touch-action: none; cursor: grab; user-select: none; }
+.fb-tile.fb-dragging { opacity: .35; }
+.fb-ghost { position: fixed; z-index: 4000; pointer-events: none; transform: rotate(2deg); box-shadow: 0 12px 30px rgba(15, 18, 83, .25); cursor: grabbing; }
+.fb-col.drop-on { background: #fdf0f6; outline: 2px dashed transparent; box-shadow: inset 0 0 0 2px #EA2088; }
+.fb-tile { justify-items: start; justify-content: stretch; text-align: left; }
+
+/* ---------- v0.121 ---------- */
+/* Roster tile: a status mark in a circle instead of a word, so names always have room; names wrap. */
+.tp-st { width: 26px; height: 26px; padding: 0; display: grid; place-items: center; border-radius: 50%; font: 700 13px/1 'Open Sans', sans-serif; flex: none; }
+.tp-name { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.25; }
+/* Smaller tile text on phones so more fits on a line. */
+@media (max-width: 599px) {
+  .home2 .tile-big { font-size: 22px; gap: 6px; }
+  .home2 .tile.wide .tile-big { font-size: 26px; }
+  .home2 .tile-big small { font-size: 13px; }
+  .home2 .tile-ctx, .home2 .tile-list, .home2 .tp-row, .home2 .ta-snip { font-size: 12.5px; }
+  .home2 .ta-title { font-size: 15px; }
+  .home2 .tile-ringline .ring { width: 30px; height: 30px; }
+}
+/* Recipes: room around the cooking manual link. */
+.recipe-manual { margin: 16px 0 12px; padding: 10px 0; }
+/* Skills review: groups flow into columns with no gaps. */
+.skills-flow { columns: 2 280px; column-gap: 28px; }
+.skills-flow > div { break-inside: avoid; margin-bottom: 14px; }
+.skills-flow h4 { margin-top: 0; }
+.skills-flow .checklist { gap: 0; }
+.skills-flow .checklist li { min-height: 0; padding: 3px 0; }
+.skills-flow .checklist label.check { min-height: 32px; }

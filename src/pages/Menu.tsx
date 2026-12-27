@@ -512,7 +512,7 @@ export function RecipeView({ r, servings: group }: { r: Recipe; servings: number
           {r.tips && <p><strong>Tips:</strong> {r.tips}</p>}
         </div>
       </div>
-      <p className="muted small">
+      <p className="muted small recipe-manual">
         <a href={r.manualUrl || COOKING_MANUAL_URL} target="_blank" rel="noreferrer">Split Rock cooking manual</a> {r.manualUrl ? '' : '(coming soon)'}
       </p>
     </div>

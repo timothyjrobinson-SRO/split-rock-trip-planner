@@ -6,7 +6,7 @@
  * "After a fix" box marks the IDs Claude fixed as "Fixed: please check" for a version. Everyone can vote
  * "me too", comment, and on fixed cards say "Works now" or "Still broken". Only the owner changes a card.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { go } from '../lib/useHash';
 import { Dialog } from '../components/m3';
 import { APP_VERSION } from '../version';
@@ -55,6 +55,14 @@ export default function FeedbackBoard() {
     return () => { window.removeEventListener('srtp:fb', on); clearInterval(t); };
   }, []);
   const put = (c: FbCard) => setItems((a) => a.map((x) => (x.id === c.id ? c : x)));
+  // v0.121: the owner drags cards between columns to change their status.
+  const [dropOn, setDropOn] = useState('');
+  const move = async (c: FbCard, st: string) => {
+    setDropOn('');
+    if (!st || st === c.status) return;
+    put({ ...c, status: st as FbStatus });
+    try { put(await fbUpdate(c.id, { status: st as FbStatus })); } catch (e) { put(c); alert((e as Error).message); }
+  };
 
   const shown = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -67,7 +75,8 @@ export default function FeedbackBoard() {
     };
     return list.sort(by[sort] || by.new);
   }, [items, typeF, q, sort, closed, view]);
-  const cols = FB_STATUS.filter((s) => closed || !FB_CLOSED.includes(s.id));
+  // The owner always has a Done column to drop finished cards on; its cards only list with Show closed (v0.121).
+  const cols = FB_STATUS.filter((s) => closed || !FB_CLOSED.includes(s.id) || (owner && s.id === 'done'));
   const open = items.find((c) => c.id === openId);
 
   return (
@@ -120,10 +129,11 @@ export default function FeedbackBoard() {
             {cols.map((s) => {
               const list = shown.filter((c) => c.status === s.id);
               return (
-                <section key={s.id} className="fb-col">
+                <section key={s.id} className={'fb-col' + (dropOn === s.id ? ' drop-on' : '')} data-status={s.id}>
                   <h3 style={{ color: s.fg }}>{s.label} <span className="muted small">{list.length}</span></h3>
-                  {list.map((c) => <CardTile key={c.id} c={c} me={me} onOpen={() => setOpenId(c.id)} />)}
-                  {!list.length && <p className="muted small fb-empty">Nothing here</p>}
+                  {(closed || !FB_CLOSED.includes(s.id)) && list.map((c) => <CardTile key={c.id} c={c} me={me} onOpen={() => setOpenId(c.id)} drag={owner ? (st) => move(c, st) : undefined} onOver={setDropOn} />)}
+                  {!closed && FB_CLOSED.includes(s.id) ? <p className="muted small fb-empty">Drop a card here when it's done. Tick Show closed to see them.</p>
+                    : !list.length && <p className="muted small fb-empty">Nothing here</p>}
                 </section>
               );
             })}
@@ -180,11 +190,46 @@ function StatusPill({ s }: { s: string }) {
   return <span className="fb-pill" style={{ color: st.fg, background: st.bg }}>{st.label}</span>;
 }
 
-function CardTile({ c, me, onOpen }: { c: FbCard; me: string; onOpen: () => void }) {
+function CardTile({ c, me, onOpen, drag, onOver }: { c: FbCard; me: string; onOpen: () => void; drag?: (status: string) => void; onOver?: (status: string) => void }) {
   const sev = FB_SEV.find((s) => s.id === c.sev);
   const mine = !!me && c.votes.includes(me);
+  // Dragging (v0.121): press and move a card, a copy follows the pointer, and letting go over a
+  // column moves the card there. A press without moving still opens it. Works with mouse and touch.
+  const st = useRef<{ x: number; y: number; ghost?: HTMLElement; moved: boolean; id: number } | null>(null);
+  const colAt = (x: number, y: number) => (document.elementsFromPoint(x, y).find((e) => (e as HTMLElement).dataset?.status) as HTMLElement | undefined)?.dataset.status || '';
+  const down = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (!drag || e.button > 0) return;
+    st.current = { x: e.clientX, y: e.clientY, moved: false, id: e.pointerId };
+  };
+  const moveP = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = st.current; if (!d || !drag) return;
+    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
+    if (!d.moved) {
+      d.moved = true;
+      e.currentTarget.setPointerCapture(d.id);
+      const r = e.currentTarget.getBoundingClientRect();
+      const g = e.currentTarget.cloneNode(true) as HTMLElement;
+      g.className += ' fb-ghost'; g.style.width = r.width + 'px';
+      document.body.appendChild(g); d.ghost = g;
+      e.currentTarget.classList.add('fb-dragging');
+    }
+    if (d.ghost) { d.ghost.style.left = e.clientX - 20 + 'px'; d.ghost.style.top = e.clientY - 20 + 'px'; }
+    onOver?.(colAt(e.clientX, e.clientY));
+    // Scroll the columns sideways near the edges on small screens.
+    const cols = e.currentTarget.closest('.fb-cols') as HTMLElement | null;
+    if (cols) { if (e.clientX > window.innerWidth - 40) cols.scrollLeft += 12; else if (e.clientX < 40) cols.scrollLeft -= 12; }
+  };
+  const up = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = st.current; st.current = null;
+    if (!d || !d.moved) return;
+    d.ghost?.remove();
+    e.currentTarget.classList.remove('fb-dragging');
+    drag?.(colAt(e.clientX, e.clientY));
+  };
   return (
-    <button type="button" className={'fb-tile ' + c.type} onClick={onOpen}>
+    <button type="button" className={'fb-tile ' + c.type + (drag ? ' can-drag' : '')} onClick={(e) => { if (e.currentTarget.dataset.justDragged) { delete e.currentTarget.dataset.justDragged; return; } onOpen(); }}
+      onPointerDown={down} onPointerMove={moveP} onPointerUp={(e) => { if (st.current?.moved) e.currentTarget.dataset.justDragged = '1'; up(e); }}
+      onPointerCancel={(e) => { st.current?.ghost?.remove(); e.currentTarget.classList.remove('fb-dragging'); st.current = null; onOver?.(''); }}>
       <span className="fb-tile-top">
         <span className="mono">{c.id}</span>
         {sev && <span className="fb-sevdot" style={{ background: sev.color }} title={sev.label} />}
@@ -211,7 +256,7 @@ function CardPanel({ c, owner, me, onChange, onDeleted, onClose }: { c: FbCard; 
     <Dialog open title={`${c.id} · ${c.type === 'bug' ? 'Bug' : 'Idea'}`} onClose={onClose} footer={<>
       {owner && <button type="button" className="text-btn danger" onClick={async () => { if (confirm(`Delete ${c.id}?`)) { await fbDelete([c.id]); onDeleted(c.id); } }}>Delete</button>}
       <span className="spacer" />
-      <button type="button" className="filled" onClick={onClose}>Done</button>
+      <button type="button" className="filled" onClick={() => { (document.activeElement as HTMLElement | null)?.blur(); onClose(); }}>Done</button>
     </>}>
       <div className="fb-panel">
         <div className="row wrap"><StatusPill s={c.status} />{c.sev && <span className="muted small">{FB_SEV.find((s) => s.id === c.sev)?.label}</span>}{c.fixedIn && <span className="muted small">Fixed in {c.fixedIn}</span>}{c.dupOf && <span className="muted small">Same as {c.dupOf}</span>}</div>
