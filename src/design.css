@@ -2775,3 +2775,19 @@ li.post[id^="ann-"] { scroll-margin-top: 150px; }
 @media (prefers-reduced-motion: reduce) { .cm-tagged { animation: none; } }
 /* v0.115: the trip name in pure black. */
 .dash-hero .hero-name { color: #000; }
+
+/* v0.116: home tiles: navy icons, pink big numbers. */
+.home2 .tile-bigic, .home2 .tile-over i { color: #0F1253; }
+.home2 .tile-big, .home2 .tile-big small { color: #EA2088; }
+.home2 .tile-big.ok { color: #1f7a43; } .home2 .tile-big.warn { color: #b54708; } .home2 .tile-big.bad { color: #c62828; }
+
+/* v0.116: the personal gear list with your own three ticks. */
+.mygear { table-layout: fixed; width: 100%; min-width: 40rem; }
+.mygear col.mg-ck { width: 6.2rem; }
+.mygear col.mg-who { width: 22%; }
+.mygear .mg-c { text-align: center; white-space: normal; line-height: 1.2; }
+.mygear td.mg-c input { width: 20px; height: 20px; accent-color: #EA2088; }
+.mygear .mg-names { font-size: 14px; line-height: 1.4; }
+.mygear tr.borrow td { background: #FFF6E5; }
+.mygear .subhead th:nth-child(n+5) { text-align: left; }
+.mygear .subhead th.mg-c { text-align: center; }

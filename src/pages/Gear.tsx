@@ -309,6 +309,51 @@ export default function Gear() {
       </tr>
     )),
   ]));
+  /**
+   * The personal gear list (v0.116): one row per item with your own three ticks (Have it, Need to
+   * borrow, Can lend) and who in the crew has one. When you need to borrow something, the people
+   * offering to lend it show in their own column.
+   */
+  const myGearTable = (cats: string[]) => {
+    const groups = cats.map((cat) => ({ cat, items: gear.filter((g) => g.group === 'personal' && g.category === cat) })).filter((x) => x.items.length);
+    const first = (id: string) => nameOf(id).split(' ')[0];
+    const crewIds = new Set(people.map((p) => p.id));
+    const mineOf = (gid: string) => (me ? of(gid).find((x) => x.personId === me)?.status : undefined);
+    const anyBorrow = groups.some((g) => g.items.some((i) => mineOf(i.id) === 'borrow'));
+    const heads = (sub?: boolean) => <>
+      <th className={'mg-c' + (sub ? ' subcol' : '')}>Have it</th><th className={'mg-c' + (sub ? ' subcol' : '')}>Need to borrow</th><th className={'mg-c' + (sub ? ' subcol' : '')}>Can lend</th>
+      <th className={sub ? 'subcol' : ''}>Who has one</th>{anyBorrow && <th className={sub ? 'subcol' : ''}>Can lend to you</th>}
+    </>;
+    return (
+      <div className="tblwrap">
+        <table className={'tbl geartable mygear' + (anyBorrow ? ' with-lenders' : '')}>
+          <colgroup><col /><col className="mg-ck" /><col className="mg-ck" /><col className="mg-ck" /><col className="mg-who" />{anyBorrow && <col className="mg-who" />}</colgroup>
+          <thead><tr><th>Item</th>{heads()}</tr></thead>
+          <tbody>
+            {groups.map((grp, gi) => [
+              groups.length > 1 && gi > 0 ? <tr key={'h' + grp.cat} className="subhead"><th>{grp.cat}</th>{heads(true)}</tr> : groups.length > 1 ? <tr key={'h' + grp.cat} className="subhead"><th colSpan={anyBorrow ? 6 : 5}>{grp.cat}</th></tr> : null,
+              ...grp.items.map((g) => {
+                const st = mineOf(g.id);
+                const have = holders(g.id).map((x) => x.personId).filter((id) => crewIds.has(id) && id !== me);
+                const lenders = of(g.id).filter((x) => x.status === 'lend' && x.personId !== me && crewIds.has(x.personId)).map((x) => x.personId);
+                const set = (v: Status | null) => me && setStatus(g.id, me, v);
+                return (
+                  <tr key={g.id} {...rowProps(g.id)} className={[st === 'have' || st === 'lend' ? 'covered' : st === 'borrow' ? 'borrow' : '', rowProps(g.id).className].filter(Boolean).join(' ') || undefined}>
+                    {itemCell(g, grp.items.map((x) => x.id))}
+                    <td className="cell mg-c"><input type="checkbox" aria-label={`I have ${g.name}`} checked={st === 'have' || st === 'lend'} onChange={(e) => set(e.target.checked ? 'have' : null)} /></td>
+                    <td className="cell mg-c"><input type="checkbox" aria-label={`I need to borrow ${g.name}`} checked={st === 'borrow'} onChange={(e) => set(e.target.checked ? 'borrow' : null)} /></td>
+                    <td className="cell mg-c"><input type="checkbox" aria-label={`I can lend ${g.name}`} checked={st === 'lend'} onChange={(e) => set(e.target.checked ? 'lend' : 'have')} /></td>
+                    <td className="mg-names">{have.length ? have.map(first).join(', ') : <span className="muted">No one else yet</span>}</td>
+                    {anyBorrow && <td className="mg-names">{st === 'borrow' ? (lenders.length ? lenders.map(first).join(', ') : <span className="muted">No offers yet</span>) : null}</td>}
+                  </tr>
+                );
+              }),
+            ])}
+          </tbody>
+        </table>
+      </div>
+    );
+  };
   const personalTable = (cats: string[]) => eachTable(cats.map((cat) => ({ label: cats.length > 1 ? cat : undefined, items: gear.filter((g) => g.group === 'personal' && g.category === cat) })), [...cols, ...kidCols], '1 each');
   /** Dog Gear (note 119): named for the dog when there's one, a column per dog. */
   const dogGear = () => {
@@ -395,32 +440,18 @@ export default function Gear() {
             </Section>
           );
         })}
-        <Section collapsible icon="🎒" title="Suggested camp gear" summary={countLabel(gear.filter((g) => g.group === 'personal').length)} className="personalgear">
-          <p className="muted small">Everyone needs their own. Tick when you have it; ask to borrow if not.</p>
-          {personalCats.map((cat) => {
-            const items = gear.filter((g) => g.group === 'personal' && g.category === cat);
-            if (!items.length) return null;
-            return <div key={cat}><h4>{cat}</h4>{renderItems(items, 'personal')}</div>;
-          })}
-          <AddGear group="personal" category="Personal items" count={gear.length} />
-        </Section>
       </div>
       )}
 
-      {/* v0.109.1: the crew's personal gear list lives on the Personal gear tab. */}
-      {view === 'mine' && (
+      {/* v0.116: one personal gear list (the old Suggested camp gear and Personal gear list together):
+          your own Have it / Need to borrow / Can lend ticks, and who has each item. */}
+      {view === 'mine' && me && (
         <div className="stack">
-          <h2 className="grouphead">Personal gear list</h2>
-          <p className="lead">The whole crew's personal gear, a column each. Tick your column when you have it.{kids.length ? ' Children have their own column, ticked by the adult responsible.' : ''}</p>
-          <Section collapsible thread={['gear:personal', 'Gear · Personal gear']} icon="🎒" title="Personal gear" summary={countLabel(gear.filter((g) => g.group === 'personal' && g.category !== 'Clothing').length)}>
-            {personalTable(personalCats.filter((c) => c !== 'Clothing'))}
+          <Section collapsible thread={['gear:personal', 'Gear · Personal gear']} icon="🎒" title="Personal gear" summary={countLabel(gear.filter((g) => g.group === 'personal').length)}>
+            <p className="muted small">Everyone brings their own. Tick what you have, what you need to borrow and what you can lend.</p>
+            {myGearTable(personalCats)}
             <AddGear group="personal" category="Personal items" count={gear.length} />
-            <RemovedLine items={removedIn('personal', personalCats.filter((c) => c !== 'Clothing'))} />
-          </Section>
-          <Section collapsible thread={['gear:clothing', 'Gear · Clothing']} icon="🧥" title="Clothing" summary={countLabel(gear.filter((g) => g.group === 'personal' && g.category === 'Clothing').length)}>
-            {personalTable(['Clothing'])}
-            <AddGear group="personal" category="Clothing" count={gear.length} />
-            <RemovedLine items={removedIn('personal', ['Clothing'])} />
+            <RemovedLine items={removedIn('personal', personalCats)} />
           </Section>
         </div>
       )}

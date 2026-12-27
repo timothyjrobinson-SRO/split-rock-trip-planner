@@ -4,6 +4,10 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.116.0', date: '2026-12-26', notes: [
+    'Trip home: tile icons are SRO navy and the big numbers SRO pink.',
+    'Gear › Personal gear: one list instead of two. Each item has your own Have it, Need to borrow and Can lend boxes, and a column of who else has one. When you need to borrow something, the people offering to lend it show beside it.',
+  ] },
   { version: '0.115.0', date: '2026-12-26', notes: [
     'Trip home: the Group to do tile says "# tasks". The trip name at the top is pure black.',
     'Boats: the pack space note adds that the smaller boat-bag spaces are not tracked here.',
