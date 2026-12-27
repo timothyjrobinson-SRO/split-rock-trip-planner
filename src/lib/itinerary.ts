@@ -12,6 +12,9 @@ export type YN = 'yes' | 'no' | '';
 export type Setup = {
   putIn?: Place;
   takeOut?: Place;
+  /** The shuttle card's From and To when a leader changes them (v0.114). */
+  shuttleFrom?: Place;
+  shuttleTo?: Place;
   shuttle?: YN;
   selfShuttle?: YN;
   /** Paid shuttle kind (v0.42): 'relocate' = the company moves your vehicles to the take-out while you paddle (no meeting). */

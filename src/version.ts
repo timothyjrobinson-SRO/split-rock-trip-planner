@@ -4,6 +4,12 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.114.0', date: '2026-12-26', notes: [
+    'Tents: finding a tent spot is no longer a group decision. On shared-tent trips it is on each paddler\'s own to do list until they are in a tent.',
+    'Pre-trip: the Trip set-up card is gone. Its answers live in the Shuttle card and a new Accommodations before the trip card, which matches the one after the trip.',
+    'Shuttle card: From and To can each be changed. Missinaibi from Peterbell: From is the Foleyet train station (where paddlers board the train), To is Mattice, with the directions link. Saved to the template.',
+    'Comments: when someone tags you in a card\'s comments, a pulsing pink ! shows on that card\'s Comments bar until you open it.',
+  ] },
   { version: '0.113.4', date: '2026-12-26', notes: [
     'Trip home: the progress circles on the Menu, Group gear and Tents tiles use the same blue.',
   ] },

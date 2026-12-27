@@ -62,7 +62,7 @@
     48.243889,
     -82.439722
    ],
-   "mapUrl": "https://maps.app.goo.gl/PhMtEcomh4jQwZhK9",
+   "mapUrl": "https://maps.app.goo.gl/sfG72yRpbMJWL5Bx5",
    "source": {
     "kind": "splitrock-page",
     "url": "https://www.splitrockoutdoors.ca/routes/missinaibi"
@@ -73,7 +73,7 @@
    "id": "peterbell",
    "name": "Peterbell train bridge",
    "kind": "put-in",
-      "note": "Launch spot under the train bridge, checked by Tim Robinson (SRO), Dec 2026.",
+   "note": "Launch spot under the train bridge, checked by Tim Robinson (SRO), Dec 2026.",
    "pos": [
     48.598579,
     -83.336859
@@ -2696,7 +2696,13 @@
     ]
    ],
    "lineKm": 161.2,
-   "lineSource": "Chained from Split Rock map segments"
+   "lineSource": "Chained from Split Rock map segments",
+   "shuttle": {
+    "from": "foleyet",
+    "to": "mattice",
+    "note": "Paddlers board the train at Foleyet and get off at Peterbell; the vehicles go to Mattice.",
+    "url": "https://maps.app.goo.gl/xqiLsP9ssZP8Fq8h6"
+   }
   },
   {
    "id": "mattice-moosonee",

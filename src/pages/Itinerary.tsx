@@ -91,8 +91,9 @@ export function PreTripPage() {
     <div className="stack">
       <StageChecklist stage="pre" title="Pre-trip to do list" top={<PrepPrompts match={/dates|crew|Pre-trip|getting there|boats/i} />} />
       <WelcomePrompt />
-      <SetupCard />
+      {/* v0.114: the Trip set-up card is gone; its answers live in the Shuttle and Accommodations cards. */}
       <ShuttleCard />
+      <AccomCard when="before" />
       <PreTrip />
       <DogsCard />
       <SkillsReview />
@@ -110,8 +111,6 @@ function PreTrip() {
   const presets: Place[] = [river.accessPoints.putIn, river.accessPoints.takeOut];
   const leader = useIsLeader();
   const isPlanner = (!!me && me === plannerId) || leader;
-  const accoms = useReservations().filter((r) => r.kind === 'Accommodation');
-  const [addAccom, setAddAccom] = useState('');
   const [welcome, setWelcome] = useState(false);
   // Cards stay on screen for this visit once shown, so a card doesn't vanish while someone is finishing it.
   const [shown, setShown] = useState<string[]>([]);
@@ -595,8 +594,6 @@ function GettingHome() {
   const hasRental = rental?.need === 'yes';
   const [showRental, setShowRental] = useState(false);
   const returnShuttle = ((setup as Setup & { returnShuttle?: string }).returnShuttle || '').replace('Self Shuttle', 'Self shuttle') || (setup.shuttle === 'yes' ? (setup.selfShuttle === 'yes' ? 'Self shuttle' : 'Paid shuttle') : 'No shuttle');
-  const accoms = useReservations().filter((r) => r.kind === 'Accommodation' && (!r.start || !meta.startDate || r.start >= meta.startDate));
-  const [addAccom, setAddAccom] = useState('');
   const drivers = home.cars.map((c) => ({ id: c.driverId, name: nameOf(c.driverId) }));
   const rentalStop: Place | undefined = hasRental && rental?.returnHow === 'outfitter' && (rental.returnAt || rental.dropoff) ? { text: rental.returnAt || rental.dropoff || '' } : undefined;
 
@@ -661,21 +658,37 @@ function GettingHome() {
         )}
       </section>
 
-      <section className="card">
-        <h2>Accommodations after the trip</h2>
-        {/* v0.98: no yes/no question; just the places, or a note that there are none. */}
-        {accoms.length ? <ul className="info small">{accoms.map((r) => <li key={r.id}>🛏 {r.what || 'Accommodation'}{r.where ? `, ${r.where}` : ''}{r.start ? ` · ${r.start}` : ''}</li>)}</ul>
-          : !addAccom && <p className="muted">No post-trip accommodations added, or none needed.</p>}
-        {addAccom ? (
-          <div className="resvcard">
-            <ReservationForm value={store.get('reservation', addAccom) || { id: addAccom, kind: 'Accommodation' }} people={people} onChange={(r) => store.put('reservation', addAccom, r)} />
-            <button className="small primary" onClick={() => setAddAccom('')}>Done</button>
-          </div>
-        ) : <div className="row card-actions"><button className="tonal small" onClick={() => { const id = uid(); store.put('reservation', id, { id, kind: 'Accommodation', paidBy: me }); setAddAccom(id); }}>+ Add accommodation details</button></div>}
-      </section>
+      <AccomCard when="after" />
     </>
   );
 }
 
+/**
+ * Accommodations before or after the trip (v0.114): the same card on Pre-trip and Post-trip. Places
+ * added here are reservations (so they show in Reservations too), marked for before or after.
+ * Older ones with no mark go by their date: before the trip starts, or not.
+ */
+function AccomCard({ when }: { when: 'before' | 'after' }) {
+  const { store, people, me, meta, setup } = useItin();
+  const start = meta.startDate as string | undefined;
+  // A place named in the old Trip set-up form still shows until it's added here properly.
+  const old = when === 'before' ? (setup.accom === 'yes' ? setup.accomPlace?.text : '') : (setup.postAccom === 'yes' ? setup.postAccomPlace?.text : '');
+  const side = (r: { when?: string; start?: string }) => r.when || (r.start && start && r.start < start ? 'before' : 'after');
+  const accoms = useReservations().filter((r) => r.kind === 'Accommodation' && side(r as { when?: string; start?: string }) === when);
+  const [addAccom, setAddAccom] = useState('');
+  return (
+    <section className="card">
+      <h2>Accommodations {when} the trip</h2>
+      {accoms.length || old ? <ul className="info small">{!accoms.length && old && <li>🛏 {old}</li>}{accoms.map((r) => <li key={r.id}>🛏 {r.what || 'Accommodation'}{r.where ? `, ${r.where}` : ''}{r.start ? ` · ${r.start}` : ''}</li>)}</ul>
+        : !addAccom && <p className="muted">No {when === 'before' ? 'pre' : 'post'}-trip accommodations added, or none needed.</p>}
+      {addAccom ? (
+        <div className="resvcard">
+          <ReservationForm value={store.get('reservation', addAccom) || { id: addAccom, kind: 'Accommodation' }} people={people} onChange={(r) => store.put('reservation', addAccom, { ...r, when })} />
+          <button className="small primary" onClick={() => setAddAccom('')}>Done</button>
+        </div>
+      ) : <div className="row card-actions"><button className="tonal small" onClick={() => { const id = uid(); store.put('reservation', id, { id, kind: 'Accommodation', paidBy: me, when }); setAddAccom(id); }}>+ Add accommodation details</button></div>}
+    </section>
+  );
+}
 
 export default PreTripPage;

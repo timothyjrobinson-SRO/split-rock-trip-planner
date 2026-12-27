@@ -210,6 +210,9 @@ export function Comments({ thread, label, inline }: { thread: string; label: str
     store.add<Comment>('comment', { thread, label, link: location.hash.split('?')[0], text, author: meP.id, authorName: meP.name, parentId, created: new Date().toISOString(), ...(mentions.length ? { mentions } : {}) });
   };
   const top = list.filter((c) => !c.parentId);
+  // v0.114: someone tagged me here and I haven't opened this panel since: a pulsing pink alert.
+  const { unseen: unseenTags } = useMentions();
+  const tagged = !open && unseenTags.some((c) => c.thread === thread);
 
   const body = (
       <div className="cm-body">
@@ -232,6 +235,7 @@ export function Comments({ thread, label, inline }: { thread: string; label: str
         <span className="cm-icon" aria-hidden="true">💬</span>
         <span className="cm-title">{live.length ? `Comments (${live.length})` : 'Comments'}</span>
         {newCount > 0 && <span className="cm-new" aria-label={`${newCount} new`}>{newCount} new</span>}
+        {tagged && <span className="cm-tagged" role="img" aria-label="You were tagged here" title="You were tagged in a comment here">!</span>}
         <span className="chev" aria-hidden="true" />
       </summary>
       {body}

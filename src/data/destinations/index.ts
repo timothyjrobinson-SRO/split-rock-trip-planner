@@ -125,6 +125,8 @@ export function toRiver(d: Destination): River {
       nights: nightsText(r),
       shuttle: shuttleText(r),
       shuttleUrl: r.shuttle?.url,
+      shuttleFrom: r.shuttle?.from && acc.get(r.shuttle.from) ? { ...place(acc.get(r.shuttle.from)), url: acc.get(r.shuttle.from)!.mapUrl } : undefined,
+      shuttleTo: r.shuttle?.to && acc.get(r.shuttle.to) ? { ...place(acc.get(r.shuttle.to)), url: acc.get(r.shuttle.to)!.mapUrl } : undefined,
       summary: [r.summary, r.portages && `Portages: ${r.portages}`].filter(Boolean).join(' '),
       line: r.line || [],
     })),

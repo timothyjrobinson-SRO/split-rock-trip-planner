@@ -29,7 +29,7 @@ export const POST_TASKS = ['Tell the home contact we are off the river safely', 
 export function tripTasks(store: TripStore, people: { id: string; name: string }[], nameOf: (id?: string) => string): GroupTask[] {
   // Children and dogs (v0.52): their tasks only exist while the box is ticked, and they belong to
   // whoever is bringing the child or dog (or whoever ticked the box), not to the group.
-  const meta = store.get<{ children?: string; dogs?: string; childrenBy?: string; dogsBy?: string }>('meta', 'trip') || {};
+  const meta = store.get<{ children?: string; dogs?: string; childrenBy?: string; dogsBy?: string; tents?: string }>('meta', 'trip') || {};
   const kidTexts = CONDITIONAL_SECTIONS.find((c) => c.when === 'children')!.tasks;
   const dogTexts = CONDITIONAL_SECTIONS.find((c) => c.when === 'dogs')!.tasks;
   const guardians = [...new Set(store.list<{ guardian?: string }>('child').map((c) => c.guardian).filter((g): g is string => !!g))];
@@ -44,6 +44,13 @@ export function tripTasks(store: TripStore, people: { id: string; name: string }
   });
   const auto: GroupTask[] = [{ id: 'auto:emergency', text: 'Confirm Emergency Contact Details', detail: 'Check your emergency contact on your profile is current.', stage: 'pre', who: 'all', auto: true, order: -10 }];
   const unwelcomed = people.filter((p) => !store.get<Travel>('travel', p.id)?.welcomed).map((p) => p.id);
+  // v0.114: finding a tent spot is each paddler's own to-do (it used to be a group decision). It stays
+  // on their list until they're in a tent.
+  if (meta.tents === 'shared') {
+    const placed = new Set(store.list<{ occupants?: string[] }>('tent').flatMap((t) => t.occupants || []));
+    const homeless = (people as { id: string; rsvp?: string }[]).filter((p) => p.rsvp !== 'no' && !placed.has(p.id)).map((p) => p.id);
+    if (homeless.length) auto.push({ id: 'auto:tent', text: 'Find a spot in a tent', detail: 'Pick a tent in Trip details › Tents, or add your own.', stage: 'pre', who: homeless, auto: true, personal: true, order: -8 });
+  }
   if (unwelcomed.length) auto.push({ id: 'auto:welcome', text: 'Answer the Welcome to the Trip questions (travel, boat, return trip)', stage: 'pre', who: unwelcomed, auto: true, order: -9 });
   for (const p of people) {
     const tp = store.get<Travel>('travel', p.id)?.trailerPlan;

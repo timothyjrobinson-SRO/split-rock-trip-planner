@@ -41,6 +41,9 @@ export type Route = {
   takeOut: string;
   /** Where boats go in and come out on this route, with GPS (v0.99). */
   putInPlace?: { text: string; lat: number; lng: number };
+  /** The shuttle's own start and end when they differ from the take-out and put-in (v0.114), e.g. a train. */
+  shuttleFrom?: { text: string; lat: number; lng: number; url?: string };
+  shuttleTo?: { text: string; lat: number; lng: number; url?: string };
   takeOutPlace?: { text: string; lat: number; lng: number };
   paddleKm: number;
   nights: string;

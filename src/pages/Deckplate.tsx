@@ -283,7 +283,7 @@ export function useDecisions(): { decisions: Decision[]; crew: Crew[] } {
     out.push({ id: 'rental-book', icon: '🛶', title: 'Canoe rental', ask: 'Book the rental canoes', mark: () => '', who: (pid) => pid === planner, group: false, detail: () => <RentalDecision rental={rental} /> });
   }
 
-  if (meta.tents === 'shared') out.push({ id: 'tents', icon: '⛺', title: 'Tent discussion', ask: 'Find a spot in a tent', mark: () => '', group: true, detail: () => <TentDecision /> });
+  // v0.114: the tent discussion is no longer a decision; it's each paddler's own to-do (lib/tasks).
   return { decisions: out, crew };
 }
 
