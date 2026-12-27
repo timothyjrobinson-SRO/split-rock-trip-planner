@@ -4,6 +4,10 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.110.0', date: '2026-12-26', notes: [
+    'Plan a trip: the second question asks whether it is a flatwater or a whitewater canoe trip.',
+    'Flatwater trips leave whitewater gear off the gear lists (helmets, river knives, pin kit, float bags, thigh straps, neoprene gloves and socks), drop float bags and thigh straps from Canoe accessories needed, and skip the whitewater skills review in Pre-trip.',
+  ] },
   { version: '0.109.1', date: '2026-12-26', notes: [
     'Gear: "Shared gear list" is now "Group gear", and Camp gear is "Suggested camp gear". Boats come off both gear tabs (they keep their own tab).',
     'Gear: the crew\'s personal gear and clothing tables moved from Group gear to the Personal gear tab, under "Personal gear list".',

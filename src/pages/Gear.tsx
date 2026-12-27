@@ -47,7 +47,7 @@ export default function Gear() {
   const dogs = store.list<{ name: string; owner?: string }>('dog');
   const groupSize = people.length + kids.length;
   const allGear = store.list<GearItem>('gear');
-  const gear = allGear.filter((g) => gearShown(g, meta as { children?: string; dogs?: string }, kids.length, dogs.length)).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const gear = allGear.filter((g) => gearShown(g, meta as { children?: string; dogs?: string; paddling?: string }, kids.length, dogs.length)).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const statuses = store.list<GS>('gearStatus');
   const menuGear = useMenuGear();
   // Menu gear (note 85): add what the recipes need to Kitchen Gear, keep the counts in step with the group size,

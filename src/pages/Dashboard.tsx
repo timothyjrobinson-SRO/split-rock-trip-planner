@@ -419,7 +419,7 @@ function useProgress() {
   const { total: slots, planned } = useMenuSlots();
   // Group gear: covered once it has the number of ticks the Gear page asks for.
   const groupSize = people.length + store.list('child').length;
-  const gear = store.list<GearItem & { category?: string }>('gear').filter((g) => g.group === 'communal' && gearShown(g, meta as { children?: string; dogs?: string }, store.list('child').length, store.list('dog').length));
+  const gear = store.list<GearItem & { category?: string }>('gear').filter((g) => g.group === 'communal' && gearShown(g, meta as { children?: string; dogs?: string; paddling?: string }, store.list('child').length, store.list('dog').length));
   const st = store.list<GearStatus>('gearStatus').filter((s) => s.status === 'have' || s.status === 'lend');
   const covered = gear.filter((g) => st.filter((s) => s.gearId === (g as any).id).length >= recommendedQty(g, groupSize)).length;
   // Pre-trip checklist.

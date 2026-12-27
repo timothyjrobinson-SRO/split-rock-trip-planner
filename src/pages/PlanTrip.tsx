@@ -117,10 +117,9 @@ export default function PlanTrip() {
         <Q label={num() + 'What do you want to call this trip?'} hint="This name is used everywhere for this trip.">
           <input aria-label="Trip name" placeholder="e.g. Petawawa long weekend 2027" value={a.name || ''} onChange={(e) => set({ name: e.target.value })} />
         </Q>
-        {q1 && <Q label={num() + 'What kind of paddling will you be doing?'}>
+        {q1 && <Q label={num() + 'Is this a flatwater or a whitewater canoe trip?'} hint="Flatwater trips leave the whitewater gear and the whitewater skills review off the lists.">
           <Choice value={a.paddling} options={['Flat Water', 'Whitewater']} onChange={(v) => set({ paddling: (v || undefined) as PlanAnswers['paddling'] })} />
         </Q>}
-        {q1 && a.paddling === 'Flat Water' && <p className="muted small">Flat water planning uses the whitewater planner for now. Rapids, water levels and whitewater gear still show where they apply.</p>}
 
         {q2 && (
           <Q label={num() + 'What kind of trip are you planning?'}>

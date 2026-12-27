@@ -117,7 +117,9 @@ function OldThread({ thread, label }: { thread: string; label: string }) {
 
 /** Whitewater skills and knowledge review: things to go over as a group before the whitewater. */
 export function SkillsReview() {
-  const { store, river } = useTripCtx();
+  const { store, river, meta } = useTripCtx();
+  // v0.110: a flatwater trip has no whitewater review.
+  if (meta.paddling === 'Flat Water') return null;
   const skillDone = (id: string) => !!store.get<{ done: boolean }>('skill', id)?.done;
   const skillCount = SKILLS_REVIEW.flatMap((g) => g.items).length;
   const skillDoneCount = SKILLS_REVIEW.flatMap((g) => g.items.map((i) => `${g.group}:${i}`)).filter(skillDone).length;

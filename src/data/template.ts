@@ -292,8 +292,14 @@ export function starterRecords(opts: { days: number; dayTrip: boolean; shuttle: 
  * coming, dog gear only while dogs are, and no group "Repair kit" line (repair kits have their own
  * bar, from paddlers' profiles). The Gear page and the trip home ring both use this.
  */
-export const gearShown = (g: { name: string; group?: string; category?: string; removed?: boolean }, meta: { children?: string; dogs?: string }, kids: number, dogs: number) =>
+/**
+ * Gear that only belongs on whitewater (v0.110): left off the lists on a flatwater trip.
+ * Throw bags, bailers and painters stay: they're useful on any canoe trip.
+ */
+export const WHITEWATER_ONLY = /^(helmet|child helmet|river knife|pin kit|float bags?|float bags \/ saddles|flotation|thigh straps?|neoprene (gloves|socks)|whitewater canoes)\b/i;
+export const gearShown = (g: { name: string; group?: string; category?: string; removed?: boolean }, meta: { children?: string; dogs?: string; paddling?: string }, kids: number, dogs: number) =>
   !g.removed
   && !(g.category === 'Children' && !(meta.children === 'yes' || kids > 0))
   && !((g.category === 'Dog Gear' || g.category === 'Dogs') && !(meta.dogs === 'yes' || dogs > 0))
-  && !(g.group === 'communal' && /^repair kit/i.test(g.name.trim()));
+  && !(g.group === 'communal' && /^repair kit/i.test(g.name.trim()))
+  && !(meta.paddling === 'Flat Water' && WHITEWATER_ONLY.test(g.name.trim()));

@@ -214,13 +214,15 @@ export default function Boats() {
  */
 function CanoeAccessories() {
   const { plan } = useBoats();
+  const { meta } = useTripCtx();
+  const flat = meta.paddling === 'Flat Water';
   const n = plan.boats.filter((b) => isCanoe(b.type)).length;
   const rows: { name: string; qty: number; why: string }[] = [
     { name: 'Bailers', qty: n ? n + 1 : 0, why: 'One for each canoe, plus one spare for the group.' },
     { name: 'Painters', qty: n * 2, why: 'Two for each canoe, bow and stern.' },
     { name: 'Float bags', qty: n ? n * 2 + 1 : 0, why: 'Two for each canoe, plus one spare in case one is punctured.' },
     { name: 'Thigh straps', qty: n * 2, why: 'Two for each canoe. No spares needed.' },
-  ];
+  ].filter((r) => !flat || !/float|thigh/i.test(r.name)); // v0.110: whitewater-only items off on flatwater
   return (
     <section className="card accessories">
       <h2><span className="h-ic" aria-hidden="true">🪢</span>Canoe accessories needed</h2>
