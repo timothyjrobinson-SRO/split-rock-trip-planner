@@ -2767,3 +2767,5 @@ li.post[id^="ann-"] { scroll-margin-top: 150px; }
 /* v0.113.3: one look for every home tile: pink icons, blue names and links. */
 .home2 .tile, .home2 .tile.sec-plan, .home2 .tile.sec-mine, .home2 .tile.sec-food, .home2 .tile.sec-gear { --sec: #2F4AB8; }
 .home2 .tile-bigic, .home2 .tile-over i { color: #EA2088; }
+.home2 .tile .ring-fg { stroke: #2F4AB8; }
+.home2 .tile .ring.done .ring-fg { stroke: var(--ok); }

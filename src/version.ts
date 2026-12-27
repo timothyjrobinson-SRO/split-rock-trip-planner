@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.113.4', date: '2026-12-26', notes: [
+    'Trip home: the progress circles on the Menu, Group gear and Tents tiles use the same blue.',
+  ] },
   { version: '0.113.3', date: '2026-12-26', notes: [
     'Trip home: every tile icon is SRO pink, and every tile name and page link is the same blue.',
   ] },
