@@ -124,6 +124,7 @@ export function toRiver(d: Destination): River {
       paddleKm: r.paddleKm ?? r.lineKm ?? 0,
       nights: nightsText(r),
       shuttle: shuttleText(r),
+      shuttleUrl: r.shuttle?.url,
       summary: [r.summary, r.portages && `Portages: ${r.portages}`].filter(Boolean).join(' '),
       line: r.line || [],
     })),

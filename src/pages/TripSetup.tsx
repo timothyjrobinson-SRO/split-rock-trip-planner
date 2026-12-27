@@ -12,7 +12,7 @@ import { Dialog } from '../components/m3';
 import { Comments } from '../components/Comments';
 import { useItin } from '../lib/useItin';
 import { fmtTime, type Setup, type Car, type Travel } from '../lib/itinerary';
-import type { Place } from '../lib/places';
+import { directionsUrl, placeUrl, type Place } from '../lib/places';
 import { useIsLeader } from './Dashboard';
 import { timeLabel } from '../components/TimePick';
 
@@ -233,11 +233,18 @@ export function SetupCard() {
  * Costs and is split with everyone.
  */
 export function ShuttleCard() {
-  const { setup, setSetup, plannerId, people, nameOf } = useItin();
+  const { setup, setSetup, plannerId, people, nameOf, river, meta } = useItin();
+  // v0.112: where the shuttle drives from and to, each a map link, and the drive itself.
+  const route = river.routes.find((r) => r.id === meta.routeId) || river.routes[0];
+  const from: Place | undefined = setup.takeOut?.text ? setup.takeOut : route?.takeOutPlace;
+  const to: Place | undefined = setup.putIn?.text ? setup.putIn : route?.putInPlace;
+  const driveUrl = route?.shuttleUrl || (from && to ? directionsUrl([from, to]) : '');
+  const drive = setup.shuttleLength || route?.shuttle || '';
   const leader = useIsLeader();
   const canEdit = leader || !plannerId;
   const [one, setOne] = useState<StepId | null>(null);
   const [extra, setExtra] = useState(false);
+  const [fromEdit, setFromEdit] = useState(false);
   const sv = shuttleValue(setup);
   const o = setup.outfitter || {};
   const detail = sv.startsWith('Paid') ? [o.name, o.meet?.text && `Meet at ${o.meet.text}`, when(o.dateTime), o.contact].filter(Boolean).join(' · ')
@@ -252,6 +259,13 @@ export function ShuttleCard() {
           <dt>Type</dt><dd className={sv ? '' : 'muted'}>{sv || 'Not decided yet'}</dd>
           {canEdit && <button type="button" className="icon-btn sm" aria-label="Change the type of shuttle" title="Change" onClick={() => setOne('shuttle')}><EditIcon /></button>}
         </div>
+        {sv && sv !== 'No shuttle' && (<>
+          <div className={'setup-row' + (canEdit ? '' : ' ro')}><dt>From</dt><dd>{from ? <a href={placeUrl(from)} target="_blank" rel="noreferrer">📍 {from.text}</a> : <span className="muted">Take-out not set</span>}</dd>
+            {canEdit && <button type="button" className="icon-btn sm" aria-label="Change where the shuttle starts (the take-out)" title="Change" onClick={() => setFromEdit(true)}><EditIcon /></button>}</div>
+          <div className={'setup-row' + (canEdit ? '' : ' ro')}><dt>To</dt><dd>{to ? <a href={placeUrl(to)} target="_blank" rel="noreferrer">📍 {to.text}</a> : <span className="muted">Put-in not set</span>}</dd>
+            {canEdit && <button type="button" className="icon-btn sm" aria-label="Change where the shuttle ends (the put-in)" title="Change" onClick={() => setOne('putin')}><EditIcon /></button>}</div>
+          {(drive || driveUrl) && <div className="setup-row ro"><dt>Drive</dt><dd>{drive}{drive && driveUrl ? ' · ' : ''}{driveUrl && <a href={driveUrl} target="_blank" rel="noreferrer">Directions in Google Maps</a>}</dd></div>}
+        </>)}
         {sv && sv !== 'No shuttle' && (
           <div className={'setup-row' + (canEdit ? '' : ' ro')}>
             <dt>Details</dt><dd className={detail ? '' : 'muted'}>{detail || 'Not filled in yet'}</dd>
@@ -274,6 +288,9 @@ export function ShuttleCard() {
       )}
       {Number(setup.shuttleCost) > 0 && <p className="muted small">The cost is in Trip details › Costs, split with everyone.</p>}
       <ShuttleExtraDialog open={extra} onClose={() => setExtra(false)} />
+      <Dialog open={fromEdit} onClose={() => setFromEdit(false)} title="Where does the shuttle start?" supporting="The take-out, where the vehicles wait at the end of the trip.">
+        <PlaceField noLocate value={setup.takeOut} onChange={(takeOut) => setSetup({ takeOut })} />
+      </Dialog>
       {one && <EditOne step={one} onClose={() => setOne(null)} />}
       <Comments thread="shuttle" label="Shuttle" />
     </section>

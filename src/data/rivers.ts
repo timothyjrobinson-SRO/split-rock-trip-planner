@@ -45,6 +45,8 @@ export type Route = {
   paddleKm: number;
   nights: string;
   shuttle: string;
+  /** Driving directions between the take-out and the put-in (v0.112). */
+  shuttleUrl?: string;
   summary: string;
   line: LatLng[]; // river centreline, upstream to downstream (approximate)
 };

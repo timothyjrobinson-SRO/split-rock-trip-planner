@@ -4,6 +4,12 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.112.0', date: '2026-12-26', notes: [
+    'Shuttle card: From (the take-out) and To (the put-in), each a Google Maps link that leaders can change, plus the drive time and a directions link.',
+    'Magnetawan template: the shuttle from the Indian Narrows boat launch to the Ahmic Harbour launch is 31 min, with its Google Maps directions.',
+    'Opening an announcement from the home page no longer scrolls its title under the header.',
+    'Discussions: a pin beside Announcements.',
+  ] },
   { version: '0.111.0', date: '2026-12-26', notes: [
     'Trip home on wide screens: each tile has a large icon centred on its left, with the text beside it.',
     'Gear: the Personal gear tab drops Camp and Kitchen gear, and "Everyone brings their own" is now "Suggested camp gear", with a 60 L and a 30 L barrel each. Group gear\'s Packing gear section is gone and Camp gear keeps its plain name there.',

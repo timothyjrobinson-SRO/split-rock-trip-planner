@@ -59,7 +59,7 @@
  "accessPoints": [
   {
    "id": "ahmic",
-   "name": "Near Ahmic Lake Resort",
+   "name": "Ahmic Harbour launch (near Ahmic Lake Resort)",
    "kind": "put-in",
    "parking": {
     "paid": false,
@@ -174,7 +174,10 @@
    },
    "typical": true,
    "shuttle": {
-    "km": 32
+    "km": 32,
+    "minutes": 31,
+    "note": "Indian Narrows boat launch to the Ahmic Harbour launch",
+    "url": "https://maps.app.goo.gl/oDzyRemUbPz6EQAz9"
    },
    "line": [
     [

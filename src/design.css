@@ -2758,3 +2758,6 @@ body.zoom-open { overflow: hidden; }
   .tile-big small { font-size: 16px; }
   .tile-ringline .ring { width: 34px; height: 34px; }
 }
+/* v0.112: an announcement opened from the home page lands below the sticky header. */
+li.post[id^="ann-"] { scroll-margin-top: 150px; }
+.disc-pin { margin-left: 8px; font: 15px/1 'Noto Emoji', sans-serif; color: #C2186F; vertical-align: 1px; }

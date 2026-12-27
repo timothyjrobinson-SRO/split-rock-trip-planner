@@ -144,7 +144,7 @@ function AnnouncementsItem() {
         <button className={'disc-item' + (unseen ? ' unread' : '')} onClick={() => go(`trip/${tripId}/discussions?t=announcements`)}>
           {latest ? <Avatar name={latest.authorName} photo={photo} size={36} /> : <span className="disc-ann-ic" aria-hidden="true">📣</span>}
           <span className="disc-item-main">
-            <span className="disc-item-title">Announcements<span className="tag">Leaders</span>{unseen > 0 && <span className="cm-new">{unseen} new</span>}</span>
+            <span className="disc-item-title">Announcements<span className="disc-pin" aria-label="Pinned" title="Pinned">📌</span><span className="tag">Leaders</span>{unseen > 0 && <span className="cm-new">{unseen} new</span>}</span>
             <span className="disc-item-snip">{snip ? snip.slice(0, 160) + (snip.length > 160 ? '…' : '') : 'News, plans and reminders from the trip leaders. Nothing posted yet.'}</span>
             {latest && <span className="disc-item-meta">{posts.length} announcement{posts.length === 1 ? '' : 's'} · latest {ago(latest.created)} by {latest.authorName.split(' ')[0]}</span>}
           </span>

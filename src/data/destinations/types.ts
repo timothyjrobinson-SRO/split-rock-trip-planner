@@ -73,7 +73,7 @@ export type DestinationRoute = {
   paddleKm?: number;
   paddleKmNote?: string;
   nights?: Nights;
-  shuttle?: { km?: number; minutes?: number; note?: string };
+  shuttle?: { km?: number; minutes?: number; note?: string; /** Driving directions for the shuttle (v0.112). */ url?: string };
   portages?: string;
   rapids?: string;
   skill?: string;
