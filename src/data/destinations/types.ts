@@ -151,6 +151,8 @@ export type Destination = {
   gearNotes?: string[];
   portageNotes?: string[];
   emergencyServices?: { name: string; phone: string; detail?: string; unverified?: boolean }[];
+  /** How many portages a trip usually needs, e.g. "2 required" (v0.110). */
+  portageCount?: string;
   sarRegion?: string;
   provenance: { status: 'curated' | 'community' | 'private'; curator?: string; owner?: string; builtOn: string; sources: string[]; licence?: string };
 };

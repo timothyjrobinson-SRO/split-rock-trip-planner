@@ -78,6 +78,8 @@ export type River = {
   emergency: InfoItem[];
   /** Emergency services for the area, shown in the itinerary. */
   emergencyServices: { name: string; phone: string; detail?: string }[];
+  /** How many portages a trip there usually needs (v0.110), filled into About the trip. */
+  portageCount?: string;
   sarRegion: string;
   /** Where you leave vehicles, and what it costs. Used to count parking permits. */
   parkingRules: { place: string; paid: boolean; rule: string }[];

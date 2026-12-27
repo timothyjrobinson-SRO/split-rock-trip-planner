@@ -146,6 +146,7 @@ export function riverEmergencyDefaults(river: River): TripInfo {
   const hosp = list.filter((e) => isHosp(e.name));
   const park = list.filter((e) => isPark(e.name));
   const police = list.filter((e) => !isHosp(e.name) && !isPark(e.name));
+  if (river.portageCount) out.portageCount = river.portageCount;
   if (hosp.length) out.hospital = hosp.map(line).join('\n');
   if (police.length) out.police = police.map(line).join('\n');
   if (park.length) out.park = park.map(line).join('\n');

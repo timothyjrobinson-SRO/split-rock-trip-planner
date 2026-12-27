@@ -7,6 +7,7 @@
  * italics and underline only, cleaned before it is saved and again before it is shown) and photos,
  * which can be uploaded or pasted straight into the box.
  */
+import { PostPhotos } from '../components/PhotoZoom';
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
@@ -349,11 +350,7 @@ function TopicView({ topic }: { topic: Topic }) {
                 ) : (
                   <>
                     {p.html ? <div className="disc-text" dangerouslySetInnerHTML={{ __html: markMentions(linkify(cleanHtml(p.html)), people as { name: string }[]) }} /> : <div className="disc-text pre">{p.text}</div>}
-                    {!!p.images?.length && (
-                      <div className="disc-pics">
-                        {p.images.map((u) => <button key={u} className="disc-pic" onClick={() => setView(u)} aria-label="Open photo"><img src={imgUrl(u, 800)} alt="" loading="lazy" /></button>)}
-                      </div>
-                    )}
+                    {!!p.images?.length && <PostPhotos images={p.images.map((u) => imgUrl(u) || '').filter(Boolean)} />}
                   </>
                 )}
               </div>
@@ -366,7 +363,6 @@ function TopicView({ topic }: { topic: Topic }) {
           </div>
         ) : <p className="ask-help">To reply, choose who you are with the <strong>I am…</strong> button at the top.</p>}
       </section>
-      {view && <div className="lightbox" onClick={() => setView(null)}><img src={imgUrl(view)} alt="" /></div>}
     </div>
   );
 }

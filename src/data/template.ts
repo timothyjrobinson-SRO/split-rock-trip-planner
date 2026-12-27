@@ -106,7 +106,7 @@ export function migrateGear17(store: Parameters<typeof migrateGear>[0] & { remov
 }
 /** The shared-gear section items as gear seeds, with the app owner's changes to the defaults applied (v0.104). */
 export const sectionSeeds = () => effectiveGear(Object.entries(SECTION_SEEDS).flatMap(([category, items]) => items.map((it) => ({ ...it, group: 'communal' as const, category }))));
-export const PERSONAL_CATEGORIES = ['At the site', 'In the boat', 'Clothing', 'Rain and bugs', 'Personal items'];
+export const PERSONAL_CATEGORIES = ['At the site', 'In the boat', 'Packing', 'Clothing', 'Rain and bugs', 'Personal items'];
 
 export const GEAR: GearSeed[] = [
   // Communal: boats
@@ -130,6 +130,9 @@ export const GEAR: GearSeed[] = [
   { name: 'River knife', group: 'personal', category: 'In the boat' },
   { name: 'Paddle', group: 'personal', category: 'In the boat' },
   { name: 'Small accessible dry bag', group: 'personal', category: 'In the boat' },
+  // v0.110: each paddler packs in their own barrels; the group Packing Gear list is gone.
+  { name: '60 L barrel', group: 'personal', category: 'Packing' },
+  { name: '30 L barrel', group: 'personal', category: 'Packing' },
   { name: 'Large dry bag for soft gear', group: 'personal', category: 'Clothing' },
   { name: 'Cold-weather paddling clothes', group: 'personal', category: 'Clothing' },
   { name: 'Toe-protected water shoes', group: 'personal', category: 'Clothing' },
@@ -302,4 +305,5 @@ export const gearShown = (g: { name: string; group?: string; category?: string; 
   && !(g.category === 'Children' && !(meta.children === 'yes' || kids > 0))
   && !((g.category === 'Dog Gear' || g.category === 'Dogs') && !(meta.dogs === 'yes' || dogs > 0))
   && !(g.group === 'communal' && /^repair kit/i.test(g.name.trim()))
+  && !(g.group === 'communal' && g.category === 'Packing Gear')
   && !(meta.paddling === 'Flat Water' && WHITEWATER_ONLY.test(g.name.trim()));

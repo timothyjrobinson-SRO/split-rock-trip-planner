@@ -145,6 +145,7 @@ export function toRiver(d: Destination): River {
       ...(d.hazards || []).map((h) => ({ name: 'Hazard', detail: h })),
     ],
     emergencyServices: d.emergencyServices || DEFAULT_EMERGENCY[d.province] || DEFAULT_EMERGENCY.ON,
+    portageCount: d.portageCount,
     sarRegion: d.sarRegion || `${d.region}. Ground search: ${d.province === 'QC' ? 'Sûreté du Québec' : 'Ontario Provincial Police'}. Air search: JRCC Trenton.`,
     parkingRules: [
       { place: 'Put-in', paid: putIn?.parking?.paid ?? false, rule: putIn?.parking?.rule || 'Confirm overnight parking before the trip.' },

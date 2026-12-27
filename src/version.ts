@@ -4,6 +4,13 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.111.0', date: '2026-12-26', notes: [
+    'Trip home on wide screens: each tile has a large icon centred on its left, with the text beside it.',
+    'Gear: the Personal gear tab drops Camp and Kitchen gear, and "Everyone brings their own" is now "Suggested camp gear", with a 60 L and a 30 L barrel each. Group gear\'s Packing gear section is gone and Camp gear keeps its plain name there.',
+    'Magnetawan: About the trip shows 2 required portages.',
+    'Discussions and announcements: pictures show at two thirds of the width with more space above them. Tapping one fills the screen, with an × in the top right corner to close it.',
+    'Trip decisions: no example text in the Add a decision form. Leaders can add a poll with choices, not just Yes, Maybe or No. Whoever posted a decision, and trip leaders, can delete it. Previous decisions shows the results once you have answered.',
+  ] },
   { version: '0.110.0', date: '2026-12-26', notes: [
     'Plan a trip: the second question asks whether it is a flatwater or a whitewater canoe trip.',
     'Flatwater trips leave whitewater gear off the gear lists (helmets, river knives, pin kit, float bags, thigh straps, neoprene gloves and socks), drop float bags and thigh straps from Canoe accessories needed, and skip the whitewater skills review in Pre-trip.',

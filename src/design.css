@@ -2709,3 +2709,52 @@ body:has(.home2), .app:has(.home2), main:has(.home2), .page:has(.home2) { backgr
 .ride-chip.on .rc-ic { background: rgba(255,255,255,.25); color: #fff; }
 /* v0.109.1: no green tick before the item name; the green Have it button already shows it. */
 .gearlist li.s-have .gname strong::before { content: none; }
+
+/* ---------- v0.110: decisions polls and results ---------- */
+.poll-opts .row { gap: 8px; margin-bottom: 8px; }
+.poll-opts input { flex: 1; }
+.poll-pick { display: grid; gap: 8px; }
+.poll-pick button { justify-content: flex-start; text-align: left; }
+.prev-dec h3 { margin: 0 0 12px; font: 600 18px var(--font-head); }
+.prev-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.prev-list > li + li { border-top: 1px solid #e4e6ee; padding-top: 16px; }
+.prev-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.prev-head .spacer { flex: 1; }
+.poll-results { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.pr-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14.5px; }
+.pr-n { color: #5d6275; font-variant-numeric: tabular-nums; }
+.pr-bar { height: 8px; margin-top: 4px; border-radius: 99px; background: #EEF0F8; overflow: hidden; }
+.pr-bar > span { display: block; height: 100%; background: #0F1253; border-radius: 99px; }
+.poll-results li.mine .pr-bar > span { background: #EA2088; }
+.pr-who { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+.del-text { color: #c62828; }
+/* Pictures in discussions and announcements (v0.110). */
+.post-photos { display: grid; gap: 12px; margin-top: 20px; }
+.post-photo { display: block; width: 66.667%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: none; cursor: zoom-in; }
+.post-photo img { display: block; width: 100%; height: auto; }
+@media (max-width: 599px) { .post-photo { width: 100%; } }
+.photo-zoom { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; background: rgba(15, 18, 83, .72); backdrop-filter: blur(4px); animation: sroFade .15s ease; }
+.photo-zoom img { max-width: none; max-height: none; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.35); background: none; }
+.pz-close { position: fixed; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: #0F1253; font: 400 28px/1 sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.pz-close:focus-visible, .pz-nav:focus-visible { outline: 3px solid #EA2088; outline-offset: 2px; }
+.pz-nav { position: fixed; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: #0F1253; font: 400 30px/1 sans-serif; cursor: pointer; }
+.pz-nav.prev { left: 16px; } .pz-nav.next { right: 16px; }
+.pz-nav:disabled { opacity: .35; cursor: default; }
+.pz-count { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); color: #fff; font-size: 14px; }
+body.zoom-open { overflow: hidden; }
+@keyframes sroFade { from { opacity: 0; } }
+/* Trip home tiles on wide screens (v0.110): a big icon, vertically centred on the left. */
+.tile-bigic { display: none; }
+@media (min-width: 1200px) {
+  .tile { position: relative; padding-left: 104px; }
+  .tile-bigic { display: grid; place-items: center; position: absolute; left: 22px; top: 50%; transform: translateY(-50%); width: 60px; height: 60px; font: 400 54px/1 'Noto Emoji', sans-serif; color: var(--sec); }
+  .tile-over i { display: none; }
+}
+@media (min-width: 1200px) {
+  .tile { padding-left: 92px; padding-right: 18px; }
+  .tile-bigic { left: 18px; width: 56px; font-size: 48px; }
+  .tile-big { font-size: 32px; white-space: nowrap; }
+  .tile.wide .tile-big { font-size: 40px; }
+  .tile-big small { font-size: 16px; }
+  .tile-ringline .ring { width: 34px; height: 34px; }
+}

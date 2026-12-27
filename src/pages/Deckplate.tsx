@@ -85,7 +85,9 @@ export type Decision = {
   group: boolean;
   detail: (pid: string) => React.ReactNode;
   /** Leaders can record someone's answer for them (v0.29), e.g. after asking in person. */
-  record?: (pid: string, v: 'yes' | 'maybe' | 'no', by: string) => void;
+  record?: (pid: string, v: string, by: string) => void;
+  /** Poll choices (v0.110): the answers to pick from instead of Yes / Maybe / No. */
+  options?: string[];
   /** Who recorded this answer for the person, if it wasn't them. */
   recordedBy?: (pid: string) => string | undefined;
   /** A decision a leader added; leaders can remove it. */
@@ -93,31 +95,121 @@ export type Decision = {
 };
 
 /** A decision a trip leader added (v0.29). */
-export type CustomDecision = { title: string; ask: string; open: boolean; by: string; created: string; votes: Record<string, { v: 'yes' | 'maybe' | 'no'; by?: string; at: string }> };
+export type CustomDecision = { title: string; ask: string; open: boolean; by: string; created: string; votes: Record<string, { v: string; by?: string; at: string }>;
+  /** A poll (v0.110): pick one of these instead of Yes / Maybe / No. Votes hold the option's index. */
+  options?: string[] };
+const YMN: Record<string, string> = { yes: 'Yes', maybe: 'Maybe', no: 'No' };
 
 const SYM: Record<Mark, string> = { yes: '✓', done: '✓', maybe: '?', no: '✗', '': '' };
 
-/** Leaders: add a Yes / Maybe / No question for the whole crew. */
+/** Leaders: add a Yes / Maybe / No question, or a poll with choices (v0.110), for the whole crew. */
 function AddDecision() {
   const { store, me } = useTripCtx();
   const [open, setOpen] = useState(false);
   const [ask, setAsk] = useState('');
   const [title, setTitle] = useState('');
+  const [kind, setKind] = useState<'ymn' | 'poll'>('ymn');
+  const [opts, setOpts] = useState<string[]>(['', '']);
+  const clean = opts.map((o) => o.trim()).filter(Boolean);
+  const ok = !!ask.trim() && (kind === 'ymn' || clean.length >= 2);
   const save = () => {
-    if (!ask.trim()) return;
-    store.add<CustomDecision>('customDecision', { ask: ask.trim(), title: title.trim() || ask.trim().replace(/\?$/, '').slice(0, 40), open: true, by: me, created: new Date().toISOString(), votes: {} });
-    setAsk(''); setTitle(''); setOpen(false);
+    if (!ok) return;
+    store.add<CustomDecision>('customDecision', { ask: ask.trim(), title: title.trim() || ask.trim().replace(/\?$/, '').slice(0, 40), open: true, by: me, created: new Date().toISOString(), votes: {}, ...(kind === 'poll' ? { options: clean } : {}) });
+    setAsk(''); setTitle(''); setKind('ymn'); setOpts(['', '']); setOpen(false);
   };
   return (
     <>
       <button className="tonal small" onClick={() => setOpen(true)}>+ Add a decision</button>
-      <Dialog open={open} onClose={() => setOpen(false)} title="Add a trip decision" supporting="Everyone answers Yes, Maybe or No. It shows on each paddler's My Decisions until they answer." actionLabel="Add" action={save}>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Add a trip decision" supporting="It shows on each paddler's My decisions until they answer. Results show under Previous decisions once you've voted." actionLabel="Add" action={save}>
         <div className="mealform">
-          <label className="field"><span className="field-label">Question</span><input value={ask} onChange={(e) => setAsk(e.target.value)} placeholder="For example: Do you want to run the Natch rapids?" autoFocus /></label>
-          <label className="field"><span className="field-label">Short name for the group chart (optional)</span><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="For example: Run the Natch" maxLength={40} /></label>
+          <label className="field"><span className="field-label">Question</span><input value={ask} onChange={(e) => setAsk(e.target.value)} autoFocus /></label>
+          <label className="field"><span className="field-label">Short name for the group chart (optional)</span><input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={40} /></label>
+          <div className="field"><span className="field-label">How people answer</span>
+            <div className="chips">
+              <button type="button" className={'chip' + (kind === 'ymn' ? ' on' : '')} onClick={() => setKind('ymn')}>Yes, Maybe or No</button>
+              <button type="button" className={'chip' + (kind === 'poll' ? ' on' : '')} onClick={() => setKind('poll')}>A poll with choices</button>
+            </div>
+          </div>
+          {kind === 'poll' && (
+            <div className="field poll-opts"><span className="field-label">Choices (two or more)</span>
+              {opts.map((o, i) => (
+                <div key={i} className="row nowrap">
+                  <input aria-label={`Choice ${i + 1}`} value={o} onChange={(e) => setOpts(opts.map((x, k) => (k === i ? e.target.value : x)))} />
+                  {opts.length > 2 && <button type="button" className="icon-btn" aria-label={`Remove choice ${i + 1}`} onClick={() => setOpts(opts.filter((_, k) => k !== i))}>✕</button>}
+                </div>
+              ))}
+              <button type="button" className="text-btn small" onClick={() => setOpts([...opts, ''])}>+ Add a choice</button>
+            </div>
+          )}
         </div>
       </Dialog>
     </>
+  );
+}
+
+/** Delete a leader's decision (v0.110): the person who posted it, or a trip leader. */
+function DeleteDecision({ c, title }: { c: CustomDecision & { id: string }; title: string }) {
+  const { store, me } = useTripCtx();
+  const leader = useIsLeader();
+  const [ask, setAsk] = useState(false);
+  if (!(leader || (me && c.by === me))) return null;
+  return (
+    <>
+      <button className="text-btn small del-text" onClick={() => setAsk(true)}>Delete</button>
+      <Dialog open={ask} onClose={() => setAsk(false)} title="Delete this decision?" supporting={`"${title}" and everyone's answers to it are removed for the whole crew.`} actionLabel="Delete" action={() => { store.remove('customDecision', c.id); setAsk(false); }}>
+        <span />
+      </Dialog>
+    </>
+  );
+}
+
+/** Previous decisions (v0.110): results of the leaders' questions and polls, once you've answered or it's closed. */
+function PreviousDecisions() {
+  const { store, me, people, nameOf } = useTripCtx();
+  const leader = useIsLeader();
+  const all = store.list<CustomDecision>('customDecision').sort((a, b) => b.created.localeCompare(a.created));
+  const shown = all.filter((c) => !c.open || (me && c.votes?.[me]));
+  if (!all.length) return null;
+  const crew = (people as Crew[]).filter((p) => !p.placeholder);
+  return (
+    <section className="card prev-dec">
+      <h3>Previous decisions</h3>
+      {!shown.length && <p className="muted">Results show here once you've answered a decision.</p>}
+      <ul className="prev-list">
+        {shown.map((c) => {
+          const choices = c.options ? c.options.map((o, i) => ({ key: String(i), label: o })) : (['yes', 'maybe', 'no'] as const).map((v) => ({ key: v, label: YMN[v] }));
+          const votes = Object.entries(c.votes || {});
+          const n = votes.length;
+          return (
+            <li key={c.id}>
+              <div className="prev-head">
+                <strong>{c.ask}</strong>
+                <span className={'tag' + (c.open ? '' : ' ok')}>{c.open ? 'Open' : 'Closed'}</span>
+                <span className="spacer" />
+                {leader && c.open && <button className="text-btn small" onClick={() => store.patch('customDecision', c.id, { open: false })}>Close</button>}
+                {leader && !c.open && <button className="text-btn small" onClick={() => store.patch('customDecision', c.id, { open: true })}>Reopen</button>}
+                <DeleteDecision c={c} title={c.title} />
+              </div>
+              <p className="muted small">{n} of {crew.length} answered · asked by {nameOf(c.by) || 'a leader'}</p>
+              <ul className="poll-results">
+                {choices.map((ch) => {
+                  const who = votes.filter(([, v]) => v.v === ch.key).map(([pid]) => pid);
+                  const pct = n ? Math.round((who.length * 100) / n) : 0;
+                  const mine = !!me && c.votes?.[me]?.v === ch.key;
+                  return (
+                    <li key={ch.key} className={mine ? 'mine' : ''}>
+                      <div className="pr-row"><span className="pr-label">{ch.label}{mine && <span className="muted small"> (your answer)</span>}</span><span className="pr-n">{who.length} · {pct}%</span></div>
+                      <div className="pr-bar" aria-hidden="true"><span style={{ width: pct + '%' }} /></div>
+                      {who.length > 0 && <div className="pr-who">{who.map((pid) => { const p = crew.find((x) => x.id === pid); return <span key={pid} title={nameOf(pid)}><Avatar name={nameOf(pid)} photo={p?.photo} size={22} /></span>; })}</div>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -128,7 +220,7 @@ function RecordFor({ d, p, onClose }: { d: Decision; p: Crew; onClose: () => voi
     <Dialog open onClose={onClose} title={`${p.name.split(' ')[0]}: ${d.title}`} supporting={`Record ${p.name.split(' ')[0]}'s answer for them, for example after asking in person or by phone. It shows as recorded by you.`}>
       <p><strong>{d.ask}</strong></p>
       <div className="row wrap">
-        {(['yes', 'maybe', 'no'] as const).map((v) => <button key={v} className={'small' + (d.mark(p.id) === v ? ' primary' : '')} onClick={() => { d.record!(p.id, v, me); onClose(); }}>{v === 'yes' ? 'Yes' : v === 'maybe' ? 'Maybe' : 'No'}</button>)}
+        {(d.options ? d.options.map((o, i) => ({ v: String(i), l: o })) : (['yes', 'maybe', 'no'] as const).map((v) => ({ v, l: YMN[v] }))).map(({ v, l }) => <button key={v} className="small" onClick={() => { d.record!(p.id, v, me); onClose(); }}>{l}</button>)}
       </div>
     </Dialog>
   );
@@ -153,16 +245,17 @@ export function useDecisions(): { decisions: Decision[]; crew: Crew[] } {
 
   // Decisions the trip leaders added: one Yes / Maybe / No question each.
   for (const c of store.list<CustomDecision>('customDecision').filter((x) => x.open).sort((a, b) => a.created.localeCompare(b.created))) {
-    const markOf = (pid: string): Mark => c.votes?.[pid]?.v || '';
-    const setVote = (pid: string, v: 'yes' | 'maybe' | 'no', by?: string) => {
+    const markOf = (pid: string): Mark => { const v = c.votes?.[pid]?.v; return !v ? '' : c.options ? 'done' : (v as Mark); };
+    const setVote = (pid: string, v: string, by?: string) => {
       const cur = store.get<CustomDecision>('customDecision', c.id) || c;
       store.patch('customDecision', c.id, { votes: { ...(cur.votes || {}), [pid]: { v, by: by && by !== pid ? by : undefined, at: new Date().toISOString() } } });
     };
+    const choices = c.options ? c.options.map((o, i) => ({ v: String(i), l: o })) : (['yes', 'maybe', 'no'] as const).map((v) => ({ v, l: YMN[v] }));
     out.push({
-      id: 'c:' + c.id, icon: '❓', title: c.title, ask: c.ask, mark: markOf, group: true, custom: c.id,
+      id: 'c:' + c.id, icon: c.options ? '📊' : '❓', title: c.title, ask: c.ask, mark: markOf, group: true, custom: c.id, options: c.options,
       detail: (pid) => (
-        <div className="row wrap">
-          {(['yes', 'maybe', 'no'] as const).map((v) => <button key={v} className={'small' + (markOf(pid) === v ? ' primary' : '')} onClick={() => setVote(pid, v)}>{v === 'yes' ? 'Yes' : v === 'maybe' ? 'Maybe' : 'No'}</button>)}
+        <div className={c.options ? 'poll-pick' : 'row wrap'}>
+          {choices.map(({ v, l }) => <button key={v} className={'small' + (c.votes?.[pid]?.v === v ? ' primary' : '')} onClick={() => setVote(pid, v)}>{l}</button>)}
         </div>
       ),
       record: (pid, v, by) => setVote(pid, v, by),
@@ -234,6 +327,7 @@ function TripDecisions() {
         <section className="card decisions"><h3>My decisions</h3><MyDecisions decisions={decisions} /></section>
         <section className="card decisions"><h3>Group decisions</h3><GroupDecisions decisions={decisions} crew={crew} /><Comments thread="decisions" label="Trip decisions" /></section>
       </div>
+      <PreviousDecisions />
     </>
   );
 }
@@ -296,6 +390,7 @@ function GroupDecisions({ decisions, crew }: { decisions: Decision[]; crew: Crew
               <span className="gdec-count">{answered} of {crew.length} answered</span>
               <span className="spacer" />
               {leader && d.custom && <button className="text-btn small" onClick={() => store.patch('customDecision', d.custom!, { open: false })}>Close</button>}
+              {d.custom && (() => { const c = store.get<CustomDecision>('customDecision', d.custom); return c ? <DeleteDecision c={{ ...c, id: d.custom }} title={d.title} /> : null; })()}
               <button className="outlined small" onClick={() => nudge(d)} disabled={answered === crew.length}>{nudged === d.id ? '🔔 Nudged' : '🔔 Nudge'}</button>
             </div>
             <ul className="gdec-people">

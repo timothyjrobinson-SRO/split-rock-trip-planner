@@ -25,7 +25,7 @@ type GS = { gearId: string; personId: string; status: Status; spare?: number; le
 const LABEL: Record<Status, string> = { have: '✓ Have it', borrow: 'Need to borrow', lend: 'Can lend' };
 
 /** How a gear category is titled on screen (v0.109.1). */
-const catTitle = (c: string) => (c === 'Camp Gear' ? 'Suggested camp gear' : c);
+const catTitle = (c: string) => (c === 'Camp Gear' ? 'Camp gear' : c);
 const GEAR_ICONS: Record<string, string> = { 'Camp Gear': '⛺', 'Kitchen Gear': '🍽', 'Emergency Gear': '🩹', 'Packing Gear': '🛢', 'Dog Gear': '🐕', Children: '🧒' };
 
 export default function Gear() {
@@ -66,6 +66,14 @@ export default function Gear() {
       if (!statuses.some((s) => s.gearId === g.id)) store.remove('gear', g.id);
     }
   }, [menuGear]); // eslint-disable-line react-hooks/exhaustive-deps
+  // v0.110: trips made before the barrels moved to each paddler's list get them added once.
+  useEffect(() => {
+    if (!allGear.length) return;
+    for (const name of ['60 L barrel', '30 L barrel']) {
+      const re = new RegExp('^' + name.replace(' L', ' ?L'), 'i');
+      if (!allGear.some((g) => g.group === 'personal' && re.test(g.name))) store.add('gear', { name, group: 'personal', category: 'Packing', order: 950 });
+    }
+  }, [allGear.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const of = (gearId: string) => statuses.filter((s) => s.gearId === gearId);
   const mine = (gearId: string) => statuses.find((s) => s.gearId === gearId && s.personId === me);
   const setStatus = (gearId: string, personId: string, status: Status | null, extra: Partial<GS> = {}) => {
@@ -147,7 +155,7 @@ export default function Gear() {
   const dogsComing = meta.dogs === 'yes' || dogs.length > 0;
   const HIDDEN_CATS = ['Boats', 'Children', 'Dogs'];
   const removedIn = (group: string, cats: string[]) => allGear.filter((g) => g.removed && g.group === group && cats.includes(g.category));
-  const sections = GEAR_SECTIONS.filter((c) => c !== 'Dog Gear' || dogsComing).concat([...new Set(gear.filter((g) => g.group === 'communal' && !HIDDEN_CATS.includes(g.category)).map((g) => g.category))].filter((c) => !GEAR_SECTIONS.includes(c)));
+  const sections = GEAR_SECTIONS.filter((c) => (c !== 'Dog Gear' || dogsComing) && c !== 'Packing Gear').concat([...new Set(gear.filter((g) => g.group === 'communal' && !HIDDEN_CATS.includes(g.category)).map((g) => g.category))].filter((c) => !GEAR_SECTIONS.includes(c)));
   const personalCats = PERSONAL_CATEGORIES.concat([...new Set(gear.filter((g) => g.group === 'personal' && !HIDDEN_CATS.includes(g.category)).map((g) => g.category))].filter((c) => !PERSONAL_CATEGORIES.includes(c)));
   useEffect(() => { migrateGear(store); migrateGear17(store as any); }, [store]);
 
@@ -376,7 +384,7 @@ export default function Gear() {
           {/* v0.109: leaders can edit these lists here too, including Everyone brings their own. */}
           {canEdit && <button className={'small' + (editing ? ' primary' : '')} onClick={() => setEditing(!editing)}>{editing ? '✓ Done editing' : '✏ Edit lists'}</button>}
         </div>
-        {sections.map((cat) => {
+        {sections.filter((cat) => cat !== 'Camp Gear' && cat !== 'Kitchen Gear').map((cat) => {
           const items = gear.filter((g) => g.group === 'communal' && (g.category === cat || (cat === 'Dog Gear' && g.category === 'Dogs')));
           return (
             <Section collapsible key={cat} icon={GEAR_ICONS[cat] || '📦'} title={cat === 'Dog Gear' && dogs.length === 1 ? `${dogs[0].name}'s gear` : catTitle(cat)} summary={countLabel(items.length)}>
@@ -387,7 +395,7 @@ export default function Gear() {
             </Section>
           );
         })}
-        <Section collapsible icon="🎒" title="Everyone brings their own" summary={countLabel(gear.filter((g) => g.group === 'personal').length)} className="personalgear">
+        <Section collapsible icon="🎒" title="Suggested camp gear" summary={countLabel(gear.filter((g) => g.group === 'personal').length)} className="personalgear">
           <p className="muted small">Everyone needs their own. Tick when you have it; ask to borrow if not.</p>
           {personalCats.map((cat) => {
             const items = gear.filter((g) => g.group === 'personal' && g.category === cat);

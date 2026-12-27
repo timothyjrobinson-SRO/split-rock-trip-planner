@@ -1,3 +1,4 @@
+import { PostPhotos } from '../components/PhotoZoom';
 import { gearShown } from '../data/template';
 import { APP_VERSION } from '../version';
 import { RS_TEXT, RsvpControl, useRsvpStatus } from '../components/Rsvp';
@@ -132,6 +133,8 @@ type Sec = 'details' | 'plan' | 'mine' | 'food' | 'gear';
 function Tile({ sec, over, big, ctx, to, anchor, foot, wide, bigTone, children }: { sec: Sec; over: string; big?: ReactNode; ctx?: ReactNode; to: string; anchor?: string; foot: string; wide?: boolean; bigTone?: string; children?: ReactNode }) {
   return (
     <a href={'#/' + to} className={'tile sec-' + sec + (wide ? ' wide' : '')} onClick={(e) => { if (anchor) { e.preventDefault(); goTo(to, anchor); } }}>
+      {/* v0.110: on wide screens the icon is large, on the left and centred, with the text beside it. */}
+      <span className="tile-bigic" aria-hidden="true">{TILE_ICONS[over] || '•'}</span>
       <span className="tile-over"><i aria-hidden="true">{TILE_ICONS[over] || '•'}</i>{over}</span>
       {big !== undefined && <span className={'tile-big' + (bigTone ? ' ' + bigTone : '')}>{big}</span>}
       {ctx && <span className="tile-ctx">{ctx}</span>}
@@ -601,34 +604,7 @@ function Composer({ post, onDone }: { post?: Post & { id: string }; onDone: () =
 }
 
 function Gallery({ images }: { images: string[] }) {
-  const [open, setOpen] = useState<number | null>(null);
-  const list = images.map((u) => imgUrl(u)).filter(Boolean) as string[];
-  if (!list.length) return null;
-  return (
-    <>
-      <div className={'gallery n' + Math.min(list.length, 4)}>
-        {list.slice(0, 4).map((u, i) => (
-          <button key={u + i} className="g-img" onClick={() => setOpen(i)} aria-label={`Open picture ${i + 1} of ${list.length}`}>
-            <img src={u} alt="" loading="lazy" />
-            {i === 3 && list.length > 4 && <span className="g-more">+{list.length - 4}</span>}
-          </button>
-        ))}
-      </div>
-      <Dialog open={open != null} onClose={() => setOpen(null)} title={`Picture ${(open ?? 0) + 1} of ${list.length}`} wide>
-        {open != null && (
-          <div className="lightbox">
-            <img src={list[open]} alt="" />
-            {list.length > 1 && (
-              <div className="row center">
-                <button className="outlined" disabled={open === 0} onClick={() => setOpen(open - 1)}>Previous</button>
-                <button className="outlined" disabled={open === list.length - 1} onClick={() => setOpen(open + 1)}>Next</button>
-              </div>
-            )}
-          </div>
-        )}
-      </Dialog>
-    </>
-  );
+  return <PostPhotos images={images.map((u) => imgUrl(u) || '').filter(Boolean)} />;
 }
 
 // ---------- Running to-do list ----------
