@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.118.0', date: '2026-12-27', notes: [
+    'Recipes: when the amounts are changed to fit your group, the recipe says so ("Amounts changed from serves 6 to your group of 4"), with a switch to keep it as written.',
+  ] },
   { version: '0.117.0', date: '2026-12-27', notes: [
     'Food: comment bars on Libations, Camp cooking agreements and Kitchen gear the menu needs.',
     'Discussions: a "Comments on cards" section lists every card\'s comment thread, newest first, with new counts. Tap one to open it on its page.',

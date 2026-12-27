@@ -2812,3 +2812,15 @@ li.post[id^="ann-"] { scroll-margin-top: 150px; }
 .ct-chev { grid-row: 1 / span 2; grid-column: 3; color: #5d6275; font-size: 14px; transition: transform .15s; }
 .ct-chev.up { transform: rotate(180deg); }
 .ct-item > span { width: 100%; }
+/* v0.118: recipe scaled to the group, with a switch back to the original amounts. */
+.recipe-scale { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #EEF0F8; }
+.recipe-scale p { margin: 0; color: #0F1253; }
+.recipe-scale .switch-row { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.recipe-scale input[role="switch"] { appearance: none; width: 36px; height: 20px; border-radius: 99px; background: #c7cad8; position: relative; cursor: pointer; transition: background .15s; margin: 0; }
+.recipe-scale input[role="switch"]::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.recipe-scale input[role="switch"]:checked { background: #EA2088; }
+.recipe-scale input[role="switch"]:checked::after { transform: translateX(16px); }
+.recipe-scale input[role="switch"]:focus-visible { outline: 2px solid #EA2088; outline-offset: 2px; }
+.recipe-scale input[type="checkbox"][role="switch"]::after, .recipe-scale input[type="checkbox"][role="switch"]:checked::after { content: ''; position: absolute; top: 2px; left: 2px; right: auto; bottom: auto; width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.recipe-scale input[type="checkbox"][role="switch"]:checked::after { transform: translateX(16px); }
+.recipe-scale input[type="checkbox"][role="switch"] { flex: none; border: 0; }

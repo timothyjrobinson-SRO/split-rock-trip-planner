@@ -479,10 +479,20 @@ function Shopping({ shop, servings, dayName }: { shop: ReturnType<typeof buildSh
     );
   }
 
-export function RecipeView({ r, servings }: { r: Recipe; servings: number }) {
+export function RecipeView({ r, servings: group }: { r: Recipe; servings: number }) {
+  // v0.118: amounts are scaled to the group, and the recipe says so, with a switch to see it as written.
+  const [asWritten, setAsWritten] = useState(false);
+  const scaled = !!r.serves && group > 0 && group !== r.serves;
+  const servings = scaled && !asWritten ? group : r.serves;
   const scale = servings / r.serves;
   return (
     <div className="recipe">
+      {scaled && (
+        <div className="recipe-scale">
+          <p className="small">{asWritten ? `Showing the recipe as written, for ${r.serves}.` : `Amounts changed from serves ${r.serves} to your group of ${group}.`}</p>
+          <label className="switch-row small"><input type="checkbox" role="switch" checked={asWritten} onChange={(e) => setAsWritten(e.target.checked)} /><span>Keep it as written (serves {r.serves})</span></label>
+        </div>
+      )}
       {r.description && <p className="recipe-desc">{r.description}</p>}
       {r.prepAtHome && <p><strong>Prep at home:</strong> {r.prepAtHome}</p>}
       <div className="grid2">
