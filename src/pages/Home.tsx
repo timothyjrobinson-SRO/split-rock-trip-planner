@@ -1,3 +1,4 @@
+import { FitTitle } from '../components/FitTitle';
 import { isFbStaff } from '../lib/feedback';
 import { InstallApp } from '../components/InstallApp';
 import { SURVEY_QS, surveyProgress } from '../data/paddlerSurvey';
@@ -259,7 +260,7 @@ function TripsTable({ trips, onForget }: { trips: TripSummary[]; onForget: (id: 
               <button className="tc-open" onClick={() => go(`trip/${t.id}/home`)}>
                 <span className={'tc-cover' + (src ? '' : ' none')}>{src ? <img src={src} alt="" loading="lazy" onError={(e) => { const el = e.currentTarget; el.parentElement?.classList.add('none'); el.replaceWith(Object.assign(document.createElement('span'), { textContent: '🛶' })); }} /> : <span aria-hidden="true">🛶</span>}</span>
                 <span className="tc-text">
-                  <strong>{t.name}</strong>
+                  <FitTitle text={t.name} />
                   <span className="small muted">{[t.river, prettyDate(t.dates)].filter(Boolean).join(' · ')}</span>
                   {t.group === 'planning' && <span className="tag primary">You're leading</span>}
                   {cachedAccess(t.id)?.access === 'pending' && <span className="tag warn">Waiting for approval</span>}

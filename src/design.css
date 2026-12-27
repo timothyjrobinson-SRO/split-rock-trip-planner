@@ -2761,3 +2761,5 @@ body.zoom-open { overflow: hidden; }
 /* v0.112: an announcement opened from the home page lands below the sticky header. */
 li.post[id^="ann-"] { scroll-margin-top: 150px; }
 .disc-pin { margin-left: 8px; font: 15px/1 'Noto Emoji', sans-serif; color: #C2186F; vertical-align: 1px; }
+.fit-title { display: block; max-width: 100%; hyphens: manual; word-break: normal; }
+.tc-text { min-width: 0; } .tc-open { min-width: 0; } .fit-title { width: 100%; min-width: 0; }

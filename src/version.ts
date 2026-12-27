@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.113.0', date: '2026-12-26', notes: [
+    'Trip cards: a long word in a trip name shrinks the title to fit instead of being cut in half. Only a word too long to fit even at a small size still breaks.',
+  ] },
   { version: '0.112.0', date: '2026-12-26', notes: [
     'Shuttle card: From (the take-out) and To (the put-in), each a Google Maps link that leaders can change, plus the drive time and a directions link.',
     'Magnetawan template: the shuttle from the Indian Narrows boat launch to the Ahmic Harbour launch is 31 min, with its Google Maps directions.',
