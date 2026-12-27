@@ -15,7 +15,7 @@ import { uploadPhoto } from '../lib/store';
 import { imgUrl } from '../lib/safe';
 import { Avatar } from '../components/Avatar';
 import { TextField } from '../components/m3';
-import { findMentions, markSeen, useComments, useSeen, type Comment } from '../components/Comments';
+import { findMentions, jumpTo, markSeen, useComments, useSeen, type Comment } from '../components/Comments';
 import { Announcements, sortedPosts, unseenPostCount, useIsLeader, type Post as AnnPost } from './Dashboard';
 
 type Topic = { id: string; title: string; author: string; authorName: string; created: string };
@@ -130,6 +130,43 @@ export default function DiscussionsPage() {
   return topic ? <TopicView topic={{ ...topic, id: topicId }} /> : <TopicList />;
 }
 
+/**
+ * Comments on cards around the app (v0.117): every card's comment thread in one list, newest
+ * activity first. Tapping one opens that card's comments on its page.
+ */
+function CardThreads() {
+  const { all, isUnread } = useComments();
+  const [open, setOpen] = useState(false);
+  const live = all.filter((c) => !c.deleted);
+  const threads = [...live.reduce((m, c) => m.set(c.thread, [...(m.get(c.thread) || []), c]), new Map<string, typeof live>()).values()]
+    .map((list) => ({ last: list[list.length - 1], n: list.length, unread: list.filter(isUnread).length, label: list[list.length - 1].label || list[0].label }))
+    .sort((a, b) => b.last.created.localeCompare(a.last.created));
+  const unread = threads.reduce((n, t) => n + t.unread, 0);
+  return (
+    <section className="card card-threads">
+      <button type="button" className="ct-head" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="ct-ic" aria-hidden="true">💬</span>
+        <span className="ct-title">Comments on cards{threads.length ? <span className="tag">{threads.length}</span> : null}{unread > 0 && <span className="cm-new">{unread} new</span>}</span>
+        <span className="ct-sub muted small">The comment bars under cards around the app, all in one place.</span>
+        <span className={"ct-chev" + (open ? " up" : "")} aria-hidden="true">▾</span>
+      </button>
+      {open && (threads.length ? (
+        <ul className="ct-list">
+          {threads.map((t) => (
+            <li key={t.last.thread}>
+              <button type="button" className={'ct-item' + (t.unread ? ' unread' : '')} onClick={() => jumpTo(t.last)}>
+                <span className="ct-label">{t.label || 'A card'}{t.unread > 0 && <span className="cm-new">{t.unread} new</span>}</span>
+                <span className="ct-snip">{t.last.authorName.split(' ')[0]}: {t.last.text.replace(/\s+/g, ' ').slice(0, 140)}</span>
+                <span className="ct-meta muted small">{t.n} comment{t.n === 1 ? '' : 's'} · {ago(t.last.created)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="muted">No comments on cards yet.</p>)}
+    </section>
+  );
+}
+
 /** The Announcements discussion, always first in the list (v0.108.4). */
 function AnnouncementsItem() {
   const { store, tripId, me, people } = useTripCtx();
@@ -223,6 +260,7 @@ function TopicList() {
         </section>
       )}
       {!words.length && <AnnouncementsItem />}
+      {!words.length && <CardThreads />}
       {!allTopics.length && !starting && (
         <section className="card"><p className="muted">No discussions yet. Start one for anything the crew should talk through: route options, food ideas, photos from last year.</p></section>
       )}

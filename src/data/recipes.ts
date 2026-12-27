@@ -11,6 +11,8 @@ export type Recipe = {
   name: string;
   meal: ('Breakfast' | 'Lunch' | 'Supper' | 'Dessert' | 'Snack')[];
   serves: number;
+  /** A line or two about the dish (v0.117). */
+  description?: string;
   prepAtHome?: string;
   ingredients: Ingredient[];
   gear: string[];
@@ -18,6 +20,10 @@ export type Recipe = {
   tips?: string;
   manualUrl?: string;
   custom?: boolean;
+  /** Who added it (v0.117): their profile id, or trip person id, and name. They and leaders can edit it. */
+  by?: string;
+  byName?: string;
+  edited?: string;
 };
 
 export const COOKING_MANUAL_URL = 'https://www.splitrockoutdoors.ca/'; // placeholder until the manual is live

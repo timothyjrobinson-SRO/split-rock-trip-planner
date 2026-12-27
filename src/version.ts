@@ -4,6 +4,11 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.117.0', date: '2026-12-27', notes: [
+    'Food: comment bars on Libations, Camp cooking agreements and Kitchen gear the menu needs.',
+    'Discussions: a "Comments on cards" section lists every card\'s comment thread, newest first, with new counts. Tap one to open it on its page.',
+    'Recipes: a Description field under Serves. Whoever added a recipe, trip leaders and the app owner can edit it after it\'s saved, including the starter recipes.',
+  ] },
   { version: '0.116.0', date: '2026-12-26', notes: [
     'Trip home: tile icons are SRO navy and the big numbers SRO pink.',
     'Gear › Personal gear: one list instead of two. Each item has your own Have it, Need to borrow and Can lend boxes, and a column of who else has one. When you need to borrow something, the people offering to lend it show beside it.',

@@ -2791,3 +2791,24 @@ li.post[id^="ann-"] { scroll-margin-top: 150px; }
 .mygear tr.borrow td { background: #FFF6E5; }
 .mygear .subhead th:nth-child(n+5) { text-align: left; }
 .mygear .subhead th.mg-c { text-align: center; }
+/* v0.117: Discussions › Comments on cards. */
+.card-threads { padding: 0; overflow: hidden; }
+.ct-head { width: 100%; display: grid; grid-template-columns: 36px 1fr auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; padding: 14px 18px; border: 0; background: none; text-align: left; cursor: pointer; color: inherit; font: inherit; }
+.ct-ic { grid-row: span 2; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: #EEF0F8; font: 18px/1 'Noto Emoji', sans-serif; }
+.ct-title { font: 600 16px/1.3 var(--font-head); display: flex; align-items: center; gap: 8px; }
+.ct-sub { grid-column: 2; }
+.card-threads .chev { grid-row: 1 / span 2; grid-column: 3; color: #5d6275; transition: transform .15s; }
+.card-threads .chev.up { transform: rotate(180deg); }
+.ct-list { list-style: none; margin: 0; padding: 0 0 6px; border-top: 1px solid #e4e6ee; }
+.ct-item { width: 100%; display: grid; gap: 2px; padding: 12px 18px; border: 0; border-bottom: 1px solid #f0f1f6; background: none; text-align: left; cursor: pointer; color: inherit; font: inherit; }
+.ct-item:hover { background: #F7F8FC; }
+.ct-item.unread .ct-label { font-weight: 700; }
+.ct-label { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.ct-snip { font-size: 14px; color: #1d1f2b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recipe-desc { font-size: 15px; color: #1d1f2b; margin: 4px 0 12px; }
+.card-threads button.ct-head, .card-threads button.ct-item { justify-items: start; justify-content: stretch; text-align: left; border-radius: 0; min-height: 0; box-shadow: none; }
+.card-threads button.ct-head:hover, .card-threads button.ct-head:focus, .card-threads button.ct-head:active { background: #F7F8FC; }
+.card-threads button.ct-item:focus-visible, .card-threads button.ct-head:focus-visible { outline: 2px solid #EA2088; outline-offset: -2px; }
+.ct-chev { grid-row: 1 / span 2; grid-column: 3; color: #5d6275; font-size: 14px; transition: transform .15s; }
+.ct-chev.up { transform: rotate(180deg); }
+.ct-item > span { width: 100%; }

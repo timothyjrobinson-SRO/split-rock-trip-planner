@@ -102,7 +102,7 @@ export function useMentions() {
   return { mentions: mine, unseen: mine.filter((c) => !seen.includes(c.id)) };
 }
 /** Open a comment's thread on its page and scroll to the comment. */
-function jumpTo(c: C) {
+export function jumpTo(c: C) {
   sessionStorage.setItem('srtp:openThread', c.thread);
   sessionStorage.setItem('srtp:openComment', c.id);
   go(c.link.replace(/^#\/?/, ''));

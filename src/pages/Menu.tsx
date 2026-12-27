@@ -1,3 +1,4 @@
+import { useIsLeader } from './Dashboard';
 import { Avatar } from '../components/Avatar';
 import { addDefault, bakedKey, effectiveTexts, isOwner, setDefault, useDefaults } from '../lib/defaults';
 import { DefaultsTick, useBakedDelete } from '../components/DefaultScope';
@@ -129,7 +130,9 @@ export function useRecipes(): Recipe[] {
   const custom = lib.list<Recipe>('recipe');
   // The app owner can take a starter recipe out of the database (v0.104); meals already using it keep the name.
   const hidden = new Set(lib.list<{ id: string }>('recipeHidden').map((h) => h.id));
-  return [...RECIPES.filter((r) => !hidden.has(r.id)), ...custom.map((r) => ({ ...r, custom: true }))];
+  // An edited starter recipe (v0.117) is saved under its own id and replaces the built-in one.
+  const edited = new Map(custom.filter((r) => RECIPES.some((b) => b.id === r.id)).map((r) => [r.id, r]));
+  return [...RECIPES.filter((r) => !hidden.has(r.id)).map((r) => edited.get(r.id) || r), ...custom.filter((r) => !edited.has(r.id)).map((r) => ({ ...r, custom: true }))];
 }
 
 const fmtQty = (n: number) => (Number.isInteger(n) ? String(n) : n < 10 ? n.toFixed(1).replace(/\.0$/, '') : String(Math.round(n)));
@@ -470,6 +473,7 @@ function Shopping({ shop, servings, dayName }: { shop: ReturnType<typeof buildSh
               );
             })}
           </ul>
+          <Comments thread="menu:kitchenGear" label="Kitchen gear the menu needs" />
         </section>
       </>
     );
@@ -479,6 +483,7 @@ export function RecipeView({ r, servings }: { r: Recipe; servings: number }) {
   const scale = servings / r.serves;
   return (
     <div className="recipe">
+      {r.description && <p className="recipe-desc">{r.description}</p>}
       {r.prepAtHome && <p><strong>Prep at home:</strong> {r.prepAtHome}</p>}
       <div className="grid2">
         <div>
@@ -507,6 +512,13 @@ export function RecipeView({ r, servings }: { r: Recipe; servings: number }) {
 function RecipeDb({ open, setOpen, servings }: { open: string | null; setOpen: (id: string | null) => void; servings: number }) {
   const recipes = useRecipes();
   const lib = getStore('library');
+  const { me, people } = useTripCtx();
+  const leader = useIsLeader();
+  const meP = (people as { id: string; name: string; profileId?: string }[]).find((p) => p.id === me);
+  const myKey = meP?.profileId || me;
+  // v0.117: whoever added a recipe, trip leaders and the app owner can change it after it's saved.
+  const canEdit = (r: Recipe) => leader || isOwner() || (!!myKey && r.by === myKey);
+  const [editing, setEditing] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [adding, setAdding] = useState(false);
   const shown = recipes.filter((r) => r.name.toLowerCase().includes(q.toLowerCase()));
@@ -517,7 +529,7 @@ function RecipeDb({ open, setOpen, servings }: { open: string | null; setOpen: (
         <button className="small" onClick={() => setAdding(!adding)}>{adding ? 'Cancel' : '+ Add recipe'}</button>
       </div>
       <p className="muted">Starter recipes, plus any your group adds. These will link to the Split Rock cooking manual.</p>
-      {adding && <RecipeForm onSave={(r) => { lib.put('recipe', r.id, r); setAdding(false); setOpen(r.id); }} />}
+      {adding && <RecipeForm onSave={(r) => { lib.put('recipe', r.id, { ...r, by: myKey, byName: meP?.name }); setAdding(false); setOpen(r.id); }} onCancel={() => setAdding(false)} />}
       <div className="recipe-search-row">
         <span className="muted small">{shown.length} recipe{shown.length === 1 ? '' : 's'}</span>
         <label className="sro-search">
@@ -527,8 +539,11 @@ function RecipeDb({ open, setOpen, servings }: { open: string | null; setOpen: (
       </div>
       {shown.map((r) => (
         <details key={r.id} open={open === r.id} className="cook" onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && setOpen(r.id)}>
-          <summary><strong>{r.name}</strong> <span className="muted">{r.meal.join(', ')} {'·'} serves {r.serves}{r.custom ? ' · added by your group' : ''}</span></summary>
-          <RecipeView r={r} servings={servings} />
+          <summary><strong>{r.name}</strong> <span className="muted">{r.meal.join(', ')} {'·'} serves {r.serves}{r.custom ? ` · added by ${r.byName ? r.byName.split(' ')[0] : 'your group'}` : ''}</span></summary>
+ {editing === r.id
+            ? <RecipeForm initial={r} onSave={(x) => { const { custom: _c, ...keep } = x; void _c; lib.put('recipe', x.id, keep); setEditing(null); }} onCancel={() => setEditing(null)} />
+            : <RecipeView r={r} servings={servings} />}
+          {editing !== r.id && canEdit(r) && <button className="small" onClick={() => setEditing(r.id)}>✏ Edit recipe</button>}
           {r.custom && <button className="danger small" onClick={() => confirm('Delete this recipe?') && lib.remove('recipe', r.id)}>Delete recipe</button>}
           {!r.custom && isOwner() && <button className="danger small" onClick={() => confirm(`"${r.name}" came with the app. Take it out of the recipe database for every trip? Meals that already use it keep their name.`) && lib.put('recipeHidden', r.id, { at: new Date().toISOString() })}>Remove from the recipe database</button>}
         </details>
@@ -553,14 +568,17 @@ export function parseIngredients(text: string): Ingredient[] {
   });
 }
 
-function RecipeForm({ onSave }: { onSave: (r: Recipe) => void }) {
-  const [name, setName] = useState('');
-  const [meal, setMeal] = useState<Recipe['meal'][number]>('Supper');
-  const [serves, setServes] = useState(6);
-  const [ing, setIng] = useState('');
-  const [gear, setGear] = useState('');
-  const [steps, setSteps] = useState('');
-  const [prep, setPrep] = useState('');
+function RecipeForm({ onSave, initial, onCancel }: { onSave: (r: Recipe) => void; initial?: Recipe; onCancel?: () => void }) {
+  // v0.117: the same form edits a saved recipe; ingredients go back to one line each.
+  const line = (i: Ingredient) => `${fmtQty(i.qty)}${i.unit ? ' ' + i.unit : ''} ${i.name}${i.type === 'staple' ? ' (staple)' : ''}`.trim();
+  const [name, setName] = useState(initial?.name || '');
+  const [meal, setMeal] = useState<Recipe['meal'][number]>(initial?.meal[0] || 'Supper');
+  const [serves, setServes] = useState(initial?.serves || 6);
+  const [desc, setDesc] = useState(initial?.description || '');
+  const [ing, setIng] = useState(initial ? initial.ingredients.map(line).join('\n') : '');
+  const [gear, setGear] = useState(initial ? initial.gear.join('\n') : '');
+  const [steps, setSteps] = useState(initial ? initial.steps.join('\n') : '');
+  const [prep, setPrep] = useState(initial?.prepAtHome || '');
   const parse = (): Ingredient[] =>
     ing.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
       const staple = /\(staple\)|\*$/i.test(l);
@@ -581,11 +599,15 @@ function RecipeForm({ onSave }: { onSave: (r: Recipe) => void }) {
         <label className="field"><span className="field-label">Meal</span><select value={meal} onChange={(e) => setMeal(e.target.value as any)}>{['Breakfast', 'Lunch', 'Supper', 'Dessert', 'Snack'].map((m) => <option key={m}>{m}</option>)}</select></label>
         <label className="field"><span className="field-label">Serves</span><input type="number" value={serves} onChange={(e) => setServes(+e.target.value)} /></label>
       </div>
+      <label className="field"><span className="field-label">Description</span><textarea rows={2} value={desc} onChange={(e) => setDesc(e.target.value)} /></label>
       <label className="field"><span className="field-label">Ingredients, one per line ("2 cups rice", add "(staple)" for kitchen staples)</span><textarea rows={5} value={ing} onChange={(e) => setIng(e.target.value)} /></label>
       <label className="field"><span className="field-label">Prep at home</span><textarea rows={2} value={prep} onChange={(e) => setPrep(e.target.value)} /></label>
       <label className="field"><span className="field-label">Gear, one per line</span><textarea rows={3} value={gear} onChange={(e) => setGear(e.target.value)} /></label>
       <label className="field"><span className="field-label">Instructions, one step per line</span><textarea rows={5} value={steps} onChange={(e) => setSteps(e.target.value)} /></label>
-      <button className="primary" disabled={!name.trim()} onClick={() => onSave({ id: 'r-' + Date.now().toString(36), name: name.trim(), meal: [meal], serves, prepAtHome: prep || undefined, ingredients: parse(), gear: gear.split('\n').map((s) => s.trim()).filter(Boolean), steps: steps.split('\n').map((s) => s.trim()).filter(Boolean) })}>Save recipe</button>
+      <div className="row">
+        <button className="primary" disabled={!name.trim()} onClick={() => onSave({ ...(initial || {}), id: initial?.id || 'r-' + Date.now().toString(36), name: name.trim(), meal: [meal], serves, description: desc.trim() || undefined, prepAtHome: prep || undefined, ingredients: parse(), gear: gear.split('\n').map((s) => s.trim()).filter(Boolean), steps: steps.split('\n').map((s) => s.trim()).filter(Boolean), ...(initial ? { edited: new Date().toISOString() } : {}) })}>Save recipe</button>
+        {onCancel && <button className="text-btn" onClick={onCancel}>Cancel</button>}
+      </div>
     </div>
   );
 }
@@ -713,6 +735,7 @@ function PantryList({ list, title, hint, owner, embedded }: { list: PantryItem['
           {list === 'pantry' && x.name.trim() && <DefaultsTick show checked={both} onChange={setBoth} adding />}
         </div>
       ) : <button className="tonal small pantry-addbtn" onClick={() => setAdding(true)}>+ Add {list === 'libations' ? 'a drink' : 'an item'}</button>}
+      {list === 'libations' && !embedded && <Comments thread="menu:libations" label="Libations" />}
     </section>
   );
 }
@@ -748,6 +771,7 @@ function CookingAgreements() {
       <Dialog open={edit} onClose={() => setEdit(false)} title="Camp cooking agreements" supporting="One agreement per line. Clear a line to remove it.">
         <TextField label="Agreements" multiline value={items.join('\n')} onSave={(v) => save(v.split('\n').map((x) => x.trim()).filter(Boolean))} />
       </Dialog>
+      <Comments thread="menu:cookAgree" label="Camp cooking agreements" />
     </section>
   );
 }
