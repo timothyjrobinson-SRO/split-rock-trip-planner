@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.123.0', date: '2026-12-28', notes: [
+    'Trip map: a watchdog keeps the topo background from staying blank. For the first 40 seconds and after every pan or zoom it resizes the background if it has no size, clears a stuck zoom that stops it following the map, and rebuilds it if no map tiles have arrived after 9 seconds (up to 4 times).',
+  ] },
   { version: '0.122.0', date: '2026-12-27', notes: [
     'Route info: Hazards on this trip sits right after Fire danger, a third of the width.',
     'Ideas & bugs, after the Catch that eddy board: the board scrolls in its own box with the column headings always in sight; every column runs to the bottom, so a card can be dropped anywhere in it; drag the empty space with a mouse to scroll; ✓ Done on each card (with Undo); and a Move to menu on phones.',

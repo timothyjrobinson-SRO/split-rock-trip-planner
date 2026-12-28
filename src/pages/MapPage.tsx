@@ -182,27 +182,49 @@ export default function MapPage() {
     // v0.109: the topo map sometimes came up blank (route and pins only) until a page refresh. That
     // happens when the map is drawn before its box has a size, or the first map request fails, so it
     // now redraws whenever its box changes size, and is rebuilt if nothing has drawn after a while.
-    let topo: any = null, drawn = false, tries = 0, retry: ReturnType<typeof setTimeout> | undefined;
+    // v0.123: still sometimes blank. Now a watchdog checks the topo map for its first 40 seconds and after
+    // every move: if its box or canvas has no size, it's resized; if the zoom flag got stuck (the map then
+    // stops following pans), it's cleared; and if the map style or the tiles still haven't come in, the
+    // layer is rebuilt (up to 4 times). The same checks run when the page comes back into view or online.
+    let topo: any = null, tries = 0, born = 0, gotTile = false;
+    const gl = () => { try { return topo?.getMaplibreMap?.() || null; } catch { return null; } };
     const addTopo = () => import('../lib/topoMap').then(({ topoLayer }) => {
       if (!map.current) return;
       const holder = bases.current!.SRO as L.LayerGroup;
-      if (topo) holder.removeLayer(topo);
+      if (topo) { try { holder.removeLayer(topo); } catch { /* already gone */ } }
       topo = topoLayer();
-      drawn = false;
+      born = Date.now();
+      gotTile = false;
       holder.addLayer(topo);
-      const gl = topo.getMaplibreMap?.();
-      gl?.once('idle', () => { drawn = true; });
-      clearTimeout(retry);
-      retry = setTimeout(() => { if (!drawn && map.current && tries++ < 3 && navigator.onLine !== false) addTopo(); }, 8000);
+      // Note when the first map tile actually arrives; a map with none after 9 s is rebuilt.
+      gl()?.on('data', (e: { dataType?: string; tile?: unknown }) => { if (e.dataType === 'source' && e.tile) gotTile = true; });
     }).catch(() => { /* offline without the map code: satellite still works */ });
+    const heal = () => {
+      const t = topo, g = gl();
+      if (!map.current || !t || !g || !m.hasLayer(bases.current!.SRO)) return;
+      try {
+        m.invalidateSize();
+        const want = m.getSize();
+        const box = t.getContainer?.() as HTMLElement | undefined;
+        const canvas = g.getCanvas?.() as HTMLCanvasElement | undefined;
+        if (box && want.x > 0 && (box.offsetWidth < want.x || box.offsetHeight < want.y)) { t._resizeContainer(); g.resize(); }
+        else if (canvas && box && (canvas.clientWidth === 0 || Math.abs(canvas.clientWidth - box.offsetWidth) > 2)) g.resize();
+        if (t._zooming && !(m as unknown as { _animatingZoom?: boolean })._animatingZoom) { t._zooming = false; }
+        t._update?.();
+        const slow = Date.now() - born > 9000;
+        if (slow && navigator.onLine !== false && tries < 4 && !gotTile) { tries++; addTopo(); }
+      } catch { /* the map is mid-change; the next check catches it */ }
+    };
     addTopo();
-    const fit = () => { m.invalidateSize(); try { topo?.getMaplibreMap?.()?.resize(); } catch { /* not ready */ } };
+    const fit = () => { m.invalidateSize(); heal(); };
     const ro = new ResizeObserver(fit);
     ro.observe(mapEl.current);
-    const back = () => { if (document.visibilityState === 'visible') { fit(); if (!drawn) addTopo(); } };
+    const back = () => { if (document.visibilityState === 'visible') heal(); };
     document.addEventListener('visibilitychange', back);
     window.addEventListener('online', back);
-    [250, 1000].forEach((ms) => setTimeout(() => map.current && fit(), ms));
+    m.on('moveend zoomend', heal);
+    const dog = setInterval(heal, 2000);
+    const stopDog = setTimeout(() => clearInterval(dog), 40000);
     L.control.scale({ metric: true, imperial: false }).addTo(m);
     if (line.length) {
       // The route: pink, with a white edge so it shows on both map styles.
@@ -216,7 +238,8 @@ export default function MapPage() {
     meLayer.current = L.layerGroup().addTo(m);
     return () => {
       ro.disconnect();
-      clearTimeout(retry);
+      clearInterval(dog);
+      clearTimeout(stopDog);
       document.removeEventListener('visibilitychange', back);
       window.removeEventListener('online', back);
       m.remove();
