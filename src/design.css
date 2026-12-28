@@ -3003,3 +3003,11 @@ body:has(.floatpage) .fbfab { display: none; }
 .ct-res-c { display: flex; gap: 8px; align-items: flex-start; }
 .ct-res-c.reply { margin-left: 32px; }
 .ct-res-c p { margin: 2px 0 0; white-space: pre-wrap; }
+
+/* v0.130: the ⋮ button in the top bar keeps its dots centred (another .more-btn rule had pushed them to the top left). */
+.topbar .more-btn { flex-direction: row; align-items: center; justify-content: center; text-align: center; padding: 0; }
+.topbar .more-btn svg { display: block; }
+/* v0.130: "Awaiting repair" on a boat card, on the right. */
+.boatcard-side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 12px; margin-left: auto; }
+.boatcard-side .boatcard-hull { margin: 0; }
+.boatcard-repair { order: -1; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: #fff4e0; color: #8a5300; font: 600 12px/18px var(--font-body); white-space: nowrap; }

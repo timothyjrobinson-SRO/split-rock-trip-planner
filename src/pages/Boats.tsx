@@ -296,6 +296,7 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
   const ownerLabel = fb?.club || nameOf(boat.ownerId).split(' ')[0];
   const shownModel = useFleetName ? colourModel(fb!) : (rec?.a.model || boat.type).replace(new RegExp(`^${ownerLabel.replace(/[.*+?^${}()|[\]\\]/g, '')}'s\\s+`), '');
   const canoe = shape.layout !== 'kayak';
+  const openRepairs = rec?.a.needRepairs === 'yes' ? (rec.a.repairs || []).filter((r) => !r.done) : [];
   const title = boatName(nameOf, boat);
   const photoOf = (id?: string) => (people.find((x) => x.id === id) as { photo?: string } | undefined)?.photo;
   return (
@@ -316,11 +317,19 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
             </>
           )}
         </h3>
-        {canoe && (
-          <p className="boatcard-hull small">
-            {hull ? <><strong>{hullName(hull)}</strong> hull · {hullSize(hull)}</> : <span className="muted">Hull not listed: drawn as {seats.length === 1 ? 'a Pocket Canyon' : 'a Canyon'}. Choose its hull with the pencil in the Boats list.</span>}
-          </p>
-        )}
+        <div className="boatcard-side">
+          {canoe && (
+            <p className="boatcard-hull small">
+              {hull ? <><strong>{hullName(hull)}</strong> hull · {hullSize(hull)}</> : <span className="muted">Hull not listed: drawn as {seats.length === 1 ? 'a Pocket Canyon' : 'a Canyon'}. Choose its hull with the pencil in the Boats list.</span>}
+            </p>
+          )}
+          {/* v0.130: a boat with an unfinished repair says so, on the right of its card. */}
+          {openRepairs.length > 0 && (
+            <span className="boatcard-repair" title={openRepairs.map((r) => r.text || 'Repair').join('\n')}>
+              <span aria-hidden="true">🔧</span> Awaiting repair{openRepairs.length > 1 ? ` (${openRepairs.length})` : ''}
+            </span>
+          )}
+        </div>
       </div>
       {canoe
         ? <PackSpaces ownerId={boat.key} solo={seats.length === 1} hull={hull} />

@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.130.0',
+    date: '2026-12-28',
+    notes: [
+      'Boat plan: a boat with an unfinished repair shows "🔧 Awaiting repair" at the top right of its card (hover for what needs doing). It goes away when the repairs are ticked off.',
+      'Fixed the ⋮ button in the top bar: its dots are centred in the circle again.',
+    ],
+  },
+  {
     version: '0.129.0',
     date: '2026-12-28',
     notes: [
