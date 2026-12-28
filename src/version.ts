@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.136.1',
+    date: '2026-12-28',
+    notes: [
+      'Vehicle cards use a car, van or pickup icon from the same icon set as the tents, in place of the drawing. Loaded canoes show as blue Canyon shapes.',
+    ],
+  },
+  {
     version: '0.136.0',
     date: '2026-12-28',
     notes: [
