@@ -74,6 +74,17 @@ export function PersonalPackList() {
         </>}>
         {lib.items.length ? (
           <div className="pl-pick">
+            {!!lib.sets?.length && (
+              <div className="pl-sets">
+                <span className="field-label">Add a whole set</span>
+                <div className="gl-setchips">
+                  {lib.sets.map((st) => { const ids = st.items.filter((id) => lib.items.some((i) => i.id === id)); const all = ids.length > 0 && ids.every((id) => pick.includes(id)); return (
+                    <button key={st.id} type="button" className={'chip' + (all ? ' on' : '')} aria-pressed={all} disabled={!ids.length}
+                      onClick={() => setPick(all ? pick.filter((x) => !ids.includes(x)) : [...new Set([...pick, ...ids])])}>{all ? '✓ ' : '+ '}{st.name} <span className="muted small">{ids.length}</span></button>
+                  ); })}
+                </div>
+              </div>
+            )}
             {byCat(lib.items).map(([cat, list]) => (
               <fieldset key={cat} className="pl-pickcat">
                 <legend>
@@ -104,7 +115,7 @@ export function PersonalPackList() {
           onSave={(it, newCat) => {
             const fresh = ps.get<Profile>('profile', pid) || prof!;
             const l = libOf(fresh);
-            ps.put('profile', pid, { ...fresh, gearLib: { cats: newCat && !l.cats.includes(newCat) ? [...l.cats, newCat] : l.cats, items: [...l.items, it] }, updated: new Date().toISOString() });
+            ps.put('profile', pid, { ...fresh, gearLib: { ...l, cats: newCat && !l.cats.includes(newCat) ? [...l.cats, newCat] : l.cats, items: [...l.items, it] }, updated: new Date().toISOString() });
             setPick((x) => [...x, it.id]);
             setAdding(false);
           }} />

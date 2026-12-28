@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.143.0',
+    date: '2026-12-28',
+    notes: [
+      'Gear library: new default categories (Shelters, Paddling, Sleep systems, Camp kitchen, Storage, Outdoor tech, Canoes, Clothing, Safety, Tools, Furniture, Other). Libraries already saved keep their own.',
+      'Each item has "More details", hidden until opened: size, condition (New to Requires repair), replacement value, included components, lending access (core members, or core members and guests) with lending instructions, and private notes. Items needing repair show a red tag.',
+      'Sets: group gear for an outing, like "Day paddle", whatever its category. An item can be in any number of sets. See them with the new "By set" sort, tick sets in the item form, or use Choose gear on a set. On a trip, the Personal gear list can add a whole set at once.',
+    ],
+  },
+  {
     version: '0.142.0',
     date: '2026-12-28',
     notes: ['The gear library page is titled with the person\u2019s first name ("Bill\u2019s gear library").', 'On phones it goes edge to edge in white (no grey frame around it), for more room. Larger screens keep the white card on grey.'],

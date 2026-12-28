@@ -56,7 +56,7 @@ export type NotifySettings = { email: 'off' | 'hourly' | 'daily'; events: 'invol
 
 export type Profile = {
   /** My gear library (v0.137): the gear this person owns, by category, with optional photos. */
-  gearLib?: { cats: string[]; items: { id: string; name: string; brand?: string; cat: string; desc?: string; photo?: string; added?: string }[] };
+  gearLib?: { cats: string[]; items: { id: string; name: string; brand?: string; cat: string; desc?: string; photo?: string; added?: string }[]; sets?: { id: string; name: string; items: string[] }[] };
   /** When this person finished or skipped the first-time trip tour (v0.132), so it shows once per account. */
   tourSeen?: string;
   name: string;

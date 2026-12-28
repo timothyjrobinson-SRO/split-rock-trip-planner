@@ -15,16 +15,38 @@ export type GearLibItem = { id: string; name: string; brand?: string; cat: strin
   /** Where it's kept at home (v0.139), e.g. "Garage, bin 3". */
   where?: string;
   /** How many of this item the person owns (v0.140). Blank means one. */
-  qty?: number };
-export type GearLib = { cats: string[]; items: GearLibItem[] };
+  qty?: number;
+  /** "More details" (v0.143), all optional and tucked behind a More button in the form. */
+  size?: string;
+  /** Only shown to the owner in the app. */
+  privateNotes?: string;
+  condition?: GearCondition;
+  /** What it would cost to replace, in dollars. */
+  value?: number;
+  components?: string;
+  lendHow?: string;
+  /** Who may borrow it: core members only, or core members and guests. Blank means not for lending. */
+  lendTo?: 'core' | 'guests' };
+export type GearCondition = 'new' | 'excellent' | 'good' | 'fair' | 'poor' | 'repair';
+export const CONDITIONS: [GearCondition, string][] = [['new', 'New'], ['excellent', 'Excellent'], ['good', 'Good'], ['fair', 'Fair'], ['poor', 'Poor'], ['repair', 'Requires repair']];
+export const LEND_TO: ['core' | 'guests', string][] = [['core', 'Core members'], ['guests', 'Core members and guests']];
+const MORE_KEYS = ['size', 'privateNotes', 'condition', 'value', 'components', 'lendHow', 'lendTo'] as const;
+const money = (n: number) => '$' + n.toLocaleString('en-CA', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+/**
+ * A set (v0.143) is a named group of items that cuts across categories, like "Day paddle" or
+ * "Winter camping". An item stays in its one category and can be in any number of sets.
+ */
+export type GearSet = { id: string; name: string; items: string[] };
+export type GearLib = { cats: string[]; items: GearLibItem[]; sets?: GearSet[] };
 
-export const SUGGESTED_CATS = ['Camp gear', 'Kitchen gear', 'Boat gear', 'Whitewater gear', 'Clothing', 'Sleep system', 'Safety and first aid', 'Electronics', 'Personal items'];
+export const SUGGESTED_CATS = ['Shelters', 'Paddling', 'Sleep systems', 'Camp kitchen', 'Storage', 'Outdoor tech', 'Canoes', 'Clothing', 'Safety', 'Tools', 'Furniture', 'Other'];
 /**
  * Gear people entered before the library existed (v0.139.1): "Camping gear I own" (with the details
  * they typed, one item per comma), "My tents" and "My whitewater gear". The first time a library is
  * opened, it starts with these, so nothing has to be typed again. Saving the library keeps them.
  */
-const OWNED_CAT: Record<string, string> = { drysuit: 'Clothing', wetsuit: 'Clothing', drybag: 'Camp gear', tent: 'Camp gear', sleeping: 'Sleep system', stove: 'Kitchen gear', filter: 'Kitchen gear', inreach: 'Electronics', firstaidkit: 'Safety and first aid' };
+const OWNED_CAT: Record<string, string> = { drysuit: 'Clothing', wetsuit: 'Clothing', drybag: 'Storage', tent: 'Shelters', sleeping: 'Sleep systems', stove: 'Camp kitchen', filter: 'Camp kitchen', inreach: 'Outdoor tech', firstaidkit: 'Safety' };
+const MY_GEAR_CAT: Record<string, string> = { pinkit: 'Safety', throwbag: 'Safety', knife: 'Safety', footwear: 'Clothing' };
 const OWNED_NAME: Record<string, string> = { drysuit: 'Drysuit', wetsuit: 'Wetsuit', drybag: 'Dry bag or barrel', tent: 'Tent', sleeping: 'Sleeping bag or mat', stove: 'Stove', filter: 'Water filter', inreach: 'Satellite messenger', firstaidkit: 'First aid kit' };
 const MY_GEAR_NAME: Record<string, string> = { pfd: 'Whitewater PFD', helmet: 'Helmet', knife: 'River knife', footwear: 'River footwear', paddle: 'Whitewater paddle', pinkit: 'Pin kit', throwbag: 'Throw bag' };
 export function seedFromProfile(p?: Profile): GearLibItem[] {
@@ -49,14 +71,15 @@ export function seedFromProfile(p?: Profile): GearLibItem[] {
     if (parts.length && id !== 'inreach' && !(parts.length === 1 && parts[0].split(/\s+/).length <= 2)) parts.forEach((d, i) => push(`${id}-${i}`, d, cat));
     else push(id, OWNED_NAME[id] || id, cat, [g.kind, g.detail].filter(Boolean).join(': ') || undefined);
   }
-  for (const t of p.tents || []) push('tent-' + t.id, t.name || 'Tent', 'Camp gear', t.sleeps ? `Sleeps ${t.sleeps}` : undefined);
-  if (gear.tent?.has && !(p.tents || []).length) push('tent', 'Tent', 'Camp gear', gear.tent.detail);
-  for (const [id, v] of Object.entries(p.myGear || {})) if (v === 'yes' && MY_GEAR_NAME[id]) push('my-' + id, MY_GEAR_NAME[id], 'Whitewater gear');
+  for (const t of p.tents || []) push('tent-' + t.id, t.name || 'Tent', 'Shelters', t.sleeps ? `Sleeps ${t.sleeps}` : undefined);
+  if (gear.tent?.has && !(p.tents || []).length) push('tent', 'Tent', 'Shelters', gear.tent.detail);
+  for (const [id, v] of Object.entries(p.myGear || {})) if (v === 'yes' && MY_GEAR_NAME[id]) push('my-' + id, MY_GEAR_NAME[id], MY_GEAR_CAT[id] || 'Paddling');
   return out;
 }
 export const libOf = (p?: Profile): GearLib => ({
   cats: p?.gearLib?.cats?.length ? p.gearLib.cats : SUGGESTED_CATS,
   items: p?.gearLib ? p.gearLib.items || [] : seedFromProfile(p),
+  sets: p?.gearLib?.sets || [],
 });
 const UNSORTED = 'Other';
 const touch = () => typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches;
@@ -80,15 +103,32 @@ function GearPic({ item, className }: { item: GearLibItem; className?: string })
 }
 
 /** Add or edit one item: name, brand, category, description, photo (upload, or the camera on a phone). */
-export function GearItemDialog({ open, item, cats, places = [], onSave, onDelete, onClose }: {
-  open: boolean; item: GearLibItem | null; cats: string[]; places?: string[]; onSave: (it: GearLibItem, newCat?: string) => void; onDelete?: () => void; onClose: () => void;
+export function GearItemDialog({ open, item, cats, places = [], sets: allSets, onSave, onDelete, onClose }: {
+  open: boolean; item: GearLibItem | null; cats: string[]; places?: string[];
+  /** The library's sets; when given, the form shows them as chips to tick (and can start a new one). */
+  sets?: GearSet[];
+  /** setsAfter: every set (new ones included) with this item's membership applied. */
+  onSave: (it: GearLibItem, newCat?: string, setsAfter?: GearSet[]) => void; onDelete?: () => void; onClose: () => void;
 }) {
+  const [made, setMade] = useState<GearSet[]>([]);
+  const sets = allSets ? [...allSets, ...made] : undefined;
+  const [inSets, setInSets] = useState<string[]>([]);
+  const [newSet, setNewSet] = useState<string | null>(null);
+  const addNewSet = () => {
+    const n = (newSet || '').trim();
+    if (!n) return;
+    const hit = sets?.find((x) => x.name.toLowerCase() === n.toLowerCase());
+    if (hit) setInSets((x) => [...new Set([...x, hit.id])]);
+    else { const st = { id: uid(), name: n, items: [] }; setMade((x) => [...x, st]); setInSets((x) => [...x, st.id]); }
+    setNewSet(null);
+  };
   const [d, setD] = useState<GearLibItem>(item || { id: uid(), name: '', cat: cats[0] || UNSORTED });
   const [newCat, setNewCat] = useState('');
+  const [more, setMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const last = useRef<string | null>(null);
-  if (open && last.current !== (item?.id || 'new')) { last.current = item?.id || 'new'; setD(item || { id: uid(), name: '', cat: cats[0] || UNSORTED }); setNewCat(''); setErr(''); }
+  if (open && last.current !== (item?.id || 'new')) { last.current = item?.id || 'new'; setD(item || { id: uid(), name: '', cat: cats[0] || UNSORTED }); setNewCat(''); setErr(''); setMore(false); setMade([]); setNewSet(null); setInSets(item && allSets ? allSets.filter((x) => x.items.includes(item.id)).map((x) => x.id) : []); }
   if (!open && last.current) last.current = null;
   const pick = async (f?: File) => {
     if (!f) return;
@@ -99,7 +139,9 @@ export function GearItemDialog({ open, item, cats, places = [], onSave, onDelete
   const save = () => {
     if (!d.name.trim()) { setErr('Give the item a name.'); return; }
     const cat = d.cat === '__new' ? newCat.trim() || UNSORTED : d.cat;
-    onSave({ ...d, name: d.name.trim(), brand: d.brand?.trim() || undefined, where: d.where?.trim() || undefined, qty: d.qty && d.qty > 1 ? Math.min(999, Math.round(d.qty)) : undefined, desc: d.desc?.trim() || undefined, cat, added: d.added || new Date().toISOString() }, d.cat === '__new' ? cat : undefined);
+    onSave({ ...d, name: d.name.trim(), brand: d.brand?.trim() || undefined, where: d.where?.trim() || undefined, qty: d.qty && d.qty > 1 ? Math.min(999, Math.round(d.qty)) : undefined,
+      size: d.size?.trim() || undefined, privateNotes: d.privateNotes?.trim() || undefined, components: d.components?.trim() || undefined, lendHow: d.lendHow?.trim() || undefined,
+      value: d.value && d.value > 0 ? Math.round(d.value * 100) / 100 : undefined, condition: d.condition || undefined, lendTo: d.lendTo || undefined, desc: d.desc?.trim() || undefined, cat, added: d.added || new Date().toISOString() }, d.cat === '__new' ? cat : undefined, sets ? sets.map((x) => ({ ...x, items: inSets.includes(x.id) ? [...new Set([...x.items, d.id])] : x.items.filter((y) => y !== d.id) })) : undefined);
   };
   return (
     <Dialog open={open} onClose={() => !busy && onClose()} title={item ? 'Edit item' : 'Add an item'} closeX
@@ -131,11 +173,26 @@ export function GearItemDialog({ open, item, cats, places = [], onSave, onDelete
             <input value={newCat} maxLength={40} autoFocus placeholder="e.g. Fishing gear" onChange={(e) => setNewCat(e.target.value)} />
           </label>
         )}
+        {sets && (
+          <fieldset className="gl-setpick">
+            <legend className="field-label">Sets (optional)</legend>
+            <div className="gl-setchips">
+              {sets.map((st) => { const on = inSets.includes(st.id); return (
+                <button key={st.id} type="button" className={'chip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => setInSets(on ? inSets.filter((x) => x !== st.id) : [...inSets, st.id])}>{on ? '✓ ' : ''}{st.name}</button>
+              ); })}
+              {newSet === null
+                ? <button type="button" className="text-btn small" onClick={() => setNewSet('')}>+ New set</button>
+                : <span className="gl-newset"><input autoFocus value={newSet} maxLength={40} placeholder="e.g. Day paddle" aria-label="New set name" onChange={(e) => setNewSet(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addNewSet(); } if (e.key === 'Escape') setNewSet(null); }} />
+                    <button type="button" className="text-btn small" disabled={!newSet.trim()} onClick={addNewSet}>Add</button></span>}
+            </div>
+          </fieldset>
+        )}
         <label className="field"><span className="field-label">Storage location (optional)</span>
           <input value={d.where || ''} maxLength={80} placeholder="e.g. Garage, blue bin 3" list="gl-where" onChange={(e) => setD({ ...d, where: e.target.value })} />
         </label>
         <label className="field"><span className="field-label">Description (optional)</span>
-          <textarea rows={3} value={d.desc || ''} maxLength={1000} placeholder="Size, weight, colour, what it's good for…" onChange={(e) => setD({ ...d, desc: e.target.value })} />
+          <textarea rows={3} value={d.desc || ''} maxLength={1000} placeholder="Weight, colour, what it's good for…" onChange={(e) => setD({ ...d, desc: e.target.value })} />
         </label>
         <div className="gl-photo">
           <span className="field-label">Photo (optional)</span>
@@ -152,6 +209,44 @@ export function GearItemDialog({ open, item, cats, places = [], onSave, onDelete
           </div>
           {busy && <p className="muted small">Saving the photo…</p>}
         </div>
+        {(() => { const filled = MORE_KEYS.filter((k) => d[k] !== undefined && d[k] !== '').length; return (
+          <button type="button" className="text-btn gl-morebtn" aria-expanded={more} onClick={() => setMore(!more)}>
+            <span aria-hidden="true">{more ? '−' : '+'}</span> {more ? 'Fewer details' : 'More details'}{!more && filled ? ` (${filled} filled in)` : ''}
+          </button>
+        ); })()}
+        {more && (
+          <div className="gl-more">
+            <label className="field"><span className="field-label">Size (optional)</span>
+              <input value={d.size || ''} maxLength={60} placeholder="e.g. Large, 60 L, 5'10&quot;" onChange={(e) => setD({ ...d, size: e.target.value })} />
+            </label>
+            <label className="field"><span className="field-label">Condition (optional)</span>
+              <select value={d.condition || ''} onChange={(e) => setD({ ...d, condition: (e.target.value || undefined) as GearCondition | undefined })}>
+                <option value="">Not set</option>
+                {CONDITIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+            </label>
+            <label className="field"><span className="field-label">Replacement value in $ (optional)</span>
+              <input type="number" inputMode="decimal" min={0} step="0.01" value={d.value ?? ''} placeholder="e.g. 250" onChange={(e) => setD({ ...d, value: e.target.value === '' ? undefined : Math.max(0, parseFloat(e.target.value) || 0) })} />
+            </label>
+            <label className="field"><span className="field-label">Included components (optional)</span>
+              <textarea rows={2} value={d.components || ''} maxLength={600} placeholder="e.g. Poles, fly, footprint, stuff sack" onChange={(e) => setD({ ...d, components: e.target.value })} />
+            </label>
+            <label className="field"><span className="field-label">Lending access</span>
+              <select value={d.lendTo || ''} onChange={(e) => setD({ ...d, lendTo: (e.target.value || undefined) as GearLibItem['lendTo'] })}>
+                <option value="">Not for lending</option>
+                {LEND_TO.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+            </label>
+            {d.lendTo && (
+              <label className="field"><span className="field-label">Lending instructions (optional)</span>
+                <textarea rows={2} value={d.lendHow || ''} maxLength={600} placeholder="e.g. Dry it out before returning. Pick up from my garage." onChange={(e) => setD({ ...d, lendHow: e.target.value })} />
+              </label>
+            )}
+            <label className="field"><span className="field-label">Private notes (optional)</span>
+              <textarea rows={2} value={d.privateNotes || ''} maxLength={1000} placeholder="Only you see these" onChange={(e) => setD({ ...d, privateNotes: e.target.value })} />
+            </label>
+          </div>
+        )}
         {err && <p className="banner warn small">{err}</p>}
       </div>
     </Dialog>
@@ -165,7 +260,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
   const lib = libOf(p);
   const save = (next: Partial<GearLib>) => set({ gearLib: { ...lib, ...next } });
   const [view, setView] = useState<'list' | 'cards'>(() => (localStorage.getItem('srtp:glView') as 'list' | 'cards') || 'list');
-  const [sort, setSort] = useState<'cat' | 'az' | 'new' | 'where'>(() => (localStorage.getItem('srtp:glSort') as 'cat' | 'az' | 'new' | 'where') || 'cat');
+  const [sort, setSort] = useState<'cat' | 'set' | 'az' | 'new' | 'where'>(() => (localStorage.getItem('srtp:glSort') as 'cat' | 'set' | 'az' | 'new' | 'where') || 'cat');
   const [q, setQ] = useState('');
   const [edit, setEdit] = useState<GearLibItem | null | 'new'>(null);
   const [show, setShow] = useState<GearLibItem | null>(null);
@@ -174,12 +269,23 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
   const [catEdit, setCatEdit] = useState<{ old: string; name: string } | null>(null);
   const [addCat, setAddCat] = useState(false);
   const [newCat, setNewCat] = useState('');
+  const sets = lib.sets || [];
+  const [setName, setSetName] = useState<{ id: string; name: string } | null>(null);
+  const [addSet, setAddSet] = useState(false);
+  const [newSetName, setNewSetName] = useState('');
+  const [choose, setChoose] = useState<GearSet | null>(null);
+  const saveSets = (next: GearSet[]) => save({ sets: next });
+  const createSet = () => { const n = newSetName.trim(); if (!n) return; const st = { id: uid(), name: n, items: [] }; saveSets([...sets, st]); setNewSetName(''); setAddSet(false); setChoose(st); };
+  const renameSet = (id: string, name: string) => { const n = name.trim(); if (n) saveSets(sets.map((x) => (x.id === id ? { ...x, name: n } : x))); setSetName(null); };
+  const deleteSet = (st: GearSet) => { if (confirm(`Remove the "${st.name}" set? The gear in it stays in your library.`)) saveSets(sets.filter((x) => x.id !== st.id)); };
+  const addToSet = (setId: string, itemId: string) => saveSets(sets.map((x) => (x.id === setId ? { ...x, items: [...new Set([...x.items, itemId])] } : x)));
+  const dropFromSet = (setId: string, itemId: string) => saveSets(sets.map((x) => (x.id === setId ? { ...x, items: x.items.filter((y) => y !== itemId) } : x)));
   const pickView = (v: 'list' | 'cards') => { setView(v); try { localStorage.setItem('srtp:glView', v); } catch { /* */ } };
-  const pickSort = (v: 'cat' | 'az' | 'new' | 'where') => { setSort(v); try { localStorage.setItem('srtp:glSort', v); } catch { /* */ } };
+  const pickSort = (v: 'cat' | 'set' | 'az' | 'new' | 'where') => { setSort(v); try { localStorage.setItem('srtp:glSort', v); } catch { /* */ } };
 
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();
-    return lib.items.filter((i) => !t || [i.name, i.brand, i.cat, i.desc, i.where].some((x) => x?.toLowerCase().includes(t)));
+    return lib.items.filter((i) => !t || [i.name, i.brand, i.cat, i.desc, i.where, i.size, i.components, i.privateNotes].some((x) => x?.toLowerCase().includes(t)));
   }, [lib.items, q]);
   const az = (a: GearLibItem, b: GearLibItem) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
   const cats = [...lib.cats, ...[...new Set(lib.items.map((i) => i.cat))].filter((c) => !lib.cats.includes(c))];
@@ -189,12 +295,12 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
       ? [...new Set(shown.map((i) => i.where?.trim() || ''))].sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b))).map((w) => [w ? '📦 ' + w : 'No storage location', shown.filter((i) => (i.where?.trim() || '') === w).sort(az)] as [string, GearLibItem[]])
       : [['', [...shown].sort(sort === 'az' ? az : (a, b) => (b.added || '').localeCompare(a.added || ''))]];
 
-  const upsert = (it: GearLibItem, newC?: string) => {
+  const upsert = (it: GearLibItem, newC?: string, setsAfter?: GearSet[]) => {
     const items = lib.items.some((x) => x.id === it.id) ? lib.items.map((x) => (x.id === it.id ? it : x)) : [...lib.items, it];
-    save({ items, cats: newC && !lib.cats.includes(newC) ? [...lib.cats, newC] : lib.cats });
+    save({ items, cats: newC && !lib.cats.includes(newC) ? [...lib.cats, newC] : lib.cats, ...(setsAfter ? { sets: setsAfter } : {}) });
     setEdit(null);
   };
-  const remove = (id: string) => { save({ items: lib.items.filter((x) => x.id !== id) }); setEdit(null); setShow(null); };
+  const remove = (id: string) => { save({ items: lib.items.filter((x) => x.id !== id), sets: sets.map((x) => ({ ...x, items: x.items.filter((y) => y !== id) })) }); setEdit(null); setShow(null); };
   const moveTo = (id: string, cat: string) => save({ items: lib.items.map((x) => (x.id === id ? { ...x, cat } : x)) });
   const renameCat = (old: string, name: string) => {
     const n = name.trim();
@@ -208,8 +314,8 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
     save({ cats: cats.filter((x) => x !== c).concat(n && !cats.includes(UNSORTED) ? [UNSORTED] : []), items: lib.items.map((x) => (x.cat === c ? { ...x, cat: UNSORTED } : x)) });
   };
 
-  const item = (i: GearLibItem) => (
-    <li key={i.id} className={'gl-item' + (drag === i.id ? ' dragging' : '')} draggable={sort === 'cat'}
+  const item = (i: GearLibItem, inSet?: string) => (
+    <li key={i.id} className={'gl-item' + (drag === i.id ? ' dragging' : '')} draggable={sort === 'cat' || sort === 'set'}
       onDragStart={(e) => { setDrag(i.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', i.id); }}
       onDragEnd={() => { setDrag(null); setOver(null); }}>
       <button type="button" className="gl-open" onClick={() => setShow(i)}>
@@ -225,14 +331,16 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
           </>
         ) : (
           <>
-            {sort === 'cat' && <span className="gl-grip" aria-hidden="true">⋮⋮</span>}
+            {(sort === 'cat' || sort === 'set') && <span className="gl-grip" aria-hidden="true">⋮⋮</span>}
             <GearPic item={i} className="gl-thumb" />
             <span className="gl-name"><strong>{i.qty && i.qty > 1 ? <span className="gl-qtytag">×{i.qty}</span> : null}{i.name}</strong>{i.brand && <span className="muted"> · {i.brand}</span>}</span>
+            {i.condition === 'repair' && <span className="tag gl-repairtag">Needs repair</span>}
             {i.where && sort !== 'where' && <span className="gl-where muted small" title="Storage location">📦 {i.where}</span>}
             {sort !== 'cat' && <span className="tag">{i.cat}</span>}
           </>
         )}
       </button>
+      {inSet && <button type="button" className="icon-btn sm gl-unset" aria-label={`Take ${i.name} out of this set`} title="Take out of this set" onClick={() => dropFromSet(inSet, i.id)}>✕</button>}
     </li>
   );
 
@@ -242,7 +350,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
         <button type="button" className={"filled small" + (page ? " gl-addbtn" : "")} onClick={() => setEdit('new')}>+ Add an item</button>
         <input className="gl-search" type="search" value={q} placeholder="Search my gear" aria-label="Search my gear" onChange={(e) => setQ(e.target.value)} />
         <div className="seg" role="group" aria-label="Sort">
-          {([['cat', 'By category', 'Category'], ['where', 'By location', 'Location'], ['az', 'A–Z', 'A–Z'], ['new', 'Newest', 'Newest']] as const).map(([k, l, sh]) => <button key={k} type="button" className={sort === k ? 'on' : ''} aria-pressed={sort === k} aria-label={l} onClick={() => pickSort(k)}><span className="gl-long">{l}</span><span className="gl-short" aria-hidden="true">{sh}</span></button>)}
+          {([['cat', 'By category', 'Category'], ['set', 'By set', 'Set'], ['where', 'By location', 'Location'], ['az', 'A–Z', 'A–Z'], ['new', 'Newest', 'Newest']] as const).map(([k, l, sh]) => <button key={k} type="button" className={sort === k ? 'on' : ''} aria-pressed={sort === k} aria-label={l} onClick={() => pickSort(k)}><span className="gl-long">{l}</span><span className="gl-short" aria-hidden="true">{sh}</span></button>)}
         </div>
         <div className="seg" role="group" aria-label="View">
           {([['list', '☰ List'], ['cards', '▦ Cards']] as const).map(([k, l]) => <button key={k} type="button" className={view === k ? 'on' : ''} aria-pressed={view === k} onClick={() => pickView(k)}>{l}</button>)}
@@ -253,7 +361,47 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
         <p className="gl-import small">{fresh.length} item{fresh.length === 1 ? '' : 's'} from your other profile answers (camping gear, tents, whitewater gear) {fresh.length === 1 ? "isn't" : "aren't"} in your library yet.{' '}
           <button type="button" className="text-btn small" onClick={() => save({ items: [...lib.items, ...fresh] })}>Add {fresh.length === 1 ? 'it' : 'them'}</button></p>
       ) : null; })()}
-      {groups.map(([cat, list]) => (
+      {sort === 'set' && (
+        <>
+          {!sets.length && <p className="ask-help">Sets group gear for a kind of outing, like "Day paddle" or "Winter camping", whatever its category. An item can be in any number of sets.</p>}
+          {sets.map((st) => { const list = shown.filter((i) => st.items.includes(i.id)).sort(az); if (q && !list.length) return null; return (
+            <section key={st.id} className={'gl-group gl-set' + (over === 'set:' + st.id && drag ? ' drop-on' : '')}
+              onDragOver={(e) => { if (drag) { e.preventDefault(); setOver('set:' + st.id); } }}
+              onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver((x) => (x === 'set:' + st.id ? null : x)); }}
+              onDrop={(e) => { e.preventDefault(); if (drag) addToSet(st.id, drag); setDrag(null); setOver(null); }}>
+              <div className="gl-cathead">
+                {setName?.id === st.id ? (
+                  <input className="gl-catinput" autoFocus value={setName.name} maxLength={40} aria-label="Set name"
+                    onChange={(e) => setSetName({ id: st.id, name: e.target.value })} onBlur={() => renameSet(st.id, setName.name)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') renameSet(st.id, setName.name); if (e.key === 'Escape') setSetName(null); }} />
+                ) : <h4>{st.name} <span className="muted small">{list.length}</span></h4>}
+                <span className="gl-catacts">
+                  <button type="button" className="text-btn small" onClick={() => setChoose(st)}>Choose gear</button>
+                  <button type="button" className="text-btn small" onClick={() => setSetName({ id: st.id, name: st.name })}>Rename</button>
+                  <button type="button" className="text-btn small" onClick={() => deleteSet(st)}>Remove</button>
+                </span>
+              </div>
+              {list.length ? <ul className={view === 'cards' ? 'gl-cards' : 'gl-list'}>{list.map((i) => item(i, st.id))}</ul>
+                : <p className="gl-empty muted small">{drag ? 'Drop here to add it to this set' : 'Nothing in this set yet. Choose gear, or drag items here.'}</p>}
+            </section>
+          ); })}
+          {(() => { const loose = shown.filter((i) => !sets.some((st) => st.items.includes(i.id))).sort(az); return loose.length ? (
+            <section className="gl-group gl-loose">
+              <div className="gl-cathead"><h4>Not in a set <span className="muted small">{loose.length}</span></h4></div>
+              <ul className={view === 'cards' ? 'gl-cards' : 'gl-list'}>{loose.map((i) => item(i))}</ul>
+            </section>
+          ) : null; })()}
+          {addSet ? (
+            <div className="row wrap gl-newcat">
+              <input autoFocus value={newSetName} maxLength={40} placeholder="e.g. Day paddle" aria-label="New set name" onChange={(e) => setNewSetName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') createSet(); if (e.key === 'Escape') setAddSet(false); }} />
+              <button type="button" className="filled small" disabled={!newSetName.trim()} onClick={createSet}>Add set</button>
+              <button type="button" className="text-btn small" onClick={() => setAddSet(false)}>Cancel</button>
+            </div>
+          ) : <button type="button" className="text-btn small gl-addcat" onClick={() => setAddSet(true)}>+ New set</button>}
+          {sets.length > 0 && lib.items.length > 1 && <p className="muted small">Drag an item onto a set, or use Choose gear, to add it. An item can be in more than one set.</p>}
+        </>
+      )}
+      {sort !== 'set' && groups.map(([cat, list]) => (
         <section key={cat || 'all'} className={'gl-group' + (over === cat && drag ? ' drop-on' : '')}
           onDragOver={sort === 'cat' ? (e) => { if (drag) { e.preventDefault(); setOver(cat); } } : undefined}
           onDragLeave={sort === 'cat' ? (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver((x) => (x === cat ? null : x)); } : undefined}
@@ -271,7 +419,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
               </span>}
             </div>
           )}
-          {list.length ? <ul className={view === 'cards' ? 'gl-cards' : 'gl-list'}>{list.map(item)}</ul>
+          {list.length ? <ul className={view === 'cards' ? 'gl-cards' : 'gl-list'}>{list.map((i) => item(i))}</ul>
             : <p className="gl-empty muted small">{drag ? 'Drop here' : 'Empty. Drag items here, or add one.'}</p>}
         </section>
       ))}
@@ -295,14 +443,56 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
           <div className="gl-detail">
             {show.photo && <img className="gl-detailimg" src={show.photo} alt={show.name} />}
             {show.qty && show.qty > 1 && <p><strong>Quantity:</strong> {show.qty}</p>}
+            {sets.some((st) => st.items.includes(show.id)) && <p className="gl-insets"><strong>Sets:</strong> {sets.filter((st) => st.items.includes(show.id)).map((st) => <span key={st.id} className="tag">{st.name}</span>)}</p>}
             {show.where && <p><strong>Storage location:</strong> {show.where}</p>}
-            {show.desc ? <p className="prewrap"><Linkify text={show.desc} /></p> : <p className="muted">No description.</p>}
+            {show.desc ? <p className="prewrap"><Linkify text={show.desc} /></p> : !MORE_KEYS.some((k) => show[k]) && !show.where && !show.photo ? <p className="muted">No description.</p> : null}
+            {(show.size || show.condition || show.value) && (
+              <dl className="gl-facts">
+                {show.size && <><dt>Size</dt><dd>{show.size}</dd></>}
+                {show.condition && <><dt>Condition</dt><dd className={show.condition === 'repair' ? 'gl-repair' : ''}>{CONDITIONS.find(([k]) => k === show.condition)?.[1]}</dd></>}
+                {show.value ? <><dt>Replacement value</dt><dd>{money(show.value)}</dd></> : null}
+              </dl>
+            )}
+            {show.components && <div><strong>Included components</strong><p className="prewrap"><Linkify text={show.components} /></p></div>}
+            {show.lendTo && <div><strong>Lending: {LEND_TO.find(([k]) => k === show.lendTo)?.[1]}</strong>{show.lendHow && <p className="prewrap"><Linkify text={show.lendHow} /></p>}</div>}
+            {show.privateNotes && <div className="gl-private"><strong>Private notes</strong><p className="prewrap"><Linkify text={show.privateNotes} /></p></div>}
           </div>
         )}
       </Dialog>
       {page && !edit && !show && <button type="button" className="fab gl-fab" aria-label="Add an item" title="Add an item" onClick={() => setEdit('new')}><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none" /></svg></button>}
-      <GearItemDialog open={!!edit} item={edit === 'new' ? null : edit} cats={cats} places={[...new Set(lib.items.map((i) => i.where).filter(Boolean) as string[])]} onSave={upsert}
+      <SetItemsDialog set={choose} lib={lib} onClose={() => setChoose(null)} onSave={(ids) => { if (choose) saveSets(sets.map((x) => (x.id === choose.id ? { ...x, items: ids } : x))); setChoose(null); }} />
+      <GearItemDialog open={!!edit} item={edit === 'new' ? null : edit} cats={cats} sets={sets} places={[...new Set(lib.items.map((i) => i.where).filter(Boolean) as string[])]} onSave={upsert}
         onDelete={edit && edit !== 'new' ? () => { if (confirm(`Delete "${edit.name}" from your gear?`)) remove(edit.id); } : undefined} onClose={() => setEdit(null)} />
     </div>
+  );
+}
+
+/** Tick the gear that belongs in one set, grouped by category. */
+function SetItemsDialog({ set: st, lib, onSave, onClose }: { set: GearSet | null; lib: GearLib; onSave: (ids: string[]) => void; onClose: () => void }) {
+  const [pick, setPick] = useState<string[]>([]);
+  const last = useRef<string | null>(null);
+  if (st && last.current !== st.id) { last.current = st.id; setPick(st.items); }
+  if (!st && last.current) last.current = null;
+  const cats = [...new Set([...lib.cats, ...lib.items.map((i) => i.cat)])];
+  return (
+    <Dialog open={!!st} onClose={onClose} title={st ? `Gear in "${st.name}"` : ''} wide closeX supporting="Tick everything that belongs in this set. It stays in its own category too."
+      footer={<><span className="spacer" /><button type="button" className="text-btn" onClick={onClose}>Cancel</button><button type="button" className="filled" onClick={() => onSave(pick)}>Save ({pick.length})</button></>}>
+      {lib.items.length ? (
+        <div className="pl-pick">
+          {cats.map((c) => { const list = lib.items.filter((i) => i.cat === c).sort((a, b) => a.name.localeCompare(b.name)); return list.length ? (
+            <fieldset key={c} className="pl-pickcat">
+              <legend>{c}</legend>
+              {list.map((i) => (
+                <label key={i.id} className="check pl-pickrow">
+                  <input type="checkbox" checked={pick.includes(i.id)} onChange={(e) => setPick(e.target.checked ? [...pick, i.id] : pick.filter((x) => x !== i.id))} />
+                  {i.photo ? <img className="pl-thumb" src={i.photo} alt="" loading="lazy" /> : null}
+                  <span>{i.name}{i.brand && <span className="muted"> · {i.brand}</span>}</span>
+                </label>
+              ))}
+            </fieldset>
+          ) : null; })}
+        </div>
+      ) : <p className="ask-help">Add some gear to your library first.</p>}
+    </Dialog>
   );
 }
