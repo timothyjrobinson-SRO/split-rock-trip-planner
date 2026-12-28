@@ -17,7 +17,42 @@ export type GearLibItem = { id: string; name: string; brand?: string; cat: strin
 export type GearLib = { cats: string[]; items: GearLibItem[] };
 
 export const SUGGESTED_CATS = ['Camp gear', 'Kitchen gear', 'Boat gear', 'Whitewater gear', 'Clothing', 'Sleep system', 'Safety and first aid', 'Electronics', 'Personal items'];
-export const libOf = (p?: Profile): GearLib => ({ cats: p?.gearLib?.cats?.length ? p.gearLib.cats : SUGGESTED_CATS, items: p?.gearLib?.items || [] });
+/**
+ * Gear people entered before the library existed (v0.139.1): "Camping gear I own" (with the details
+ * they typed, one item per comma), "My tents" and "My whitewater gear". The first time a library is
+ * opened, it starts with these, so nothing has to be typed again. Saving the library keeps them.
+ */
+const OWNED_CAT: Record<string, string> = { drysuit: 'Clothing', wetsuit: 'Clothing', drybag: 'Camp gear', tent: 'Camp gear', sleeping: 'Sleep system', stove: 'Kitchen gear', filter: 'Kitchen gear', inreach: 'Electronics', firstaidkit: 'Safety and first aid' };
+const OWNED_NAME: Record<string, string> = { drysuit: 'Drysuit', wetsuit: 'Wetsuit', drybag: 'Dry bag or barrel', tent: 'Tent', sleeping: 'Sleeping bag or mat', stove: 'Stove', filter: 'Water filter', inreach: 'Satellite messenger', firstaidkit: 'First aid kit' };
+const MY_GEAR_NAME: Record<string, string> = { pfd: 'Whitewater PFD', helmet: 'Helmet', knife: 'River knife', footwear: 'River footwear', paddle: 'Whitewater paddle', pinkit: 'Pin kit', throwbag: 'Throw bag' };
+export function seedFromProfile(p?: Profile): GearLibItem[] {
+  if (!p) return [];
+  const out: GearLibItem[] = [];
+  const added = p.created || new Date(0).toISOString();
+  const seen = new Set<string>();
+  const push = (key: string, name: string, cat: string, desc?: string) => {
+    const k = (name + '|' + cat).toLowerCase();
+    if (!name.trim() || seen.has(k)) return;
+    seen.add(k);
+    out.push({ id: 'seed-' + key, name: name.trim().replace(/^./, (c) => c.toUpperCase()), cat, desc, added });
+  };
+  const gear = (p as Profile & { gear?: Record<string, { has?: boolean; detail?: string; kind?: string }> }).gear || {};
+  for (const [id, g] of Object.entries(gear)) {
+    if (!g?.has || id === 'tent') continue;
+    const cat = OWNED_CAT[id] || 'Other';
+    const parts = (g.detail || '').split(/,(?![^(]*\))/).map((x) => x.trim()).filter(Boolean);
+    if (parts.length && id !== 'inreach' && !(parts.length === 1 && parts[0].split(/\s+/).length <= 2)) parts.forEach((d, i) => push(`${id}-${i}`, d, cat, OWNED_NAME[id]));
+    else push(id, OWNED_NAME[id] || id, cat, [g.kind, g.detail].filter(Boolean).join(': ') || undefined);
+  }
+  for (const t of p.tents || []) push('tent-' + t.id, t.name || 'Tent', 'Camp gear', t.sleeps ? `Sleeps ${t.sleeps}` : undefined);
+  if (gear.tent?.has && !(p.tents || []).length) push('tent', 'Tent', 'Camp gear', gear.tent.detail);
+  for (const [id, v] of Object.entries(p.myGear || {})) if (v === 'yes' && MY_GEAR_NAME[id]) push('my-' + id, MY_GEAR_NAME[id], 'Whitewater gear');
+  return out;
+}
+export const libOf = (p?: Profile): GearLib => ({
+  cats: p?.gearLib?.cats?.length ? p.gearLib.cats : SUGGESTED_CATS,
+  items: p?.gearLib ? p.gearLib.items || [] : seedFromProfile(p),
+});
 const UNSORTED = 'Other';
 const touch = () => typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 
@@ -204,6 +239,10 @@ export function GearLibrary({ p, set }: { p: Profile; set: (x: Partial<Profile>)
         </div>
       </div>
       {!lib.items.length && <p className="ask-help">Nothing here yet. Add your first item, or start with a category below.</p>}
+      {p.gearLib && (() => { const fresh = seedFromProfile(p).filter((x) => !lib.items.some((i) => i.id === x.id || i.name.toLowerCase() === x.name.toLowerCase())); return fresh.length ? (
+        <p className="gl-import small">{fresh.length} item{fresh.length === 1 ? '' : 's'} from your other profile answers (camping gear, tents, whitewater gear) {fresh.length === 1 ? "isn't" : "aren't"} in your library yet.{' '}
+          <button type="button" className="text-btn small" onClick={() => save({ items: [...lib.items, ...fresh] })}>Add {fresh.length === 1 ? 'it' : 'them'}</button></p>
+      ) : null; })()}
       {groups.map(([cat, list]) => (
         <section key={cat || 'all'} className={'gl-group' + (over === cat && drag ? ' drop-on' : '')}
           onDragOver={sort === 'cat' ? (e) => { if (drag) { e.preventDefault(); setOver(cat); } } : undefined}

@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.139.1',
+    date: '2026-12-28',
+    notes: ['My gear library now starts with the gear people already entered on their profile: Camping gear I own (one item per thing listed in its details, like each stove or sleeping bag), My tents and My whitewater gear. If more is added there later, the library offers to add it.'],
+  },
+  {
     version: '0.139.0',
     date: '2026-12-28',
     notes: ['My gear library: each item has an optional Storage location (places you\'ve used before are suggested as you type). It shows in the list, on cards and in the item\'s details, is searchable, and there\'s a new "By location" sort. The trip\'s Personal gear list shows it too, for packing.'],

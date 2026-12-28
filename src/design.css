@@ -3265,3 +3265,4 @@ label.gl-pick { display: inline-flex; flex-direction: row; align-items: center; 
 .gl-summary { display: grid; gap: 10px; justify-items: start; }
 @media (max-width: 600px) { .gl-page { padding: 20px 16px 24px; } }
 .gl-where { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; } .gl-cards .gl-where { max-width: 100%; }
+.gl-import { margin: 0; padding: 10px 14px; border-radius: 12px; background: #eef1fb; color: #1d1f2b; }
