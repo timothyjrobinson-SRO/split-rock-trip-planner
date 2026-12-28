@@ -8,7 +8,7 @@ import { account } from './auth';
 
 export type Access = 'leader' | 'editor' | 'member' | 'observer' | 'left' | 'pending' | 'declined' | 'removed' | 'none' | 'open' | 'signin';
 export type AccessInfo = { access: Access; tripName?: string; leaders?: string[]; requestedAt?: string; startDate?: string };
-export type Member = { mid: string; name: string; email: string; role: Access; profileId?: string; requestedAt?: string; note?: string; decidedBy?: string };
+export type Member = { mid: string; name: string; email: string; role: Access; profileId?: string; requestedAt?: string; note?: string; decidedBy?: string; /** When they last used the app (leaders only, v0.124). */ lastSeen?: string };
 export type Invite = { id: string; createdBy: string; createdAt: string; expires: string; uses: number };
 
 const KEY = (trip: string) => `srtp:access:${trip}`;

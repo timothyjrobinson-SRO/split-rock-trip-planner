@@ -7,6 +7,7 @@ import { useCrewList, useMyRole, type Member } from '../lib/membership';
 import { PersonButton } from '../components/PersonCard';
 import { Avatar } from '../components/Avatar';
 import { useState } from 'react';
+import { useIsLeader } from './Dashboard';
 import { ROLES } from '../data/profile';
 import { Editable } from '../components/ui';
 import { callSheet, isShared, useTrip } from '../lib/store';
@@ -158,6 +159,7 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
   const planner = !!me && me === meta.plannerId;
   const myRole = useMyRole(tripId);
   const leader = myRole === 'leader';
+  const canSeeActivity = useIsLeader();
   // Roles come from the Sheet when sign-in is on (v0.49: Leaders and access merged in here).
   const crewList = useCrewList(tripId, authOn && myRole !== 'open');
   const members = (crewList.members || []).filter((m) => m.role === 'leader' || m.role === 'editor' || m.role === 'member');
@@ -202,6 +204,8 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
       <div className="roster-head">
         <h2><span className="h-ic" aria-hidden="true">👥</span>Roster</h2>
         <div className="todo-sub roster-count"><span className="tag">{crew.length} paddler{crew.length === 1 ? '' : 's'}</span></div>
+        {/* v0.124: leaders see when everyone was last on and what they've changed. */}
+        {canSeeActivity && <button type="button" className="text-btn small act-link" onClick={() => go(`trip/${tripId}/activity`)}>📊 Crew activity</button>}
       </div>
       <div className="gridscroll">
         <table className="paddlertable">

@@ -816,7 +816,13 @@ function account_(token) {
     cache.put('S' + fp, sub || '-', 600);
     if (!sub) return null;
   }
-  return findAccount_(sub);
+  var acct = findAccount_(sub);
+  // v0.124: note when each person last used the app (at most once every 30 minutes), for Crew activity.
+  if (acct && !cache.get('L' + sub)) {
+    cache.put('L' + sub, '1', 1800);
+    try { acct.last_seen = new Date().toISOString(); put_(ACCOUNTS, ACCOUNT_HEADERS, acct); } catch (e) { /* busy: next time */ }
+  }
+  return acct;
 }
 function needAccount_(b) {
   var a = account_(b.session);
@@ -1066,7 +1072,8 @@ function crew_(b) {
     me: a ? midOf_(a.sub) : '',
     // (Emailed invitations not yet used are on the roster already, as invited paddlers.)
     members: list.filter(function (m) { return String(m.role).indexOf('invite') !== 0 && (leader || m.role === 'leader' || m.role === 'editor' || m.role === 'member'); }).map(function (m) {
-      return { mid: midOf_(m.sub), name: m.name, email: leader ? m.email : '', role: m.role, profileId: (findAccount_(m.sub) || m).profile_id || m.profile_id, requestedAt: m.requested_at, note: leader ? m.note : '', decidedBy: m.decided_by };
+      var acc = findAccount_(m.sub);
+      return { mid: midOf_(m.sub), name: m.name, email: leader ? m.email : '', role: m.role, profileId: (acc || m).profile_id || m.profile_id, requestedAt: m.requested_at, note: leader ? m.note : '', decidedBy: m.decided_by, lastSeen: leader && acc ? acc.last_seen : '' };
     }),
   };
 }

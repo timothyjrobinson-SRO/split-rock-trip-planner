@@ -56,6 +56,7 @@ import Gear from './pages/Gear';
 import Costs from './pages/Costs';
 import Report from './pages/Report';
 import Roster from './pages/Roster';
+import ActivityPage from './pages/Activity';
 import { TopBar } from './components/TopBar';
 import { useTrackSeen } from './components/PersonCard';
 import { importMove, moveLink, newAddressLive, onOldAddress } from './lib/move';
@@ -84,11 +85,12 @@ export const TABS = [
   { id: 'gear', label: 'Gear', icon: '🎒', el: Gear },
   { id: 'costs', label: 'Costs', icon: '💵', el: Costs },
   { id: 'report', label: 'Trip report', icon: '📖', el: Report },
+  { id: 'activity', label: 'Crew activity', icon: '📊', el: ActivityPage },
 ];
 
 export const GROUPS = [
   { id: 'home', label: 'Home', icon: '', pages: ['home'] },
-  { id: 'details', label: 'Trip details', icon: '🏞', pages: ['roster', 'overview', 'reservations', 'tents', 'map', 'costs'] },
+  { id: 'details', label: 'Trip details', icon: '🏞', pages: ['roster', 'overview', 'reservations', 'tents', 'map', 'costs', 'activity'] },
   { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['decisions', 'pretrip', 'itinerary', 'posttrip', 'discussions', 'report'] },
   { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate'] },
   { id: 'menu', label: 'Food', icon: '🍳', pages: ['menu'] },
@@ -96,7 +98,7 @@ export const GROUPS = [
 ];
 
 /** Pages that belong to a group but don't get their own subtab. */
-const HIDDEN_SUBTABS = ['report'];
+const HIDDEN_SUBTABS = ['report', 'activity'];
 /** Pages that use most of a wide screen (80%), so more fits at once. */
 const WIDE_PAGES = ['home'];
 /** Pages that moved (v0.28): old links land on their new home. */

@@ -2885,3 +2885,9 @@ li.post[id^="ann-"] { scroll-margin-top: 150px; }
   .fbboard.fb-cardsmode .fb-col { min-height: 0; }
 }
 .cond-grid > .info-card.third { margin: 0; }
+/* v0.124: Crew activity page for leaders. */
+.roster-head .act-link { margin-left: auto; }
+.act-tbl { width: 100%; min-width: 36rem; }
+.act-tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
+.act-who { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.act-what { display: block; }

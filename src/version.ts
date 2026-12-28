@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.124.0', date: '2026-12-28', notes: [
+    'Crew activity (leaders only, from the Roster card): when each paddler last used the app, their last change to the trip and what it was to, and how many changes they made this week and in all.',
+  ] },
   { version: '0.123.0', date: '2026-12-28', notes: [
     'Trip map: a watchdog keeps the topo background from staying blank. For the first 40 seconds and after every pan or zoom it resizes the background if it has no size, clears a stuck zoom that stops it following the map, and rebuilds it if no map tiles have arrived after 9 seconds (up to 4 times).',
   ] },
