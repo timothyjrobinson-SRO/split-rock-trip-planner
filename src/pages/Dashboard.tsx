@@ -183,7 +183,7 @@ function TodoTile() {
   const open = tasks.filter((t) => !complete(store, t, people));
   const done = tasks.length - open.length;
   return (
-    <Tile sec="plan" over="Group to do" to={page(tripId, 'pretrip')} anchor="checklist-pre" foot="Pre-trip to do list"
+    <Tile sec="plan" over="Group to do" to={page(tripId, 'todo')} anchor="checklist-pre" foot="Pre-trip to do list"
       big={open.length ? `${open.length} task${open.length === 1 ? "" : "s"}` : 'All done'} ctx={`${done} of ${tasks.length} done`}>
       <span className="tile-bar" aria-hidden="true"><span style={{ width: (tasks.length ? (done * 100) / tasks.length : 0) + '%' }} /></span>
     </Tile>
@@ -491,7 +491,7 @@ function useProgress() {
   return [
     { id: 'menu', label: 'Meals planned', pct: pct(planned, slots), detail: slots ? `${planned} of ${slots} meals` : 'No meals in the menu yet', to: page(tripId, 'menu') },
     { id: 'gear', label: 'Group gear covered', pct: pct(covered, gear.length), detail: gear.length ? `${covered} of ${gear.length} items` : 'No group gear yet', to: page(tripId, 'gear') },
-    { id: 'tasks', label: 'Pre-trip tasks done', pct: pct(tasksDone, tasks.length), detail: tasks.length ? `${tasksDone} of ${tasks.length} tasks` : 'No tasks yet', to: page(tripId, 'pretrip'), anchor: 'checklist-pre' },
+    { id: 'tasks', label: 'Pre-trip tasks done', pct: pct(tasksDone, tasks.length), detail: tasks.length ? `${tasksDone} of ${tasks.length} tasks` : 'No tasks yet', to: page(tripId, 'todo'), anchor: 'checklist-pre' },
     { id: 'tents', label: 'Paddlers in a tent', pct: pct(housed, people.length), detail: `${housed} of ${people.length} paddlers`, to: page(tripId, 'tents') },
     { id: 'info', label: 'Route info filled in', pct: pct(infoDone, shown.length), detail: `${infoDone} of ${shown.length} sections`, to: page(tripId, 'overview') },
   ];

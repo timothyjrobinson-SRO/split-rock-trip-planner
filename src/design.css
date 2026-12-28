@@ -3106,3 +3106,25 @@ body:has(.floatpage) .fbfab { display: none; }
 .carried-on { display: inline-flex; align-items: center; gap: 8px; }
 .carried-on select { font-size: 13px; min-height: 30px; padding: 2px 8px; max-width: 220px; }
 .notif-list { margin-inline: 0 !important; display: grid; gap: 4px; }
+
+/* v0.134: vehicles refined: centred drawings, Canyon canoe icons, text-like canoe pickers. */
+.vl-card { justify-items: stretch; }
+.vl-draw { justify-self: center; margin: 4px auto; }
+.canyon-ic { display: block; flex: none; overflow: visible; }
+.canyon-ic .ci-hull { fill: #fff; stroke: #b9c0d8; stroke-width: 1.4; }
+.canyon-ic .ci-gun { fill: none; stroke: #d3d8e8; stroke-width: 1; }
+.canyon-ic .ci-th, .canyon-ic .ci-seat { fill: none; stroke: #d3d8e8; stroke-width: 1; }
+.canyon-ic.on .ci-hull { fill: #EA2088; stroke: #b4176a; }
+.canyon-ic.on .ci-gun { stroke: #f7b6d6; }
+.canyon-ic.on .ci-th, .canyon-ic.on .ci-seat { stroke: #f7b6d6; fill: none; }
+.vl-tslots { top: 58px; }
+.vl-pick { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 32px; }
+.vl-pick .vl-pick-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-pick:not(.set) .vl-pick-name { color: #EA2088; }
+.vl-slotrow { min-width: 0; }
+.vl > .warn, .vl > .ok-text { margin-top: 16px; }
+
+.vl-draw.trailer { position: relative; }
+.vl-tslots { position: absolute; right: auto; padding: 0; align-items: center; }
+.vl-tslots .vl-rc { justify-content: center; }
+.vl-draw.trailer { width: fit-content; margin: 4px auto; display: block; }

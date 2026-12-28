@@ -15,7 +15,7 @@ import Tents from './pages/Tents';
 import { Review } from './components/Review';
 import Critical from './pages/Critical';
 import MapPage from './pages/MapPage';
-import { PostTripPage, PreTripPage, TravelPage } from './pages/Itinerary';
+import { GroupTodoPage, PostTripPage, PreTripPage, TravelPage } from './pages/Itinerary';
 import TripItinerary from './pages/FullItinerary';
 import { TodoPage } from './components/TodoPage';
 import FeedbackBoard from './pages/FeedbackBoard';
@@ -82,6 +82,7 @@ export const TABS = [
   { id: 'map', label: 'Maps', icon: '🗺', el: MapPage },
   { id: 'travel', label: 'Travel', icon: '', el: TravelPage },
   { id: 'itinerary', label: 'Trip itinerary', icon: '🧭', el: TripItinerary },
+  { id: 'todo', label: 'To do', icon: '☑', el: GroupTodoPage },
   { id: 'pretrip', label: 'Pre-trip', icon: '🚗', el: PreTripPage },
   { id: 'posttrip', label: 'Post-trip', icon: '🏠', el: PostTripPage },
   { id: 'menu', label: 'Food', icon: '🍳', el: Menu },
@@ -95,7 +96,7 @@ export const TABS = [
 export const GROUPS = [
   { id: 'home', label: 'Home', icon: '', pages: ['home'] },
   { id: 'details', label: 'Trip details', icon: '🏞', pages: ['roster', 'overview', 'reservations', 'tents', 'map', 'costs', 'activity', 'book'] },
-  { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['decisions', 'pretrip', 'itinerary', 'posttrip', 'discussions', 'report'] },
+  { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['decisions', 'todo', 'pretrip', 'itinerary', 'posttrip', 'discussions', 'report'] },
   { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate'] },
   { id: 'menu', label: 'Food', icon: '🍳', pages: ['menu'] },
   { id: 'gear', label: 'Gear', icon: '🎒', pages: ['boats', 'gear'] },

@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.134.0',
+    date: '2026-12-28',
+    notes: [
+      'Trip plan has a new To do tab, second after Trip decisions, with the pre-trip to do list. Pre-trip now holds the shuttle, accommodations and transportation. Links to the to do list (home tile, My tasks, timeline) go to the new tab.',
+      'Vehicles and trailers: each drawing is centred in its card, the car corners are less rounded, and canoes use a small pink Canyon-shaped icon. The canoe pickers read as text, like the people pickers ("+ Add a canoe" or the boat\'s name), inside each card. More space above the "Not loaded yet" line.',
+    ],
+  },
+  {
     version: '0.133.0',
     date: '2026-12-28',
     notes: [

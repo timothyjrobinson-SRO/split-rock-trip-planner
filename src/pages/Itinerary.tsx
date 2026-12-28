@@ -87,10 +87,18 @@ const PICKUP_LABEL: Record<string, string> = { driver: "at the driver's house", 
  * travel answers fill the page; every answer also shows here as text with a pencil to change it.
  * Holds what used to be the Travel tab: set-up, drivers and passengers, schedule, travel, stops.
  */
-export function PreTripPage() {
+/** To do (v0.134): the pre-trip to do list on its own tab in Trip plan. */
+export function GroupTodoPage() {
   return (
     <div className="stack">
       <StageChecklist stage="pre" title="Pre-trip to do list" top={<PrepPrompts match={/dates|crew|Pre-trip|getting there|boats/i} />} />
+    </div>
+  );
+}
+
+export function PreTripPage() {
+  return (
+    <div className="stack">
       <WelcomePrompt />
       {/* v0.114: the Trip set-up card is gone; its answers live in the Shuttle and Accommodations cards. */}
       <ShuttleCard />

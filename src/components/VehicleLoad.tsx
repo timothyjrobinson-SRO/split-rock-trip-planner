@@ -11,6 +11,8 @@ import { boatName } from '../pages/Boats';
 
 export type Carry = { driverId: string; on: 'roof' | 'trailer'; slot: number };
 type Body = 'car' | 'truck' | 'van';
+/** Trailer drawings are 260 units tall, shown 220 px tall. */
+const K = 220 / 260;
 const TRUCK = /\b(f-?150|f-?250|f-?350|silverado|sierra|tacoma|tundra|ram\b|ranger|frontier|ridgeline|colorado|canyon|gladiator|maverick|titan|santa cruz|truck|pickup)\b/i;
 const VAN = /\b(van|sienna|odyssey|caravan|pacifica|transit|sprinter|promaster|carnival|savana|express)\b/i;
 export const bodyOf = (makeModel?: string): Body => (TRUCK.test(makeModel || '') ? 'truck' : VAN.test(makeModel || '') ? 'van' : 'car');
@@ -58,21 +60,29 @@ function seatSpots(body: Body, n: number): [number, number][] {
   return out.slice(0, Math.min(n, out.length));
 }
 
-/** A canoe seen from above, for the roof racks and trailers. */
-function CanoeTop({ filled }: { filled: boolean }) {
-  return (
-    <svg viewBox="0 0 24 120" className={'vl-canoe' + (filled ? ' on' : '')} aria-hidden="true">
-      <path d="M12 2 C20 30 21 90 12 118 C3 90 4 30 12 2 Z" />
-      <line x1="5.5" y1="60" x2="18.5" y2="60" />
-    </svg>
+/**
+ * A small canoe seen from above, shaped after an Esquif Canyon (16′5″ × 35″: full in the middle,
+ * fine at the ends), filled pink when a boat is in that spot. Lies flat unless `upright`.
+ */
+export function CanyonIcon({ filled = true, upright, size = 44 }: { filled?: boolean; upright?: boolean; size?: number }) {
+  const art = (
+    <>
+      <path className="ci-hull" d="M2 11 C14 3.2 34 1.6 56 1.6 C78 1.6 98 3.2 110 11 C98 18.8 78 20.4 56 20.4 C34 20.4 14 18.8 2 11 Z" />
+      <path className="ci-gun" d="M9 11 C20 5.4 37 4.2 56 4.2 C75 4.2 92 5.4 103 11 C92 16.6 75 17.8 56 17.8 C37 17.8 20 16.6 9 11 Z" />
+      <line className="ci-th" x1="56" y1="4.4" x2="56" y2="17.6" />
+      <rect className="ci-seat" x="28" y="7" width="7" height="8" rx="1.5" /><rect className="ci-seat" x="77" y="7" width="7" height="8" rx="1.5" />
+    </>
   );
+  return upright
+    ? <svg viewBox="0 0 22 112" width={size * 0.2} height={size} className={'canyon-ic' + (filled ? ' on' : '')} aria-hidden="true"><g transform="rotate(90 11 11) translate(0 0)">{art}</g></svg>
+    : <svg viewBox="0 0 112 22" width={size} height={size * 0.2} className={'canyon-ic' + (filled ? ' on' : '')} aria-hidden="true">{art}</svg>;
 }
 
 /** The outline of a car, van or pickup seen from above, front at the top. */
 function VehicleTop({ body }: { body: Body }) {
   if (body === 'truck') return (
     <svg viewBox="0 0 120 260" className="vl-body" aria-hidden="true">
-      <rect x="10" y="6" width="100" height="248" rx="22" />
+      <rect x="10" y="6" width="100" height="248" rx="14" />
       <path d="M22 44 Q60 30 98 44 L94 64 Q60 56 26 64 Z" className="glass" />
       <line x1="14" y1="138" x2="106" y2="138" />
       <rect x="22" y="146" width="76" height="98" rx="6" className="bed" />
@@ -81,7 +91,7 @@ function VehicleTop({ body }: { body: Body }) {
   );
   return (
     <svg viewBox="0 0 120 260" className="vl-body" aria-hidden="true">
-      <rect x="10" y="6" width="100" height="248" rx={body === 'van' ? 18 : 34} />
+      <rect x="10" y="6" width="100" height="248" rx={body === 'van' ? 12 : 22} />
       <path d={body === 'van' ? 'M20 30 Q60 18 100 30 L96 52 Q60 44 24 52 Z' : 'M22 58 Q60 42 98 58 L94 82 Q60 74 26 82 Z'} className="glass" />
       <path d={body === 'van' ? 'M26 236 Q60 244 94 236 L96 246 Q60 252 24 246 Z' : 'M26 214 Q60 222 94 214 L96 228 Q60 236 24 228 Z'} className="glass" />
       <rect x="2" y="84" width="8" height="16" rx="3" /><rect x="110" y="84" width="8" height="16" rx="3" />
@@ -100,16 +110,23 @@ function TrailerTop({ slots }: { slots: number }) {
   );
 }
 
-/** A select for one rack or trailer slot. */
+/**
+ * One roof-rack or trailer spot (v0.134): reads as text, like the people pickers. The canoe icon
+ * and the boat's name (or "+ Add a canoe"), with the native list opening on tap.
+ */
 function SlotPick({ driverId, on, slot }: { driverId: string; on: 'roof' | 'trailer'; slot: number }) {
   const { boats, at, setCarry, boatTitle, label } = useCarry();
   const cur = at(driverId, on, slot);
   return (
-    <select className="vl-slot" aria-label={`${on === 'roof' ? 'Roof' : 'Trailer'} spot ${slot + 1}`} value={cur?.key || ''}
-      onChange={(e) => { if (cur) setCarry(cur.key, null); if (e.target.value) setCarry(e.target.value, { driverId, on, slot }); }}>
-      <option value="">Empty</option>
-      {boats.map((b) => <option key={b.key} value={b.key}>{boatTitle(b)}{label(b.key) && cur?.key !== b.key ? ` (now: ${label(b.key)})` : ''}</option>)}
-    </select>
+    <label className={'personpick vl-pick' + (cur ? ' set' : '')}>
+      <CanyonIcon filled={!!cur} size={34} />
+      <span className="vl-pick-name">{cur ? boatTitle(cur) : '+ Add a canoe'}</span><span className="pp-caret" aria-hidden="true">▾</span>
+      <select aria-label={`${on === 'roof' ? 'Roof rack' : 'Trailer'} spot ${slot + 1}`} value={cur?.key || ''}
+        onChange={(e) => { if (cur) setCarry(cur.key, null); if (e.target.value) setCarry(e.target.value, { driverId, on, slot }); }}>
+        <option value="">Empty</option>
+        {boats.map((b) => <option key={b.key} value={b.key}>{boatTitle(b)}{label(b.key) && cur?.key !== b.key ? ` (now: ${label(b.key)})` : ''}</option>)}
+      </select>
+    </label>
   );
 }
 
@@ -150,7 +167,7 @@ export function VehiclesView() {
                   <div className="vl-rack">
                     <span className="vl-rack-title small">Roof rack</span>
                     {Array.from({ length: c.roofBoats }, (_, i) => (
-                      <div key={i} className="vl-slotrow"><RoofCanoe driverId={c.driverId} on="roof" slot={i} /><SlotPick driverId={c.driverId} on="roof" slot={i} /></div>
+                      <div key={i} className="vl-slotrow"><SlotPick driverId={c.driverId} on="roof" slot={i} /></div>
                     ))}
                   </div>
                 )}
@@ -160,7 +177,8 @@ export function VehiclesView() {
                   <div className="vl-head"><strong>{tp?.name || 'Trailer'}</strong><span className="muted small">Towed by {nameOf(c.driverId).split(' ')[0]} · {c.trailerBoats} boats</span></div>
                   <div className="vl-draw trailer">
                     <TrailerTop slots={c.trailerBoats} />
-                    <div className="vl-tslots" style={{ gridTemplateColumns: `repeat(${c.trailerBoats}, 1fr)` }}>
+                    {/* Canoes sit inside the trailer frame: frame x 15…15+34n, y 40…250 at a 220/260 scale. */}
+                    <div className="vl-tslots" style={{ gridTemplateColumns: `repeat(${c.trailerBoats}, 1fr)`, left: 15 * K, width: 34 * c.trailerBoats * K, top: 40 * K + 14, height: 210 * K - 28 }}>
                       {Array.from({ length: c.trailerBoats }, (_, i) => <RoofCanoe key={i} driverId={c.driverId} on="trailer" slot={i} big />)}
                     </div>
                   </div>
@@ -180,10 +198,10 @@ export function VehiclesView() {
   );
 }
 
-function RoofCanoe({ driverId, on, slot, big }: { driverId: string; on: 'roof' | 'trailer'; slot: number; big?: boolean }) {
+function RoofCanoe({ driverId, on, slot }: { driverId: string; on: 'roof' | 'trailer'; slot: number; big?: boolean }) {
   const { at, boatTitle } = useCarry();
   const b = at(driverId, on, slot);
-  return <span className={'vl-rc' + (big ? ' big' : '')} title={b ? boatTitle(b) : 'Empty spot'}><CanoeTop filled={!!b} /></span>;
+  return <span className="vl-rc" title={b ? boatTitle(b) : 'Empty spot'}><CanyonIcon filled={!!b} upright size={Math.round(210 * K - 28)} /></span>;
 }
 
 /** On a boat's card (Boats page): which roof rack or trailer carries it. Same data as above. */

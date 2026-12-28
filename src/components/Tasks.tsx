@@ -271,7 +271,7 @@ export function MyToDo() {
           </div>
         ) : <button type="button" className="tonal add-task" onClick={() => setAdding(true)}>+ Add a task for me</button>}
       </div>
-      <button className="linkish small" onClick={() => go(`trip/${tripId}/pretrip`)}>All trip checklists</button>
+      <button className="linkish small" onClick={() => go(`trip/${tripId}/todo`)}>All trip checklists</button>
       {editing && <MyTaskEdit t={editing} onClose={() => setEditing(null)} />}
     </section>
   );
