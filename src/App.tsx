@@ -57,6 +57,7 @@ import Costs from './pages/Costs';
 import Report from './pages/Report';
 import { FloatPlanPage } from './components/FloatPlan';
 import TripBook from './pages/TripBook';
+import { TripTour } from './components/Tour';
 import Roster from './pages/Roster';
 import ActivityPage from './pages/Activity';
 import { TopBar } from './components/TopBar';
@@ -218,7 +219,7 @@ function TripShell({ tab }: { tab: string }) {
       <TopBar />
       <ScrollTabs as="nav" className="tabs" wrapClass="tabs-wrap">
         {GROUPS.map((g) => (
-          <button key={g.id} className={g.id === G?.id ? 'active' : ''} onClick={() => go(`trip/${ctx.tripId}/${g.pages[0]}`)}>
+          <button key={g.id} data-tour={'tab-' + g.id} className={g.id === G?.id ? 'active' : ''} onClick={() => go(`trip/${ctx.tripId}/${g.pages[0]}`)}>
             <span>{g.label}</span>
           </button>
         ))}
@@ -247,6 +248,7 @@ function TripShell({ tab }: { tab: string }) {
         <Page />
         <footer className="muted small foot">Split Rock Outdoors Trip planner {VERSION_LABEL}<Credit text={CREDIT_TEXT} /></footer>
       </main>
+      <TripTour ready={T.id === 'home' && !!ctx.me} />
     </div>
   );
 }

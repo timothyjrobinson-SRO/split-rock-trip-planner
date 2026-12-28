@@ -2967,3 +2967,24 @@ td.meal-drop { box-shadow: inset 0 0 0 2px #EA2088; background: #fdf0f6; }
   .tb-paper { border: 0; border-radius: 0; padding: 0; max-width: none; }
 }
 body:has(.floatpage) .fbfab { display: none; }
+
+/* v0.128: first-time tour. A navy dim with a cut-out spotlight, and a white tip card with an arrow. */
+.tour { position: fixed; inset: 0; z-index: 3000; pointer-events: none; }
+.tour-block { position: fixed; inset: 0; pointer-events: auto; }
+.tour-dim { position: fixed; inset: 0; background: rgba(15, 18, 83, .55); }
+.tour-spot { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(15, 18, 83, .55), 0 0 0 3px #EA2088; transition: top .25s ease, left .25s ease, width .25s ease, height .25s ease; }
+.tour-card { position: fixed; pointer-events: auto; width: min(340px, calc(100vw - 24px)); box-sizing: border-box; background: #fff; color: #1d1f2b; border-radius: 16px; padding: 18px 20px 16px; box-shadow: 0 16px 40px rgba(10, 15, 60, .3); transition: top .25s ease, left .25s ease; }
+.tour-card.measuring { visibility: hidden; top: 0; left: 0; }
+.tour-card h2 { font: 500 20px/26px Lexend, sans-serif; margin: 2px 0 6px; color: #0F1253; }
+.tour-card p { margin: 0; line-height: 1.5; }
+.tour-card .tour-count { font: 600 12px/16px Lexend, sans-serif; color: #EA2088; letter-spacing: .02em; }
+.tour-actions { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.tour-actions .tour-skip { margin-right: auto; padding-left: 0; }
+.tour-dots { display: flex; gap: 5px; margin-right: auto; }
+.tour-skip + .tour-dots { margin-right: 4px; }
+.tour-dots span { width: 6px; height: 6px; border-radius: 50%; background: #d6d9e4; }
+.tour-dots span.on { background: #EA2088; }
+.tour-card.arrow-up::before, .tour-card.arrow-down::before { content: ''; position: absolute; left: calc(var(--ax) - 8px); width: 16px; height: 16px; background: #fff; transform: rotate(45deg); border-radius: 3px; }
+.tour-card.arrow-up::before { top: -7px; }
+.tour-card.arrow-down::before { bottom: -7px; }
+@media (prefers-reduced-motion: reduce) { .tour-spot, .tour-card { transition: none; } }

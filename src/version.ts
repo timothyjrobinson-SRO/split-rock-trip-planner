@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.128.0',
+    date: '2026-12-28',
+    notes: [
+      'First-time tour: the first time someone opens a trip\'s home page on a device, six short tips point out the home page, Trip details, Trip plan, My details, Food and gear, and the profile picture. Next, Back, Skip and Escape work; it doesn\'t come back unless someone picks "Show the tour again" in the ⋮ menu.',
+    ],
+  },
+  {
     version: '0.127.0',
     date: '2026-12-28',
     notes: [

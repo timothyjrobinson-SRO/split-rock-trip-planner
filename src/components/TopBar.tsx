@@ -7,6 +7,7 @@ import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
 import { useOnline } from '../lib/store';
 import { Menu } from './m3';
+import { replayTour } from './Tour';
 import { NotificationBell } from './Comments';
 import { myProfileId } from '../lib/profile';
 import { OfflineDialog, openOffline } from './Offline';
@@ -69,6 +70,7 @@ export function TopBar() {
         { icon: '👤', label: 'My profile', onSelect: openProfile },
         { icon: '⬇', label: 'Get ready for offline', onSelect: openOffline },
         { icon: '🖨', label: 'Print the trip book', onSelect: () => go(`trip/${tripId}/book`) },
+        { icon: '💡', label: 'Show the tour again', onSelect: () => { go(`trip/${tripId}/home`); setTimeout(replayTour, 500); } },
         ...(isFbStaff() ? [{ icon: '💬', label: 'Ideas & bugs', onSelect: () => window.open(location.href.split('#')[0] + '#/feedback', '_blank', 'noopener') }] : []),
         { icon: '🏠', label: 'All trips', onSelect: () => go('') },
       ]} />
