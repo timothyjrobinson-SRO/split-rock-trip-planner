@@ -599,11 +599,9 @@ export default function MapPage() {
         </Dialog>
       )}
 
-      <MapImages />
-
       {(flat || portages.length > 0) && (
-        <section className="card">
-          <h2><span className="h-ic" aria-hidden="true">🥾</span>Portages, in route order</h2>
+        <details className="card foldcard">
+          <summary><h2><span className="h-ic" aria-hidden="true">🥾</span>Portages, in route order</h2><span className="chev" aria-hidden="true" /></summary>
           {portages.length ? (
             <table className="tbl">
               <thead><tr><th>Portage</th><th>km</th><th>About</th></tr></thead>
@@ -618,11 +616,11 @@ export default function MapPage() {
               </tbody>
             </table>
           ) : <p className="muted">No portages on the map yet. Turn on Edit mode and use + Portage to add them.</p>}
-        </section>
+        </details>
       )}
 
-      {(!flat || rapids.length > 0) && <section className="card">
-        <h2><span className="h-ic" aria-hidden="true">🌊</span>Rapids, downstream order</h2>
+      {(!flat || rapids.length > 0) && <details className="card foldcard">
+        <summary><h2><span className="h-ic" aria-hidden="true">🌊</span>Rapids, downstream order</h2><span className="chev" aria-hidden="true" /></summary>
         <table className="tbl">
           <thead>
             <tr><th>#</th><th>Rapid</th><th>Class</th><th>km</th><th>Portage</th></tr>
@@ -639,7 +637,7 @@ export default function MapPage() {
             ))}
           </tbody>
         </table>
-      </section>}
+      </details>}
 
       <DistancePlanner rapids={rapids} camps={camps} pois={pois} kmOf={kmOf} total={total} />
 
@@ -658,6 +656,9 @@ export default function MapPage() {
           })}
         </ul>
       </details>
+
+      {/* v0.137: uploaded maps sit at the bottom of the Maps page. */}
+      <MapImages />
       <p className="muted small">
         Map positions marked "approx." were placed by hand and still need checking. Turn on Edit map and drag them into place using the Satellite view, or paste coordinates from Google Maps into a rapid's details.
         {me ? '' : ' Pick your name at the top so your edits and photos are credited.'} Trip: {meta.name}. Signed in as {nameOf(me) || 'guest'}.

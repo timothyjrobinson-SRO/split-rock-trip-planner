@@ -446,7 +446,7 @@ export async function shrinkImage(file: File, maxSize = 1280, quality = 0.75): P
   return new Promise((res) => canvas.toBlob((b) => res(b!), 'image/jpeg', quality));
 }
 
-function blobToDataUrl(blob: Blob): Promise<string> {
+export function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((res, rej) => {
     const r = new FileReader();
     r.onload = () => res(r.result as string);

@@ -241,7 +241,7 @@ export default function TripInfoPage() {
         </div>
         {s.id === 'about' && <TripDatesPart />}
         </div>
-        {has && <Comments thread={'info:' + s.id} label={s.title} />}
+        {has && s.id !== 'hazards' && <Comments thread={'info:' + s.id} label={s.title} />}
       </section>
     );
   };
@@ -381,14 +381,22 @@ function TripKindRow() {
   const { meta, store } = useTripCtx();
   const leader = useIsLeader();
   const flat = isFlat(meta);
+  // v0.137: only leaders (admins) change it, and only after confirming.
+  const [ask, setAsk] = useState<'Whitewater' | 'Flat Water' | null>(null);
   return (
     <div className="tripkind">
+      <Dialog open={!!ask} onClose={() => setAsk(null)} title={ask === 'Flat Water' ? 'Make this a flatwater trip?' : 'Make this a whitewater trip?'}
+        actionLabel={ask === 'Flat Water' ? 'Yes, flatwater' : 'Yes, whitewater'} action={() => { if (ask) store.patch('meta', 'trip', { paddling: ask }); setAsk(null); }}>
+        <p>{ask === 'Flat Water'
+          ? 'Whitewater gear, the whitewater skills review, the water level card and the rapid tools will be left off for everyone on the trip. Anything already entered is kept, and comes back if you switch back.'
+          : 'Whitewater gear, the whitewater skills review, the water level card and the rapid tools will show for everyone on the trip.'}</p>
+      </Dialog>
       <span className="field-label">Kind of trip</span>
       {leader ? (
         <div className="chips" role="radiogroup" aria-label="Kind of trip">
           {(['Whitewater', 'Flat Water'] as const).map((k) => (
             <button key={k} type="button" role="radio" aria-checked={(flat ? 'Flat Water' : 'Whitewater') === k} className={'chip' + ((flat ? 'Flat Water' : 'Whitewater') === k ? ' on' : '')}
-              onClick={() => store.patch('meta', 'trip', { paddling: k })}>{k === 'Flat Water' ? 'Flatwater' : 'Whitewater'}</button>
+              onClick={() => { if ((flat ? 'Flat Water' : 'Whitewater') !== k) setAsk(k); }}>{k === 'Flat Water' ? 'Flatwater' : 'Whitewater'}</button>
           ))}
         </div>
       ) : <span>{flat ? 'Flatwater' : 'Whitewater'}</span>}

@@ -1,4 +1,5 @@
 import { ScrollTabs } from '../components/ScrollTabs';
+import { PersonalPackList } from '../components/PackList';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { GEAR_SECTIONS, PERSONAL_CATEGORIES, migrateGear, migrateGear17 } from '../data/template';
 import { ruleFor, recommendedQty } from '../data/gearRules';
@@ -437,12 +438,14 @@ export default function Gear() {
           your own Have it / Need to borrow / Can lend ticks, and who has each item. */}
       {view === 'mine' && me && (
         <div className="stack">
-          <Section collapsible defaultOpen thread={['gear:personal', 'Gear · Personal gear']} icon="🎒" title="Personal gear" summary={countLabel(gear.filter((g) => g.group === 'personal').length)}>
+          {/* v0.137: the trip's suggested list, then your own list picked from your gear library. */}
+          <Section collapsible defaultOpen thread={['gear:personal', 'Gear · Personal gear']} icon="🎒" title="Suggested gear" summary={countLabel(gear.filter((g) => g.group === 'personal').length)}>
             <p className="muted small">Everyone brings their own. Tick what you have, what you need to borrow and what you can lend.</p>
             {myGearTable(personalCats)}
             <AddGear group="personal" category="Personal items" count={gear.length} />
             <RemovedLine items={removedIn('personal', personalCats)} />
           </Section>
+          <PersonalPackList />
         </div>
       )}
 

@@ -3196,3 +3196,59 @@ details.comments > summary { padding: 10px 20px; min-height: 52px; }
 /* v0.136.2: the canoe icon is always a filled blue Canyon, loaded or not. */
 .canyon-ic .ci-hull, .canyon-ic.on .ci-hull { fill: #2F4AB8; stroke: #1f3290; stroke-width: 1.2; }
 .canyon-ic .ci-gun, .canyon-ic .ci-th, .canyon-ic .ci-seat { stroke: #b9c4ee; fill: none; }
+
+/* v0.137: My gear library (profile) and the trip's Personal gear list. */
+.gearlib { display: grid; gap: 14px; }
+.gearlib > p { margin: 0; }
+.gl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.gl-search { flex: 1 1 160px; min-width: 140px; min-height: 38px; border-radius: 999px; padding: 6px 14px; }
+.gearlib .seg { display: inline-flex; border: 1px solid #d6d9e4; border-radius: 999px; overflow: hidden; }
+.gearlib .seg button { border: 0; border-radius: 0; background: #fff; color: #5d6275; min-height: 36px; padding: 0 14px; font: 500 13px/1 'Open Sans', sans-serif; cursor: pointer; }
+.gearlib .seg button + button { border-left: 1px solid #d6d9e4; }
+.gearlib .seg button.on { background: #eef1fb; color: #2F4AB8; font-weight: 600; }
+.gl-group { border: 1px solid #e4e6ee; border-radius: 14px; padding: 12px 14px 14px; background: #fff; transition: background .12s, border-color .12s; }
+.gl-group.drop-on { border-color: #EA2088; background: #fdf0f6; }
+.gl-cathead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.gl-cathead h4 { margin: 0; font: 600 16px/22px Lexend, sans-serif; }
+.gl-catacts { display: inline-flex; gap: 2px; opacity: .8; }
+.gl-catinput { min-height: 34px; font: 600 15px/20px Lexend, sans-serif; }
+.gl-empty { margin: 4px 0 0; }
+.gl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.gl-list .gl-open { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; justify-content: flex-start; }
+.gl-list .gl-open:hover { background: #f4f5fa; }
+.gl-item[draggable="true"] { cursor: grab; }
+.gl-item.dragging { opacity: .45; }
+.gl-grip { color: #b9c0d8; letter-spacing: -2px; font-size: 13px; }
+.gl-thumb { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; flex: none; }
+.gl-noimg { display: grid; place-items: center; background: #eef1fb; color: #2F4AB8; font: 600 15px/1 Lexend, sans-serif; }
+.gl-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gl-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.gl-cards .gl-open { width: 100%; display: grid; padding: 0; border: 1px solid #e4e6ee; border-radius: 14px; overflow: hidden; background: #fff; text-align: left; font: inherit; color: inherit; cursor: pointer; justify-items: stretch; }
+.gl-cards .gl-open:hover { border-color: #c9d0ee; box-shadow: 0 4px 14px rgba(15, 18, 83, .08); }
+.gl-cardimg { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.gl-cardimg.gl-noimg { font-size: 34px; }
+.gl-cardtext { display: grid; gap: 4px; padding: 10px 12px 12px; justify-items: start; }
+.gl-addcat { justify-self: start; }
+.gl-newcat input { min-height: 38px; }
+.gl-form { display: grid; gap: 14px; }
+.gl-photo { display: grid; gap: 8px; }
+.gl-photo-prev { display: flex; align-items: center; gap: 12px; }
+.gl-photo-prev img { width: 96px; height: 72px; object-fit: cover; border-radius: 10px; }
+label.gl-pick { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; cursor: pointer; }
+.gl-detail { display: grid; gap: 12px; }
+.gl-detailimg { width: 100%; max-height: 360px; object-fit: contain; border-radius: 12px; background: #f4f5fa; }
+.pl-groups { display: grid; gap: 14px; margin: 10px 0; }
+.pl-group h4 { margin: 0 0 6px; font: 600 15px/20px Lexend, sans-serif; }
+.pl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pl-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px; border-radius: 10px; }
+.pl-list li:hover { background: #f4f5fa; }
+.pl-list li.packed strong { text-decoration: line-through; color: #5d6275; font-weight: 500; }
+.pl-list label.check, .pl-pickrow { display: flex; align-items: center; gap: 10px; }
+.pl-thumb { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; flex: none; }
+.pl-pick { display: grid; gap: 14px; }
+.pl-pickcat { border: 1px solid #e4e6ee; border-radius: 12px; padding: 10px 14px 12px; margin: 0; display: grid; gap: 6px; }
+.pl-pickcat legend { display: flex; align-items: center; gap: 8px; padding: 0 6px; font: 600 14px/20px Lexend, sans-serif; }
+.gl-cards .gl-open { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; text-align: left; height: 100%; }
+.gl-cards .gl-cardimg { width: 100%; align-self: stretch; }
+.gl-cards .gl-cardtext { justify-items: start; text-align: left; }
+.gl-cards .gl-cardimg.gl-noimg { display: grid; place-items: center; font-size: 40px; aspect-ratio: 16 / 9; }

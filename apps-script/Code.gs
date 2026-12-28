@@ -365,8 +365,12 @@ function trashDrive_(cell) {
 function upload_(b) {
   var trip = String(b.trip || '');
   checkTrip_(trip);
-  if (trip === PROFILES) throw new Error('Not allowed');
-  tripGate_(trip, b, true);
+  // v0.137: signed-in people can add photos to their own gear library (kept in a folder per account).
+  var acct = null;
+  if (trip === PROFILES) {
+    if (String(b.folder || '') !== 'gear' || !clientId_()) throw new Error('Not allowed');
+    acct = needAccount_(b);
+  } else tripGate_(trip, b, true);
   var type = String(b.type || '');
   var ext = UPLOAD_TYPES[type];
   if (!ext) throw new Error('Only photos (JPEG, PNG, WebP, GIF) and PDF files can be uploaded');
@@ -376,7 +380,9 @@ function upload_(b) {
   if (!looksLike_(bytes, type)) throw new Error('That file is not really a ' + ext.toUpperCase());
   rateLimit_(5);
   var folderName = String(b.folder || 'files').replace(/[^\w-]+/g, '_').slice(0, 40) || 'files';
-  var folder = getFolder_(folderName, getFolder_(trip.replace(/[^\w-]+/g, '_'), getFolder_(FILES_FOLDER)));
+  var folder = acct
+    ? getFolder_('gear', getFolder_(String(acct.sub).replace(/[^\w-]+/g, '_').slice(0, 40), getFolder_('people', getFolder_(FILES_FOLDER))))
+    : getFolder_(folderName, getFolder_(trip.replace(/[^\w-]+/g, '_'), getFolder_(FILES_FOLDER)));
   var base = String(b.name || 'file').replace(/\.[^.]*$/, '').replace(/[^\w-]+/g, '_').slice(0, 60) || 'file';
   var blob = Utilities.newBlob(bytes, type, base + '.' + ext);
   var file = folder.createFile(blob);

@@ -23,6 +23,7 @@ import { PaddlerSurvey } from '../components/PaddlerSurvey';
 import { Lending, MyVehicles } from '../components/Vehicles';
 import { TextField } from '../components/m3';
 import { Connections, MyTents, TripHistory } from './extras';
+import { GearLibrary } from './GearLibrary';
 import { Stages, type Stage } from './Stages';
 
 export type SetProfile = (part: Partial<Profile>) => void;
@@ -368,6 +369,12 @@ export const TOPICS: Topic[] = [
     missing: (p) => { const others = ['contact', 'paddling', 'training'].flatMap((id) => TOPICS.find((t) => t.id === id)!.missing!(p)); return missingCore(p).filter((m) => !others.includes(m)); },
     summary: (p) => (p.medCond || p.dietIssues || p.epi ? [p.dietIssues === 'yes' ? (p.diets || []).join(', ') || 'Dietary needs' : 'No dietary needs', p.epi === 'yes' && 'EpiPen'].filter(Boolean).join(' · ') : 'Not filled in yet'),
     Form: HealthForm,
+  },
+  {
+    id: 'gearlib', title: 'My gear library', icon: '🧰', group: 'gear',
+    intro: 'Optional. The gear you own, by category, with photos if you like. On any trip, the Personal gear list card picks from it.',
+    summary: (p) => (p.gearLib?.items?.length ? n(p.gearLib.items.length, 'item') : 'Empty'),
+    Form: ({ p, set }) => <GearLibrary p={p} set={set} />,
   },
   {
     id: 'mygear', title: 'My whitewater gear', icon: '🎒', group: 'gear',

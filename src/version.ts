@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.137.0',
+    date: '2026-12-28',
+    notes: [
+      'Maps: Uploaded maps moved to the bottom of the page. Portages and Rapids are collapsible and start closed.',
+      'Hazards on this trip no longer has a comment bar.',
+      'Switching a trip between whitewater and flatwater is for leaders only and asks for confirmation first.',
+      'My gear library (profile › Boats and gear): an optional list of the gear you own, outside any trip. Suggested categories (Camp gear, Kitchen gear, Boat gear, Whitewater gear, Clothing, Sleep system, Safety and first aid, Electronics, Personal items) plus your own; rename or remove any. Drag items between categories. List or card view (photos edge to edge on cards), sorted by category, A–Z or newest, with search. Each item has a name, optional brand, description and photo (upload, or take one with the camera on a phone); tap an item to see it.',
+      'Gear › Personal gear: the trip\'s list is now "Suggested gear", and a new "Personal gear list" card lets you add what you\'re bringing from your gear library and tick things off as you pack.',
+    ],
+  },
+  {
     version: '0.136.2',
     date: '2026-12-28',
     notes: ['The canoe icon beside each roof rack and trailer spot is always a filled blue Canyon shape, including empty spots.'],
