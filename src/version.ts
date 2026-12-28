@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.131.0',
+    date: '2026-12-28',
+    notes: [
+      'Welcome announcement: when someone sets themselves as confirmed, the trip planner posts "[name] is in!" in Announcements (once per person).',
+      'Comments inside group decisions line up with the decision box (no more overhanging line, even padding).',
+      'Accommodations before and after the trip: roomier form, an SRO-style "Choose a picture or PDF" button instead of the browser\'s file box, and a "Not needed for this trip" option.',
+      'Boats you\'re willing to lend: a new question on each boat in My fleet (kept in step with the profile\'s Lending section). Only those boats can be offered to borrow on a trip, and only those show under "Available to borrow". Club boats are left out.',
+      'Add a boat: if the owner or type is missing, the dialog now says so instead of doing nothing.',
+    ],
+  },
+  {
     version: '0.130.0',
     date: '2026-12-28',
     notes: [

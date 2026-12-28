@@ -1,3 +1,4 @@
+import { welcomeIfConfirmed } from '../lib/membership';
 import { useTravelSentence } from './Itinerary';
 import { Welcome } from '../components/Welcome';
 import { MyRoles } from '../components/MyRoles';
@@ -245,7 +246,7 @@ export function useDecisions(): { decisions: Decision[]; crew: Crew[] } {
   if (!everyone(rsvpOf)) out.push({
     id: 'rsvp', icon: '🙋', title: 'Confirmed paddler', ask: 'Are you coming on this trip?', mark: rsvpOf, group: true,
     detail: (pid) => <RsvpButtons pid={pid} />,
-    record: (pid, v, by) => store.patch('person', pid, { rsvp: v, committed: v === 'yes', rsvpBy: by }),
+    record: (pid, v, by) => { store.patch('person', pid, { rsvp: v, committed: v === 'yes', rsvpBy: by }); const p = crew.find((x) => x.id === pid); if (p) welcomeIfConfirmed(store, p, v, by); },
     recordedBy: (pid) => (crew.find((x) => x.id === pid) as { rsvpBy?: string } | undefined)?.rsvpBy,
   });
 
@@ -438,9 +439,9 @@ function GroupDecisions({ decisions, crew }: { decisions: Decision[]; crew: Crew
 }
 
 function RsvpButtons({ pid }: { pid: string }) {
-  const { store, people } = useTripCtx();
+  const { store, people, me } = useTripCtx();
   const p = people.find((x) => x.id === pid) as Crew | undefined;
-  const set = (rsvp: 'yes' | 'maybe' | 'no') => store.patch('person', pid, { rsvp, committed: rsvp === 'yes' });
+  const set = (rsvp: 'yes' | 'maybe' | 'no') => { store.patch('person', pid, { rsvp, committed: rsvp === 'yes', rsvpBy: me || undefined }); if (p) welcomeIfConfirmed(store, p, rsvp, me); };
   return (
     <div className="row wrap">
       {(['yes', 'maybe', 'no'] as const).map((v) => <button key={v} className={'small' + (p?.rsvp === v ? ' primary' : '')} onClick={() => set(v)}>{v === 'yes' ? 'Yes' : v === 'maybe' ? 'Maybe' : 'No'}</button>)}

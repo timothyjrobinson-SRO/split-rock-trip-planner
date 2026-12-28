@@ -88,7 +88,12 @@ export function MyVehicles({ p, set }: { p: Profile; set: Set }) {
 /** Profile: what you'd lend to paddling partners. */
 export function Lending({ p, set }: { p: Profile; set: Set }) {
   const fleet = p.fleet || [];
-  const on = (id: string) => !!p.lendBoats?.includes(id);
+  // v0.131: the same answer as "willing to lend" on each boat in My fleet; both stay in step.
+  const on = (id: string) => { const b = fleet.find((x) => x.id === id); return b?.lend ? b.lend === 'yes' : !!p.lendBoats?.includes(id); };
+  const toggle = (id: string) => {
+    const v = !on(id);
+    set({ fleet: fleet.map((x) => (x.id === id ? { ...x, lend: v ? 'yes' : 'no' } : x)), lendBoats: v ? [...new Set([...(p.lendBoats || []), id])] : (p.lendBoats || []).filter((x) => x !== id) });
+  };
   return (
     <section className="card">
       <h3>Lending</h3>
@@ -96,7 +101,7 @@ export function Lending({ p, set }: { p: Profile; set: Set }) {
       <div className="q">
         <div className="qlabel">Willing to lend boats</div>
         {fleet.length ? (
-          <div className="chips">{fleet.map((b) => <button key={b.id} className={'chip' + (on(b.id) ? ' on' : '')} onClick={() => set({ lendBoats: on(b.id) ? p.lendBoats!.filter((x) => x !== b.id) : [...(p.lendBoats || []), b.id] })}>{boatTitle(p.name, b)}</button>)}</div>
+          <div className="chips">{fleet.filter((b) => !b.club).map((b) => <button key={b.id} className={'chip' + (on(b.id) ? ' on' : '')} onClick={() => toggle(b.id)}>{boatTitle(p.name, b)}</button>)}</div>
         ) : <p className="muted small">Add boats to My fleet first.</p>}
       </div>
       <div className="q">

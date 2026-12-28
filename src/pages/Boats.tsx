@@ -423,6 +423,7 @@ function fromFleet(fb: FleetBoat, ownerName: string): Partial<Draft> {
 function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Draft | null) => void }) {
   const { people, store, setAns, ans, nameOf } = useBoats();
   const { meta: tripMeta } = useTripCtx();
+  const [tried, setTried] = useState(false);
   if (!draft) return null;
   const d = draft;
   const set = (p: Partial<Draft>) => setDraft({ ...d, ...p });
@@ -430,18 +431,20 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
   const fleet = fleetFor(person);
   const tripPaddling = store.get<{ paddling?: string }>('meta', 'trip')?.paddling;
   const chosen = fleet.find((x) => x.id === d.fleetBoatId);
+  const lendable = fleet.filter((fb) => fb.id !== d.fleetBoatId && fb.lend === 'yes' && !fb.club && okForTrip(fb, tripPaddling));
   const hasFirst = (id: string) => ans[id]?.bringing === 'yes' && !!ans[id]?.boatType;
   const canoe = isCanoe(d.boatType || undefined);
   const ok = !!d.owner && !!d.boatType;
   const save = () => {
-    if (!ok) return;
+    // v0.131: never fail silently: say what's missing.
+    if (!ok) { setTried(true); return; }
     if (chosen) { const keep = d.hull; Object.assign(d, fromFleet(chosen, person?.name || '')); if (keep) d.hull = keep; }
     const data: BoatAnswers = {
       bringing: 'yes', boatType: d.boatType as BoatType, model: d.model.trim() || undefined, fleetBoatId: d.fleetBoatId || undefined, hull: isCanoe(d.boatType as BoatType) ? d.hull : '',
       cages: yn(d.cages), floatBags: yn(d.floatBags), kneelingPads: yn(d.kneelingPads), thighStraps: yn(d.thighStraps),
       outfitted: yn(d.cages && d.floatBags && d.kneelingPads && d.thighStraps), inspected: yn(d.inspected),
       needRepairs: yn(d.needRepairs && d.repairs.some((r) => r.text.trim())), repairs: d.needRepairs ? d.repairs.filter((r) => r.text.trim()) : [],
-      lend: d.lend,
+      lend: d.lend.filter((id) => lendable.some((fb) => fb.id === id)),
     };
     const CLEAR: Partial<BoatAnswers> = { bringing: undefined, boatType: undefined, model: undefined, fleetBoatId: undefined, repairs: [], needRepairs: undefined };
     // An extra boat stays its own record (its seats, packing and comments go with it); a first boat
@@ -529,15 +532,16 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
             <p className="muted small">Each repair goes on that person's own to-do list.</p>
           </div>
         )}
-        {!d.editing && fleet.filter((fb) => fb.id !== d.fleetBoatId && okForTrip(fb, tripPaddling)).length > 0 && (
+        {/* v0.131: only boats the owner marked "willing to lend" in their fleet can be offered here. */}
+        {!d.editing && lendable.length > 0 && (
           <fieldset className="checkset">
-            <legend>Other boats available to borrow</legend>
-            {fleet.filter((fb) => fb.id !== d.fleetBoatId && okForTrip(fb, tripPaddling)).map((fb) => (
+            <legend>Offer to lend on this trip</legend>
+            {lendable.map((fb) => (
               <label key={fb.id} className="check"><input type="checkbox" checked={d.lend.includes(fb.id)} onChange={() => set({ lend: d.lend.includes(fb.id) ? d.lend.filter((x) => x !== fb.id) : [...d.lend, fb.id] })} /> {boatTitle(person?.name || '', fb)}</label>
             ))}
           </fieldset>
         )}
-        {!ok && <p className="muted small">Choose the owner and the type of boat to add it.</p>}
+        {!ok && <p className={tried ? 'banner warn small' : 'muted small'}>{!d.owner ? 'Choose the boat owner' : 'Choose the type of boat'} to add it.</p>}
       </div>
     </Dialog>
   );
@@ -642,7 +646,8 @@ function Lendable() {
   const { people, store, ans } = useBoats();
   const rows = people.flatMap((p) => {
     const fleet = fleetFor(store.get<{ profileId?: string; fleet?: FleetBoat[] }>('person', p.id));
-    return (ans[p.id]?.lend || []).map((id) => fleet.find((b) => b.id === id)).filter(Boolean).map((b) => ({ owner: p.name, b: b! }));
+    // v0.131: only boats still marked "willing to lend" in the owner's fleet.
+    return (ans[p.id]?.lend || []).map((id) => fleet.find((b) => b.id === id)).filter((b) => b && b.lend === 'yes' && !b.club).map((b) => ({ owner: p.name, b: b! }));
   });
   if (!rows.length) return null;
   return (

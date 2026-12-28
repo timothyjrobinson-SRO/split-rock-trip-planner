@@ -133,3 +133,20 @@ export async function revokeInvite(trip: string, id: string) {
   return ((await callSheet({ action: 'revokeInvite', trip, id })).invites || []) as Invite[];
 }
 export const inviteLink = (trip: string, token: string) => `${location.origin}${location.pathname}#/trip/${trip}/home?invite=${token}`;
+
+/**
+ * Welcome announcement (v0.131): when someone sets themselves as confirmed, the trip planner posts
+ * "[name] is in!" in Announcements. Its id is fixed per person, so it's posted once, even if they
+ * change their answer and confirm again, or two devices do it at the same moment.
+ */
+export function welcomeIfConfirmed(st: { get: <T>(k: string, id: string) => T | undefined; put: (k: string, id: string, v: object) => void }, person: { id: string; name: string }, rsvp: string | undefined, by: string | undefined) {
+  if (rsvp !== 'yes' || !by || by !== person.id || !person.name?.trim()) return;
+  const id = 'welcome-' + person.id;
+  if (st.get('post', id)) return;
+  const name = person.name.trim().split(/\s+/)[0];
+  st.put('post', id, {
+    title: `${name} is in!`,
+    body: `${name} just set their status to confirmed! Welcome to the trip, ${name}.`,
+    images: [], author: 'planner', authorName: 'Trip planner', created: new Date().toISOString(),
+  });
+}

@@ -135,7 +135,9 @@ export function MyFleet({ p, set }: { p: Profile; set: (x: Partial<Profile>) => 
   const timers = useRef<Record<string, number>>({});
   const save = (id: string, x: Partial<FleetBoat>) => {
     const next = (p.fleet || []).map((b) => (b.id === id ? { ...b, ...x } : b));
-    set({ fleet: next, fleetStep: 'started' });
+    // v0.131: "willing to lend" also keeps the profile's Lending list in step.
+    const lendBoats = 'lend' in x ? (x.lend === 'yes' ? [...new Set([...(p.lendBoats || []), id])] : (p.lendBoats || []).filter((y) => y !== id)) : undefined;
+    set({ fleet: next, fleetStep: 'started', ...(lendBoats ? { lendBoats } : {}) });
     // A co-owned boat's changes go to the other owners too (a moment later, so typing isn't sent letter by letter).
     const b = next.find((y) => y.id === id);
     if (b && ((b.owners?.length || 0) > 1 || b.club || 'owners' in x || 'club' in x)) {
@@ -232,7 +234,7 @@ function boatOnTrips(b: FleetBoat): TripUse[] {
     try {
       const st = getStore(t.id);
       const recs = [...st.list<Record<string, any>>('boatAns'), ...st.list<Record<string, any>>('boat')].filter((r) => r.fleetBoatId === b.id);
-      const lent = st.list<Record<string, any>>('boatAns').some((r) => (r.lend || []).includes(b.id));
+      const lent = b.lend === 'yes' && st.list<Record<string, any>>('boatAns').some((r) => (r.lend || []).includes(b.id));
       if (!recs.length && !lent) continue;
       const nameOf = (id?: string) => (id ? st.get<{ name?: string }>('person', id)?.name || '' : '');
       out.push({
@@ -271,6 +273,7 @@ export function BoatDetails({ owner, b, onClose, onEdit }: { owner: string; b: F
           <dt>Painters</dt><dd>{yn(b.dedPainters)}</dd>
           <dt>Bailer and sponge</dt><dd>{yn(b.dedBailer)}</dd>
           <dt>Spray deck</dt><dd>{yn(b.sprayDeck)}</dd>
+          {!b.club && <><dt>Willing to lend</dt><dd>{yn(b.lend)}</dd></>}
         </dl>
         <h3 className="bd-h">Repairs</h3>
         {open.length || done.length || b.planOutfit === 'yes' ? (
@@ -431,6 +434,8 @@ function BoatForm({ owner, b, save, remove }: { owner: string; b: FleetBoat; sav
 
           <Q label="Do you have a spray deck for this boat?"><YesNo value={b.sprayDeck} onChange={(sprayDeck) => save({ sprayDeck })} /></Q>
 
+          {!b.club && <Q label="Are you willing to lend this boat to other paddlers?" hint="Only boats you're willing to lend can be offered to borrow on a trip."><YesNo value={b.lend} onChange={(lend) => save({ lend })} /></Q>}
+
           <Q label="How would you rate your boat's condition?">
             <div className="radios">
               {CONDITIONS.map((c) => <label key={c} className={'radio' + (b.condition === c ? ' on' : '')}><input type="radio" checked={b.condition === c} onChange={() => save({ condition: c })} /> <span>{c}</span></label>)}
@@ -498,7 +503,8 @@ export function fleetFor(person?: { profileId?: string; fleet?: FleetBoat[] }): 
   const pid = person?.profileId;
   let prof: Profile | undefined;
   try { prof = pid ? profileStore().get<Profile>('profile', pid) : undefined; } catch { prof = undefined; }
-  const fromProfile = prof?.fleet || [];
+  // v0.131: boats ticked in the profile's older Lending list count as "willing to lend".
+  const fromProfile = (prof?.fleet || []).map((b) => (!b.lend && prof?.lendBoats?.includes(b.id) ? { ...b, lend: 'yes' as const } : b));
   const onTrip = person?.fleet || [];
   // Profile first, then anything only the trip copy has.
   return [...fromProfile, ...onTrip.filter((b) => !fromProfile.some((x) => x.id === b.id))];

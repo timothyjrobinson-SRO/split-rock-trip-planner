@@ -504,12 +504,24 @@ function DateRangePicker({ ranges, onChange, length }: { ranges: DateRange[]; on
 
 /** Attach a confirmation (picture or PDF), kept with the trip. */
 export function AttachField({ value, onChange, label }: { value?: Attachment; onChange: (f?: Attachment) => void; label: string }) {
+  // v0.131: an SRO-style picker in place of the browser's grey "Choose File" box.
+  const read = (f?: File) => { if (!f) return; const rd = new FileReader(); rd.onload = () => onChange({ name: f.name, type: f.type, url: String(rd.result) }); rd.readAsDataURL(f); };
   return (
     <div className="attach">
-      <label className="small">{label}
-        <input type="file" accept="image/*,application/pdf" onChange={(e) => { const f = e.target.files?.[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => onChange({ name: f.name, type: f.type, url: String(rd.result) }); rd.readAsDataURL(f); }} />
-      </label>
-      {value && <p className="small">📎 {value.name} <button className="ghost small" onClick={() => onChange(undefined)}>Remove</button></p>}
+      <p className="small attach-help">{label}</p>
+      {value ? (
+        <div className="attach-chip">
+          <span aria-hidden="true">{value.type === 'application/pdf' ? '📄' : '🖼'}</span>
+          <span className="attach-name">{value.name}</span>
+          <label className="text-btn small attach-swap">Replace<input type="file" accept="image/*,application/pdf" hidden onChange={(e) => { read(e.target.files?.[0]); e.target.value = ''; }} /></label>
+          <button type="button" className="text-btn small" onClick={() => onChange(undefined)}>Remove</button>
+        </div>
+      ) : (
+        <label className="button outlined small attach-pick">
+          <span aria-hidden="true">📎</span> Choose a picture or PDF
+          <input type="file" accept="image/*,application/pdf" hidden onChange={(e) => { read(e.target.files?.[0]); e.target.value = ''; }} />
+        </label>
+      )}
     </div>
   );
 }

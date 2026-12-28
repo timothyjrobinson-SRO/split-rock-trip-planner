@@ -677,17 +677,29 @@ function AccomCard({ when }: { when: 'before' | 'after' }) {
   const side = (r: { when?: string; start?: string }) => r.when || (r.start && start && r.start < start ? 'before' : 'after');
   const accoms = useReservations().filter((r) => r.kind === 'Accommodation' && side(r as { when?: string; start?: string }) === when);
   const [addAccom, setAddAccom] = useState('');
+  // v0.131: the crew can say no accommodations are needed, so the card reads as settled.
+  const none = !!store.get<{ none?: boolean }>('itin', `accomNone-${when}`)?.none;
+  const setNone = (v: boolean) => store.put('itin', `accomNone-${when}`, { none: v });
   return (
-    <section className="card">
+    <section className="card accomcard">
       <h2>Accommodations {when} the trip</h2>
       {accoms.length || old ? <ul className="info small">{!accoms.length && old && <li>🛏 {old}</li>}{accoms.map((r) => <li key={r.id}>🛏 {r.what || 'Accommodation'}{r.where ? `, ${r.where}` : ''}{r.start ? ` · ${r.start}` : ''}</li>)}</ul>
-        : !addAccom && <p className="muted">No {when === 'before' ? 'pre' : 'post'}-trip accommodations added, or none needed.</p>}
+        : !addAccom && (none
+          ? <p className="accom-none"><span aria-hidden="true">✓</span> No accommodations needed {when} this trip.</p>
+          : <p className="muted">No {when === 'before' ? 'pre' : 'post'}-trip accommodations added yet.</p>)}
       {addAccom ? (
-        <div className="resvcard">
+        <div className="resvcard accom-form">
           <ReservationForm value={store.get('reservation', addAccom) || { id: addAccom, kind: 'Accommodation' }} people={people} onChange={(r) => store.put('reservation', addAccom, { ...r, when })} />
-          <button className="small primary" onClick={() => setAddAccom('')}>Done</button>
+          <div className="row card-actions"><button className="filled small" onClick={() => setAddAccom('')}>Done</button></div>
         </div>
-      ) : <div className="row card-actions"><button className="tonal small" onClick={() => { const id = uid(); store.put('reservation', id, { id, kind: 'Accommodation', paidBy: me, when }); setAddAccom(id); }}>+ Add accommodation details</button></div>}
+      ) : (
+        <div className="row wrap card-actions">
+          {!none && <button className="tonal small" onClick={() => { const id = uid(); store.put('reservation', id, { id, kind: 'Accommodation', paidBy: me, when }); setAddAccom(id); }}>+ Add accommodation details</button>}
+          {!accoms.length && !old && (none
+            ? <button className="text-btn small" onClick={() => setNone(false)}>We do need accommodations</button>
+            : <button className="text-btn small" onClick={() => setNone(true)}>Not needed for this trip</button>)}
+        </div>
+      )}
       <Comments thread={`accom:${when}`} label={`Accommodations ${when} the trip`} />
     </section>
   );

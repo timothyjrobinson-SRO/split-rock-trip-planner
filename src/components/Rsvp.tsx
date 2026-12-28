@@ -3,6 +3,7 @@
  * Paddlers set their own; trip leaders (and editors) can set anyone's. Declining for yourself starts
  * a short exit: confirm it, then choose to stay on as a view-only observer or to leave the trip.
  */
+import { welcomeIfConfirmed } from '../lib/membership';
 import { useState } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { useIsLeader } from '../pages/Dashboard';
@@ -42,6 +43,7 @@ export function RsvpControl({ person, compact }: { person: P; compact?: boolean 
   const set = (v: 'yes' | 'tbd' | 'no') => {
     if (v === 'no') { setErr(''); setAsk(self ? 'confirm' : 'other'); return; }
     store.patch('person', person.id, { rsvp: v === 'yes' ? 'yes' : undefined, committed: v === 'yes', rsvpBy: me || undefined });
+    welcomeIfConfirmed(store, person, v, me);
   };
   const finish = async (observe: boolean) => {
     setBusy(true);

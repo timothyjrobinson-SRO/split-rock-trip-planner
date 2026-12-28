@@ -37,6 +37,8 @@ export type FleetBoat = {
   sharedAt?: string;
   /** A club boat (v0.79): 'SRO' puts it in every SRO member's fleet and names it "SRO's …" on trips. */
   club?: string;
+  /** Willing to lend this boat to other paddlers on a trip (v0.131). Only these can be offered to borrow. */
+  lend?: YN;
 };
 
 export type Cert = { has: boolean; level?: string; expires?: string; notes?: string };
