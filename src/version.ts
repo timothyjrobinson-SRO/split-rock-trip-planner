@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.129.0',
+    date: '2026-12-28',
+    notes: [
+      'Comment bars: the pulsing "new" (and the tagged alert) now sit right beside the word Comments.',
+      'Comments on cards can be marked ✓ Resolved. The comment and its replies leave the card (a short note links to them) and stay in Discussions › Comments on cards under "Show resolved", where Reopen puts them back on the card. Resolved comments no longer count as new or ring the bell.',
+    ],
+  },
+  {
     version: '0.128.0',
     date: '2026-12-28',
     notes: [

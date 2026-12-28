@@ -2988,3 +2988,18 @@ body:has(.floatpage) .fbfab { display: none; }
 .tour-card.arrow-up::before { top: -7px; }
 .tour-card.arrow-down::before { bottom: -7px; }
 @media (prefers-reduced-motion: reduce) { .tour-spot, .tour-card { transition: none; } }
+
+/* v0.129: "new" and the tagged alert sit right beside the word Comments. */
+.cm-title { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+/* Resolved comments: the note on the card, and the resolved list in Discussions. */
+.cm-resolved-note { margin: var(--sp-3) 0 0; }
+.cm-resolve { color: #1e7a46; }
+.ct-resolved { margin-top: var(--sp-3); border-top: 1px solid var(--outline-variant); padding: var(--sp-2) 18px 18px; }
+.ct-res-list { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: var(--sp-3); }
+.ct-res { border: 1px solid var(--outline-variant); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
+.ct-res-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ct-res-head .ct-label { font-weight: 600; }
+.ct-res .tag.ok { background: #e6f4ec; color: #1e7a46; }
+.ct-res-c { display: flex; gap: 8px; align-items: flex-start; }
+.ct-res-c.reply { margin-left: 32px; }
+.ct-res-c p { margin: 2px 0 0; white-space: pre-wrap; }

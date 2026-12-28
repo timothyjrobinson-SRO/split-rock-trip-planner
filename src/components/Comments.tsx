@@ -26,6 +26,12 @@ export type Comment = {
   deleted?: boolean;
   /** People tagged with @Name (v0.33). They get an alert under the bell. */
   mentions?: string[];
+  /**
+   * Resolved (v0.129), on a top-level comment: the conversation (with its replies) leaves the
+   * card's comment bar and stays in Discussions › Comments on cards, where it can be reopened.
+   */
+  resolved?: string;
+  resolvedBy?: string;
   /** Discussions (v0.63): formatted text (bold, italics, underline only) and photos. `text` stays plain for the bell and emails. */
   html?: string;
   images?: string[];
@@ -140,8 +146,11 @@ export function useComments() {
   const seen = useSeen(`${tripId}:${me}`);
   const all = store.list<Comment>('comment').filter((c) => !c.deleted || store.list<Comment>('comment').some((r) => r.parentId === c.id && !r.deleted)) as C[];
   all.sort((a, b) => a.created.localeCompare(b.created));
-  const isUnread = (c: C) => !c.deleted && c.author !== me && c.created > (seen[c.thread] || '');
-  return { all, isUnread, unread: all.filter(isUnread) };
+  // v0.129: a comment belongs to a resolved conversation when its top-level comment is resolved.
+  const byId = new Map(all.map((c) => [c.id, c]));
+  const isResolved = (c: C) => !!(c.parentId ? byId.get(c.parentId)?.resolved : c.resolved);
+  const isUnread = (c: C) => !c.deleted && c.author !== me && c.created > (seen[c.thread] || '') && !isResolved(c);
+  return { all, isUnread, isResolved, unread: all.filter(isUnread) };
 }
 
 const ago = (iso: string) => {
@@ -156,8 +165,8 @@ const ago = (iso: string) => {
 // ---------- The thread inside a card ----------
 /** How many live comments a thread has, and how many this person hasn't seen (for icons and badges). */
 export function useThreadCount(thread: string) {
-  const { all, isUnread } = useComments();
-  const list = all.filter((c) => c.thread === thread);
+  const { all, isUnread, isResolved } = useComments();
+  const list = all.filter((c) => c.thread === thread && !isResolved(c));
   return { count: list.filter((c) => !c.deleted).length, unread: list.filter(isUnread).length };
 }
 
@@ -167,8 +176,11 @@ export function useThreadCount(thread: string) {
  */
 export function Comments({ thread, label, inline }: { thread: string; label: string; inline?: boolean }) {
   const { store, tripId, me, people } = useTripCtx();
-  const { all, isUnread } = useComments();
-  const list = all.filter((c) => c.thread === thread);
+  const { all, isUnread, isResolved } = useComments();
+  // v0.129: resolved conversations leave the card; they live on in Discussions › Comments on cards.
+  const canResolve = !thread.startsWith('disc:');
+  const resolvedTop = canResolve ? all.filter((c) => c.thread === thread && !c.parentId && c.resolved && !c.deleted) : [];
+  const list = all.filter((c) => c.thread === thread && !(canResolve && isResolved(c)));
   const live = list.filter((c) => !c.deleted);
   const newCount = list.filter(isUnread).length;
   const [openState, setOpen] = useState(false);
@@ -219,13 +231,20 @@ export function Comments({ thread, label, inline }: { thread: string; label: str
         {!top.length && <p className="ask-help">No comments yet. Questions, ideas or a heads-up about this part of the trip go here, and the crew is notified.</p>}
         {top.map((c) => (
           <div key={c.id} className="cm-thread">
-            <CommentItem c={c} photo={photoOf(c.author)} mine={c.author === me} unread={isUnread(c)} onReply={meP ? (t) => post(t, c.id) : undefined} />
+            <CommentItem c={c} photo={photoOf(c.author)} mine={c.author === me} unread={isUnread(c)} onReply={meP ? (t) => post(t, c.id) : undefined}
+              onResolve={canResolve && meP && !c.deleted ? () => store.patch<Comment>('comment', c.id, { resolved: new Date().toISOString(), resolvedBy: meP.name }) : undefined} />
             {list.filter((r) => r.parentId === c.id).map((r) => (
               <div key={r.id} className="cm-reply"><CommentItem c={r} photo={photoOf(r.author)} mine={r.author === me} unread={isUnread(r)} /></div>
             ))}
           </div>
         ))}
         {meP ? <Composer onPost={(t) => post(t)} placeholder="Add a comment" who={meP} /> : <p className="ask-help">To comment, choose who you are with the <strong>I am…</strong> button at the top.</p>}
+        {resolvedTop.length > 0 && (
+          <p className="cm-resolved-note muted small">
+            {resolvedTop.length} resolved comment{resolvedTop.length === 1 ? '' : 's'} {resolvedTop.length === 1 ? 'is' : 'are'} kept in{' '}
+            <a href={`#/trip/${tripId}/discussions?t=cards`}>Discussions › Comments on cards</a>, where {resolvedTop.length === 1 ? 'it' : 'they'} can be reopened.
+          </p>
+        )}
       </div>
   );
   if (inline) return <div className="cm-inline">{body}</div>;
@@ -233,9 +252,12 @@ export function Comments({ thread, label, inline }: { thread: string; label: str
     <details ref={box} className="comments" open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
       <summary>
         <span className="cm-icon" aria-hidden="true">💬</span>
-        <span className="cm-title">{live.length ? `Comments (${live.length})` : 'Comments'}</span>
-        {newCount > 0 && <span className="cm-new" aria-label={`${newCount} new`}>{newCount} new</span>}
-        {tagged && <span className="cm-tagged" role="img" aria-label="You were tagged here" title="You were tagged in a comment here">!</span>}
+        <span className="cm-title">
+          {live.length ? `Comments (${live.length})` : 'Comments'}
+          {/* v0.129: "new" sits right beside the word Comments. */}
+          {newCount > 0 && <span className="cm-new" aria-label={`${newCount} new`}>{newCount} new</span>}
+          {tagged && <span className="cm-tagged" role="img" aria-label="You were tagged here" title="You were tagged in a comment here">!</span>}
+        </span>
         <span className="chev" aria-hidden="true" />
       </summary>
       {body}
@@ -243,7 +265,7 @@ export function Comments({ thread, label, inline }: { thread: string; label: str
   );
 }
 
-function CommentItem({ c, photo, mine, unread, onReply }: { c: C; photo?: string; mine: boolean; unread: boolean; onReply?: (t: string) => void }) {
+function CommentItem({ c, photo, mine, unread, onReply, onResolve }: { c: C; photo?: string; mine: boolean; unread: boolean; onReply?: (t: string) => void; onResolve?: () => void }) {
   const { store, people } = useTripCtx();
   const [replying, setReplying] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -262,6 +284,7 @@ function CommentItem({ c, photo, mine, unread, onReply }: { c: C; photo?: string
             {onReply && <button type="button" className="text-btn small" onClick={() => setReplying(!replying)}>Reply</button>}
             {mine && <button type="button" className="text-btn small" onClick={() => setEditing(true)}>Edit</button>}
             {mine && <button type="button" className="text-btn small" onClick={() => setConfirmDel(true)}>Delete</button>}
+            {onResolve && <button type="button" className="text-btn small cm-resolve" onClick={onResolve} title="Moves this comment and its replies to Discussions, where it can be reopened">✓ Resolved</button>}
           </div>
         )}
         {replying && onReply && <Composer placeholder={`Reply to ${c.authorName.split(' ')[0]}`} actionLabel="Reply" onPost={(t) => { onReply(t); setReplying(false); }} onCancel={() => setReplying(false)} autoFocus />}

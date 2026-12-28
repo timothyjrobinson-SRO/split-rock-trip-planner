@@ -132,18 +132,27 @@ export default function DiscussionsPage() {
 
 /**
  * Comments on cards around the app (v0.117): every card's comment thread in one list, newest
- * activity first. Tapping one opens that card's comments on its page.
+ * activity first. Tapping one opens that card's comments on its page. Resolved conversations
+ * (v0.129) are listed in full below, with Reopen, which puts them back on their card.
  */
 function CardThreads() {
-  const { all, isUnread } = useComments();
-  const [open, setOpen] = useState(false);
-  const live = all.filter((c) => !c.deleted);
+  const { all, isUnread, isResolved } = useComments();
+  const { store, people } = useTripCtx();
+  const fromLink = useTopicParam() === 'cards';
+  const [open, setOpen] = useState(fromLink);
+  const [showResolved, setShowResolved] = useState(fromLink);
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => { if (fromLink) setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 200); }, [fromLink]);
+  const live = all.filter((c) => !c.deleted && !c.thread.startsWith('disc:') && !isResolved(c));
   const threads = [...live.reduce((m, c) => m.set(c.thread, [...(m.get(c.thread) || []), c]), new Map<string, typeof live>()).values()]
     .map((list) => ({ last: list[list.length - 1], n: list.length, unread: list.filter(isUnread).length, label: list[list.length - 1].label || list[0].label }))
     .sort((a, b) => b.last.created.localeCompare(a.last.created));
+  const resolved = all.filter((c) => !c.parentId && c.resolved && !c.thread.startsWith('disc:')).sort((a, b) => (b.resolved || '').localeCompare(a.resolved || ''));
   const unread = threads.reduce((n, t) => n + t.unread, 0);
+  const photoOf = (id: string) => (people.find((p) => p.id === id) as { photo?: string } | undefined)?.photo;
+  const reopen = (id: string) => store.patch('comment', id, { resolved: '', resolvedBy: '' });
   return (
-    <section className="card card-threads">
+    <section ref={box} className="card card-threads" id="card-threads">
       <button type="button" className="ct-head" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="ct-ic" aria-hidden="true">💬</span>
         <span className="ct-title">Comments on cards{threads.length ? <span className="tag">{threads.length}</span> : null}{unread > 0 && <span className="cm-new">{unread} new</span>}</span>
@@ -162,7 +171,39 @@ function CardThreads() {
             </li>
           ))}
         </ul>
-      ) : <p className="muted">No comments on cards yet.</p>)}
+      ) : <p className="muted">No open comments on cards.</p>)}
+      {open && resolved.length > 0 && (
+        <div className="ct-resolved">
+          <button type="button" className="text-btn small" aria-expanded={showResolved} onClick={() => setShowResolved(!showResolved)}>
+            {showResolved ? 'Hide' : 'Show'} resolved ({resolved.length})
+          </button>
+          {showResolved && (
+            <ul className="ct-res-list">
+              {resolved.map((c) => {
+                const replies = all.filter((r) => r.parentId === c.id && !r.deleted);
+                return (
+                  <li key={c.id} className="ct-res">
+                    <div className="ct-res-head">
+                      <span className="ct-label">{c.label || 'A card'}</span>
+                      <span className="tag ok">✓ Resolved{c.resolvedBy ? ` by ${c.resolvedBy.split(' ')[0]}` : ''} · {ago(c.resolved!)}</span>
+                    </div>
+                    {[c, ...replies].map((x) => (
+                      <div key={x.id} className={'ct-res-c' + (x.parentId ? ' reply' : '')}>
+                        <Avatar name={x.authorName} photo={photoOf(x.author)} size={24} />
+                        <div><strong>{x.authorName.split(' ')[0]}</strong> <span className="muted small">{ago(x.created)}</span><p>{x.deleted ? <em className="muted">Comment deleted</em> : x.text}</p></div>
+                      </div>
+                    ))}
+                    <div className="row wrap">
+                      <button type="button" className="outlined small" onClick={() => reopen(c.id)}>Reopen</button>
+                      <span className="muted small">Puts it back on the card.</span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
     </section>
   );
 }
