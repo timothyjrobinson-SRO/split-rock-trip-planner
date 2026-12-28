@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.139.0',
+    date: '2026-12-28',
+    notes: ['My gear library: each item has an optional Storage location (places you\'ve used before are suggested as you type). It shows in the list, on cards and in the item\'s details, is searchable, and there\'s a new "By location" sort. The trip\'s Personal gear list shows it too, for packing.'],
+  },
+  {
     version: '0.138.1',
     date: '2026-12-28',
     notes: ['The app version (and the "How was this made?" note) now shows at the bottom of the profile and gear library pages too.'],
