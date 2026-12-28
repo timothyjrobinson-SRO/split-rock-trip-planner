@@ -2,7 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Profile } from '../lib/profile';
 import { blobToDataUrl, isShared, shrinkImage, uid, uploadPhoto } from '../lib/store';
 import { Dialog } from '../components/m3';
-import { Linkify } from '../components/ui';
+import { EditIcon, Linkify } from '../components/ui';
+
+/** A small outline trash can, matching the pen icon's line weight. */
+function TrashIcon() {
+  return <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5.5M14 11v5.5" /></svg>;
+}
 
 /**
  * My gear library (v0.137): an optional list of the gear someone owns, kept on their profile and
@@ -371,14 +376,18 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
               onDrop={(e) => { e.preventDefault(); if (drag) addToSet(st.id, drag); setDrag(null); setOver(null); }}>
               <div className="gl-cathead">
                 {setName?.id === st.id ? (
-                  <input className="gl-catinput" autoFocus value={setName.name} maxLength={40} aria-label="Set name"
-                    onChange={(e) => setSetName({ id: st.id, name: e.target.value })} onBlur={() => renameSet(st.id, setName.name)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') renameSet(st.id, setName.name); if (e.key === 'Escape') setSetName(null); }} />
-                ) : <h4>{st.name} <span className="muted small">{list.length}</span></h4>}
+                  <span className="gl-nameedit">
+                    <input className="gl-catinput" autoFocus value={setName.name} maxLength={40} aria-label="Set name"
+                      onChange={(e) => setSetName({ id: st.id, name: e.target.value })} onBlur={() => renameSet(st.id, setName.name)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') renameSet(st.id, setName.name); if (e.key === 'Escape') setSetName(null); }} />
+                    <button type="button" className="icon-btn sm gl-trash" aria-label={`Delete the ${st.name} set`} title="Delete this set"
+                      onMouseDown={(e) => e.preventDefault()} onClick={() => { setSetName(null); deleteSet(st); }}><TrashIcon /></button>
+                  </span>
+                ) : <h4>{st.name} <span className="muted small">{list.length}</span>
+                  <button type="button" className="icon-btn sm gl-pen" aria-label={`Rename or delete the ${st.name} set`} title="Edit" onClick={() => setSetName({ id: st.id, name: st.name })}><EditIcon /></button>
+                </h4>}
                 <span className="gl-catacts">
                   <button type="button" className="text-btn small" onClick={() => setChoose(st)}>Choose gear</button>
-                  <button type="button" className="text-btn small" onClick={() => setSetName({ id: st.id, name: st.name })}>Rename</button>
-                  <button type="button" className="text-btn small" onClick={() => deleteSet(st)}>Remove</button>
                 </span>
               </div>
               {list.length ? <ul className={view === 'cards' ? 'gl-cards' : 'gl-list'}>{list.map((i) => item(i, st.id))}</ul>
@@ -409,14 +418,17 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
           {cat && (
             <div className="gl-cathead">
               {catEdit?.old === cat ? (
-                <input className="gl-catinput" autoFocus value={catEdit.name} maxLength={40} aria-label="Category name"
-                  onChange={(e) => setCatEdit({ old: cat, name: e.target.value })} onBlur={() => renameCat(cat, catEdit.name)}
-                  onKeyDown={(e) => { if (e.key === 'Enter') renameCat(cat, catEdit.name); if (e.key === 'Escape') setCatEdit(null); }} />
-              ) : <h4>{cat} <span className="muted small">{list.length}</span></h4>}
-              {sort === 'cat' && <span className="gl-catacts">
-                <button type="button" className="text-btn small" onClick={() => setCatEdit({ old: cat, name: cat })}>Rename</button>
-                <button type="button" className="text-btn small" onClick={() => deleteCat(cat)}>Remove</button>
-              </span>}
+                <span className="gl-nameedit">
+                  <input className="gl-catinput" autoFocus value={catEdit.name} maxLength={40} aria-label="Category name"
+                    onChange={(e) => setCatEdit({ old: cat, name: e.target.value })} onBlur={() => renameCat(cat, catEdit.name)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') renameCat(cat, catEdit.name); if (e.key === 'Escape') setCatEdit(null); }} />
+                  {/* mousedown is stopped so the field doesn't save (blur) before the delete runs */}
+                  <button type="button" className="icon-btn sm gl-trash" aria-label={`Delete the ${cat} category`} title="Delete this category"
+                    onMouseDown={(e) => e.preventDefault()} onClick={() => { setCatEdit(null); deleteCat(cat); }}><TrashIcon /></button>
+                </span>
+              ) : <h4>{cat} <span className="muted small">{list.length}</span>
+                {sort === 'cat' && <button type="button" className="icon-btn sm gl-pen" aria-label={`Rename or delete the ${cat} category`} title="Edit" onClick={() => setCatEdit({ old: cat, name: cat })}><EditIcon /></button>}
+              </h4>}
             </div>
           )}
           {list.length ? <ul className={view === 'cards' ? 'gl-cards' : 'gl-list'}>{list.map((i) => item(i))}</ul>

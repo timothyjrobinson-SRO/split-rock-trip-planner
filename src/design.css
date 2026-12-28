@@ -3341,3 +3341,14 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
   .gl-set .gl-catacts { margin-left: -8px; }
   .gl-cathead h4 { white-space: nowrap; }
 }
+
+/* v0.144: pen to edit a category or set name; trash beside the field while editing */
+.gl-cathead h4 { display: inline-flex; align-items: center; gap: 6px; }
+.gl-pen { color: #5d6275; }
+.gl-pen svg { width: 16px; height: 16px; }
+.gl-nameedit { display: inline-flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; max-width: 420px; }
+.gl-nameedit .gl-catinput { flex: 1; min-width: 0; }
+.gl-trash { color: #b3261e; }
+.gl-trash:hover { background: #fdecea; }
+@media (max-width: 600px) { .gl-set .gl-cathead h4 { flex: 0 1 auto; } .gl-set .gl-catacts { margin-left: auto; } .gl-set .gl-cathead { flex-wrap: nowrap; } }
+.gl-nameedit .icon-btn.gl-trash { color: #b3261e; }

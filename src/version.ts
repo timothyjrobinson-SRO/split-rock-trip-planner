@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.144.0',
+    date: '2026-12-28',
+    notes: ['Gear library: categories and sets no longer show Rename and Remove all the time. A small pen beside the name turns it into a field to rename it (Enter saves, Esc cancels), with a trash can beside it to delete.'],
+  },
+  {
     version: '0.143.0',
     date: '2026-12-28',
     notes: [
