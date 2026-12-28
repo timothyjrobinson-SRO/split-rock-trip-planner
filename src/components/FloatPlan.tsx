@@ -1,3 +1,4 @@
+import { Linkify } from './ui';
 import { useEffect, useState } from 'react';
 import { useItin } from '../lib/useItin';
 import { isFlat, useTripCtx } from '../lib/trip';
@@ -170,7 +171,7 @@ export function FloatPlanPage({ token }: { token: string }) {
             <h2>If you don't hear from us</h2>
             <dl className="flp-dl">
               <dt>Satellite messenger</dt><dd>{p.sat ? `${p.sat} carries it.` : 'Not set'}</dd>
-              {p.checkIns && <><dt>Check-ins</dt><dd className="prewrap">{p.checkIns}</dd></>}
+              {p.checkIns && <><dt>Check-ins</dt><dd className="prewrap"><Linkify text={p.checkIns} /></dd></>}
               <dt>Call for help if no word by</dt><dd><strong>{p.overdue || 'Not set'}</strong></dd>
             </dl>
             <p>If that time passes with no word, call <strong>911</strong>{calls[0] ? <> and <strong>{calls[0].name}{calls[0].phone ? ` (${calls[0].phone})` : ''}</strong></> : null}. Tell them it's an overdue canoe trip and read them this page.</p>
@@ -185,8 +186,8 @@ export function FloatPlanPage({ token }: { token: string }) {
               <h2>Good to know</h2>
               <dl className="flp-dl">
                 {p.hazards.length > 0 && <><dt>Hazards</dt><dd>{p.hazards.join(' · ')}</dd></>}
-                {p.windRules && <><dt>Wind and crossings</dt><dd className="prewrap">{p.windRules}</dd></>}
-                {p.emergency.map((e) => <div key={e.label} className="flp-row"><dt>{e.label}</dt><dd className="prewrap">{e.text}</dd></div>)}
+                {p.windRules && <><dt>Wind and crossings</dt><dd className="prewrap"><Linkify text={p.windRules} /></dd></>}
+                {p.emergency.map((e) => <div key={e.label} className="flp-row"><dt>{e.label}</dt><dd className="prewrap"><Linkify text={e.text} /></dd></div>)}
               </dl>
             </section>
           )}

@@ -17,6 +17,7 @@ import type { YN } from '../lib/itinerary';
 import { positionPrefs, profileStore, type Profile } from '../lib/profile';
 import { uid, useTrip } from '../lib/store';
 import { isFlat, useTripCtx } from '../lib/trip';
+import { CarriedOn } from '../components/VehicleLoad';
 import { go } from '../lib/useHash';
 import { More } from '../components/ui';
 import { Comments } from '../components/Comments';
@@ -329,6 +330,8 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
               <span aria-hidden="true">🔧</span> Awaiting repair{openRepairs.length > 1 ? ` (${openRepairs.length})` : ''}
             </span>
           )}
+          {/* v0.133: which roof rack or trailer carries it (the same data as Transportation). */}
+          <CarriedOn boatKey={boat.key} />
         </div>
       </div>
       {canoe

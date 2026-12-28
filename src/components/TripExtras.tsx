@@ -1,3 +1,4 @@
+import { Linkify } from './ui';
 import { useState } from 'react';
 import { Field } from './itin';
 import { uid } from '../lib/store';
@@ -49,7 +50,7 @@ function ResvFacts({ r }: { r: Reservation }) {
       {resvDates(r) && <><dt>Dates</dt><dd>{resvDates(r)}</dd></>}
       {r.sites && <><dt>Site number(s)</dt><dd>{r.sites}</dd></>}
       {(r.noCost || r.cost != null) && <><dt>Cost</dt><dd>{r.noCost ? 'No cost' : `$${r.cost}`}</dd></>}
-      {r.notes && <><dt>Notes</dt><dd>{r.notes}</dd></>}
+      {r.notes && <><dt>Notes</dt><dd className="prewrap"><Linkify text={r.notes} /></dd></>}
       {r.file && <><dt>Confirmation</dt><dd><a href={safeUrl(r.file.url)} download={r.file.name} target="_blank" rel="noreferrer">📎 {r.file.name}</a></dd></>}
     </dl>
   );

@@ -5,6 +5,16 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.133.0',
+    date: '2026-12-28',
+    notes: [
+      'Web addresses typed into notes (http, https or www.) now show as links across the app: notes fields, shuttle and safety notes, reservations, map campsites, recipes and more.',
+      'Notifications: what you have read (comments, tags, announcements, discussions) is now kept with your account in the trip data, so it carries across devices.',
+      'The bell now has a NEW section and an OLD section (the last 30 days). Every notification has an ✕ to dismiss it, and there\'s a Dismiss all button at the top.',
+      'Vehicles and trailers: at the bottom of Transportation, each vehicle is drawn from above (car, van or pickup) with the faces of who rides in it, and each trailer with its canoe spots. Pick which canoe goes on each roof rack spot or trailer spot here, or from "Carried on" on each boat\'s card in Boats; both use the same data.',
+    ],
+  },
+  {
     version: '0.132.0',
     date: '2026-12-28',
     notes: [

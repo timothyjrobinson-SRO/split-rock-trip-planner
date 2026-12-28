@@ -1,3 +1,4 @@
+import { Linkify } from './ui';
 import { QuarterDateTime, QuarterTime } from './TimePick';
 import { useEffect, useState } from 'react';
 import { geocode, hasCoords, placeUrl, type Place } from '../lib/places';
@@ -115,7 +116,7 @@ function showValue(v: string, type: string) {
   if (type === 'date') { const d = new Date(v + 'T12:00:00'); return isNaN(+d) ? v : d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); }
   if (type === 'datetime-local') { const d = new Date(v); return isNaN(+d) ? v : d.toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
   if (type === 'time') { const [h, m] = v.split(':').map(Number); if (isNaN(h)) return v; const d = new Date(); d.setHours(h, m || 0); return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
-  return v;
+  return <Linkify text={v} />;
 }
 
 /**

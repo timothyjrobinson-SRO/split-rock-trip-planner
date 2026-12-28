@@ -1,3 +1,4 @@
+import { Linkify } from '../components/ui';
 import { useEffect, useState } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { ago, clock, useLive } from '../lib/live';
@@ -164,7 +165,7 @@ export default function Conditions() {
         <ul className="comments">
           {logs.map((l) => (
             <li key={l.id}>
-              <strong>{l.flow != null ? `${l.flow} cms` : ''} {l.level != null ? `${l.level} m` : ''}</strong> {l.note} <span className="muted">{nameOf(l.by)} {'·'} {new Date(l.at).toLocaleString()}</span>
+              <strong>{l.flow != null ? `${l.flow} cms` : ''} {l.level != null ? `${l.level} m` : ''}</strong> <Linkify text={l.note} /> <span className="muted">{nameOf(l.by)} {'·'} {new Date(l.at).toLocaleString()}</span>
             </li>
           ))}
         </ul>

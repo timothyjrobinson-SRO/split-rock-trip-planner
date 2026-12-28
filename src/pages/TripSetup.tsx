@@ -5,6 +5,7 @@
  * text with a pencil on each, which reopens the form at that question. The answers fill the
  * pre-trip and post-trip timelines (Timeline.tsx reads the same set-up record).
  */
+import { Linkify } from '../components/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Choice, Field, PlaceField, YesNo } from '../components/itin';
 import { EditIcon } from '../components/ui';
@@ -282,7 +283,7 @@ export function ShuttleCard() {
       {sv && sv !== 'No shuttle' && (
         <dl className="setup-list shuttle-extra">
           <div className={'setup-row' + (canEdit ? '' : ' ro')}>
-            <dt>Notes</dt><dd className={setup.shuttleNotes ? 'prewrap' : 'muted'}>{setup.shuttleNotes || 'None'}</dd>
+            <dt>Notes</dt><dd className={setup.shuttleNotes ? 'prewrap' : 'muted'}>{setup.shuttleNotes ? <Linkify text={setup.shuttleNotes} /> : 'None'}</dd>
             {canEdit && <button type="button" className="icon-btn sm" aria-label="Edit the shuttle notes, cost and who paid" title="Edit" onClick={() => setExtra(true)}><EditIcon /></button>}
           </div>
           {Number(setup.shuttleCost) > 0 && (

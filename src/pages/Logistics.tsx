@@ -1,3 +1,4 @@
+import { Linkify } from '../components/ui';
 import { QuarterDateTime, timeLabel } from '../components/TimePick';
 import { Field, PlaceField, Q, YesNo } from '../components/itin';
 import { EditIcon, PersonSelect, dayLabel, money } from '../components/ui';
@@ -49,10 +50,10 @@ export function SafetyPage() {
           <div className="setup-row ro"><dt>Launch time on day 1</dt><dd className={setup.launchTime ? '' : 'muted'}>{setup.launchTime ? timeLabel(setup.launchTime) : 'Not set yet (Trip set-up on Pre-trip)'}</dd></div>
           <div className="setup-row ro"><dt>Satellite messenger</dt><dd className={setup.satDevice ? '' : 'muted'}>{setup.satDevice ? `${nameOf(setup.satDevice)} carries it` : 'Not set'}</dd></div>
           <div className="setup-row ro"><dt>Home contact</dt><dd className={setup.homeContact ? '' : 'muted'}>{setup.homeContact || 'Not set'}</dd></div>
-          {setup.checkIns?.trim() && <div className="setup-row ro"><dt>Check-ins</dt><dd className="prewrap">{setup.checkIns}</dd></div>}
+          {setup.checkIns?.trim() && <div className="setup-row ro"><dt>Check-ins</dt><dd className="prewrap"><Linkify text={setup.checkIns} /></dd></div>}
           <div className="setup-row ro"><dt>Call for help if no word by</dt><dd className={overdue ? '' : 'muted'}>{overdue || 'Not set'}</dd></div>
-          {flat && <div className="setup-row ro"><dt>Wind and lake crossings</dt><dd className={setup.windRules?.trim() ? 'prewrap' : 'muted'}>{setup.windRules?.trim() || 'Not set'}</dd></div>}
-          {setup.safetyNotes?.trim() && <div className="setup-row ro"><dt>Other notes</dt><dd className="prewrap">{setup.safetyNotes}</dd></div>}
+          {flat && <div className="setup-row ro"><dt>Wind and lake crossings</dt><dd className={setup.windRules?.trim() ? 'prewrap' : 'muted'}>{setup.windRules?.trim() ? <Linkify text={setup.windRules} /> : 'Not set'}</dd></div>}
+          {setup.safetyNotes?.trim() && <div className="setup-row ro"><dt>Other notes</dt><dd className="prewrap"><Linkify text={setup.safetyNotes} /></dd></div>}
         </dl>
       ) : (
         <div className="info-empty">

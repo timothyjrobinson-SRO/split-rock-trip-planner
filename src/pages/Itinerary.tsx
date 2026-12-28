@@ -28,6 +28,7 @@ import { SetupCard, ShuttleCard } from './TripSetup';
 import { StageChecklist } from '../components/Tasks';
 import { PhotoAlbums } from '../components/PhotoAlbums';
 import { useIsLeader } from './Dashboard';
+import { VehiclesView } from '../components/VehicleLoad';
 
 /** The same steps, as lines at the top of the Prep to-do list (v0.44). */
 function PrepPrompts({ match }: { match: RegExp }) {
@@ -349,6 +350,7 @@ function PlanSummary({ plan }: { plan: Plan }) {
       {plan.unassigned.length > 0 && <p className="warn">Still need a ride: {plan.unassigned.map((u) => `${nameOf(u.id)} (${u.reason})`).join('; ')}</p>}
 
       <TravelSummaries />
+      <VehiclesView />
       <Comments thread="pretrip-plan" label="Transportation" />
     </section>
   );

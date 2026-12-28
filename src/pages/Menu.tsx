@@ -1,3 +1,4 @@
+import { Linkify } from '../components/ui';
 import { useIsLeader } from './Dashboard';
 import { Avatar } from '../components/Avatar';
 import { addDefault, bakedKey, effectiveTexts, isOwner, setDefault, useDefaults } from '../lib/defaults';
@@ -442,7 +443,7 @@ function Shopping({ shop, servings, dayName }: { shop: ReturnType<typeof buildSh
                         <td>
                           <span className="shop-name">{r.name}{r.meals.length > 0 && <span className="shop-count">{r.meals.length} meal{r.meals.length === 1 ? '' : 's'}</span>}{r.meals.length > 0 && <InfoTip label={`Meals for ${r.name}`}><strong>{sort === 'meal' && forMeals !== r.meals.map((m) => m.label).join('; ') ? 'Also for' : 'For'}</strong><ul>{(forMeals || r.meals.map((m) => m.label).join('; ')).split('; ').map((m) => <li key={m}>{m}</li>)}</ul></InfoTip>}{r.staple && sort !== 'az' && <span className="tag">staple</span>}{e && <button className="icon-btn sm" aria-label={`Edit ${r.name}`} title="Edit" onClick={() => { setX({ name: e.name, qty: e.qty || '', type: e.type || 'grocery' }); setEditId(e.id); setAdding(true); }}><EditIcon /></button>}{e && <button className="ghost small" aria-label={`Remove ${r.name}`} onClick={() => store.remove('shopExtra', e.id)}>{'✕'}</button>}</span>
                           {e && <div className="muted small">Added by hand</div>}
-                          {r.note && <div className="muted small">{r.note}</div>}
+                          {r.note && <div className="muted small"><Linkify text={r.note} /></div>}
                         </td>
                         <td>{r.qty}</td>
                         <td><PersonPick value={state.assignee} people={people} empty="+ Buyer" label={`Who buys ${r.name}`} onChange={(v) => patch({ assignee: v })} /></td>
@@ -521,7 +522,7 @@ export function RecipeView({ r, servings: group }: { r: Recipe; servings: number
           <label className="switch-row small"><input type="checkbox" role="switch" checked={asWritten} onChange={(e) => setAsWritten(e.target.checked)} /><span>Keep it as written (serves {r.serves})</span></label>
         </div>
       )}
-      {r.description && <p className="recipe-desc">{r.description}</p>}
+      {r.description && <p className="recipe-desc"><Linkify text={r.description} /></p>}
       {r.prepAtHome && <p><strong>Prep at home:</strong> {r.prepAtHome}</p>}
       <div className="grid2">
         <div>

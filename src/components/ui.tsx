@@ -20,7 +20,7 @@ export function ViewOrEdit({ display, empty, editing, setEditing, children, labe
   if (editing || empty) return <>{children}</>;
   return (
     <span className="viewval">
-      <span className="vv-text" onClick={() => setEditing(true)}>{display}</span>
+      <span className="vv-text" onClick={(e) => { if ((e.target as HTMLElement).closest('a')) return; setEditing(true); }}>{display}</span>
       <button type="button" className="edit-ic" aria-label={label ? `Edit ${label}` : 'Edit'} title="Edit" onClick={() => setEditing(true)}><EditIcon /></button>
     </span>
   );
@@ -48,7 +48,7 @@ export function Editable({ value, onSave, multiline, placeholder, className }: {
   };
   return (
     <ViewOrEdit empty={!value} editing={editing} setEditing={setEditing} label={placeholder}
-      display={multiline ? <span className="prewrap">{value}</span> : value}>
+      display={multiline ? <span className="prewrap"><Linkify text={value} /></span> : <Linkify text={value} />}>
       {multiline ? <textarea rows={Math.max(3, v.split('\n').length + 1)} {...props} /> : <input {...props} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />}
     </ViewOrEdit>
   );
@@ -80,19 +80,21 @@ export function InfoList({ items }: { items: InfoItem[] }) {
   );
 }
 
-export function Linkify({ text }: { text: string }) {
-  const parts = text.split(/(https?:\/\/\S+)/g);
+export function Linkify({ text }: { text?: string | number }) {
+  // v0.133: web addresses in any note turn into links (http, https or www.). Trailing punctuation
+  // stays outside the link, and clicking a link doesn't start editing the field.
+  const str = text == null ? '' : String(text);
+  const parts = str.split(/((?:https?:\/\/|www\.)[^\s<]+)/gi);
   return (
     <>
-      {parts.map((p, i) =>
-        /^https?:\/\//.test(p) ? (
-          <a key={i} href={safeUrl(p)} target="_blank" rel="noreferrer">
-            {p}
-          </a>
-        ) : (
-          <span key={i}>{p}</span>
-        ),
-      )}
+      {parts.map((p, i) => {
+        if (i % 2 === 0) return p ? <span key={i}>{p}</span> : null;
+        const m = p.match(/^(.*?)([.,;:!?)\]'"]*)$/);
+        const url = m ? m[1] : p;
+        const tail = m ? m[2] : '';
+        const href = /^www\./i.test(url) ? 'https://' + url : url;
+        return <span key={i}><a href={safeUrl(href)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{url}</a>{tail}</span>;
+      })}
     </>
   );
 }

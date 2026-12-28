@@ -1,3 +1,4 @@
+import { Linkify } from '../components/ui';
 import L from 'leaflet';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -651,7 +652,7 @@ export default function MapPage() {
               <li key={c.id}>
                 <button className="linkish" onClick={() => flyTo(c.pos, 'campsite', c.id)}><strong>{c.name}</strong></button>{' '}
                 <span className="muted">km {kmOf(c.pos).toFixed(1)}{c.side ? ` · ${c.side}` : ''} {'·'} {n} photo{n === 1 ? '' : 's'}</span>
-                <div className="muted">{c.description}</div>
+                <div className="muted"><Linkify text={c.description} /></div>
               </li>
             );
           })}

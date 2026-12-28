@@ -1,3 +1,4 @@
+import { Linkify } from '../components/ui';
 import { welcomeIfConfirmed } from '../lib/membership';
 import { useTravelSentence } from './Itinerary';
 import { Welcome } from '../components/Welcome';
@@ -37,7 +38,7 @@ function MyItinerary({ prof }: { prof?: Profile }) {
   return (
     <section className="card">
       <h3>🚗 My travel itinerary</h3>
-      <p className="prewrap small">{it.text}</p>
+      <p className="prewrap small"><Linkify text={it.text} /></p>
       <p className="muted small">Saved {new Date(it.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. <button className="linkish small" onClick={() => go(`trip/${tripId}/pretrip`)}>Pre-trip page</button></p>
     </section>
   );

@@ -1,3 +1,4 @@
+import { readState, updateReadState } from '../lib/readState';
 import { PostPhotos } from '../components/PhotoZoom';
 import { gearShown } from '../data/template';
 import { APP_VERSION } from '../version';
@@ -503,25 +504,20 @@ function useProgress() {
  * new until they leave Trip Home (or close the page) after it first showed up for them.
  */
 export function useNewPosts(tripId: string, ids: string[], skip: (id: string) => boolean) {
-  const key = 'srtp:seenPosts:' + tripId;
-  const read = (): string[] => { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; } };
+  // v0.133: kept per person in the trip data (lib/readState), so it follows the account.
+  const { me } = useTripCtx();
   const fresh = useRef<Set<string>>(new Set());
   const all = useRef<string[]>([]);
   const seen = useRef<Set<string> | null>(null);
-  if (!seen.current) seen.current = new Set(read());
+  if (!seen.current) seen.current = new Set(readState(tripId, me || '').posts || []);
   for (const id of ids) if (!seen.current.has(id) && !skip(id)) fresh.current.add(id);
   all.current = ids;
   useEffect(() => {
-    const mark = () => {
-      try {
-        const next = new Set([...read(), ...all.current]);
-        localStorage.setItem(key, JSON.stringify([...next].slice(-300)));
-      } catch { /* storage unavailable: NEW shows again next visit */ }
-    };
+    const mark = () => { if (me) updateReadState(tripId, me, { posts: all.current }); };
     window.addEventListener('pagehide', mark);
     return () => { window.removeEventListener('pagehide', mark); mark(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [tripId, me]);
   return fresh.current;
 }
 
@@ -532,8 +528,7 @@ export function sortedPosts(list: (Post & { id: string })[]) {
 
 /** How many announcements this person hasn't opened yet on this device (v0.108.4). */
 export function unseenPostCount(tripId: string, posts: (Post & { id: string })[], me: string) {
-  let seen: string[] = [];
-  try { seen = JSON.parse(localStorage.getItem('srtp:seenPosts:' + tripId) || '[]'); } catch { /* storage unavailable */ }
+  const seen = readState(tripId, me).posts || [];
   return posts.filter((p) => p.author !== me && !seen.includes(p.id)).length;
 }
 
