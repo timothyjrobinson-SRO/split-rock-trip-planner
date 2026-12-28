@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.125.1', date: '2026-12-28', notes: [
+    'Menu plan: the meal you drag keeps its card shape instead of stretching into a tall strip, and holding it near the top or bottom of the screen scrolls the page to reach other days.',
+  ] },
   { version: '0.125.0', date: '2026-12-28', notes: [
     'Menu plan: drag a meal to another day in the same column (on a touch screen, press and hold first). If that day already has a meal, it bounces to the nearest free day in the column.',
   ] },

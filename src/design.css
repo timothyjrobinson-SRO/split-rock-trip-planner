@@ -2896,3 +2896,4 @@ li.post[id^="ann-"] { scroll-margin-top: 150px; }
 .mealcell.meal-dragging { opacity: .35; }
 .meal-ghost { position: fixed; z-index: 4000; pointer-events: none; transform: rotate(2deg); background: #fff; border-radius: 10px; box-shadow: 0 12px 30px rgba(15, 18, 83, .25); }
 td.meal-drop { box-shadow: inset 0 0 0 2px #EA2088; background: #fdf0f6; }
+.meal-ghost { box-sizing: border-box; overflow: hidden; margin: 0; display: block; flex: none; white-space: normal; }

@@ -897,7 +897,15 @@ export function useAtCamp() {
  * follows the finger, the day it would land on is outlined, and letting go moves it there.
  */
 function useMealDrag(slot: string, move?: (toDay: number) => void) {
-  const st = useRef<{ x: number; y: number; on: boolean; ghost?: HTMLElement; hold?: ReturnType<typeof setTimeout>; el?: HTMLElement; over?: HTMLElement | null } | null>(null);
+  const st = useRef<{ x: number; y: number; on: boolean; ghost?: HTMLElement; hold?: ReturnType<typeof setTimeout>; el?: HTMLElement; over?: HTMLElement | null; py?: number; raf?: number } | null>(null);
+  // While a meal is held near the top or bottom of the screen, the page scrolls so far-off days can be reached.
+  const edge = () => {
+    const d = st.current; if (!d || !d.on) return;
+    const y = d.py ?? 0, h = window.innerHeight;
+    const v = y < 110 ? -Math.ceil((110 - y) / 8) : y > h - 80 ? Math.ceil((y - (h - 80)) / 8) : 0;
+    if (v) window.scrollBy(0, v);
+    d.raf = requestAnimationFrame(edge);
+  };
   const just = useRef(false);
   const cellAt = (x: number, y: number) => (document.elementsFromPoint(x, y).find((e) => (e as HTMLElement).dataset?.mealSlot === slot) as HTMLElement | undefined) || null;
   const noScroll = (e: TouchEvent) => { if (st.current?.on) e.preventDefault(); };
@@ -906,9 +914,12 @@ function useMealDrag(slot: string, move?: (toDay: number) => void) {
     d.on = true;
     const r = d.el.getBoundingClientRect();
     const g = d.el.cloneNode(true) as HTMLElement;
-    g.className += ' meal-ghost'; g.style.width = r.width + 'px'; g.style.left = x - 20 + 'px'; g.style.top = y - 20 + 'px';
+    // v0.125.1: the copy keeps the card's exact size (it used to lose its width and turn into a tall strip).
+    g.className += ' meal-ghost';
+    Object.assign(g.style, { width: r.width + 'px', height: r.height + 'px', minWidth: r.width + 'px', maxWidth: r.width + 'px', left: x - 20 + 'px', top: y - 20 + 'px' });
     document.body.appendChild(g); d.ghost = g;
     d.el.classList.add('meal-dragging');
+    d.py = y; d.raf = requestAnimationFrame(edge);
     navigator.vibrate?.(15);
   };
   const end = (drop: boolean, x = 0, y = 0) => {
@@ -916,6 +927,7 @@ function useMealDrag(slot: string, move?: (toDay: number) => void) {
     document.removeEventListener('touchmove', noScroll);
     if (!d) return;
     clearTimeout(d.hold);
+    if (d.raf) cancelAnimationFrame(d.raf);
     d.ghost?.remove(); d.el?.classList.remove('meal-dragging'); d.over?.classList.remove('meal-drop');
     if (d.on) { just.current = true; setTimeout(() => (just.current = false), 0); }
     if (drop && d.on) { const c = cellAt(x, y); if (c) move?.(Number(c.dataset.mealDay)); }
@@ -936,6 +948,7 @@ function useMealDrag(slot: string, move?: (toDay: number) => void) {
         begin(e.clientX, e.clientY);
       }
       if (d.ghost) { d.ghost.style.left = e.clientX - 20 + 'px'; d.ghost.style.top = e.clientY - 20 + 'px'; }
+      d.py = e.clientY;
       const c = cellAt(e.clientX, e.clientY);
       if (c !== d.over) { d.over?.classList.remove('meal-drop'); c?.classList.add('meal-drop'); d.over = c; }
       try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* fine */ }
