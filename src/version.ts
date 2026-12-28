@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.135.0',
+    date: '2026-12-28',
+    notes: [
+      'Vehicles and trailers: each vehicle is now one card with a side view (car, van or pickup, towing its trailer when it has one, with a pink canoe on the roof or trailer for each loaded spot), "# of # seats filled" and "# of # canoe slots filled", the riders with their profile pictures and full names (the driver first, marked Driver), and a Boats part with the canoe pickers for the roof rack and the trailer.',
+    ],
+  },
+  {
     version: '0.134.0',
     date: '2026-12-28',
     notes: [

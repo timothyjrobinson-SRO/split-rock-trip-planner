@@ -11,8 +11,6 @@ import { boatName } from '../pages/Boats';
 
 export type Carry = { driverId: string; on: 'roof' | 'trailer'; slot: number };
 type Body = 'car' | 'truck' | 'van';
-/** Trailer drawings are 260 units tall, shown 220 px tall. */
-const K = 220 / 260;
 const TRUCK = /\b(f-?150|f-?250|f-?350|silverado|sierra|tacoma|tundra|ram\b|ranger|frontier|ridgeline|colorado|canyon|gladiator|maverick|titan|santa cruz|truck|pickup)\b/i;
 const VAN = /\b(van|sienna|odyssey|caravan|pacifica|transit|sprinter|promaster|carnival|savana|express)\b/i;
 export const bodyOf = (makeModel?: string): Body => (TRUCK.test(makeModel || '') ? 'truck' : VAN.test(makeModel || '') ? 'van' : 'car');
@@ -52,13 +50,7 @@ export function useCarry() {
   return { carriers, boats, carryOf, at, setCarry, label, unloaded, boatTitle: (b: (typeof boats)[number]) => boatName(nameOf, b) };
 }
 
-/** Where each seat sits on the drawing (120 × 260): the front row has 2, rows behind have 3. */
-function seatSpots(body: Body, n: number): [number, number][] {
-  const rows = body === 'truck' ? [84, 116] : body === 'van' ? [80, 122, 164, 206] : [106, 150, 192];
-  const out: [number, number][] = [];
-  rows.forEach((y, r) => { const xs = r === 0 ? [42, 78] : [33, 60, 87]; xs.forEach((x) => out.push([x, y])); });
-  return out.slice(0, Math.min(n, out.length));
-}
+
 
 /**
  * A small canoe seen from above, shaped after an Esquif Canyon (16′5″ × 35″: full in the middle,
@@ -76,38 +68,6 @@ export function CanyonIcon({ filled = true, upright, size = 44 }: { filled?: boo
   return upright
     ? <svg viewBox="0 0 22 112" width={size * 0.2} height={size} className={'canyon-ic' + (filled ? ' on' : '')} aria-hidden="true"><g transform="rotate(90 11 11) translate(0 0)">{art}</g></svg>
     : <svg viewBox="0 0 112 22" width={size} height={size * 0.2} className={'canyon-ic' + (filled ? ' on' : '')} aria-hidden="true">{art}</svg>;
-}
-
-/** The outline of a car, van or pickup seen from above, front at the top. */
-function VehicleTop({ body }: { body: Body }) {
-  if (body === 'truck') return (
-    <svg viewBox="0 0 120 260" className="vl-body" aria-hidden="true">
-      <rect x="10" y="6" width="100" height="248" rx="14" />
-      <path d="M22 44 Q60 30 98 44 L94 64 Q60 56 26 64 Z" className="glass" />
-      <line x1="14" y1="138" x2="106" y2="138" />
-      <rect x="22" y="146" width="76" height="98" rx="6" className="bed" />
-      <rect x="2" y="66" width="8" height="16" rx="3" /><rect x="110" y="66" width="8" height="16" rx="3" />
-    </svg>
-  );
-  return (
-    <svg viewBox="0 0 120 260" className="vl-body" aria-hidden="true">
-      <rect x="10" y="6" width="100" height="248" rx={body === 'van' ? 12 : 22} />
-      <path d={body === 'van' ? 'M20 30 Q60 18 100 30 L96 52 Q60 44 24 52 Z' : 'M22 58 Q60 42 98 58 L94 82 Q60 74 26 82 Z'} className="glass" />
-      <path d={body === 'van' ? 'M26 236 Q60 244 94 236 L96 246 Q60 252 24 246 Z' : 'M26 214 Q60 222 94 214 L96 228 Q60 236 24 228 Z'} className="glass" />
-      <rect x="2" y="84" width="8" height="16" rx="3" /><rect x="110" y="84" width="8" height="16" rx="3" />
-    </svg>
-  );
-}
-
-function TrailerTop({ slots }: { slots: number }) {
-  return (
-    <svg viewBox={`0 0 ${Math.max(120, 30 + slots * 34)} 260`} className="vl-body vl-trailer" aria-hidden="true">
-      <path d={`M${(30 + slots * 34) / 2} 6 L${(30 + slots * 34) / 2} 40`} />
-      <path d={`M${(30 + slots * 34) / 2 - 18} 40 L${(30 + slots * 34) / 2} 22 L${(30 + slots * 34) / 2 + 18} 40`} />
-      <rect x="10" y="40" width={10 + slots * 34} height="210" rx="6" className="frame" />
-      <rect x="2" y="130" width="8" height="34" rx="3" /><rect x={20 + slots * 34} y="130" width="8" height="34" rx="3" />
-    </svg>
-  );
 }
 
 /**
@@ -130,16 +90,59 @@ function SlotPick({ driverId, on, slot }: { driverId: string; on: 'roof' | 'trai
   );
 }
 
-/** At the bottom of Transportation: each vehicle and trailer, with its people and its canoes. */
+/**
+ * A vehicle seen from the side (v0.135), with a pink canoe on the roof for each loaded roof spot,
+ * and its trailer behind it, with a canoe for each loaded trailer spot.
+ */
+function SideView({ body, roof, roofSlots, trailer, trailerSlots }: { body: Body; roof: number; roofSlots: number; trailer: number; trailerSlots: number }) {
+  const W = trailerSlots > 0 ? 330 : 200;
+  const canoe = (x: number, y: number, w: number, key: string | number, on: boolean) => (
+    <path key={key} className={'sv-canoe' + (on ? ' on' : '')} d={`M${x} ${y} Q${x + w / 2} ${y + 9} ${x + w} ${y} Q${x + w / 2} ${y + 3} ${x} ${y} Z`} />
+  );
+  const roofY = body === 'van' ? 24 : body === 'truck' ? 30 : 30;
+  return (
+    <svg viewBox={`0 0 ${W} 100`} className="vl-side" aria-hidden="true">
+      {/* the vehicle, facing left */}
+      {body === 'truck' ? (
+        <path className="sv-body" d="M14 74 L14 58 Q16 50 26 48 L48 46 L62 32 Q66 30 72 30 L104 30 Q110 30 110 36 L110 50 L184 50 Q190 50 190 56 L190 74 Z" />
+      ) : body === 'van' ? (
+        <path className="sv-body" d="M14 74 L14 56 Q16 46 28 44 L40 26 Q44 22 52 22 L178 22 Q188 22 188 32 L188 74 Z" />
+      ) : (
+        <path className="sv-body" d="M14 74 L14 58 Q16 50 28 48 L52 46 L70 32 Q76 28 86 28 L142 28 Q152 28 160 36 L174 48 Q186 50 188 58 L188 74 Z" />
+      )}
+      {body === 'truck'
+        ? <path className="sv-glass" d="M52 46 L64 34 Q67 33 72 33 L104 33 L104 46 Z" />
+        : body === 'van'
+          ? <><path className="sv-glass" d="M30 44 L42 28 Q45 26 50 26 L70 26 L70 44 Z" /><rect className="sv-glass" x="78" y="28" width="40" height="16" rx="2" /><rect className="sv-glass" x="126" y="28" width="52" height="16" rx="2" /></>
+          : <><path className="sv-glass" d="M56 46 L72 34 Q76 32 84 32 L110 32 L110 46 Z" /><path className="sv-glass" d="M116 32 L140 32 Q148 32 154 38 L162 46 L116 46 Z" /></>}
+      <circle className="sv-wheel" cx="46" cy="76" r="12" /><circle className="sv-hub" cx="46" cy="76" r="4" />
+      <circle className="sv-wheel" cx="158" cy="76" r="12" /><circle className="sv-hub" cx="158" cy="76" r="4" />
+      {roofSlots > 0 && <line className="sv-rack" x1={body === 'truck' ? 66 : 70} y1={roofY - 3} x2={body === 'truck' ? 108 : 150} y2={roofY - 3} />}
+      {Array.from({ length: Math.max(roof, 0) }, (_, i) => canoe(body === 'truck' ? 40 : 50, roofY - 6 - i * 7, 130, 'r' + i, true))}
+      {trailerSlots > 0 && (
+        <>
+          <line className="sv-hitch" x1="190" y1="68" x2="214" y2="68" />
+          <rect className="sv-trailer" x="214" y="60" width="104" height="8" rx="2" />
+          <line className="sv-trailer-post" x1="232" y1="60" x2="232" y2="40" /><line className="sv-trailer-post" x1="300" y1="60" x2="300" y2="40" />
+          <circle className="sv-wheel" cx="266" cy="76" r="9" /><circle className="sv-hub" cx="266" cy="76" r="3" />
+          {Array.from({ length: Math.max(trailer, 0) }, (_, i) => canoe(204, 50 - i * 7, 124, 't' + i, true))}
+        </>
+      )}
+      <line className="sv-ground" x1="4" y1="88" x2={W - 4} y2="88" />
+    </svg>
+  );
+}
+
+/** At the bottom of Transportation: each vehicle, its people, and the canoes it carries. */
 export function VehiclesView() {
   const { plan, travel, people, nameOf } = useItin();
-  const { unloaded, boatTitle, boats } = useCarry();
+  const { unloaded, boatTitle, boats, at } = useCarry();
   const photo = (id: string) => (people.find((p) => p.id === id) as { photo?: string } | undefined)?.photo;
   if (!plan.cars.length) return null;
   return (
     <div className="vl">
       <h3>Vehicles and trailers</h3>
-      <p className="muted small">Who rides where, and which canoe goes on which roof rack or trailer. Boats can also be loaded from each boat's card on the Boats page.</p>
+      <p className="muted small">Who rides in each vehicle, and which canoe goes on which roof rack or trailer. Boats can also be loaded from each boat's card on the Boats page.</p>
       <div className="vl-grid">
         {plan.cars.map((c) => {
           const t = travel[c.driverId] || {};
@@ -147,44 +150,41 @@ export function VehiclesView() {
           const seats = Math.max(1 + c.passengers.length, 1 + (t.vehicle?.passengers ?? t.seats ?? 0));
           const riders = [c.driverId, ...c.passengers.map((p) => p.id)];
           const tp = t.trailerPlan;
+          const count = (on: 'roof' | 'trailer', n: number) => Array.from({ length: n }, (_, i) => at(c.driverId, on, i)).filter(Boolean).length;
+          const roofOn = count('roof', c.roofBoats), trailerOn = count('trailer', c.trailerBoats);
+          const slots = c.roofBoats + c.trailerBoats;
           return (
-            <div key={c.driverId} className="vl-set">
-              <div className="card vl-card">
-                <div className="vl-head"><strong>{nameOf(c.driverId).split(' ')[0]}'s {t.vehicle?.makeModel || 'vehicle'}</strong><span className="muted small">{riders.length} of {seats} seats · {c.roofBoats} on the roof</span></div>
-                <div className={'vl-draw vl-' + body}>
-                  <VehicleTop body={body} />
-                  {seatSpots(body, seats).map(([x, y], i) => {
-                    const who = riders[i];
-                    return (
-                      <span key={i} className={'vl-seat' + (i === 0 ? ' driver' : '') + (who ? '' : ' vl-free')} style={{ left: x - 13, top: y - 13 }} title={who ? `${nameOf(who)}${i === 0 ? ' (driving)' : ''}` : 'Free seat'}>
-                        {who ? <Avatar name={nameOf(who)} photo={photo(who)} size={24} /> : null}
-                      </span>
-                    );
-                  })}
-                </div>
-                <ul className="vl-names small">{riders.map((id, i) => <li key={id}>{nameOf(id)}{i === 0 ? <span className="muted"> · driving</span> : ''}</li>)}</ul>
-                {c.roofBoats > 0 && (
-                  <div className="vl-rack">
-                    <span className="vl-rack-title small">Roof rack</span>
-                    {Array.from({ length: c.roofBoats }, (_, i) => (
-                      <div key={i} className="vl-slotrow"><SlotPick driverId={c.driverId} on="roof" slot={i} /></div>
-                    ))}
-                  </div>
-                )}
-              </div>
-              {c.trailerBoats > 0 && (
-                <div className="card vl-card vl-tcard">
-                  <div className="vl-head"><strong>{tp?.name || 'Trailer'}</strong><span className="muted small">Towed by {nameOf(c.driverId).split(' ')[0]} · {c.trailerBoats} boats</span></div>
-                  <div className="vl-draw trailer">
-                    <TrailerTop slots={c.trailerBoats} />
-                    {/* Canoes sit inside the trailer frame: frame x 15…15+34n, y 40…250 at a 220/260 scale. */}
-                    <div className="vl-tslots" style={{ gridTemplateColumns: `repeat(${c.trailerBoats}, 1fr)`, left: 15 * K, width: 34 * c.trailerBoats * K, top: 40 * K + 14, height: 210 * K - 28 }}>
-                      {Array.from({ length: c.trailerBoats }, (_, i) => <RoofCanoe key={i} driverId={c.driverId} on="trailer" slot={i} big />)}
+            <div key={c.driverId} className="card vl-card">
+              <h4 className="vl-title">{nameOf(c.driverId).split(' ')[0]}'s {t.vehicle?.makeModel || 'vehicle'}</h4>
+              <SideView body={body} roof={roofOn} roofSlots={c.roofBoats} trailer={trailerOn} trailerSlots={c.trailerBoats} />
+              <p className="vl-counts small">
+                <span>{riders.length} of {seats} seats filled</span>
+                <span>{roofOn + trailerOn} of {slots} canoe slots filled</span>
+              </p>
+              <ul className="vl-people">
+                {riders.map((id, i) => (
+                  <li key={id}>
+                    <Avatar name={nameOf(id)} photo={photo(id)} size={30} />
+                    <span className="vl-pname">{nameOf(id)}</span>
+                    {i === 0 && <span className="tag vl-driver">Driver</span>}
+                  </li>
+                ))}
+              </ul>
+              {slots > 0 && (
+                <div className="vl-boats">
+                  <h5>Boats</h5>
+                  {c.roofBoats > 0 && (
+                    <div className="vl-rack">
+                      <span className="vl-rack-title small">Roof rack</span>
+                      {Array.from({ length: c.roofBoats }, (_, i) => <div key={i} className="vl-slotrow"><SlotPick driverId={c.driverId} on="roof" slot={i} /></div>)}
                     </div>
-                  </div>
-                  <div className="vl-rack">
-                    {Array.from({ length: c.trailerBoats }, (_, i) => <div key={i} className="vl-slotrow"><span className="vl-num">{i + 1}</span><SlotPick driverId={c.driverId} on="trailer" slot={i} /></div>)}
-                  </div>
+                  )}
+                  {c.trailerBoats > 0 && (
+                    <div className="vl-rack">
+                      <span className="vl-rack-title small">{tp?.name || 'Trailer'}</span>
+                      {Array.from({ length: c.trailerBoats }, (_, i) => <div key={i} className="vl-slotrow"><SlotPick driverId={c.driverId} on="trailer" slot={i} /></div>)}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -196,12 +196,6 @@ export function VehiclesView() {
         : <p className="ok-text small">✓ Every boat has a spot on a roof rack or trailer.</p>)}
     </div>
   );
-}
-
-function RoofCanoe({ driverId, on, slot }: { driverId: string; on: 'roof' | 'trailer'; slot: number; big?: boolean }) {
-  const { at, boatTitle } = useCarry();
-  const b = at(driverId, on, slot);
-  return <span className="vl-rc" title={b ? boatTitle(b) : 'Empty spot'}><CanyonIcon filled={!!b} upright size={Math.round(210 * K - 28)} /></span>;
 }
 
 /** On a boat's card (Boats page): which roof rack or trailer carries it. Same data as above. */

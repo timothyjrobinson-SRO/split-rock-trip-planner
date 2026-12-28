@@ -3128,3 +3128,26 @@ body:has(.floatpage) .fbfab { display: none; }
 .vl-tslots { position: absolute; right: auto; padding: 0; align-items: center; }
 .vl-tslots .vl-rc { justify-content: center; }
 .vl-draw.trailer { width: fit-content; margin: 4px auto; display: block; }
+
+/* v0.135: vehicle cards: side view, counts, people with the driver first, and a Boats part. */
+.vl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+.vl-card { width: auto; padding: 18px 20px; gap: 10px; }
+.vl-title { margin: 0; font: 600 17px/22px Lexend, sans-serif; }
+.vl-side { display: block; width: 100%; max-width: 300px; height: auto; margin: 2px auto 0; }
+.vl-side .sv-body { fill: #f4f5fa; stroke: #0F1253; stroke-width: 2.2; stroke-linejoin: round; }
+.vl-side .sv-glass { fill: #dfe4f6; stroke: #0F1253; stroke-width: 1.2; }
+.vl-side .sv-wheel { fill: #0F1253; }
+.vl-side .sv-hub { fill: #c3c9de; }
+.vl-side .sv-rack, .vl-side .sv-hitch, .vl-side .sv-trailer-post { stroke: #0F1253; stroke-width: 2.2; stroke-linecap: round; }
+.vl-side .sv-trailer { fill: #f4f5fa; stroke: #0F1253; stroke-width: 2; }
+.vl-side .sv-ground { stroke: #e4e6ee; stroke-width: 2; stroke-linecap: round; }
+.vl-side .sv-canoe { fill: #EA2088; stroke: #b4176a; stroke-width: 1; }
+.vl-counts { margin: 0; display: grid; gap: 2px; color: #5d6275; }
+.vl-counts span:first-child { color: #1d1f2b; font-weight: 600; }
+.vl-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.vl-people li { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.vl-people .vl-pname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-people .vl-driver { background: #fdf0f6; color: #b4176a; font-weight: 600; }
+.vl-boats { border-top: 1px solid #e4e6ee; padding-top: 12px; display: grid; gap: 10px; }
+.vl-boats h5 { margin: 0; font: 600 15px/20px Lexend, sans-serif; }
+.vl-boats .vl-rack { border-top: 0; padding-top: 0; gap: 4px; }
