@@ -4,6 +4,9 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  { version: '0.125.0', date: '2026-12-28', notes: [
+    'Menu plan: drag a meal to another day in the same column (on a touch screen, press and hold first). If that day already has a meal, it bounces to the nearest free day in the column.',
+  ] },
   { version: '0.124.0', date: '2026-12-28', notes: [
     'Crew activity (leaders only, from the Roster card): when each paddler last used the app, their last change to the trip and what it was to, and how many changes they made this week and in all.',
   ] },

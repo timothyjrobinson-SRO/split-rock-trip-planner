@@ -251,6 +251,34 @@ export default function Menu() {
     store.put('meal', id, { ...cur, ...p });
   };
   const setMeta = (p: any) => store.patch<Meta>('meta', 'trip', p);
+  /**
+   * Move a meal to another day in the same column (v0.125). If that day already has a meal, that meal
+   * bounces to the nearest free day in the column (the day the moved meal left counts as free).
+   * "On the road" and "no meal" days are left alone.
+   */
+  const moveMeal = (from: number, to: number, slot: string) => {
+    if (from === to) return;
+    const get = (d: number) => store.get<Meal>('meal', `${d}-${slot}`);
+    const used = (d: number) => { const m = get(d); return !!m && (!!m.skip || !!m.recipeId || !!m.title?.trim() || !!m.groceries?.trim() || !!m.notes?.trim()); };
+    const src = get(from); if (!src) return;
+    const dst = get(to);
+    if (dst?.skip) return;
+    const order = rows.map((r) => r.day);
+    store.put('meal', `${to}-${slot}`, { ...src, day: to, slot });
+    let freed = true;
+    if (dst && used(to)) {
+      const at = order.indexOf(to);
+      const free = (d: number) => d !== to && (d === from || !used(d));
+      let land: number | undefined;
+      for (let k = 1; k < order.length && land === undefined; k++) {
+        for (const i of [at - k, at + k]) if (i >= 0 && i < order.length && free(order[i]) && land === undefined) land = order[i];
+      }
+      if (land === undefined) land = from;
+      store.put('meal', `${land}-${slot}`, { ...dst, day: land, slot });
+      if (land === from) freed = false;
+    }
+    if (freed) store.remove('meal', `${from}-${slot}`);
+  };
 
   return (
     <div className="stack">
@@ -301,8 +329,8 @@ export default function Menu() {
                             if (m?.skip === 'none') return <td key={slot} data-label={slotLabel(slot)} className="muted small"><button className="linkish small" onClick={() => setMeal(day, slot, { skip: undefined })}>+ {slotLabel(slot)}</button></td>;
                             if (road) return <td key={slot} data-label={slotLabel(slot)} className="road small"><span className="road-line">🚗 On the road <button type="button" className="icon-btn sm" aria-label={`Change ${label} ${slotLabel(slot).toLowerCase()}`} title="Change" onClick={() => setMeal(day, slot, { skip: undefined, recipeId: null })}><EditIcon /></button></span></td>;
                             return (
-                              <td key={slot} data-label={slotLabel(slot)}>
-                                <MealCell meal={m} title={`${label} ${slotLabel(slot).toLowerCase()}`} slot={slot} recipes={recipes} oneCook={survey.resp === 'one' ? survey.person || '' : undefined}
+                              <td key={slot} data-label={slotLabel(slot)} data-meal-day={day} data-meal-slot={slot}>
+                                <MealCell meal={m} move={(to) => moveMeal(day, to, slot)} title={`${label} ${slotLabel(slot).toLowerCase()}`} slot={slot} recipes={recipes} oneCook={survey.resp === 'one' ? survey.person || '' : undefined}
                                   canRoad={travelDay || day === 0 || day === meta.days - 1}
                                   set={(p) => setMeal(day, slot, p)} clear={() => store.remove('meal', `${day}-${slot}`)} openRecipe={(id) => { setOpen(id); setView('recipes'); }} />
                               </td>
@@ -863,10 +891,69 @@ export function useAtCamp() {
  * that opens a dialog with the choices, the recipe, and "not needed".
  */
 /** One meal on the menu: what people typed (or a recipe), and who plans and cooks it. Tap to edit. */
-function MealCell({ meal, title, slot, recipes, oneCook, canRoad, set, clear, openRecipe }: {
+/**
+ * Dragging a meal up or down its column (v0.125). With a mouse: press and move. On a touch screen:
+ * press and hold for a moment, then move (a quick swipe still scrolls the page). A copy of the meal
+ * follows the finger, the day it would land on is outlined, and letting go moves it there.
+ */
+function useMealDrag(slot: string, move?: (toDay: number) => void) {
+  const st = useRef<{ x: number; y: number; on: boolean; ghost?: HTMLElement; hold?: ReturnType<typeof setTimeout>; el?: HTMLElement; over?: HTMLElement | null } | null>(null);
+  const just = useRef(false);
+  const cellAt = (x: number, y: number) => (document.elementsFromPoint(x, y).find((e) => (e as HTMLElement).dataset?.mealSlot === slot) as HTMLElement | undefined) || null;
+  const noScroll = (e: TouchEvent) => { if (st.current?.on) e.preventDefault(); };
+  const begin = (x: number, y: number) => {
+    const d = st.current; if (!d || !d.el) return;
+    d.on = true;
+    const r = d.el.getBoundingClientRect();
+    const g = d.el.cloneNode(true) as HTMLElement;
+    g.className += ' meal-ghost'; g.style.width = r.width + 'px'; g.style.left = x - 20 + 'px'; g.style.top = y - 20 + 'px';
+    document.body.appendChild(g); d.ghost = g;
+    d.el.classList.add('meal-dragging');
+    navigator.vibrate?.(15);
+  };
+  const end = (drop: boolean, x = 0, y = 0) => {
+    const d = st.current; st.current = null;
+    document.removeEventListener('touchmove', noScroll);
+    if (!d) return;
+    clearTimeout(d.hold);
+    d.ghost?.remove(); d.el?.classList.remove('meal-dragging'); d.over?.classList.remove('meal-drop');
+    if (d.on) { just.current = true; setTimeout(() => (just.current = false), 0); }
+    if (drop && d.on) { const c = cellAt(x, y); if (c) move?.(Number(c.dataset.mealDay)); }
+  };
+  const handlers = {
+    onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
+      if (!move || e.button > 0) return;
+      st.current = { x: e.clientX, y: e.clientY, on: false, el: e.currentTarget };
+      document.addEventListener('touchmove', noScroll, { passive: false });
+      if (e.pointerType === 'touch') { const x = e.clientX, y = e.clientY; st.current.hold = setTimeout(() => begin(x, y), 350); }
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
+      const d = st.current; if (!d) return;
+      const far = Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8;
+      if (!d.on) {
+        if (e.pointerType === 'touch') { if (far) end(false); return; } // a swipe: let the page scroll
+        if (!far) return;
+        begin(e.clientX, e.clientY);
+      }
+      if (d.ghost) { d.ghost.style.left = e.clientX - 20 + 'px'; d.ghost.style.top = e.clientY - 20 + 'px'; }
+      const c = cellAt(e.clientX, e.clientY);
+      if (c !== d.over) { d.over?.classList.remove('meal-drop'); c?.classList.add('meal-drop'); d.over = c; }
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* fine */ }
+    },
+    onPointerUp: (e: React.PointerEvent<HTMLElement>) => end(true, e.clientX, e.clientY),
+    onPointerCancel: () => end(false),
+    onContextMenu: (e: React.MouseEvent) => { if (st.current) e.preventDefault(); },
+  };
+  return { handlers, justDragged: () => just.current };
+}
+
+function MealCell({ meal, title, slot, recipes, oneCook, canRoad, set, clear, openRecipe, move }: {
   meal?: Meal; title: string; slot: string; recipes: Recipe[]; oneCook?: string; canRoad: boolean;
   set: (p: Partial<Meal>) => void; clear: () => void; openRecipe: (id: string) => void;
+  /** Drop this meal on another day of the same column (v0.125). */
+  move?: (toDay: number) => void;
 }) {
+  const drag = useMealDrag(slot, move);
   const { people, nameOf } = useTripCtx();
   const [open, setOpen] = useState(false);
   const [pick, setPick] = useState(false);
@@ -890,7 +977,8 @@ function MealCell({ meal, title, slot, recipes, oneCook, canRoad, set, clear, op
       <Dialog open={confirmDel} onClose={() => setConfirmDel(false)} title={`Delete ${title}?`} actionLabel="Delete" action={() => { clear(); setConfirmDel(false); }}>
         <p>The meal, its groceries, notes and cooks are cleared. The slot stays, ready for a new meal.</p>
       </Dialog>
-      <button type="button" className={'mealcell' + (name ? '' : ' empty')} onClick={() => setOpen(true)} aria-label={`${title}: ${name || 'add a meal'}`}>
+      <button type="button" className={'mealcell' + (name ? '' : ' empty') + (name && move ? ' can-drag' : '')} onClick={() => { if (drag.justDragged()) return; setOpen(true); }} aria-label={`${title}: ${name || 'add a meal'}`}
+        {...(name && move ? drag.handlers : {})}>
         {name ? <strong className="mc-name">{name}</strong> : <span className="mc-add">+ Add {slotLabel(slot).toLowerCase()}</span>}
         {(name || cook || planner) && (
           <span className="mc-roles small muted">
