@@ -3352,3 +3352,13 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .gl-trash:hover { background: #fdecea; }
 @media (max-width: 600px) { .gl-set .gl-cathead h4 { flex: 0 1 auto; } .gl-set .gl-catacts { margin-left: auto; } .gl-set .gl-cathead { flex-wrap: nowrap; } }
 .gl-nameedit .icon-btn.gl-trash { color: #b3261e; }
+/* v0.145: two card columns on phones, with smaller type to fit */
+@media (max-width: 600px) {
+  .gl-cards, .gl-page .gl-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gl-cards .gl-cardtext { padding: 8px 10px 10px; gap: 2px; }
+  .gl-cards .gl-cardtext strong { font-size: 14px; line-height: 19px; overflow-wrap: anywhere; }
+  .gl-cards .gl-cardtext .small, .gl-cards .gl-cardtext .tag { font-size: 12px; line-height: 16px; }
+  .gl-cards .gl-qtytag { font-size: 11px; line-height: 18px; padding: 0 6px; }
+  .gl-cards .gl-cardimg.gl-noimg { font-size: 28px; }
+  .gl-cards .gl-group, .gl-group:has(.gl-cards) { padding-left: 12px; padding-right: 12px; }
+}
