@@ -3192,3 +3192,7 @@ details.comments > summary { padding: 10px 20px; min-height: 52px; }
 .vl-headrow .vl-counts { margin-top: 4px; }
 .canyon-ic.on .ci-hull { fill: #2F4AB8; stroke: #1f3290; }
 .canyon-ic.on .ci-gun, .canyon-ic.on .ci-th, .canyon-ic.on .ci-seat { stroke: #b9c4ee; }
+
+/* v0.136.2: the canoe icon is always a filled blue Canyon, loaded or not. */
+.canyon-ic .ci-hull, .canyon-ic.on .ci-hull { fill: #2F4AB8; stroke: #1f3290; stroke-width: 1.2; }
+.canyon-ic .ci-gun, .canyon-ic .ci-th, .canyon-ic .ci-seat { stroke: #b9c4ee; fill: none; }

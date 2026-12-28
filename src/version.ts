@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.136.2',
+    date: '2026-12-28',
+    notes: ['The canoe icon beside each roof rack and trailer spot is always a filled blue Canyon shape, including empty spots.'],
+  },
+  {
     version: '0.136.1',
     date: '2026-12-28',
     notes: [
