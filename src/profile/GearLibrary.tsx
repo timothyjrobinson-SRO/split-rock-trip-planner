@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Profile } from '../lib/profile';
 import { blobToDataUrl, isShared, shrinkImage, uid, uploadPhoto } from '../lib/store';
 import { Dialog } from '../components/m3';
@@ -159,7 +159,9 @@ export function GearItemDialog({ open, item, cats, places = [], onSave, onDelete
 }
 
 /** The library itself, on the profile. */
-export function GearLibrary({ p, set }: { p: Profile; set: (x: Partial<Profile>) => void }) {
+export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Profile>) => void; page?: boolean }) {
+  // On the full-page library, a floating + sits in the bottom-right corner; the feedback button moves up above it.
+  useEffect(() => { if (!page) return; document.body.classList.add('gl-page'); return () => document.body.classList.remove('gl-page'); }, [page]);
   const lib = libOf(p);
   const save = (next: Partial<GearLib>) => set({ gearLib: { ...lib, ...next } });
   const [view, setView] = useState<'list' | 'cards'>(() => (localStorage.getItem('srtp:glView') as 'list' | 'cards') || 'list');
@@ -237,10 +239,10 @@ export function GearLibrary({ p, set }: { p: Profile; set: (x: Partial<Profile>)
   return (
     <div className="gearlib">
       <div className="gl-bar">
-        <button type="button" className="filled small" onClick={() => setEdit('new')}>+ Add an item</button>
+        <button type="button" className={"filled small" + (page ? " gl-addbtn" : "")} onClick={() => setEdit('new')}>+ Add an item</button>
         <input className="gl-search" type="search" value={q} placeholder="Search my gear" aria-label="Search my gear" onChange={(e) => setQ(e.target.value)} />
         <div className="seg" role="group" aria-label="Sort">
-          {([['cat', 'By category'], ['where', 'By location'], ['az', 'A–Z'], ['new', 'Newest']] as const).map(([k, l]) => <button key={k} type="button" className={sort === k ? 'on' : ''} aria-pressed={sort === k} onClick={() => pickSort(k)}>{l}</button>)}
+          {([['cat', 'By category', 'Category'], ['where', 'By location', 'Location'], ['az', 'A–Z', 'A–Z'], ['new', 'Newest', 'Newest']] as const).map(([k, l, sh]) => <button key={k} type="button" className={sort === k ? 'on' : ''} aria-pressed={sort === k} aria-label={l} onClick={() => pickSort(k)}><span className="gl-long">{l}</span><span className="gl-short" aria-hidden="true">{sh}</span></button>)}
         </div>
         <div className="seg" role="group" aria-label="View">
           {([['list', '☰ List'], ['cards', '▦ Cards']] as const).map(([k, l]) => <button key={k} type="button" className={view === k ? 'on' : ''} aria-pressed={view === k} onClick={() => pickView(k)}>{l}</button>)}
@@ -298,6 +300,7 @@ export function GearLibrary({ p, set }: { p: Profile; set: (x: Partial<Profile>)
           </div>
         )}
       </Dialog>
+      {page && !edit && !show && <button type="button" className="fab gl-fab" aria-label="Add an item" title="Add an item" onClick={() => setEdit('new')}><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none" /></svg></button>}
       <GearItemDialog open={!!edit} item={edit === 'new' ? null : edit} cats={cats} places={[...new Set(lib.items.map((i) => i.where).filter(Boolean) as string[])]} onSave={upsert}
         onDelete={edit && edit !== 'new' ? () => { if (confirm(`Delete "${edit.name}" from your gear?`)) remove(edit.id); } : undefined} onClose={() => setEdit(null)} />
     </div>

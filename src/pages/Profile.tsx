@@ -152,7 +152,7 @@ export function GearLibraryPage() {
           <h1>My gear library</h1>
           <p className="muted">Optional. The gear you own, by category, with photos if you like. On any trip, the Personal gear list card picks from it.</p>
         </div>
-        <GearLibrary p={p} set={set} />
+        <GearLibrary p={p} set={set} page />
       </section>
     </Shell>
   );

@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.141.0',
+    date: '2026-12-28',
+    notes: ['My gear library page: a floating pink + in the bottom-right corner adds an item. The feedback button moves up above it on this page.', 'On phones, the library fits the screen: the search box takes the full width, the sort buttons are shorter (Category, Location, A–Z, Newest) and long item names end in "…" instead of running off the card.'],
+  },
+  {
     version: '0.140.0',
     date: '2026-12-28',
     notes: ['My gear library: each item has a Quantity. More than one shows as a small ×2 beside the name, in the library and in the Personal gear list.', 'Gear brought over from profile answers picks up counts written like "x2", and no longer gets a generic description.'],

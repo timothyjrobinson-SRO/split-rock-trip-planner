@@ -3270,3 +3270,28 @@ label.gl-pick { display: inline-flex; flex-direction: row; align-items: center; 
 /* v0.140: gear library quantity */
 .gl-form .gl-qty input { max-width: 120px; }
 .gl-qtytag { display: inline-block; margin-right: 6px; padding: 0 8px; border-radius: 999px; background: #eef1fb; color: #2F4AB8; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; line-height: 22px; vertical-align: 1px; }
+
+/* v0.141: floating + on the gear library page */
+.gl-fab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 56; background: #EA2088; }
+.gl-fab:hover { background: #c91a73; }
+body.gl-page .fbfab { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 68px); right: calc(max(16px, env(safe-area-inset-right)) + 6px); }
+body.gl-page .prof-shell, body.gl-page main { padding-bottom: 96px; }
+/* Phones: the floating + replaces the Add button on the library page; the toolbar never runs off the card. */
+.gearlib { min-width: 0; }
+.gl-bar > .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+.gl-bar > .seg button { white-space: nowrap; }
+@media (max-width: 600px) {
+  .gl-addbtn { display: none; }
+  .gl-search { flex-basis: 100%; }
+}
+.gearlib { grid-template-columns: minmax(0, 1fr); } .gl-bar { min-width: 0; max-width: 100%; }
+.gl-short { display: none; }
+.gl-item .gl-open { min-width: 0; }
+.gl-item .gl-name { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .gl-long { display: none; }
+  .gl-short { display: inline; }
+  .gl-bar > .seg { display: flex; width: 100%; }
+  .gl-bar > .seg button { flex: 1 1 0; padding-left: 6px; padding-right: 6px; }
+}
+.gl-list { grid-template-columns: minmax(0, 1fr); } .gearlib > *, .gl-group { min-width: 0; }
