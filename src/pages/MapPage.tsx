@@ -5,7 +5,7 @@ import type { CampsiteSeed, LatLng, PoiSeed, RapidSeed } from '../data/rivers';
 import { Editable } from '../components/ui';
 import { chainage, fmtKm, haversine, locate, parseLatLng } from '../lib/geo';
 import { uploadPhoto, uploadFile, uid } from '../lib/store';
-import { useTripCtx } from '../lib/trip';
+import { isFlat, useTripCtx } from '../lib/trip';
 import { saveTilesForOffline } from '../lib/offlineTiles';
 import { SATELLITE, SATELLITE_ATTR } from '../data/tileUrls';
 import { saveTopoForOffline } from '../lib/offlineTopo';
@@ -107,7 +107,9 @@ function marker(o: { color: string; num?: string; icon?: string; unverified?: bo
   });
 }
 const classLabel = (d: string) => (/^C\d/i.test(d) ? 'Class ' + d.replace(/^C/i, '').replace(/-C/gi, '–') : d);
-const POI_LABEL: Record<string, string> = { access: 'Put-in / take-out', parking: 'Parking', outfitter: 'Outfitter', viewpoint: 'Viewpoint', hazard: 'Hazard' };
+const POI_LABEL: Record<string, string> = { access: 'Put-in / take-out', parking: 'Parking', outfitter: 'Outfitter', viewpoint: 'Viewpoint', hazard: 'Hazard', portage: 'Portage' };
+/** A portage pin (v0.127): a point of type portage, or one with the portage icon or name. */
+const isPortage = (p: Poi) => p.type === 'portage' || p.icon === 'portage' || /\bportage\b/i.test(p.name);
 
 export default function MapPage() {
   const { river, route, riverStore, store, me, nameOf, meta } = useTripCtx();
@@ -121,9 +123,12 @@ export default function MapPage() {
   const [showTrip, setShowTrip] = useState(true);
   // A new mark waiting for "which map?" (only asked of people who may change the river map).
   const [help, setHelp] = useState(false);
-  const [pendingAdd, setPendingAdd] = useState<{ type: 'rapid' | 'campsite' | 'poi'; p: LatLng } | null>(null);
+  const [pendingAdd, setPendingAdd] = useState<{ type: 'rapid' | 'campsite' | 'poi' | 'portage'; p: LatLng } | null>(null);
   const [editMode, setEditMode] = useState(false);
-  const [adding, setAdding] = useState<null | 'rapid' | 'campsite' | 'poi' | 'me'>(null);
+  const [adding, setAdding] = useState<null | 'rapid' | 'campsite' | 'poi' | 'portage' | 'me'>(null);
+  const flat = isFlat(meta);
+  // v0.127: "river" in the wording reads "route" on flatwater trips.
+  const water = flat ? 'route' : 'river';
   const [tracking, setTracking] = useState(false);
   const [follow, setFollow] = useState(true);
   const [pos, setPos] = useState<{ p: LatLng; acc?: number; manual?: boolean; t?: number } | null>(null);
@@ -156,9 +161,14 @@ export default function MapPage() {
     const f = (src[x.kind] as { id: string }[]).find((y) => y.id === x.id);
     return f ? ({ kind: x.kind, f, scope: x.scope } as Feature) : null;
   };
-  const createMark = (scope: Scope, type: 'rapid' | 'campsite' | 'poi', p: LatLng) => {
+  const createMark = (scope: Scope, type: 'rapid' | 'campsite' | 'poi' | 'portage', p: LatLng) => {
     const id = uid();
     const st = storeOf(scope);
+    if (type === 'portage') {
+      st.put('poi', id, { name: 'New portage', type: 'portage', icon: 'portage', description: '', pos: p, verified: true });
+      setSelected({ kind: 'poi', id, scope });
+      return;
+    }
     if (type === 'rapid') st.put('rapid', id, { name: 'New rapid', order: scope === 'river' ? rapids.length + 1 : 0, difficulty: 'C1', description: '', pos: p, verified: true });
     else if (type === 'campsite') st.put('campsite', id, { name: 'New campsite', description: '', pos: p, verified: true });
     else st.put('poi', id, { name: 'New point', type: 'parking', description: '', pos: p, verified: true });
@@ -290,7 +300,7 @@ export default function MapPage() {
       if (adding === 'me') {
         setTracking(false);
         setPos({ p, manual: true });
-      } else if (adding === 'rapid' || adding === 'campsite' || adding === 'poi') {
+      } else if (adding === 'rapid' || adding === 'campsite' || adding === 'poi' || adding === 'portage') {
         // Leaders and SRO members pick which map; everyone else adds to this trip.
         if (canRiver) setPendingAdd({ type: adding, p });
         else createMark('trip', adding, p);
@@ -387,6 +397,8 @@ export default function MapPage() {
   // ---- where am I on the river?
   const here = pos ? locate(line, pos.p) : null;
   const ahead = here ? rapids.map((r) => ({ r, km: kmOf(r.pos) - here.km })).filter((x) => x.km > -0.05).sort((a, b) => a.km - b.km) : [];
+  const portages = [...pois, ...tPois].filter(isPortage).sort((a, b) => kmOf(a.pos) - kmOf(b.pos));
+  const portagesAhead = here ? portages.map((p) => ({ p, km: kmOf(p.pos) - here.km })).filter((x) => x.km > -0.05).sort((a, b) => a.km - b.km) : [];
   const campsAhead = here ? camps.map((c) => ({ c, km: kmOf(c.pos) - here.km })).filter((x) => x.km > 0).sort((a, b) => a.km - b.km) : [];
 
   const sel: Feature | null = findFeature(selected);
@@ -455,7 +467,7 @@ export default function MapPage() {
         </div>
         <Menu label="Map tools" items={[
           { icon: '📍', label: adding === 'me' ? 'Stop setting my position' : 'Set my position by tapping the map', onSelect: () => setAdding(adding === 'me' ? null : 'me') },
-          { icon: '✎', label: editMode ? 'Stop editing the map' : 'Edit the map (rapids, campsites, points)', onSelect: () => setEditMode(!editMode) },
+          { icon: '✎', label: editMode ? 'Stop editing the map' : `Edit the map (${flat ? 'portages, campsites, points' : 'rapids, campsites, points'})`, onSelect: () => setEditMode(!editMode) },
           { icon: '⬇', label: 'Save the map for offline use', onSelect: saveOffline },
           { icon: '↺', label: `Bring back the ${hidden.size} pin${hidden.size === 1 ? '' : 's'} hidden on this trip`, hidden: hidden.size === 0,
             onSelect: () => { if (confirm(`Show the ${hidden.size} hidden ${river.name} pin${hidden.size === 1 ? '' : 's'} on this trip's map again?`)) hidden.forEach((id) => store.remove('hiddenPin', id)); } },
@@ -468,9 +480,10 @@ export default function MapPage() {
           <div className="meb-top">
             <span className="meb-badge">✎ Edit mode</span>
             <span className="meb-tools">
-              <button className={'meb-tool' + (adding === 'rapid' ? ' on' : '')} aria-pressed={adding === 'rapid'} onClick={() => setAdding(adding === 'rapid' ? null : 'rapid')}>+ Rapid</button>
-              <button className={'meb-tool' + (adding === 'campsite' ? ' on' : '')} aria-pressed={adding === 'campsite'} onClick={() => setAdding(adding === 'campsite' ? null : 'campsite')}>+ Campsite</button>
-              <button className={'meb-tool' + (adding === 'poi' ? ' on' : '')} aria-pressed={adding === 'poi'} onClick={() => setAdding(adding === 'poi' ? null : 'poi')}>+ Point</button>
+              {/* v0.127: flatwater trips lead with portages and campsites; rapids come last. */}
+              {((flat ? ['portage', 'campsite', 'poi', 'rapid'] : ['rapid', 'campsite', 'portage', 'poi']) as ('rapid' | 'campsite' | 'poi' | 'portage')[]).map((k) => (
+                <button key={k} className={'meb-tool' + (adding === k ? ' on' : '')} aria-pressed={adding === k} onClick={() => setAdding(adding === k ? null : k)}>+ {k === 'poi' ? 'Point' : k[0].toUpperCase() + k.slice(1)}</button>
+              ))}
             </span>
             <span className="spacer" />
             <button className="meb-done" onClick={() => { setEditMode(false); setAdding(null); }}>Done editing</button>
@@ -522,9 +535,10 @@ export default function MapPage() {
         <section className="card here">
           <div className="row spread">
             <strong>{pos?.manual ? 'Planning from' : 'You are'} at km {here.km.toFixed(1)} of {total.toFixed(1)}</strong>
-            {here.offKm > 0.3 && <span className="tag warn">{fmtKm(here.offKm)} from the river line</span>}
+            {here.offKm > 0.3 && <span className="tag warn">{fmtKm(here.offKm)} from the {water} line</span>}
           </div>
           <div className="muted">{fmtKm(Math.max(0, total - here.km))} to the take-out {pos?.acc ? `· GPS ±${Math.round(pos.acc)} m` : ''}</div>
+          {flat && portagesAhead[0] && <p>Next portage: <button className="linkish" onClick={() => flyTo(portagesAhead[0].p.pos, 'poi', portagesAhead[0].p.id)}><strong>{portagesAhead[0].p.name}</strong></button> in <strong>{fmtKm(Math.max(0, portagesAhead[0].km))}</strong></p>}
           {ahead[0] && (
             <p>
               Next rapid: <button className="linkish" onClick={() => flyTo(ahead[0].r.pos, 'rapid', ahead[0].r.id)}><strong>{ahead[0].r.name}</strong></button> ({ahead[0].r.difficulty}) in <strong>{fmtKm(Math.max(0, ahead[0].km))}</strong>
@@ -578,7 +592,7 @@ export default function MapPage() {
               <strong>Just this trip</strong><span>Our camp for a night, the shuttle drop, a meeting spot. Only this trip sees it.</span>
             </button>
             <button className="scope-opt" onClick={() => { createMark('river', pendingAdd.type, pendingAdd.p); setPendingAdd(null); }}>
-              <strong>The {river.name} map</strong><span>A real feature of the river. Every trip on the {river.name} will see it.</span>
+              <strong>The {river.name} map</strong><span>A real feature of the {water}. Every trip on the {river.name} will see it.</span>
             </button>
           </div>
         </Dialog>
@@ -586,7 +600,27 @@ export default function MapPage() {
 
       <MapImages />
 
-      <section className="card">
+      {(flat || portages.length > 0) && (
+        <section className="card">
+          <h2><span className="h-ic" aria-hidden="true">🥾</span>Portages, in route order</h2>
+          {portages.length ? (
+            <table className="tbl">
+              <thead><tr><th>Portage</th><th>km</th><th>About</th></tr></thead>
+              <tbody>
+                {portages.map((p) => (
+                  <tr key={p.id} onClick={() => flyTo(p.pos, 'poi', p.id)} className="clickable">
+                    <td>{p.name}{!p.verified && <span className="tag">approx.</span>}</td>
+                    <td>{kmOf(p.pos).toFixed(1)}</td>
+                    <td className="muted">{p.description || ''}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : <p className="muted">No portages on the map yet. Turn on Edit mode and use + Portage to add them.</p>}
+        </section>
+      )}
+
+      {(!flat || rapids.length > 0) && <section className="card">
         <h2><span className="h-ic" aria-hidden="true">🌊</span>Rapids, downstream order</h2>
         <table className="tbl">
           <thead>
@@ -604,11 +638,11 @@ export default function MapPage() {
             ))}
           </tbody>
         </table>
-      </section>
+      </section>}
 
       <DistancePlanner rapids={rapids} camps={camps} pois={pois} kmOf={kmOf} total={total} />
 
-      <details className="card foldcard">
+      <details className="card foldcard" open={flat || undefined}>
         <summary><h2><span className="h-ic" aria-hidden="true">🏕</span>Campsites</h2><span className="chev" aria-hidden="true" /></summary>
         <ul className="info">
           {camps.sort((a, b) => kmOf(a.pos) - kmOf(b.pos)).map((c) => {
@@ -633,7 +667,8 @@ export default function MapPage() {
 }
 
 function DistancePlanner({ rapids, camps, pois, kmOf, total }: { rapids: Rapid[]; camps: Camp[]; pois: Poi[]; kmOf: (p: LatLng) => number; total: number }) {
-  const { route } = useTripCtx();
+  const { route, meta } = useTripCtx();
+  const water = isFlat(meta) ? 'route' : 'river';
   const opts = [
     ...pois.map((p) => ({ id: 'p:' + p.id, label: p.name, km: kmOf(p.pos) })),
     ...rapids.map((r) => ({ id: 'r:' + r.id, label: 'Rapid: ' + r.name, km: kmOf(r.pos) })),
@@ -648,7 +683,7 @@ function DistancePlanner({ rapids, camps, pois, kmOf, total }: { rapids: Rapid[]
   return (
     <details className="card foldcard">
       <summary><h2><span className="h-ic" aria-hidden="true">📏</span>Distance planner</h2><span className="chev" aria-hidden="true" /></summary>
-      <p className="muted">River distance between any two points. The map's river line is still simplified ({total.toFixed(1)} km vs about {route.paddleKm} km actually paddled), so distances read short until the line is traced properly.</p>
+      <p className="muted">{water === 'route' ? 'Route' : 'River'} distance between any two points. The map's {water} line is still simplified ({total.toFixed(1)} km vs about {route.paddleKm} km actually paddled), so distances read short until the line is traced properly.</p>
       <div className="row wrap">
         <select value={a} onChange={(e) => setA(e.target.value)}>{opts.map((o) => <option key={o.id} value={o.id}>{o.label} (km {o.km.toFixed(1)})</option>)}</select>
         <span>to</span>
@@ -656,7 +691,7 @@ function DistancePlanner({ rapids, camps, pois, kmOf, total }: { rapids: Rapid[]
       </div>
       <p>
         <strong>{d.toFixed(1)} km</strong> {'·'} about {(d / speed).toFixed(1)} hours of paddling at{' '}
-        <input className="tiny" type="number" min={1} max={10} step={0.5} value={speed} onChange={(e) => setSpeed(+e.target.value || 4)} /> km/h (not counting scouting and portages)
+        <input className="tiny" type="number" min={1} max={10} step={0.5} value={speed} onChange={(e) => setSpeed(+e.target.value || 4)} /> km/h (not counting {water === 'route' ? 'portages' : 'scouting and portages'})
       </p>
     </details>
   );
@@ -793,7 +828,7 @@ function FeatureSheet({ feature, edit: editMode, canRiver, riverName, km, distFr
               <label>
                 Type
                 <select value={f.type} onChange={(e) => set({ type: e.target.value })}>
-                  {['access', 'parking', 'outfitter', 'viewpoint', 'hazard'].map((t) => <option key={t}>{t}</option>)}
+                  {['access', 'parking', 'outfitter', 'viewpoint', 'hazard', 'portage'].map((t) => <option key={t}>{t}</option>)}
                 </select>
               </label>
             )}

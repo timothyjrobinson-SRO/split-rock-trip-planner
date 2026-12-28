@@ -16,7 +16,7 @@ import { BOAT_TYPES, FULLY_OUTFITTED, OUTFIT_ITEMS, OUTFIT_SHORT, isCanoe, seats
 import type { YN } from '../lib/itinerary';
 import { positionPrefs, profileStore, type Profile } from '../lib/profile';
 import { uid, useTrip } from '../lib/store';
-import { useTripCtx } from '../lib/trip';
+import { isFlat, useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
 import { More } from '../components/ui';
 import { Comments } from '../components/Comments';
@@ -413,6 +413,7 @@ function fromFleet(fb: FleetBoat, ownerName: string): Partial<Draft> {
 /** Add a boat (v0.32): who owns it and what it is, then simple checkboxes. Replaces "Are you bringing a boat?". */
 function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Draft | null) => void }) {
   const { people, store, setAns, ans, nameOf } = useBoats();
+  const { meta: tripMeta } = useTripCtx();
   if (!draft) return null;
   const d = draft;
   const set = (p: Partial<Draft>) => setDraft({ ...d, ...p });
@@ -485,7 +486,8 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
           </label>
         </div>}
         {canoe && <HullPicker value={d.hull} onChange={(hull) => set({ hull })} solo={d.boatType === 'Solo canoe'} />}
-        {canoe && !chosen && (
+        {/* v0.127: flatwater trips don't ask about whitewater outfitting. */}
+        {canoe && !chosen && !isFlat(tripMeta) && (
           <fieldset className="checkset">
             <legend>Outfitting</legend>
             {OUTFIT_CHECKS.map((o) => <label key={o.id} className="check"><input type="checkbox" checked={d[o.id]} onChange={(e) => set({ [o.id]: e.target.checked } as Partial<Draft>)} /> {o.label}</label>)}

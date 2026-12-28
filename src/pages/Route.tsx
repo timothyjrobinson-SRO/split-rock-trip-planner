@@ -10,7 +10,7 @@ import { ROUTE_CHANGE_PROMPT, fmtTime, type RiverDay, type RouteChange, type Set
 import { placeUrl } from '../lib/places';
 import { useItin } from '../lib/useItin';
 import { useAtCamp } from './Menu';
-import { useTripCtx } from '../lib/trip';
+import { isFlat, useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
 import { Comments } from '../components/Comments';
 
@@ -216,11 +216,38 @@ function useRouteEditing() {
     store.patch('meta', 'trip', { days: n });
     syncLength(n);
   };
+  /**
+   * Wind-bound spare day (v0.127, flatwater trips): one more day on the water, held as a stay-put day
+   * just before the last day. If the wind never pins the group down, they come out a day early.
+   */
+  const spareAt = Array.from({ length: meta.days }, (_, i) => store.get<RiverDay>('riverDay', String(i))).findIndex((r) => r?.spare);
+  const addSpareDay = () => {
+    if (spareAt >= 0) return;
+    const undo = snapshot();
+    const n = meta.days + 1;
+    const lastRec = store.get<RiverDay>('riverDay', String(meta.days - 1)) || {};
+    store.put('riverDay', String(meta.days), lastRec);
+    store.put('riverDay', String(meta.days - 1), { layover: true, spare: true, dayTitle: 'Spare day if wind-bound', notes: 'Spare day in case the wind keeps us off the water.' } as RiverDay);
+    store.patch('meta', 'trip', { days: n });
+    syncLength(n);
+    addedTime(`Added a wind-bound spare day. The trip is now ${n} days (${n - 1} night${n - 1 === 1 ? '' : 's'}).`, undo);
+  };
+  const removeSpareDay = () => {
+    if (spareAt < 0) return;
+    for (let i = spareAt; i < meta.days - 1; i++) {
+      const next = store.get<RiverDay>('riverDay', String(i + 1));
+      if (next) store.put('riverDay', String(i), next); else store.remove('riverDay', String(i));
+    }
+    store.remove('riverDay', String(meta.days - 1));
+    const n = Math.max(1, meta.days - 1);
+    store.patch('meta', 'trip', { days: n });
+    syncLength(n);
+  };
   const confirm = () => {
     store.put('itin', 'routeChange', { pending: false, summary: change?.summary, by: me, at: Date.now() });
     setPrompt(null);
   };
-  return { days, places, mapped, atCamp, launchTime, prompt, setPrompt, change, stretch, reserved, setDay, addDay, removeDay, confirm, meta, tripId, nameOf };
+  return { days, places, mapped, atCamp, launchTime, prompt, setPrompt, change, stretch, reserved, setDay, addDay, removeDay, addSpareDay, removeSpareDay, spareAt, confirm, meta, tripId, nameOf };
 }
 
 function RoutePrompt({ ed }: { ed: ReturnType<typeof useRouteEditing> }) {
@@ -263,10 +290,11 @@ export function RouteTop() {
   const { days, meta, change, prompt, nameOf } = ed;
   const { river } = useTripCtx();
   const km = days.reduce((t, d) => t + d.dist, 0);
-  const rest = days.filter((d) => d.layover).length;
+  const rest = days.filter((d) => d.layover && !d.spare).length;
+  const spare = days.some((d) => d.spare);
   return (
     <div className="route-top">
-      <p className="small route-sum"><strong>{river.name}</strong> · {meta.days} day{meta.days === 1 ? '' : 's'} on the water{km ? ` · ${km.toFixed(1)} km` : ''}{rest ? ` · ${rest} rest day${rest === 1 ? '' : 's'}` : ''}</p>
+      <p className="small route-sum"><strong>{river.name}</strong> · {meta.days} day{meta.days === 1 ? '' : 's'} on the water{km ? ` · ${km.toFixed(1)} km` : ''}{rest ? ` · ${rest} rest day${rest === 1 ? '' : 's'}` : ''}{spare ? ' · 1 spare day for wind' : ''}</p>
       {change?.pending && !prompt && <RouteChangeBanner />}
       {change && !change.pending && change.by && <p className="muted small">Last route change confirmed by {nameOf(change.by)}.</p>}
     </div>
@@ -276,13 +304,17 @@ export function RouteTop() {
 /** Add or remove river days and the route-change prompt (v0.66: under On the river in the Trip itinerary). */
 export function RouteDayButtons() {
   const ed = useRouteEditing();
-  const { meta, addDay, removeDay } = ed;
+  const { meta, addDay, removeDay, addSpareDay, removeSpareDay, spareAt } = ed;
+  const flat = isFlat(meta);
   return (
     <>
       <div className="row wrap route-days-btns">
-        <button className="tonal small" onClick={addDay}>+ Add a day on the river</button>
+        <button className="tonal small" onClick={addDay}>+ Add a day on the {flat ? 'water' : 'river'}</button>
+        {flat && spareAt < 0 && <button className="tonal small" onClick={addSpareDay}>+ Add a wind-bound spare day</button>}
+        {flat && spareAt >= 0 && <button className="text-btn small" onClick={removeSpareDay}>Remove the spare day</button>}
         {meta.days > 1 && <button className="text-btn small" onClick={removeDay}>Remove the last day</button>}
       </div>
+      {flat && spareAt < 0 && <p className="muted small">Big lakes can keep a group on shore for a day. A spare day sits just before the last day; if you don't need it, you come out a day early.</p>}
       <RoutePrompt ed={ed} />
     </>
   );
@@ -321,9 +353,9 @@ export function RiverDayEditor({ day, onClose }: { day: number | null; onClose: 
             <TextField label="Title" value={r?.dayTitle} onSave={(dayTitle) => setText({ dayTitle })} supporting="For example: Big water day: Rollway to Crooked Chute. Leave it blank to use the start and end." />
             <IconPicker value={store.get<{ icon?: string }>('tlIcon', 'river:' + d.i)?.icon} auto={d.layover ? 'hammock' : '🛶'} note="automatic" onChange={(icon) => icon ? store.put('tlIcon', 'river:' + d.i, { icon }) : store.remove('tlIcon', 'river:' + d.i)} />
             {!d.last && d.i > 0 && (
-              <label className="check"><input type="checkbox" checked={!!d.layover} onChange={(e) => setDay(d.i, { layover: e.target.checked })} /> Rest day (stay at camp)</label>
+              <label className="check"><input type="checkbox" checked={!!d.layover} onChange={(e) => setDay(d.i, { layover: e.target.checked, ...(e.target.checked ? {} : { spare: false }) })} /> {d.spare ? 'Spare day if wind-bound (stay at camp)' : 'Rest day (stay at camp)'}</label>
             )}
-            {d.layover ? <p className="muted small">Rest day at {d.from?.name || 'camp'}.</p> : (
+            {d.layover ? <p className="muted small">{d.spare ? `Spare day at ${d.from?.name || 'camp'}, used only if the wind keeps the group off the water.` : `Rest day at ${d.from?.name || 'camp'}.`}</p> : (
               <>
                 <div className="route-manual">
                   <label className="field"><span className="field-label">{d.i === 0 ? 'Start (put-in)' : 'Start'}</span>

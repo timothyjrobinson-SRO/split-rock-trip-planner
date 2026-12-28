@@ -12,8 +12,8 @@ import { ROLES } from '../data/profile';
 import { Editable } from '../components/ui';
 import { callSheet, isShared, useTrip } from '../lib/store';
 import { decodeProfile, holds, importProfileIntoTrip, myProfileId, positionPrefs, profileStore, skillSummary, trainingList, isExpired, type CertEntry, type Profile } from '../lib/profile';
-import { FIRST_AID_CERTS, RESCUE_CERTS, SWIM_CERTS } from '../data/profileQuestions';
-import { useTripCtx, type Person } from '../lib/trip';
+import { FIRST_AID_CERTS, RESCUE_CERTS, SWIM_CERTS, SKILL_OPTIONS, hasBackcountry } from '../data/profileQuestions';
+import { isFlat, useTripCtx, type Person } from '../lib/trip';
 import { go } from '../lib/useHash';
 import { addPaddler, removePaddler, startProfileFor, syncHeadcount } from '../lib/crew';
 import { inviteMailto, type Invite } from '../lib/newTrip';
@@ -116,6 +116,18 @@ export default function Roster() {
     syncHeadcount(store);
   };
   const profiles = list.map(profOf).filter(Boolean) as Profile[];
+  // v0.127: flatwater trips judge readiness by flatwater experience, not whitewater class.
+  const flatTrip = isFlat(meta);
+  const bestSkill = (x?: Profile) => Math.max(-1, ...Object.values(x?.craftSkill || {}).map((v) => SKILL_OPTIONS.indexOf(v as string)));
+  const flatLevel = (x?: Profile) => {
+    const i = bestSkill(x);
+    if (i < 0) return 'not answered';
+    if (i <= 1) return 'new';
+    if (i <= 3) return 'some experience';
+    if (i <= 6) return 'comfortable';
+    return 'big-water trips';
+  };
+  const backcountry = (x?: Profile) => Object.values(x?.tripExp || {}).some((t) => hasBackcountry(t as string));
   const certHolders = (re: RegExp) => list.filter((p) => holds(profOf(p), re)).map(withCerts);
   /** Name followed by their top certifications, e.g. "Sam (Swiftwater Rescue Technician, Wilderness & Remote First Aid)". */
   const withCerts = (p: P) => { const t = topCerts(profOf(p)); return t.length ? `${p.name} (${t.join(', ')})` : p.name; };
@@ -135,6 +147,8 @@ export default function Roster() {
             <dt>Wilderness first aid</dt><dd>{certHolders(/Wilderness|First Responder/).join(', ') || <span className="warn">nobody yet</span>}</dd>
             <dt>First aid / CPR</dt><dd>{certHolders(/First Aid|CPR|Life Support|Responder/).join(', ') || <span className="warn">nobody yet</span>}</dd>
             <dt>Lifesaving</dt><dd>{certHolders(/Bronze|Lifeguard|Lifesaving/).join(', ') || '\u2014'}</dd>
+            {flatTrip && <><dt>Flatwater experience</dt><dd>{list.filter((p) => profOf(p)).map((p) => `${p.name} (${flatLevel(profOf(p))})`).join(', ') || '\u2014'}</dd></>}
+            {flatTrip && <><dt>Backcountry trips</dt><dd>{list.filter((p) => backcountry(profOf(p))).map((p) => p.name).join(', ') || <span className="warn">nobody yet</span>}</dd></>}
             <dt>Can't swim</dt><dd>{names(list.filter((p) => profOf(p)?.swim === 'no')) || '\u2014'}</dd>
             <dt>Stern experience</dt><dd>{list.filter((p) => { const x = profOf(p); return x && (x.tandemExp?.some((t) => /Stern|stern/.test(t)) || positionPrefs(x).stern === 'Prefer'); }).map(withCerts).join(', ') || '\u2014'}</dd>
             <dt>Bow experience</dt><dd>{list.filter((p) => { const x = profOf(p); return x && (x.tandemExp?.some((t) => /Bow/.test(t)) || positionPrefs(x).bow === 'Prefer'); }).map(withCerts).join(', ') || '\u2014'}</dd>

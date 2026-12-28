@@ -68,6 +68,7 @@ export function TopBar() {
         { icon: '🔗', label: 'Share the trip link', onSelect: share },
         { icon: '👤', label: 'My profile', onSelect: openProfile },
         { icon: '⬇', label: 'Get ready for offline', onSelect: openOffline },
+        { icon: '🖨', label: 'Print the trip book', onSelect: () => go(`trip/${tripId}/book`) },
         ...(isFbStaff() ? [{ icon: '💬', label: 'Ideas & bugs', onSelect: () => window.open(location.href.split('#')[0] + '#/feedback', '_blank', 'noopener') }] : []),
         { icon: '🏠', label: 'All trips', onSelect: () => go('') },
       ]} />

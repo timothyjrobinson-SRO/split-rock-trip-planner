@@ -2909,3 +2909,61 @@ td.meal-drop { box-shadow: inset 0 0 0 2px #EA2088; background: #fdf0f6; }
 }
 @keyframes bellPulse { 0% { box-shadow: 0 0 0 0 rgba(234, 32, 136, .6); } 70% { box-shadow: 0 0 0 8px rgba(234, 32, 136, 0); } 100% { box-shadow: 0 0 0 0 rgba(234, 32, 136, 0); } }
 @media (prefers-reduced-motion: reduce) { .bell.ringing .bell-ic, .bell.ringing .bell-badge { animation: none; } }
+
+/* v0.127: flatwater or whitewater switch in About the trip. */
+.tripkind { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: var(--sp-3); }
+.tripkind .field-label { margin: 0; }
+
+/* v0.127: float plan link dialog and the public float plan page. */
+.float-url { background: var(--surface-container, #f4f5fa); border-radius: 10px; padding: 10px 12px; overflow-wrap: anywhere; }
+.float-url code { font: 400 13px/18px 'JetBrains Mono', monospace; }
+.floatshare .row { gap: 8px; }
+.floatpage { max-width: 760px; margin: 0 auto; padding: 16px 16px 48px; display: grid; gap: 16px; }
+.floatpage .flp-head { display: flex; align-items: center; gap: 10px; font: 600 15px/20px Lexend, sans-serif; color: #0F1253; }
+.floatpage .flp-head img { border-radius: 10px; }
+.floatpage h1 { font: 600 28px/34px Lexend, sans-serif; margin: 0 0 4px; color: #000; }
+.floatpage h2 { font: 500 22px/28px Lexend, sans-serif; margin: 0 0 12px; }
+.floatpage .flp-sub { color: #5d6275; margin: 0 0 12px; }
+.flp-dl { display: grid; grid-template-columns: minmax(120px, 220px) 1fr; gap: 8px 16px; margin: 0; }
+.flp-dl dt { color: #5d6275; font-weight: 600; }
+.flp-dl dd { margin: 0; }
+.flp-dl .flp-row { display: contents; }
+.flp-alert { border-left: 4px solid #EA2088; }
+.flp-alert p { margin: 12px 0 0; }
+.flp-calls { margin: 8px 0 0; padding-left: 20px; }
+.flp-days { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.flp-days li span { display: block; }
+.flp-foot { text-align: center; }
+@media (max-width: 560px) { .flp-dl { grid-template-columns: 1fr; gap: 2px; } .flp-dl dd { margin-bottom: 8px; } }
+
+/* v0.127: the printable trip book. On screen it looks like a sheet of paper; printed, only the paper shows. */
+.tripbook { display: grid; gap: 16px; }
+.tb-parts { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0 16px; }
+.tb-paper { background: #fff; color: #1d1f2b; border: 1px solid #e4e6ee; border-radius: 12px; padding: 32px; font: 400 13px/1.45 'Open Sans', sans-serif; max-width: 900px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+.tb-title { border-bottom: 3px solid #EA2088; padding-bottom: 12px; margin-bottom: 8px; }
+.tb-title h1 { font: 600 26px/32px Lexend, sans-serif; margin: 0 0 4px; color: #000; }
+.tb-title p { margin: 2px 0; }
+.tb-printed { color: #5d6275; font-size: 11px; }
+.tb-sec { margin-top: 20px; break-inside: auto; }
+.tb-sec h2 { font: 600 17px/22px Lexend, sans-serif; color: #0F1253; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1px solid #e4e6ee; break-after: avoid; }
+.tb-sec h3 { font: 600 14px/20px Lexend, sans-serif; margin: 12px 0 6px; }
+.tb-tbl { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+.tb-tbl th, .tb-tbl td { border: 1px solid #d6d9e4; padding: 4px 6px; text-align: left; vertical-align: top; }
+.tb-tbl th { background: #f4f5fa; font-weight: 600; }
+.tb-tbl tr { break-inside: avoid; }
+.tb-box { text-align: center !important; width: 56px; }
+.tb-dl { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 4px 14px; margin: 0; }
+.tb-dl dt { font-weight: 600; color: #5d6275; }
+.tb-dl dd { margin: 0; }
+.tb-dl .tb-row { display: contents; }
+.tb-days { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 8px; }
+.tb-days li { break-inside: avoid; border-left: 3px solid #2F4AB8; padding-left: 10px; }
+.tb-small { font-size: 11.5px; color: #3d4255; }
+.tb-foot { margin-top: 24px; text-align: center; font-size: 11px; color: #5d6275; }
+@media print {
+  @page { margin: 14mm; }
+  body:has(.tripbook) { background: #fff !important; }
+  .tripbook .no-print, body:has(.tripbook) .topbar, body:has(.tripbook) .tabs, body:has(.tripbook) .subtabs, body:has(.tripbook) .foot, body:has(.tripbook) .fbfab, body:has(.tripbook) .page-head, body:has(.tripbook) .tabs-wrap { display: none !important; }
+  .tb-paper { border: 0; border-radius: 0; padding: 0; max-width: none; }
+}
+body:has(.floatpage) .fbfab { display: none; }

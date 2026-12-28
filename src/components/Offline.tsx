@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useTripCtx } from '../lib/trip';
-import { isShared, useOnline } from '../lib/store';
+import { getStore, isShared, useOnline } from '../lib/store';
+import { keep, fetchFire } from '../lib/live';
+import { fetchGauge, fetchWeather } from '../pages/Conditions';
+import { usePoint } from '../pages/Dashboard';
+import { useTripInfo } from '../pages/TripInfo';
 import { Dialog } from './m3';
-import { askToKeep, offlineStatus, prepareOffline, savedCount, tripDriveIds, type OfflineStatus, type Progress } from '../lib/offlineFiles';
+import { askToKeep, offlineStatus, prepareOffline, savedCount, tripDriveIds, tripPhotoUrls, warmFonts, warmUrls, type OfflineStatus, type Progress } from '../lib/offlineFiles';
 
 
 /**
@@ -38,7 +42,9 @@ export function useOfflineState() {
 }
 
 export function OfflineDialog() {
-  const { tripId, riverStore, route } = useTripCtx();
+  const { tripId, riverStore, route, river } = useTripCtx();
+  const pt = usePoint();
+  const { info } = useTripInfo();
   const online = useOnline();
   const [open, setOpen] = useState(false);
   const [maps, setMaps] = useState<{ SRO: boolean; Satellite: boolean }>({ SRO: true, Satellite: false });
@@ -57,6 +63,26 @@ export function OfflineDialog() {
   const run = async () => {
     setBusy(true); setResult(null);
     await askToKeep();
+    // v0.127: first bring this device's copy of everything up to date (trip, river map pins, crew
+    // profiles, the recipe library and the leaders' defaults), send anything waiting to go up, and
+    // keep the latest weather, water level and fire danger, the fonts and the crew's photos.
+    setProg({ step: 'data', done: 0, all: 4, failed: 0 });
+    await Promise.allSettled([tripId, riverStore.tripId, 'profiles', 'library', 'defaults'].map((id) => getStore(id).pull()));
+    setProg({ step: 'data', done: 1, all: 4, failed: 0 });
+    const k = `${pt[0].toFixed(2)},${pt[1].toFixed(2)}`;
+    const st = (info.gaugeId || river.gauge.stationId || '').trim();
+    await Promise.allSettled([
+      fetchWeather(pt).then((d) => keep('wx:' + k, d)),
+      fetchWeather(river.weatherPoint).then((d) => keep('wx:' + river.id, d)),
+      fetchFire(pt).then((d) => keep('fire:' + k, d)),
+      fetchFire(river.weatherPoint).then((d) => keep('fire:' + river.id, d)),
+      ...(st ? [fetchGauge(st).then((d) => keep('gauge:' + st, d))] : []),
+      ...(river.gauge.stationId && river.gauge.stationId !== st ? [fetchGauge(river.gauge.stationId).then((d) => keep('gauge:' + river.gauge.stationId, d))] : []),
+    ]);
+    setProg({ step: 'data', done: 2, all: 4, failed: 0 });
+    await warmFonts();
+    setProg({ step: 'data', done: 3, all: 4, failed: 0 });
+    await warmUrls(tripPhotoUrls(tripId, riverStore.tripId));
     const wanted = (Object.keys(maps) as (keyof typeof maps)[]).filter((k) => maps[k]);
     const last = await prepareOffline(tripId, { riverId: riverStore.tripId, line: hasLine ? route.line : undefined, maps: wanted }, setProg);
     setResult(last); setBusy(false); setProg(null);
@@ -72,7 +98,8 @@ export function OfflineDialog() {
       </>}>
       <div className="offline-dlg">
         <ul className="offline-list">
-          <li><span className="ok-dot" aria-hidden="true" />Trip plans, menu, gear, roster and notes <span className="muted small">— always kept on this device</span></li>
+          <li><span className="ok-dot" aria-hidden="true" />Trip plans, menu, recipes, gear, roster and notes <span className="muted small">— kept on this device and brought up to date when you save</span></li>
+          <li><span className={'ok-dot' + (st ? '' : ' todo')} aria-hidden="true" />Latest weather, water level and fire danger <span className="muted small">— {st ? 'as of the last save' : 'saved when you press Save'}</span></li>
           <li><span className={'ok-dot' + (all && have >= all ? '' : ' todo')} aria-hidden="true" />Photos, uploaded maps, PDFs and receipts <span className="muted small">— {all ? `${have} of ${all} saved${bytes ? `, ${mb(bytes)}` : ''}` : 'none in this trip yet'}</span></li>
           <li><span className={'ok-dot' + (st?.tiles ? '' : ' todo')} aria-hidden="true" />Map along the route <span className="muted small">— {!hasLine ? 'no route line on the map yet' : st?.tiles ? 'saved' : 'not saved yet'}</span></li>
         </ul>
@@ -86,7 +113,7 @@ export function OfflineDialog() {
         )}
         {busy && prog && (
           <div className="offline-prog" role="status">
-            <p>{prog.step === 'files' ? `Saving files: ${prog.done} of ${prog.all}` : `Saving the map: ${prog.done} of ${prog.all} pieces`}</p>
+            <p>{prog.step === 'data' ? 'Getting the latest trip details, conditions and photos…' : prog.step === 'files' ? `Saving files: ${prog.done} of ${prog.all}` : `Saving the map: ${prog.done} of ${prog.all} pieces`}</p>
             <progress max={prog.all || 1} value={prog.done} />
             <p className="muted small">Keep the app open until this finishes.</p>
           </div>

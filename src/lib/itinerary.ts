@@ -56,6 +56,10 @@ export type Setup = {
   overdue?: string;
   /** Anything else in the safety plan: group rules, signals, who leads and sweeps (v0.51). */
   safetyNotes?: string;
+  /** Flatwater trips (v0.127): the group's rules for wind and big-lake crossings. */
+  windRules?: string;
+  /** When the group checks in with the people at home (v0.127, float plan). */
+  checkIns?: string;
   satDevice?: string;
   takeOutTime?: string;
   postAccom?: YN;
@@ -307,7 +311,9 @@ export const fmtTime = (d?: Date) => (d ? d.toLocaleString(undefined, { weekday:
  * One day on the water. `open`: no specific campsite, paddle as far (or as little) as you like.
  * `actual`: where the group really camped, picked on the trip; later days start from there.
  */
-export type RiverDay = { from?: string; to?: string; layover?: boolean; launch?: string; notes?: string; hours?: number; open?: boolean; actual?: string;
+export type RiverDay = { from?: string; to?: string; layover?: boolean;
+  /** A spare day in case the group is wind-bound (v0.127, flatwater trips). Also a layover. */
+  spare?: boolean; launch?: string; notes?: string; hours?: number; open?: boolean; actual?: string;
   /** Route planner (v0.15): shuttle details, meet-at-put-in time (day 1), anticipated time off the river (last day). */
   shuttleWhere?: string; shuttleTime?: string; meetTime?: string; offRiverTime?: string;
   /** Day 1 (v0.16): starts at the put-in or with a shuttle, and how long the shuttle takes. */

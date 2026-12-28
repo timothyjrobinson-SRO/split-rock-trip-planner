@@ -1,11 +1,11 @@
-import { FireCard, WaterCard, WeatherCard } from './Dashboard';
+import { FireCard, WaterCard, WeatherCard, useIsLeader } from './Dashboard';
 import { SafetyPage } from './Logistics';
 import { Fragment, useState } from 'react';
 import { useItin } from '../lib/useItin';
 import { Field } from '../components/itin';
 import { hasCoords, placeUrl } from '../lib/places';
 import { EditIcon, PersonSelect } from '../components/ui';
-import { useTripCtx } from '../lib/trip';
+import { isFlat, useTripCtx } from '../lib/trip';
 import { tripCalendar, calendarRange } from '../lib/calendar';
 import { Comments } from '../components/Comments';
 import { RichText } from '../components/RichText';
@@ -105,21 +105,25 @@ export const sectionFilled = (info: TripInfo, s: InfoSection) => s.fields.some((
 
 /** Common hazards to tick (v0.100); the crew can add their own as well. Stored one per line. */
 export const HAZARD_PRESETS = ['Remote, with helicopter evacuations only', 'Large waterfalls', 'Level 4+ rapids', 'Forest fires'];
-const HAZARD_ICONS: Record<string, string> = { 'Remote, with helicopter evacuations only': '🚁', 'Large waterfalls': '💧', 'Level 4+ rapids': '🌊', 'Forest fires': '🔥' };
+/** v0.127: flatwater trips swap the rapids for big water, wind and cold water. */
+export const FLAT_HAZARD_PRESETS = ['Remote, with helicopter evacuations only', 'Big lake crossings / wind-bound days', 'Cold water', 'Large waterfalls', 'Forest fires'];
+const HAZARD_ICONS: Record<string, string> = { 'Remote, with helicopter evacuations only': '🚁', 'Large waterfalls': '💧', 'Level 4+ rapids': '🌊', 'Forest fires': '🔥', 'Big lake crossings / wind-bound days': '💨', 'Cold water': '🥶' };
 const hazardIcon = (h: string) => HAZARD_ICONS[h] || '⚠';
 const hazardLines = (v?: string) => (v || '').split('\n').map((x) => x.trim()).filter(Boolean);
 
 function HazardPicker({ value, onSave }: { value?: string; onSave: (v: string) => void }) {
+  const { meta } = useTripCtx();
+  const PRESETS = isFlat(meta) ? FLAT_HAZARD_PRESETS : HAZARD_PRESETS;
   const list = hazardLines(value);
   const [draft, setDraft] = useState('');
   const save = (l: string[]) => onSave(l.join('\n'));
   const toggle = (h: string, on: boolean) => save(on ? [...list, h] : list.filter((x) => x !== h));
-  const custom = list.filter((x) => !HAZARD_PRESETS.includes(x));
+  const custom = list.filter((x) => !PRESETS.includes(x));
   const add = () => { const t = draft.trim(); if (t && !list.includes(t)) save([...list, t]); setDraft(''); };
   return (
     <fieldset className="hazardpick">
       <legend>Hazards</legend>
-      {HAZARD_PRESETS.map((h) => (
+      {PRESETS.map((h) => (
         <label key={h} className="check"><input type="checkbox" checked={list.includes(h)} onChange={(e) => toggle(h, e.target.checked)} /> {h}</label>
       ))}
       {custom.map((h) => (
@@ -191,6 +195,7 @@ export default function TripInfoPage() {
   const hasGauge = !!(info.gaugeId || river.gauge.stationId || '').trim();
   const about = INFO_SECTIONS.find((x) => x.id === 'about')!;
   const routeName = river.routes.find((r) => r.id === meta.routeId)?.name;
+  const flat = isFlat(meta);
   // One Route info card. About the trip is drawn second from the top (v0.84); the rest sit in the grid.
   const card = (s: InfoSection, third?: boolean) => {
     const has = sectionFilled(info, s);
@@ -205,7 +210,7 @@ export default function TripInfoPage() {
         </div>
         {has ? (
           <dl className="info-dl">
-            {s.fields.filter((f) => info[f.key]?.trim()).map((f, i, shown) => {
+            {s.fields.filter((f) => info[f.key]?.trim() && !(flat && f.key === 'rapidCount' && info[f.key] === withRiverDefaults({}, river, meta.routeId).rapidCount)).map((f, i, shown) => {
               // v0.108.6: the route sits in About the trip, just above the paddling distance.
               const at = s.fields.findIndex((x) => x.key === 'distance');
               const routeHere = s.id === 'about' && routeName && s.fields.indexOf(f) >= at && (i === 0 || s.fields.indexOf(shown[i - 1]) < at);
@@ -231,6 +236,7 @@ export default function TripInfoPage() {
         {s.id === 'emergency' && has && s.fields.some((f) => !own[f.key]?.trim() && info[f.key]) && (
           <p className="muted small info-src">Filled in from the river's saved details. Check the numbers before you go; the pencil lets you change them for this trip.</p>
         )}
+        {s.id === 'about' && <TripKindRow />}
         {s.id === 'emergency' && <TripEmergencyPlan />}
         </div>
         {s.id === 'about' && <TripDatesPart />}
@@ -246,7 +252,7 @@ export default function TripInfoPage() {
       {/* Live conditions (v0.43, moved from Trip Home). */}
       <div className="cond-grid">
         <WeatherCard here />
-        <WaterCard here onEdit={() => setOpen('water')} />
+        {!flat && <WaterCard here onEdit={() => setOpen('water')} />}
         <FireCard here />
         {/* v0.122: Hazards on this trip sits beside Fire danger, a third of the width. */}
         {card(INFO_SECTIONS.find((x) => x.id === 'hazards')!, true)}
@@ -255,14 +261,14 @@ export default function TripInfoPage() {
       <SafetyPage />
 
       <div className="info-grid">
-        {INFO_SECTIONS.filter((s) => s.id !== 'about' && s.id !== 'access' && s.id !== 'services' && s.id !== 'hazards' && !(s.id === 'water' && hasGauge)).map((s) => card(s))}
+        {INFO_SECTIONS.filter((s) => s.id !== 'about' && s.id !== 'access' && s.id !== 'services' && s.id !== 'hazards' && !(s.id === 'water' && (hasGauge || flat))).map((s) => card(s))}
         <ExternalResources />
       </div>
 
       <Dialog open={!!editing} onClose={() => setOpen(null)} title={editing?.title || ''} supporting={editing?.blurb} wide>
         {editing && (
           <div className="info-form">
-            {editing.fields.filter((f) => !f.legacy || info[f.key]?.trim()).map((f) => f.hazards ? (
+            {editing.fields.filter((f) => (!f.legacy || info[f.key]?.trim()) && !(flat && f.key === 'rapidCount' && !own.rapidCount)).map((f) => f.hazards ? (
               <HazardPicker key={f.key} value={info[f.key]} onSave={(v) => set({ [f.key]: v })} />
             ) : (
               <TextField key={f.key} label={f.label} value={info[f.key]} multiline={f.multiline}
@@ -367,6 +373,29 @@ const longDate = (iso?: string) => iso ? new Date(iso + 'T12:00:00').toLocaleDat
  * Trip dates (v0.29): the first and last day on the water, plus travel days, in one place.
  * Everything that works from the dates (route planner, menu days, timelines, calendar) follows.
  */
+/**
+ * Flatwater or whitewater (v0.127): leaders can change it here after the trip is made. Flatwater
+ * leaves the whitewater gear, skills review, water level card and rapid tools off.
+ */
+function TripKindRow() {
+  const { meta, store } = useTripCtx();
+  const leader = useIsLeader();
+  const flat = isFlat(meta);
+  return (
+    <div className="tripkind">
+      <span className="field-label">Kind of trip</span>
+      {leader ? (
+        <div className="chips" role="radiogroup" aria-label="Kind of trip">
+          {(['Whitewater', 'Flat Water'] as const).map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={(flat ? 'Flat Water' : 'Whitewater') === k} className={'chip' + ((flat ? 'Flat Water' : 'Whitewater') === k ? ' on' : '')}
+              onClick={() => store.patch('meta', 'trip', { paddling: k })}>{k === 'Flat Water' ? 'Flatwater' : 'Whitewater'}</button>
+          ))}
+        </div>
+      ) : <span>{flat ? 'Flatwater' : 'Whitewater'}</span>}
+    </div>
+  );
+}
+
 function TripDatesPart() {
   const { meta, store, river } = useTripCtx();
   const [open, setOpen] = useState(false);

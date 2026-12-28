@@ -180,6 +180,7 @@ function doGet(e) {
     if (p.action === 'pull') return json_(pull_(String(p.trip || ''), String(p.since || ''), String(p.ids || ''), String(p.own || '')));
     if (p.action === 'unsub') return unsubscribe_(String(p.p || ''), String(p.t || ''));
     if (p.action === 'decide') return decideByLink_(String(p.t || ''));
+    if (p.action === 'float') return json_(floatRead_(String(p.t || '')));
     return json_({ ok: true, app: 'Split Rock Trip Planner', now: new Date().toISOString() });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -195,7 +196,7 @@ function doPost(e) {
     if (body.action === 'push') return json_(push_(String(body.trip || ''), body.rows || [], body.keys || {}, body));
     if (body.action === 'upload') return json_(upload_(body));
     if (body.action === 'pull') return json_(pull_(String(body.trip || ''), String(body.since || ''), String(body.ids || ''), body.own || '', body));
-    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_, fbList: fbList_, fbAdd: fbAdd_, fbVote: fbVote_, fbComment: fbComment_, fbImage: fbImage_, fbUpdate: fbUpdate_, fbBulk: fbBulk_, fbDelete: fbDelete_, fbSetDigest: fbSetDigest_, leaveTrip: leaveTrip_, boatShare: boatShare_, boatShares: boatShares_, fileData: fileData_ };
+    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_, fbList: fbList_, fbAdd: fbAdd_, fbVote: fbVote_, fbComment: fbComment_, fbImage: fbImage_, fbUpdate: fbUpdate_, fbBulk: fbBulk_, fbDelete: fbDelete_, fbSetDigest: fbSetDigest_, leaveTrip: leaveTrip_, boatShare: boatShare_, boatShares: boatShares_, fileData: fileData_, floatPlan: floatPlan_ };
     if (acts[body.action]) return json_(acts[body.action](body));
     if (body.action === 'emailStatus') return json_(emailStatus_(body));
     if (body.action === 'emailCode') return json_(emailCode_(body));
@@ -1484,4 +1485,43 @@ function leaveTrip_(b) {
   if (me.role === 'leader' && list.filter(function (m) { return m.role === 'leader'; }).length < 2) throw new Error('You are the only trip leader. Make someone else a leader first, then try again.');
   addMember_(trip, { sub: a.sub, email: a.email, name: a.name, profile_id: a.profile_id }, b.observe ? 'observer' : 'left', 'themselves');
   return { ok: true, access: b.observe ? 'observer' : 'left' };
+}
+
+
+// ---------- Float plan links (v0.127) ----------
+// A trip member publishes a read-only copy of the float plan (route, dates, crew names, check-ins,
+// when to call for help and who to call). Anyone with the link's long random code can read that
+// copy, with no sign-in: it's meant for the people at home. Nothing else about the trip is shown.
+// Publishing again replaces the copy and keeps the same link; stopping deletes it.
+var FLOAT_PLANS = 'float_plans';
+var FLOAT_HEADERS = ['trip_id', 'token', 'data', 'updated_at', 'updated_by'];
+var FLOAT_RE = /^[a-f0-9]{64}$/;
+
+function floatPlan_(b) {
+  var trip = String(b.trip || '');
+  checkTrip_(trip);
+  var a = tripGate_(trip, b, true);
+  rateLimit_(1);
+  var cur = rows_(FLOAT_PLANS, FLOAT_HEADERS).filter(function (r) { return r.trip_id === trip; })[0];
+  if (b.stop) {
+    if (cur) tab_(FLOAT_PLANS, FLOAT_HEADERS).deleteRow(cur._row);
+    return { ok: true, stopped: true };
+  }
+  var text = JSON.stringify(b.plan || {});
+  if (text.length > 40000) throw new Error('The float plan is too long');
+  var row = cur || { trip_id: trip, token: newToken_() };
+  row.data = text;
+  row.updated_at = new Date().toISOString();
+  row.updated_by = a ? firstName_(a.name) : '';
+  put_(FLOAT_PLANS, FLOAT_HEADERS, row);
+  return { ok: true, token: row.token, updated_at: row.updated_at };
+}
+
+function floatRead_(token) {
+  if (!FLOAT_RE.test(token)) return { ok: true, plan: null };
+  var row = rows_(FLOAT_PLANS, FLOAT_HEADERS).filter(function (r) { return r.token === token; })[0];
+  if (!row) return { ok: true, plan: null };
+  var plan = null;
+  try { plan = JSON.parse(row.data); } catch (e) {}
+  return { ok: true, plan: plan, updated_at: row.updated_at, updated_by: row.updated_by };
 }

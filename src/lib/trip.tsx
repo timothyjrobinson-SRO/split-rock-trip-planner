@@ -116,3 +116,6 @@ export function TripProvider({ tripId, children }: { tripId: string; children: R
 /** "River Details" on river trips, "Route Details" on flat water trips (v0.16, review note 6). */
 export const detailsLabel = (meta: { paddling?: string } | any, river?: { paddling?: string[] }) =>
   meta?.paddling === 'Flat Water' || (river?.paddling && !river.paddling.includes('whitewater')) ? 'Route Details' : 'River Details';
+
+/** A flatwater trip (v0.110). Trips that never answered count as whitewater. */
+export const isFlat = (meta?: { paddling?: string }) => meta?.paddling === 'Flat Water';

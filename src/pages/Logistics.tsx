@@ -4,7 +4,8 @@ import { EditIcon, PersonSelect, dayLabel, money } from '../components/ui';
 import { StageChecklist } from '../components/Tasks';
 import type { RiverDay } from '../lib/itinerary';
 import { useItin } from '../lib/useItin';
-import { useTripCtx } from '../lib/trip';
+import { isFlat, useTripCtx } from '../lib/trip';
+import { FloatPlanShare } from '../components/FloatPlan';
 import { go } from '../lib/useHash';
 import { bookedCosts, computeBalances, type Receipt } from './Costs';
 import { useRiverDays } from './Route';
@@ -20,23 +21,26 @@ import { useEffect, useState } from 'react';
  * Launch time is asked only in Trip set-up and shown here.
  */
 export function SafetyPage() {
-  const { setup, people, meta, route, river, nameOf } = useItin();
+  const { setup, people, meta, route, river, nameOf, tripId } = useItin();
   const { days } = useRiverDays(4);
   const [open, setOpen] = useState(false);
-  const has = !!(setup.satDevice || setup.homeContact?.trim() || setup.overdue || setup.safetyNotes?.trim());
+  const flat = isFlat(meta);
+  const has = !!(setup.satDevice || setup.homeContact?.trim() || setup.overdue || setup.safetyNotes?.trim() || setup.windRules?.trim() || setup.checkIns?.trim());
   const overdue = setup.overdue ? new Date(setup.overdue).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
   const floatPlan = [
     `Float plan: ${meta.name}`,
     `Route: ${route.name} (${river.name})`,
     `Paddlers: ${people.map((p) => p.name).join(', ')}`,
-    ...days.map((d) => `${dayLabel(meta.startDate, d.i)}: ${d.layover ? 'rest day' : `${d.from?.name || '?'} to ${d.open ? 'no set campsite (as far as we get)' : d.to?.name || '?'}`}`),
+    ...days.map((d) => `${dayLabel(meta.startDate, d.i)}: ${d.layover ? (d.spare ? 'spare day if wind-bound (we may come out a day early)' : 'rest day') : `${d.from?.name || '?'} to ${d.open ? 'no set campsite (as far as we get)' : d.to?.name || '?'}`}`),
     `Satellite messenger: ${setup.satDevice ? nameOf(setup.satDevice) : 'not set'}`,
+    ...(setup.checkIns?.trim() ? [`Check-ins: ${setup.checkIns.trim()}`] : []),
+    ...(flat && setup.windRules?.trim() ? [`Wind and crossings: ${setup.windRules.trim()}`] : []),
     `If we haven't checked in by ${overdue || '(not set)'}, call ${river.emergencyServices[0]?.name || 'the park'}${river.emergencyServices[0]?.phone ? ` (${river.emergencyServices[0].phone})` : ''} and 911.`,
   ].join('\n');
   return (
     <section className="card safety-card">
       <div className="dc-head">
-        <h2>Safety on the river</h2>
+        <h2>Safety on the {flat ? 'water' : 'river'}</h2>
         <span className="spacer" />
         {has && <button type="button" className="icon-btn edit-ic" aria-label="Edit the safety plan" title="Edit" onClick={() => setOpen(true)}><EditIcon /></button>}
       </div>
@@ -45,34 +49,39 @@ export function SafetyPage() {
           <div className="setup-row ro"><dt>Launch time on day 1</dt><dd className={setup.launchTime ? '' : 'muted'}>{setup.launchTime ? timeLabel(setup.launchTime) : 'Not set yet (Trip set-up on Pre-trip)'}</dd></div>
           <div className="setup-row ro"><dt>Satellite messenger</dt><dd className={setup.satDevice ? '' : 'muted'}>{setup.satDevice ? `${nameOf(setup.satDevice)} carries it` : 'Not set'}</dd></div>
           <div className="setup-row ro"><dt>Home contact</dt><dd className={setup.homeContact ? '' : 'muted'}>{setup.homeContact || 'Not set'}</dd></div>
+          {setup.checkIns?.trim() && <div className="setup-row ro"><dt>Check-ins</dt><dd className="prewrap">{setup.checkIns}</dd></div>}
           <div className="setup-row ro"><dt>Call for help if no word by</dt><dd className={overdue ? '' : 'muted'}>{overdue || 'Not set'}</dd></div>
+          {flat && <div className="setup-row ro"><dt>Wind and lake crossings</dt><dd className={setup.windRules?.trim() ? 'prewrap' : 'muted'}>{setup.windRules?.trim() || 'Not set'}</dd></div>}
           {setup.safetyNotes?.trim() && <div className="setup-row ro"><dt>Other notes</dt><dd className="prewrap">{setup.safetyNotes}</dd></div>}
         </dl>
       ) : (
         <div className="info-empty">
-          <p className="muted">Who carries the satellite messenger, who at home has the float plan, and when to call for help.</p>
+          <p className="muted">Who carries the satellite messenger, who at home has the float plan, {flat ? 'your rules for wind and big-lake crossings, ' : ''}and when to call for help.</p>
           <button className="filled" onClick={() => setOpen(true)}>Create safety plan</button>
         </div>
       )}
       {has && (
         <div className="safety-foot">
-          <button className="tonal small" onClick={() => navigator.clipboard?.writeText(floatPlan)}>Copy float plan for the home contact</button>
+          <FloatPlanShare />
+          <a className="button text-btn small" href={`#/trip/${tripId}/book`}>🖨 Trip book</a>
+          <button className="text-btn small" onClick={() => navigator.clipboard?.writeText(floatPlan)}>Copy the float plan as text</button>
         </div>
       )}
       <SafetyDialog open={open} onClose={() => setOpen(false)} />
-      <Comments thread="safety" label="Safety on the river" />
+      <Comments thread="safety" label={flat ? 'Safety on the water' : 'Safety on the river'} />
     </section>
   );
 }
 
 function SafetyDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { setup, setSetup, people } = useItin();
-  const [d, setD] = useState({ satDevice: '', homeContact: '', overdue: '', safetyNotes: '' });
+  const { setup, setSetup, people, meta } = useItin();
+  const flat = isFlat(meta);
+  const [d, setD] = useState({ satDevice: '', homeContact: '', overdue: '', safetyNotes: '', windRules: '', checkIns: '' });
   useEffect(() => {
-    if (open) setD({ satDevice: setup.satDevice || '', homeContact: setup.homeContact || '', overdue: setup.overdue || '', safetyNotes: setup.safetyNotes || '' });
+    if (open) setD({ satDevice: setup.satDevice || '', homeContact: setup.homeContact || '', overdue: setup.overdue || '', safetyNotes: setup.safetyNotes || '', windRules: setup.windRules || '', checkIns: setup.checkIns || '' });
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = () => {
-    setSetup({ satDevice: d.satDevice || undefined, homeContact: d.homeContact.trim() || undefined, overdue: d.overdue || undefined, safetyNotes: d.safetyNotes.trim() || undefined });
+    setSetup({ satDevice: d.satDevice || undefined, homeContact: d.homeContact.trim() || undefined, overdue: d.overdue || undefined, safetyNotes: d.safetyNotes.trim() || undefined, windRules: d.windRules.trim() || undefined, checkIns: d.checkIns.trim() || undefined });
     onClose();
   };
   return (
@@ -84,9 +93,17 @@ function SafetyDialog({ open, onClose }: { open: boolean; onClose: () => void })
         <label className="field"><span className="field-label">Home contact (has the float plan)</span>
           <input value={d.homeContact} placeholder="Name and phone" onChange={(e) => setD({ ...d, homeContact: e.target.value })} />
         </label>
+        <label className="field"><span className="field-label">Check-in plan</span>
+          <textarea rows={2} value={d.checkIns} placeholder="When and how the group sends word home" onChange={(e) => setD({ ...d, checkIns: e.target.value })} />
+        </label>
         <label className="field"><span className="field-label">Call for help if we haven't checked in by</span>
           <QuarterDateTime value={d.overdue} onChange={(overdue) => setD({ ...d, overdue })} />
         </label>
+        {flat && (
+          <label className="field"><span className="field-label">Wind and lake-crossing rules</span>
+            <textarea rows={3} value={d.windRules} placeholder="When do you stay on shore, how do you cross big water, and how do boats stay together?" onChange={(e) => setD({ ...d, windRules: e.target.value })} />
+          </label>
+        )}
         <label className="field"><span className="field-label">Other notes (optional)</span>
           <textarea rows={3} value={d.safetyNotes} placeholder="e.g. whistle signals, lead and sweep boats, where the first aid kit rides" onChange={(e) => setD({ ...d, safetyNotes: e.target.value })} />
         </label>

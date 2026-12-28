@@ -55,6 +55,8 @@ import Menu from './pages/Menu';
 import Gear from './pages/Gear';
 import Costs from './pages/Costs';
 import Report from './pages/Report';
+import { FloatPlanPage } from './components/FloatPlan';
+import TripBook from './pages/TripBook';
 import Roster from './pages/Roster';
 import ActivityPage from './pages/Activity';
 import { TopBar } from './components/TopBar';
@@ -86,11 +88,12 @@ export const TABS = [
   { id: 'costs', label: 'Costs', icon: '💵', el: Costs },
   { id: 'report', label: 'Trip report', icon: '📖', el: Report },
   { id: 'activity', label: 'Crew activity', icon: '📊', el: ActivityPage },
+  { id: 'book', label: 'Trip book', icon: '🖨', el: TripBook },
 ];
 
 export const GROUPS = [
   { id: 'home', label: 'Home', icon: '', pages: ['home'] },
-  { id: 'details', label: 'Trip details', icon: '🏞', pages: ['roster', 'overview', 'reservations', 'tents', 'map', 'costs', 'activity'] },
+  { id: 'details', label: 'Trip details', icon: '🏞', pages: ['roster', 'overview', 'reservations', 'tents', 'map', 'costs', 'activity', 'book'] },
   { id: 'itinerary', label: 'Trip plan', icon: '🧭', pages: ['decisions', 'pretrip', 'itinerary', 'posttrip', 'discussions', 'report'] },
   { id: 'deckplate', label: 'My details', icon: '🛶', pages: ['deckplate'] },
   { id: 'menu', label: 'Food', icon: '🍳', pages: ['menu'] },
@@ -98,7 +101,7 @@ export const GROUPS = [
 ];
 
 /** Pages that belong to a group but don't get their own subtab. */
-const HIDDEN_SUBTABS = ['report', 'activity'];
+const HIDDEN_SUBTABS = ['report', 'activity', 'book'];
 /** Pages that use most of a wide screen (80%), so more fits at once. */
 const WIDE_PAGES = ['home'];
 /** Pages that moved (v0.28): old links land on their new home. */
@@ -153,6 +156,8 @@ function MoveIn({ d }: { d: string }) {
 function Gated() {
   const parts = useHash();
   if (parts[0]?.startsWith('move')) return <Routes />;
+  // v0.127: the float plan page is for people at home, so it never asks anyone to sign in.
+  if (parts[0] === 'float' && parts[1]) return <FloatPlanPage token={parts[1].split('?')[0]} />;
   return <NeedsSignIn><Routes /></NeedsSignIn>;
 }
 

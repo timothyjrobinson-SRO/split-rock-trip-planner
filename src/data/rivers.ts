@@ -32,7 +32,7 @@ export type RapidSeed = {
 };
 
 export type CampsiteSeed = { id: string; name: string; side?: string; description: string; pos: LatLng; verified?: boolean; icon?: string };
-export type PoiSeed = { id: string; name: string; type: 'access' | 'parking' | 'outfitter' | 'viewpoint' | 'hazard'; description: string; pos: LatLng; verified?: boolean; icon?: string };
+export type PoiSeed = { id: string; name: string; type: 'access' | 'parking' | 'outfitter' | 'viewpoint' | 'hazard' | 'portage'; description: string; pos: LatLng; verified?: boolean; icon?: string };
 
 export type Route = {
   id: string;

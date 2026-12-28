@@ -71,7 +71,7 @@ export async function loadLocalFiles() {
 
 /** Every Drive file a trip mentions: its own data, its river (campsite photos) and crew profile photos. */
 export function tripDriveIds(tripId: string, riverId?: string): string[] {
-  const keys = [`srtp:trip:${tripId}`, 'srtp:trip:profiles'];
+  const keys = [`srtp:trip:${tripId}`, 'srtp:trip:profiles', 'srtp:trip:library'];
   if (riverId) keys.push(`srtp:trip:${riverId}`);
   const ids = new Set<string>();
   const re = /https:\/\/(?:lh3\.googleusercontent\.com\/d\/|(?:drive|docs)\.google\.com\/(?:thumbnail\?(?:[^"#]*&)?id=|uc\?(?:[^"#]*&)?id=|open\?id=|file\/d\/))([\w-]{20,})/g;
@@ -99,7 +99,7 @@ export async function savedCount(ids: string[]) {
   return { n, bytes };
 }
 
-export type Progress = { step: 'files' | 'map'; done: number; all: number; failed: number };
+export type Progress = { step: 'data' | 'files' | 'map'; done: number; all: number; failed: number };
 
 /**
  * Downloads everything the trip needs without signal. Files already on the device are skipped,
@@ -153,4 +153,39 @@ export async function prepareOffline(tripId: string, opts: { riverId?: string; l
 /** Asks the browser not to clear the saved files when the device runs low on space. */
 export async function askToKeep() {
   try { return await navigator.storage?.persist?.(); } catch { return false; }
+}
+
+/**
+ * Pictures that aren't Drive files, like Google profile photos (v0.127): fetching them once puts
+ * them in the app's picture cache, so faces still show on the river.
+ */
+export function tripPhotoUrls(tripId: string, riverId?: string): string[] {
+  const keys = [`srtp:trip:${tripId}`, 'srtp:trip:profiles', 'srtp:trip:library'];
+  if (riverId) keys.push(`srtp:trip:${riverId}`);
+  const urls = new Set<string>();
+  for (const k of keys) {
+    const raw = localStorage.getItem(k) || '';
+    for (const m of raw.matchAll(/https:\/\/lh3\.googleusercontent\.com\/(?!d\/)[^"\\\s)]+/g)) urls.add(m[0]);
+  }
+  return [...urls];
+}
+
+/** Loads each address once so the service worker keeps a copy. Failures are skipped. */
+export async function warmUrls(urls: string[], mode: RequestMode = 'no-cors') {
+  const queue = [...urls];
+  const worker = async () => { while (queue.length) { const u = queue.shift()!; try { await fetch(u, { mode }); } catch { /* skip */ } } };
+  await Promise.all(Array.from({ length: 4 }, worker));
+}
+
+/** The Google Fonts the app uses (Lexend, Open Sans and the rest), so text keeps its look offline. */
+export async function warmFonts() {
+  const sheets = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href*="fonts.googleapis.com"]')].map((l) => l.href);
+  const files: string[] = [];
+  for (const href of sheets) {
+    try {
+      const css = await (await fetch(href)).text();
+      for (const m of css.matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g)) files.push(m[1]);
+    } catch { /* offline or blocked */ }
+  }
+  await warmUrls(files, 'cors');
 }

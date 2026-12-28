@@ -3,7 +3,7 @@ import { gearShown } from '../data/template';
 import { APP_VERSION } from '../version';
 import { RS_TEXT, RsvpControl, useRsvpStatus } from '../components/Rsvp';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useTripCtx, type Meta } from '../lib/trip';
+import { isFlat, useTripCtx, type Meta } from '../lib/trip';
 import { tripCalendar, calendarRange } from '../lib/calendar';
 import { go, goTo } from '../lib/useHash';
 import { FIRE_CLASSES, FIRE_COLORS, ago, fetchFire, useLive, type Fire } from '../lib/live';
@@ -93,6 +93,8 @@ export default function Dashboard() {
   const [editing, setEditing] = useState(false);
   const save = (l: TileLayout) => { setLayout(l); try { localStorage.setItem(TILE_KEY, JSON.stringify(l)); } catch { /* storage full */ } };
   const byId = Object.fromEntries(TILES.map((t) => [t.id, t]));
+  const { meta } = useTripCtx();
+  const tTitle = (t: { id: TId; title: string }) => (t.id === 'water' && isFlat(meta) ? 'Wind' : t.title);
   return (
     <div className="dash home2">
       <Hero />
@@ -108,10 +110,10 @@ export default function Dashboard() {
             const move = (d: number) => { const o = [...layout.order]; [o[i], o[i + d]] = [o[i + d], o[i]]; save({ ...layout, order: o }); };
             return (
               <li key={id} className={off ? 'off' : ''}>
-                <span className="ta-ic" aria-hidden="true">{TILE_ICONS[t.title] || '•'}</span>
-                <span className="ta-name">{t.title}</span>
-                <button className="icon-btn" aria-label={`Move ${t.title} up`} disabled={i === 0} onClick={() => move(-1)}>↑</button>
-                <button className="icon-btn" aria-label={`Move ${t.title} down`} disabled={i === layout.order.length - 1} onClick={() => move(1)}>↓</button>
+                <span className="ta-ic" aria-hidden="true">{TILE_ICONS[tTitle(t)] || '•'}</span>
+                <span className="ta-name">{tTitle(t)}</span>
+                <button className="icon-btn" aria-label={`Move ${tTitle(t)} up`} disabled={i === 0} onClick={() => move(-1)}>↑</button>
+                <button className="icon-btn" aria-label={`Move ${tTitle(t)} down`} disabled={i === layout.order.length - 1} onClick={() => move(1)}>↓</button>
                 <label className="switch-row"><input type="checkbox" checked={!off} onChange={() => save({ ...layout, hidden: off ? layout.hidden.filter((x) => x !== id) : [...layout.hidden, id] })} /><span>{off ? 'Hidden' : 'Shown'}</span></label>
               </li>
             );
@@ -126,7 +128,7 @@ export default function Dashboard() {
 // ---------- Tiles ----------
 
 /** Each tile's plain icon (v0.108.2), shown before its name in Noto Emoji like the page headings. */
-const TILE_ICONS: Record<string, string> = {'For you': '👤', 'Roster': '👥', 'Group to do': '☑', 'Weather': '⛅', 'Water': '🌊', 'Fire': '🔥', 'Menu': '🍽', 'Group gear': '🎒', 'Boats': '🛶', 'Discussions': '💬', 'Tents': '⛺', 'Route info': '🧭', 'Costs': '💵', 'Map': '🗺'};
+const TILE_ICONS: Record<string, string> = {'For you': '👤', 'Roster': '👥', 'Group to do': '☑', 'Weather': '⛅', 'Water': '🌊', 'Wind': '💨', 'Fire': '🔥', 'Menu': '🍽', 'Group gear': '🎒', 'Boats': '🛶', 'Discussions': '💬', 'Tents': '⛺', 'Route info': '🧭', 'Costs': '💵', 'Map': '🗺'};
 
 type Sec = 'details' | 'plan' | 'mine' | 'food' | 'gear';
 /** One at-a-glance tile: a link to its page with a section label, the big fact, a line, and the page's name. */
@@ -202,7 +204,35 @@ function WeatherTile() {
   );
 }
 
+/**
+ * Wind (v0.127): on flatwater trips the Water tile shows the wind instead. Big lakes are crossed by
+ * the wind forecast, not the flow. The strongest wind of the first trip day in the forecast.
+ */
+function WindTile() {
+  const { tripId, meta } = useTripCtx();
+  const pt = usePoint();
+  const wx = useLive<Day[]>(`wx:${pt[0].toFixed(2)},${pt[1].toFixed(2)}`, () => fetchWeather(pt), [pt[0], pt[1]]);
+  const cal = tripCalendar(meta).filter((d) => d.iso);
+  const today = new Date(); const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const day = (wx.data || []).find((d) => cal.some((c) => c.iso === d.date) && d.date >= todayIso);
+  const gust = day?.hours?.reduce((m, h) => Math.max(m, h.gust || 0), 0) || 0;
+  const w = day ? Math.round(day.wind) : 0;
+  const word = !day ? '' : w < 15 ? 'Light' : w < 25 ? 'Breezy' : w < 35 ? 'Windy' : 'Very windy';
+  const when = day ? new Date(day.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+  const ctx = !cal.length ? 'Set the trip dates to see the wind forecast' : day ? `${word} on ${when}${gust ? ` · gusts to ${Math.round(gust)} km/h` : ''}` : 'The forecast shows about two weeks before the trip';
+  return (
+    <Tile sec="details" over="Wind" to={page(tripId, 'overview')} anchor="card-weather" foot="Route info"
+      big={day ? <>{w}<small> km/h</small></> : '—'} bigTone={day ? (w < 25 ? 'ok' : w < 35 ? 'warn' : 'bad') : ''} ctx={ctx} />
+  );
+}
+
 function WaterTile() {
+  const { meta } = useTripCtx();
+  if (isFlat(meta)) return <WindTile />;
+  return <RiverWaterTile />;
+}
+
+function RiverWaterTile() {
   const { river, tripId } = useTripCtx();
   const { info } = useTripInfo();
   const st = (info.gaugeId || river.gauge.stationId || '').trim();
@@ -634,7 +664,7 @@ function Gallery({ images }: { images: string[] }) {
 
 // ---------- Conditions ----------
 
-function usePoint(): [number, number] {
+export function usePoint(): [number, number] {
   const { river } = useTripCtx();
   const { setup } = useItin();
   return setup.putIn && hasCoords(setup.putIn) ? [setup.putIn.lat!, setup.putIn.lng!] : river.weatherPoint;

@@ -24,12 +24,20 @@ export type GroupTask = { id: string; text: string; stage: Stage; who: 'all' | '
 /** Whether a task shows on this person's lists: personal tasks only for the people they're for. */
 export const visibleTo = (t: GroupTask, me?: string) => !t.personal || (!!me && Array.isArray(t.who) && t.who.includes(me));
 
+/** Starter task wording for flatwater trips (v0.127). Only the untouched starter text is swapped. */
+export const FLAT_SWAPS: Record<string, string> = {
+  'Check water level the week before': 'Check the wind forecast the week before',
+  'Everyone: review the Whitewater Handbook and the safety skills list': 'Everyone: review the Split Rock Handbook and the group\'s wind and crossing rules',
+  'Upload campsite photos and rapid notes': 'Upload campsite photos and portage notes',
+};
 export const POST_TASKS = ['Tell the home contact we are off the river safely', 'Retrieve shuttle vehicles', 'Return rentals and borrowed gear', 'Dry and clean tents, tarps and barrels', 'Enter final receipts and settle costs', 'Upload campsite photos and rapid notes'];
 
 export function tripTasks(store: TripStore, people: { id: string; name: string }[], nameOf: (id?: string) => string): GroupTask[] {
   // Children and dogs (v0.52): their tasks only exist while the box is ticked, and they belong to
   // whoever is bringing the child or dog (or whoever ticked the box), not to the group.
-  const meta = store.get<{ children?: string; dogs?: string; childrenBy?: string; dogsBy?: string; tents?: string }>('meta', 'trip') || {};
+  const meta = store.get<{ children?: string; dogs?: string; childrenBy?: string; dogsBy?: string; tents?: string; paddling?: string }>('meta', 'trip') || {};
+  // v0.127: on flatwater trips the whitewater-minded starter tasks read for lakes and wind instead.
+  const flatText = (t: string) => (meta.paddling === 'Flat Water' ? FLAT_SWAPS[t] || t : t);
   const kidTexts = CONDITIONAL_SECTIONS.find((c) => c.when === 'children')!.tasks;
   const dogTexts = CONDITIONAL_SECTIONS.find((c) => c.when === 'dogs')!.tasks;
   const guardians = [...new Set(store.list<{ guardian?: string }>('child').map((c) => c.guardian).filter((g): g is string => !!g))];
@@ -37,7 +45,7 @@ export function tripTasks(store: TripStore, people: { id: string; name: string }
   const kidWho = guardians.length ? guardians : meta.childrenBy ? [meta.childrenBy] : [];
   const dogWho = dogOwners.length ? dogOwners : meta.dogsBy ? [meta.dogsBy] : [];
   const stored: GroupTask[] = store.list<StoredTask>('task').flatMap((t): GroupTask[] => {
-    const base: GroupTask = { id: t.id, text: t.text, stage: t.stage || 'pre', who: t.everyone ? 'all' : t.assignee ? [t.assignee] : 'group', order: t.order ?? 0 };
+    const base: GroupTask = { id: t.id, text: flatText(t.text), stage: t.stage || 'pre', who: t.everyone ? 'all' : t.assignee ? [t.assignee] : 'group', order: t.order ?? 0 };
     if (kidTexts.includes(t.text)) return meta.children === 'yes' ? [{ ...base, who: t.assignee ? [t.assignee] : kidWho, personal: true }] : [];
     if (dogTexts.includes(t.text)) return meta.dogs === 'yes' ? [{ ...base, who: t.assignee ? [t.assignee] : dogWho, personal: true }] : [];
     return [base];
@@ -91,7 +99,7 @@ export function tripTasks(store: TripStore, people: { id: string; name: string }
   // The app owner can reword or drop the standard ones for every trip (v0.104); ids keep the original wording.
   const postBy = new Map(defaultsStore().list<Seed>('seed').filter((s) => s.list === 'post').map((s) => [s.key, s]));
   const post: GroupTask[] = [
-    ...POST_TASKS.filter((t) => !hiddenPost.has(t) && !postBy.get(t.toLowerCase())?.removed).map((t) => ({ base: t, text: postBy.get(t.toLowerCase())?.text || t })),
+    ...POST_TASKS.filter((t) => !hiddenPost.has(t) && !postBy.get(t.toLowerCase())?.removed).map((t) => ({ base: t, text: postBy.get(t.toLowerCase())?.text || flatText(t) })),
     ...[...postBy.values()].filter((s) => s.key.startsWith('+') && !s.removed && s.text && !hiddenPost.has(s.text)).map((s) => ({ base: s.text!, text: s.text! })),
   ].map((t, i) => ({ id: `post:${t.base}`, text: t.text, stage: 'post', who: 'group', order: 100 + i }));
   return [...auto, ...stored, ...post.filter((p) => !stored.some((x) => x.text === p.text))].sort((a, b) => a.order - b.order);

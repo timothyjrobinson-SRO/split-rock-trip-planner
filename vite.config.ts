@@ -57,6 +57,17 @@ export default defineConfig(({ mode }) => ({
             options: { cacheName: 'drive-images', cacheableResponse: { statuses: [0, 200] }, expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 120 } },
           },
           {
+            // Google Fonts (v0.127): the font list checks for updates, the font files are kept.
+            urlPattern: ({ url }) => url.host === 'fonts.googleapis.com',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'font-css' },
+          },
+          {
+            urlPattern: ({ url }) => url.host === 'fonts.gstatic.com',
+            handler: 'CacheFirst',
+            options: { cacheName: 'font-files', cacheableResponse: { statuses: [0, 200] }, expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 365 } },
+          },
+          {
             urlPattern: ({ url }) => /api\.weather\.gc\.ca|api\.open-meteo\.com|cwfis\.cfs\.nrcan\.gc\.ca/.test(url.host),
             handler: 'NetworkFirst',
             options: { cacheName: 'conditions', networkTimeoutSeconds: 8 },

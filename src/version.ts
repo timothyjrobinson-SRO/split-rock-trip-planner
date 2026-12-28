@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.127.0',
+    date: '2026-12-28',
+    notes: [
+      'Flatwater trips: leaders can switch a trip between whitewater and flatwater in About the trip. On flatwater trips the water level card is hidden, the hazard choices swap rapids for big lake crossings and cold water, the map leads with portages and campsites (with a Portages list and "route" wording), Add a boat skips the outfitting questions, the starter tasks talk about wind instead of water levels, the home Water tile shows the wind forecast, and Crew safety and skills lists flatwater experience and backcountry trips.',
+      'Flatwater trips can add a wind-bound spare day in the trip itinerary. It sits just before the last day; if it isn\'t needed, the group comes out a day early. The safety plan has a "Wind and lake-crossing rules" field.',
+      'Float plan link: a read-only page for the people at home (no sign-in): route, dates, who\'s going, each day\'s plan, check-ins, when to call for help and whom to call. Make it from the safety card. The safety plan also has a check-in plan field.',
+      'Trip book: the whole plan laid out for printing or saving as a PDF (crew and emergency contacts, safety plan and emergency services, day by day, rapids and portages, menu, group gear, and optional medical notes). In the ⋮ menu and the safety card.',
+      'Get ready for offline now also brings the trip, river map, crew profiles, recipes and default lists up to date, saves the latest weather, water level and fire danger, and keeps the fonts and the crew\'s profile photos for use without signal.',
+    ],
+  },
+  {
     version: '0.126.0',
     date: '2026-12-28',
     notes: [
