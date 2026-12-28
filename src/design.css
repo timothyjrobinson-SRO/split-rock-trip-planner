@@ -3151,3 +3151,37 @@ body:has(.floatpage) .fbfab { display: none; }
 .vl-boats { border-top: 1px solid #e4e6ee; padding-top: 12px; display: grid; gap: 10px; }
 .vl-boats h5 { margin: 0; font: 600 15px/20px Lexend, sans-serif; }
 .vl-boats .vl-rack { border-top: 0; padding-top: 0; gap: 4px; }
+
+/* v0.136: roomier comments and discussions. More air inside each comment, between comments and
+   replies, around the action buttons, and in the comment box. */
+.cm-body { gap: 20px; padding: 20px 24px 24px; }
+.cm-inline .cm-body { padding: 20px 22px 22px; }
+.cm-thread { gap: 14px; }
+.cm-item { gap: 14px; }
+.cm-main { padding: 14px 18px 12px; border-radius: 16px; }
+.cm-meta { gap: 10px; margin-bottom: 4px; }
+.cm-text { margin: 6px 0 0; line-height: 1.6; }
+.cm-actions { flex-wrap: wrap; gap: 6px 8px; margin: 12px 0 0 -6px; }
+.cm-actions .text-btn.small { min-height: 36px; padding: 0 12px; }
+.cm-actions .cm-reply-btn { min-height: 38px; padding: 6px 18px; margin-right: 4px; font-size: 14px; }
+.cm-reply { margin-left: 50px; padding-left: 18px; }
+.cm-composer { gap: 14px; margin-top: 4px; }
+.cm-input textarea { min-height: 48px; padding: 12px 18px; line-height: 1.5; }
+.cm-thread .cm-composer, .cm-main .cm-composer { margin-top: 14px; }
+.cm-resolved-note { margin-top: 4px; }
+details.comments > summary { padding: 10px 20px; min-height: 52px; }
+.gdec-item > details.comments > summary { padding-inline: 18px; }
+.gdec-item > details.comments .cm-body { padding: 18px 18px 20px; }
+/* Discussions */
+.disc-post { gap: 16px; padding: 22px 0; }
+.disc-post-meta { gap: 10px; }
+.disc-text { margin-top: 8px; line-height: 1.65; }
+.disc-acts { gap: 8px; }
+.disc-pics { gap: 12px; margin-top: 14px; }
+.disc-reply { padding-top: 22px; margin-top: 8px; }
+.disc-item { padding: 18px 20px; gap: 14px; }
+.disc-item-main { gap: 6px; }
+.disc-list { gap: 12px; }
+.post-head { gap: 14px; margin-bottom: 10px; }
+.posts { gap: 24px; }
+.post { padding-top: 22px; }

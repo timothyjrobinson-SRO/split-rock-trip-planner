@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.136.0',
+    date: '2026-12-28',
+    notes: [
+      'Comments and discussions have more room: more padding inside each comment and around the Reply, Edit and Delete buttons, more space between comments and replies, a taller comment box, and more space in discussion posts, topic lists and announcements.',
+    ],
+  },
+  {
     version: '0.135.0',
     date: '2026-12-28',
     notes: [
