@@ -2,6 +2,7 @@
  * Profile overview: the paddler card, one call to action, and every topic as a list row that
  * opens in a dialog. Nothing is edited on the page itself, so it stays short and scannable.
  */
+import { go } from '../lib/useHash';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { getStore, knownTrips } from '../lib/store';
 import { deviceLink, kitItems, encodeProfile, missingCore, profileLink, skillSummary, trainingList, type Profile } from '../lib/profile';
@@ -97,7 +98,7 @@ export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string;
               const miss = editable ? t.missing?.(p) || [] : [];
               return (
                 <ProfSec key={t.id} wide={t.id === 'history'} title={t.title} icon={t.icon}
-                  extra={<>{miss.length > 0 && <span className="tag warn">{miss.length} left</span>}{editable && t.id !== 'fleet' && <button className="icon-btn edit-ic" aria-label={`Edit ${t.title}`} title="Edit" onClick={() => setOpen(t)}><EditIcon /></button>}</>}>
+                  extra={<>{miss.length > 0 && <span className="tag warn">{miss.length} left</span>}{editable && t.id !== 'fleet' && <button className="icon-btn edit-ic" aria-label={`Edit ${t.title}`} title="Edit" onClick={() => (t.id === 'gearlib' ? go('gear-library') : setOpen(t))}><EditIcon /></button>}</>}>
                   <TopicBody t={t} id={id} p={p} owner={editable} onEdit={() => setOpen(t)} />
                 </ProfSec>
               );
@@ -195,6 +196,16 @@ function TopicBody({ t, id, p, owner, onEdit }: { t: Topic; id: string; p: Profi
     case 'prefs': {
       const prefs = TRIP_PREFS.filter((x) => p.prefs?.[x.id]);
       return prefs.length ? <dl className="ps-dl">{prefs.map((x) => <Fragment key={x.id}><dt>{x.label}</dt><dd>{p.prefs![x.id]}</dd></Fragment>)}</dl> : empty;
+    }
+    case 'gearlib': {
+      // v0.138: the gear library has its own page, with room to work.
+      const n = p.gearLib?.items?.length || 0;
+      return (
+        <div className="gl-summary">
+          <p className={n ? '' : 'muted'}>{n ? `${n} item${n === 1 ? '' : 's'} in ${new Set(p.gearLib!.items.map((i) => i.cat)).size} categor${new Set(p.gearLib!.items.map((i) => i.cat)).size === 1 ? 'y' : 'ies'}` : 'Empty'}</p>
+          {owner && <button type="button" className="tonal small" onClick={() => go('gear-library')}>Open my gear library</button>}
+        </div>
+      );
     }
     case 'history': {
       const trips = [...(p.trips || [])].sort((a, b) => (b.dates || '').localeCompare(a.dates || ''));

@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.138.0',
+    date: '2026-12-28',
+    notes: [
+      'My gear library opens on its own full page (from the profile card\'s "Open my gear library" button or its pencil, and from a trip\'s Personal gear list), with room for wider category boxes and more cards per row.',
+      'Profile: space above a full-width card (like Trip history) when it sits under a row of cards.',
+    ],
+  },
+  {
     version: '0.137.0',
     date: '2026-12-28',
     notes: [

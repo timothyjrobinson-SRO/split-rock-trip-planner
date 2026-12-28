@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import Home, { JoinTrip } from './pages/Home';
-import ProfilePage from './pages/Profile';
+import ProfilePage, { GearLibraryPage } from './pages/Profile';
 import PlanTrip from './pages/PlanTrip';
 import { JoinBanner } from './components/JoinBanner';
 import { TripProvider, useTripCtx } from './lib/trip';
@@ -189,6 +189,7 @@ function Routes() {
   if (parts[0] === 'join') return <JoinTrip />;
   if (parts[0] === 'find-trips') return <FindTrips />;
   if (parts[0] === 'todo') return <TodoPage />;
+  if (parts[0] === 'gear-library') return <GearLibraryPage />;
   if (parts[0] === 'feedback') return <FeedbackBoard />;
   if (parts[0]?.startsWith('profile')) {
     const [id, query] = (parts[1] || '').split('?');

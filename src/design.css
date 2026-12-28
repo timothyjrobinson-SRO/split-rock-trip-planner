@@ -3252,3 +3252,15 @@ label.gl-pick { display: inline-flex; flex-direction: row; align-items: center; 
 .gl-cards .gl-cardimg { width: 100%; align-self: stretch; }
 .gl-cards .gl-cardtext { justify-items: start; text-align: left; }
 .gl-cards .gl-cardimg.gl-noimg { display: grid; place-items: center; font-size: 40px; aspect-ratio: 16 / 9; }
+
+/* v0.138: profile cards: space above a full-width card (Trip history) under a row of cards. */
+.prof-grid > .prof-sec.wide { margin-top: var(--sp-3, 12px); }
+.prof-grid > .prof-sec.wide:first-child { margin-top: 0; }
+/* The gear library on its own page. */
+.gl-page { padding: 28px 32px 32px; display: grid; gap: 20px; }
+.gl-page-head h1 { margin: 0 0 6px; font: 600 28px/34px Lexend, sans-serif; }
+.gl-page-head p { margin: 0; }
+.gl-page .gl-cards { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.gl-page .gl-group { padding: 16px 18px 18px; }
+.gl-summary { display: grid; gap: 10px; justify-items: start; }
+@media (max-width: 600px) { .gl-page { padding: 20px 16px 24px; } }

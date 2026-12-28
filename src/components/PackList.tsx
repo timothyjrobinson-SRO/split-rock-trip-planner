@@ -95,7 +95,7 @@ export function PersonalPackList() {
         ) : (
           <div className="ask-help">
             <p>Your gear library is empty. It lives on your profile, outside any trip, so you only fill it in once.</p>
-            <button type="button" className="outlined small" onClick={() => { setOpen(false); sessionStorage.setItem('srtp:openTopic', 'gearlib'); go('profile'); }}>Open my gear library</button>
+            <button type="button" className="outlined small" onClick={() => { setOpen(false); go('gear-library'); }}>Open my gear library</button>
           </div>
         )}
       </Dialog>

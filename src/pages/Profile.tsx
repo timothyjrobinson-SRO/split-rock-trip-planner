@@ -5,6 +5,7 @@ import { go } from '../lib/useHash';
 import { TextField } from '../components/m3';
 import { ProfileBuilder } from '../profile/Builder';
 import { ProfileOverview } from '../profile/Overview';
+import { GearLibrary } from '../profile/GearLibrary';
 
 /** #/profile = my profile (create if none). #/profile/<id>?c=<code> = someone's shared profile. */
 export default function ProfilePage({ id: routeId, code, ownKey }: { id?: string; code?: string; ownKey?: string }) {
@@ -121,5 +122,34 @@ function ImportMine({ onDone }: { onDone: (id: string) => void }) {
       <div className="tf"><input id="importmine" placeholder=" " value={t} onChange={(e) => setT(e.target.value)} /><label htmlFor="importmine">Your profile link</label></div>
       <div><button type="button" className="outlined" disabled={!t.trim()} onClick={() => { const d = decodeProfile(t); if (!d) return alert('That doesn’t look like a profile link or code.'); if (d.key) setProfileKey(d.id, d.key); profileStore().put('profile', d.id, d.p); setMyProfileId(d.id); onDone(d.id); }}>Use as my profile</button></div>
     </div>
+  );
+}
+
+/** #/gear-library (v0.138): My gear library on its own full page. */
+export function GearLibraryPage() {
+  const ps = useTrip(profileStore());
+  const id = myProfileId();
+  const p = id ? ps.get<Profile>('profile', id) : undefined;
+  if (!id || !p) {
+    return (
+      <Shell title="My gear library">
+        <section className="card"><h2>Make your profile first</h2><p className="ask-help">Your gear library lives on your paddler profile.</p><button type="button" className="filled" onClick={() => go('profile')}>Go to my profile</button></section>
+      </Shell>
+    );
+  }
+  const set = (part: Partial<Profile>) => {
+    const next = { ...profileStore().get<Profile>('profile', id), ...part, updated: new Date().toISOString() } as Profile;
+    profileStore().put('profile', id, next);
+  };
+  return (
+    <Shell title="My gear library">
+      <section className="card gl-page">
+        <div className="gl-page-head">
+          <h1>My gear library</h1>
+          <p className="muted">Optional. The gear you own, by category, with photos if you like. On any trip, the Personal gear list card picks from it.</p>
+        </div>
+        <GearLibrary p={p} set={set} />
+      </section>
+    </Shell>
   );
 }
