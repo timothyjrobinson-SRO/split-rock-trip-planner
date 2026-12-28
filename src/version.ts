@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.138.1',
+    date: '2026-12-28',
+    notes: ['The app version (and the "How was this made?" note) now shows at the bottom of the profile and gear library pages too.'],
+  },
+  {
     version: '0.138.0',
     date: '2026-12-28',
     notes: [

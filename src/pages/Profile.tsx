@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useTrip } from '../lib/store';
 import { decodeProfile, missingCore, myProfileId, newProfileId, profileStore, setMyProfileId, setProfileKey, syncProfileToTrips, type Profile } from '../lib/profile';
 import { go } from '../lib/useHash';
+import { VERSION_LABEL } from '../version';
+import { CREDIT_TEXT, Credit } from '../components/ui';
 import { TextField } from '../components/m3';
 import { ProfileBuilder } from '../profile/Builder';
 import { ProfileOverview } from '../profile/Overview';
@@ -92,6 +94,8 @@ function Shell({ children, title, wizard }: { children: React.ReactNode; title: 
           </div>
         )}
         {children}
+        {/* v0.139: the app version, as at the bottom of each trip. */}
+        <footer className="muted small foot">Split Rock Outdoors Trip planner {VERSION_LABEL}<Credit text={CREDIT_TEXT} /></footer>
       </main>
     </div>
   );
