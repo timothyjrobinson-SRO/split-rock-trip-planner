@@ -4,6 +4,15 @@
  * the middle number for a new section. APP_VERSION is always the newest entry.
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
+  {
+    version: '0.126.0',
+    date: '2026-12-28',
+    notes: [
+      'Notifications: the bell in the top bar rings every few seconds and its badge pulses while something is new. It lists where you were tagged, new announcements, new discussions and replies, and new comments on cards. "Mark all as read" clears them all.',
+      'Each group decision has its own comments. The old single thread at the bottom only shows if it already has comments.',
+      'Comments added to: Accommodations before the trip, Accommodations after the trip, Ride home, Gear clean-up and return, Gear to return, and Google photo albums.',
+    ],
+  },
   { version: '0.125.1', date: '2026-12-28', notes: [
     'Menu plan: the meal you drag keeps its card shape instead of stretching into a tall strip, and holding it near the top or bottom of the screen scrolls the page to reach other days.',
   ] },

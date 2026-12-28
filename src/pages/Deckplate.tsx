@@ -21,7 +21,7 @@ import { useOwnTents } from './Tents';
 import { CONDITIONAL_SECTIONS } from '../data/template';
 import { More, Section } from '../components/ui';
 import { ListItem } from '../components/m3';
-import { Comments } from '../components/Comments';
+import { Comments, useThreadCount } from '../components/Comments';
 
 /**
  * My Deckplate: the trip dashboard. Your paddler card, then Trip decisions: My Decisions (what's
@@ -145,6 +145,12 @@ function AddDecision() {
       </Dialog>
     </>
   );
+}
+
+/** The old single comment thread for all decisions: still shown if it has comments, so nothing is lost (v0.126). */
+function OldDecisionComments() {
+  const { count } = useThreadCount('decisions');
+  return count ? <Comments thread="decisions" label="Trip decisions (general)" /> : null;
 }
 
 /** Delete a leader's decision (v0.110): the person who posted it, or a trip leader. */
@@ -325,7 +331,7 @@ function TripDecisions() {
       </div>
       <div className="decisions-pair">
         <section className="card decisions"><h3>My decisions</h3><MyDecisions decisions={decisions} /></section>
-        <section className="card decisions"><h3>Group decisions</h3><GroupDecisions decisions={decisions} crew={crew} /><Comments thread="decisions" label="Trip decisions" /></section>
+        <section className="card decisions"><h3>Group decisions</h3><GroupDecisions decisions={decisions} crew={crew} /><OldDecisionComments /></section>
       </div>
       <PreviousDecisions />
     </>
@@ -413,6 +419,8 @@ function GroupDecisions({ decisions, crew }: { decisions: Decision[]; crew: Crew
                 );
               })}
             </ul>
+            {/* v0.126: each decision has its own comments. */}
+            <Comments thread={'decision:' + d.id} label={`Decision: ${d.title}`} />
           </div>
         );
       })}

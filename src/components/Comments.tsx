@@ -348,61 +348,110 @@ export function ThreadBadge({ thread }: { thread: string }) {
 }
 
 // ---------- Bell: every unread comment on the trip ----------
+/**
+ * The bell (v0.126): everything new that may need you, in one list: where you were tagged, new
+ * announcements, new discussions and posts, and new comments on cards. While anything is new the
+ * bell rings every few seconds and its badge pulses, so it catches the eye.
+ */
 export function NotificationBell() {
-  const { tripId, me } = useTripCtx();
+  const { tripId, me, store } = useTripCtx();
   const { unread, all } = useComments();
   const { mentions, unseen } = useMentions();
+  const seen = useSeen(`${tripId}:${me}`);
   const [open, setOpen] = useState(false);
+  // Announcements not yet opened on this device (the same record the Discussions page keeps).
+  let seenPosts: string[] = [];
+  try { seenPosts = JSON.parse(localStorage.getItem('srtp:seenPosts:' + tripId) || '[]'); } catch { /* storage off */ }
+  const posts = store.list<{ id: string; title?: string; body?: string; author: string; authorName: string; created: string }>('post').sort((x, y) => y.created.localeCompare(x.created));
+  const newPosts = posts.filter((p) => p.author !== me && !seenPosts.includes(p.id));
+  // Discussions started by others that haven't been opened yet and have no replies (replies count as comments).
+  const topics = store.list<{ id: string; title: string; author: string; authorName: string; created: string }>('topic');
+  const newTopics = topics.filter((t) => t.author !== me && t.created > (seen['disc:' + t.id] || '') && !all.some((c) => c.thread === 'disc:' + t.id)).sort((x, y) => y.created.localeCompare(x.created));
   const recent = (unread.length ? unread : all.filter((c) => !c.deleted)).slice().reverse().slice(0, 30);
   const tags = mentions.slice().reverse().slice(0, 10);
   const shownRecent = recent.filter((c) => !tags.some((m) => m.id === c.id));
-  const count = unread.length + unseen.filter((c) => !unread.some((u) => u.id === c.id)).length;
+  const discNew = shownRecent.filter((c) => c.thread.startsWith('disc:'));
+  const cardNew = shownRecent.filter((c) => !c.thread.startsWith('disc:'));
+  const count = unread.length + unseen.filter((c) => !unread.some((u) => u.id === c.id)).length + newPosts.length + newTopics.length;
   const jump = (c: C) => {
     setOpen(false);
     if (me) markMentionsSeen(`${tripId}:${me}`, [c.id]);
     jumpTo(c);
   };
+  const clean = (t?: string) => (t || '').replace(/<[^>]+>/g, ' ').replace(/[#*_>`[\]]/g, '').replace(/\s+/g, ' ').trim();
+  const item = (c: C, icon: string, head: ReactNode, isNew: boolean, extra = '') => (
+    <button key={extra + c.id} type="button" className={'li notif' + extra + (isNew ? ' unread' : '')} onClick={() => jump(c)}>
+      <span className={'li-lead' + (icon === '@' ? ' at' : '')} aria-hidden="true">{icon}</span>
+      <span className="li-text">
+        <span className="li-head">{head}</span>
+        <span className="li-sup">{clean(c.text)}</span>
+        <span className="notif-time">{ago(c.created)}</span>
+      </span>
+      {isNew && <span className="cm-dot" aria-label="new" />}
+    </button>
+  );
   return (
     <>
-      <button type="button" className="icon-btn bell" aria-label={count ? `${count} new notifications${unseen.length ? `, including ${unseen.length} where you were tagged` : ''}` : 'Comments and notifications'} onClick={() => setOpen(true)}>
-        🔔{count > 0 && <span className={'bell-badge' + (unseen.length ? ' tagged' : '')}>{count > 99 ? '99+' : count}</span>}
+      <button type="button" className={'icon-btn bell' + (count ? ' ringing' : '')} aria-label={count ? `${count} new notifications${unseen.length ? `, including ${unseen.length} where you were tagged` : ''}` : 'Notifications'} onClick={() => setOpen(true)}>
+        <span className="bell-ic" aria-hidden="true">🔔</span>{count > 0 && <span className={'bell-badge' + (unseen.length ? ' tagged' : '')}>{count > 99 ? '99+' : count}</span>}
       </button>
-      <Dialog open={open} onClose={() => setOpen(false)} title="Notifications" supporting={unread.length ? `${unread.length} new comment${unread.length === 1 ? '' : 's'} on this trip` : 'No new comments. Here are the latest ones.'}>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Notifications" supporting={count ? `${count} new thing${count === 1 ? '' : 's'} on this trip` : 'Nothing new. Here are the latest comments.'}>
         {tags.length > 0 && (
           <>
             <h3 className="notif-head">You were tagged</h3>
+            <div className="m3-list notif-list">{tags.map((c) => item(c, '@', <><strong>{c.authorName}</strong> tagged you on {c.label}</>, unseen.some((u) => u.id === c.id), ' mention m'))}</div>
+          </>
+        )}
+        {newPosts.length > 0 && (
+          <>
+            <h3 className="notif-head">New announcements</h3>
             <div className="m3-list notif-list">
-              {tags.map((c) => (
-                <button key={'m' + c.id} type="button" className={'li notif mention' + (unseen.some((u) => u.id === c.id) ? ' unread' : '')} onClick={() => jump(c)}>
-                  <span className="li-lead at" aria-hidden="true">@</span>
+              {newPosts.slice(0, 10).map((p) => (
+                <button key={'p' + p.id} type="button" className="li notif unread" onClick={() => { setOpen(false); go(`trip/${tripId}/discussions?t=announcements&p=${p.id}`); }}>
+                  <span className="li-lead" aria-hidden="true">📣</span>
                   <span className="li-text">
-                    <span className="li-head"><strong>{c.authorName}</strong> tagged you on {c.label}</span>
-                    <span className="li-sup">{c.text}</span>
-                    <span className="notif-time">{ago(c.created)}</span>
+                    <span className="li-head"><strong>{p.authorName}</strong>{p.title ? `: ${p.title}` : ' posted an announcement'}</span>
+                    <span className="li-sup">{clean(p.body)}</span>
+                    <span className="notif-time">{ago(p.created)}</span>
                   </span>
-                  {unseen.some((u) => u.id === c.id) && <span className="cm-dot" aria-label="new" />}
+                  <span className="cm-dot" aria-label="new" />
                 </button>
               ))}
             </div>
-            {shownRecent.length > 0 && <h3 className="notif-head">Comments</h3>}
           </>
         )}
-        {!recent.length && <p className="ask-help">No comments on this trip yet. Every card with a 💬 Comments drop-down can hold a discussion.</p>}
-        <div className="m3-list notif-list">
-          {shownRecent.map((c) => (
-            <button key={c.id} type="button" className={'li notif' + (unread.includes(c) ? ' unread' : '')} onClick={() => jump(c)}>
-              <span className="li-lead" aria-hidden="true">💬</span>
-              <span className="li-text">
-                <span className="li-head"><strong>{c.authorName}</strong> on {c.label}</span>
-                <span className="li-sup">{c.text}</span>
-                <span className="notif-time">{ago(c.created)}</span>
-              </span>
-              {unread.includes(c) && <span className="cm-dot" aria-label="new" />}
-            </button>
-          ))}
-        </div>
+        {(newTopics.length > 0 || discNew.length > 0) && (
+          <>
+            <h3 className="notif-head">Discussions</h3>
+            <div className="m3-list notif-list">
+              {newTopics.slice(0, 10).map((t) => (
+                <button key={'t' + t.id} type="button" className="li notif unread" onClick={() => { setOpen(false); go(`trip/${tripId}/discussions?t=${t.id}`); }}>
+                  <span className="li-lead" aria-hidden="true">🗨</span>
+                  <span className="li-text">
+                    <span className="li-head"><strong>{t.authorName}</strong> started “{t.title}”</span>
+                    <span className="notif-time">{ago(t.created)}</span>
+                  </span>
+                  <span className="cm-dot" aria-label="new" />
+                </button>
+              ))}
+              {discNew.map((c) => item(c, '🗨', <><strong>{c.authorName}</strong> in {c.label}</>, unread.includes(c)))}
+            </div>
+          </>
+        )}
+        {cardNew.length > 0 && (
+          <>
+            <h3 className="notif-head">{unread.some((c) => !c.thread.startsWith('disc:')) ? 'New comments' : 'Latest comments'}</h3>
+            <div className="m3-list notif-list">{cardNew.map((c) => item(c, '💬', <><strong>{c.authorName}</strong> on {c.label}</>, unread.includes(c)))}</div>
+          </>
+        )}
+        {!recent.length && !newPosts.length && !newTopics.length && <p className="ask-help">Nothing yet. New announcements, discussions and comments on any card show up here.</p>}
         <div className="row">
-          {count > 0 && <button type="button" className="outlined" onClick={() => { markSeen(`${tripId}:${me}`, [...new Set(unread.map((c) => c.thread))]); markMentionsSeen(`${tripId}:${me}`, unseen.map((c) => c.id)); }}>Mark all as read</button>}
+          {count > 0 && <button type="button" className="outlined" onClick={() => {
+            markSeen(`${tripId}:${me}`, [...new Set([...unread.map((c) => c.thread), ...newTopics.map((t) => 'disc:' + t.id)])]);
+            markMentionsSeen(`${tripId}:${me}`, unseen.map((c) => c.id));
+            try { localStorage.setItem('srtp:seenPosts:' + tripId, JSON.stringify([...new Set([...seenPosts, ...posts.map((p) => p.id)])])); } catch { /* storage off */ }
+            setOpen(false);
+          }}>Mark all as read</button>}
           <button type="button" className="text-btn" onClick={() => { setOpen(false); sessionStorage.setItem('srtp:openTopic', 'notify'); go('profile'); }}>Email notification settings</button>
         </div>
         {!me && <p className="ask-help">Choose who you are with <strong>I am…</strong> so your own comments don't count as new.</p>}

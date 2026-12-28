@@ -656,6 +656,7 @@ function GettingHome() {
             </div>
           </div>
         )}
+        <Comments thread="post:rideHome" label="Ride home" />
       </section>
 
       <AccomCard when="after" />
@@ -687,6 +688,7 @@ function AccomCard({ when }: { when: 'before' | 'after' }) {
           <button className="small primary" onClick={() => setAddAccom('')}>Done</button>
         </div>
       ) : <div className="row card-actions"><button className="tonal small" onClick={() => { const id = uid(); store.put('reservation', id, { id, kind: 'Accommodation', paidBy: me, when }); setAddAccom(id); }}>+ Add accommodation details</button></div>}
+      <Comments thread={`accom:${when}`} label={`Accommodations ${when} the trip`} />
     </section>
   );
 }

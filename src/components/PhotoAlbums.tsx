@@ -1,3 +1,4 @@
+import { Comments } from './Comments';
 import { useState } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { safeUrl } from '../lib/safe';
@@ -62,6 +63,7 @@ export function PhotoAlbums() {
           ))}
         </div>
       </Dialog>
+      <Comments thread="post:albums" label="Google photo albums" />
     </section>
   );
 }

@@ -178,6 +178,7 @@ export function DebriefPage() {
           <summary>Things to think about</summary>
           <ul className="info">{POST_TRIP_ADVICE.map((a) => <li key={a.title}><strong>{a.title}</strong><div className="small">{a.body}</div></li>)}</ul>
         </details>
+        <Comments thread="post:gearCleanup" label="Gear clean-up and return" />
       </section>
 
       <StageChecklist stage="post" title="Post-trip to do list" />
@@ -193,6 +194,7 @@ export function DebriefPage() {
             ))}
           </ul>
         ) : <p className="muted small">No borrowed gear recorded.</p>}
+        <Comments thread="post:gearReturn" label="Gear to return" />
       </section>
 
     </div>
