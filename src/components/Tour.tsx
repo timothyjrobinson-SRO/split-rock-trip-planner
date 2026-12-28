@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { myProfileId, profileStore, type Profile } from '../lib/profile';
 
 /**
  * First-time tour (v0.128). Six short tips that point at the main parts of a trip the first time
@@ -8,8 +9,19 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 const KEY = 'srtp:tour:trip:v1';
 export const TOUR_EVENT = 'srtp:tour';
-export const tourSeen = () => { try { return localStorage.getItem(KEY) === 'done'; } catch { return true; } };
-const markSeen = () => { try { localStorage.setItem(KEY, 'done'); } catch { /* private mode */ } };
+// v0.132: seen is kept on the person's profile (their account), so it shows once, not once per
+// device. This device's note is kept too, for people without a profile yet.
+const myProf = () => { const id = myProfileId(); return id ? profileStore().get<Profile>('profile', id) : undefined; };
+export const tourSeen = () => {
+  try { if (localStorage.getItem(KEY) === 'done') return true; } catch { return true; }
+  if (myProf()?.tourSeen) { try { localStorage.setItem(KEY, 'done'); } catch { /* */ } return true; }
+  return false;
+};
+const markSeen = () => {
+  try { localStorage.setItem(KEY, 'done'); } catch { /* private mode */ }
+  const id = myProfileId(); const p = myProf();
+  if (id && p && !p.tourSeen) profileStore().put('profile', id, { ...p, tourSeen: new Date().toISOString() });
+};
 /** Starts the tour again from the ⋮ menu. */
 export const replayTour = () => window.dispatchEvent(new Event(TOUR_EVENT));
 
@@ -71,7 +83,11 @@ export function TripTour({ ready }: { ready: boolean }) {
   // Start once, the first time a trip's home page is ready and nothing else (a dialog) is open.
   useEffect(() => {
     if (!ready || tourSeen()) return;
+    let waited = 0;
     const t = setInterval(() => {
+      // Give this device a few seconds to load the profile, which may say the tour was seen elsewhere.
+      if (tourSeen()) { clearInterval(t); return; }
+      if ((waited += 800) < 2400 && myProfileId() && !myProf()) return;
       if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
       if (!document.querySelector('.dash.home2')) return;
       clearInterval(t);

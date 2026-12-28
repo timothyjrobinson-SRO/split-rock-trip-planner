@@ -55,6 +55,8 @@ export type Trailer = { id: string; name?: string; boats?: number; gearSpace?: s
 export type NotifySettings = { email: 'off' | 'hourly' | 'daily'; events: 'involved' | 'all' };
 
 export type Profile = {
+  /** When this person finished or skipped the first-time trip tour (v0.132), so it shows once per account. */
+  tourSeen?: string;
   name: string;
   notify?: NotifySettings;
   /** Small square JPEG (data URL), shown for this person around the app. */

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Choice, Field, PlaceField, Q, YesNo } from '../components/itin';
 import { PersonSelect } from '../components/ui';
 import { fmtKm } from '../lib/geo';
-import { buildReturn, fmtTime, type Car, type Plan, type PostTravel, type RiverDay, type Setup, type Travel } from '../lib/itinerary';
+import { buildReturn, fmtTime, type Car, type Plan, type PostTravel, type RideOffer, type RiverDay, type Setup, type Travel } from '../lib/itinerary';
 import { uid } from '../lib/store';
 import { directionsUrl, findStores, hasCoords, ll, placeUrl, samplesAlong, type Place, type Store } from '../lib/places';
 import { profileIdFor, profileStore, type Profile } from '../lib/profile';
@@ -313,6 +313,7 @@ function PlanSummary({ plan }: { plan: Plan }) {
       </div>
       {!plan.destination && <p className="muted">Go through the trip set-up above to build the plan.</p>}
       {plan.warnings.map((w) => <div key={w} className="banner">⚠ {w}</div>)}
+      <RideSuggestions plan={plan} />
 
       <div className="row spread wrap"><h3>Drivers and passengers</h3><button className="icon-btn sm" aria-label="Edit the drivers" title="Edit the drivers" onClick={() => setEditDrivers(true)}><EditIcon /></button></div>
       {editDrivers && <DriversDialog onClose={() => setEditDrivers(false)} />}
@@ -326,7 +327,7 @@ function PlanSummary({ plan }: { plan: Plan }) {
               <div className="carrow"><span className="muted small">Starting point</span>{c.start.text ? (hasCoords(c.start) ? <a href={placeUrl(c.start)} target="_blank" rel="noreferrer">{c.start.text}</a> : c.start.text) : <span className="warn">not set</span>}</div>
               <div className="carrow"><span className="muted small">Passengers</span>
                 {c.passengers.length ? (
-                  <ul className="small">{c.passengers.map((p) => { const pt = travel[p.id] || {}; return <li key={p.id}>{nameOf(p.id)}{p.manual ? '' : '*'} <span className="muted">{pt.pickupType ? PICKUP_LABEL[pt.pickupType] : 'pick-up type not set'}{pt.pickupType !== 'driver' && p.pickup.text ? ` (${p.pickup.text})` : ''}{pt.pickupTime ? `, ${pt.pickupTime}` : ''}</span></li>; })}</ul>
+                  <ul className="small">{c.passengers.map((p) => { const pt = travel[p.id] || {}; return <li key={p.id}>{nameOf(p.id)} <span className="muted">{pt.pickupType ? PICKUP_LABEL[pt.pickupType] : 'pick-up type not set'}{pt.pickupType !== 'driver' && p.pickup.text ? ` (${p.pickup.text})` : ''}{pt.pickupTime ? `, ${pt.pickupTime}` : ''}</span></li>; })}</ul>
                 ) : <span className="small muted">none yet</span>}
                 {c.seatsLeft > 0 && <span className="muted small">{c.seatsLeft} seat(s) free</span>}
               </div>
@@ -345,12 +346,66 @@ function PlanSummary({ plan }: { plan: Plan }) {
           );
         })}
       </div>
-      {plan.cars.some((c) => c.passengers.some((p) => !p.manual)) && <p className="muted small">* matched automatically to the driver with the smallest detour.</p>}
       {plan.unassigned.length > 0 && <p className="warn">Still need a ride: {plan.unassigned.map((u) => `${nameOf(u.id)} (${u.reason})`).join('; ')}</p>}
 
       <TravelSummaries />
       <Comments thread="pretrip-plan" label="Transportation" />
     </section>
+  );
+}
+
+/**
+ * Suggested rides (v0.132). The planner suggests the driver with the smallest detour for each
+ * paddler who needs a ride, but nobody is put in a car until the driver and the passenger both
+ * accept. Leaders can accept for both. "No thanks" from either side drops that pairing, and the
+ * next-best driver is suggested instead.
+ */
+function RideSuggestions({ plan }: { plan: Plan }) {
+  const { store, me, nameOf, travel, setTravel } = useItin();
+  const leader = useIsLeader();
+  if (!plan.suggestions.length) return null;
+  const idOf = (r: string, d: string) => `${r}:${d}`;
+  const offer = (r: string, d: string) => store.get<RideOffer>('rideOffer', idOf(r, d)) || { rider: r, driver: d };
+  const answer = (r: string, d: string, patch: Partial<RideOffer>) => {
+    const next = { ...offer(r, d), ...patch };
+    if (next.riderOk && next.driverOk) {
+      setTravel(r, { rideWith: d });
+      next.acceptedBy = me || undefined;
+    }
+    store.put('rideOffer', idOf(r, d), next);
+  };
+  const first = (id: string) => nameOf(id).split(' ')[0];
+  return (
+    <div className="ride-sugs">
+      <h3>Suggested rides</h3>
+      <p className="muted small">Matched by the smallest detour for the driver. A ride is set once the driver and the passenger both accept.</p>
+      <ul>
+        {plan.suggestions.map(({ riderId: r, driverId: d, extraKm }) => {
+          const o = offer(r, d);
+          const pick = travel[r]?.pickupType === 'driver' ? 'from the driver\'s place' : travel[r]?.pickup?.text ? `from ${travel[r]!.pickup!.text}` : '';
+          const mine = me === r ? 'riderOk' : me === d ? 'driverOk' : null;
+          return (
+            <li key={r} className="ride-sug">
+              <div className="ride-sug-main">
+                <strong>{first(r)} rides with {first(d)}</strong>
+                <span className="muted small">{[pick, extraKm != null ? `about ${extraKm} km out of ${first(d)}'s way` : ''].filter(Boolean).join(' · ')}</span>
+                <span className="ride-sug-st small">
+                  <span className={o.driverOk ? 'ok' : 'wait'}>{o.driverOk ? '✓' : '…'} {first(d)} {o.driverOk ? 'accepted' : 'hasn\'t answered'}</span>
+                  <span className={o.riderOk ? 'ok' : 'wait'}>{o.riderOk ? '✓' : '…'} {first(r)} {o.riderOk ? 'accepted' : 'hasn\'t answered'}</span>
+                </span>
+              </div>
+              <div className="row wrap ride-sug-act">
+                {mine && !o[mine] && <button className="filled small" onClick={() => answer(r, d, { [mine]: true })}>Accept</button>}
+                {leader && (
+                  <button className={mine ? 'text-btn small' : 'outlined small'} onClick={() => answer(r, d, { riderOk: true, driverOk: true })}>Accept for both</button>
+                )}
+                {(mine || leader) && <button className="text-btn small" onClick={() => store.put('rideOffer', idOf(r, d), { ...o, declined: true, declinedBy: me || undefined })}>No thanks</button>}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 

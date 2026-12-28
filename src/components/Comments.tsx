@@ -7,6 +7,7 @@
  * Comments are trip records (kind "comment"), so they sync through the shared Sheet, work
  * offline, and feed the email digests sent by the Sheet's script (apps-script/Code.gs).
  */
+import { isOwner } from '../lib/defaults';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
@@ -222,6 +223,24 @@ export function Comments({ thread, label, inline }: { thread: string; label: str
     store.add<Comment>('comment', { thread, label, link: location.hash.split('?')[0], text, author: meP.id, authorName: meP.name, parentId, created: new Date().toISOString(), ...(mentions.length ? { mentions } : {}) });
   };
   const top = list.filter((c) => !c.parentId);
+  // v0.132: the app owner can drag a comment onto another to make it (and its replies) a reply there,
+  // for when someone pressed "Add a comment" when they meant Reply. There's also a "Move under" menu.
+  const owner = isOwner();
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [dropOn, setDropOn] = useState<string | null>(null);
+  const [moved, setMoved] = useState<{ id: string; kids: string[] } | null>(null);
+  const makeReply = (id: string, to: string) => {
+    const kids = list.filter((r) => r.parentId === id).map((r) => r.id);
+    store.patch<Comment>('comment', id, { parentId: to });
+    kids.forEach((k) => store.patch<Comment>('comment', k, { parentId: to }));
+    setMoved({ id, kids });
+  };
+  const undoMove = () => {
+    if (!moved) return;
+    store.patch<Comment>('comment', moved.id, { parentId: '' });
+    moved.kids.forEach((k) => store.patch<Comment>('comment', k, { parentId: moved.id }));
+    setMoved(null);
+  };
   // v0.114: someone tagged me here and I haven't opened this panel since: a pulsing pink alert.
   const { unseen: unseenTags } = useMentions();
   const tagged = !open && unseenTags.some((c) => c.thread === thread);
@@ -229,10 +248,18 @@ export function Comments({ thread, label, inline }: { thread: string; label: str
   const body = (
       <div className="cm-body">
         {!top.length && <p className="ask-help">No comments yet. Questions, ideas or a heads-up about this part of the trip go here, and the crew is notified.</p>}
+        {moved && <p className="cm-moved small" role="status">Moved as a reply. <button type="button" className="text-btn small" onClick={undoMove}>Undo</button></p>}
         {top.map((c) => (
-          <div key={c.id} className="cm-thread">
+          <div key={c.id} className={'cm-thread' + (dropOn === c.id ? ' drop-on' : '') + (owner && !c.deleted ? ' cm-draggable' : '')}
+            draggable={owner && !c.deleted}
+            onDragStart={owner ? (e) => { setDragId(c.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.id); } : undefined}
+            onDragEnd={owner ? () => { setDragId(null); setDropOn(null); } : undefined}
+            onDragOver={owner ? (e) => { if (dragId && dragId !== c.id) { e.preventDefault(); setDropOn(c.id); } } : undefined}
+            onDragLeave={owner ? () => setDropOn((x) => (x === c.id ? null : x)) : undefined}
+            onDrop={owner ? (e) => { e.preventDefault(); if (dragId && dragId !== c.id) makeReply(dragId, c.id); setDragId(null); setDropOn(null); } : undefined}>
             <CommentItem c={c} photo={photoOf(c.author)} mine={c.author === me} unread={isUnread(c)} onReply={meP ? (t) => post(t, c.id) : undefined}
-              onResolve={canResolve && meP && !c.deleted ? () => store.patch<Comment>('comment', c.id, { resolved: new Date().toISOString(), resolvedBy: meP.name }) : undefined} />
+              onResolve={canResolve && meP && !c.deleted ? () => store.patch<Comment>('comment', c.id, { resolved: new Date().toISOString(), resolvedBy: meP.name }) : undefined}
+              moveTargets={owner ? top.filter((x) => x.id !== c.id && !x.deleted) : undefined} onMoveUnder={(to) => makeReply(c.id, to)} />
             {list.filter((r) => r.parentId === c.id).map((r) => (
               <div key={r.id} className="cm-reply"><CommentItem c={r} photo={photoOf(r.author)} mine={r.author === me} unread={isUnread(r)} /></div>
             ))}
@@ -265,7 +292,7 @@ export function Comments({ thread, label, inline }: { thread: string; label: str
   );
 }
 
-function CommentItem({ c, photo, mine, unread, onReply, onResolve }: { c: C; photo?: string; mine: boolean; unread: boolean; onReply?: (t: string) => void; onResolve?: () => void }) {
+function CommentItem({ c, photo, mine, unread, onReply, onResolve, moveTargets, onMoveUnder }: { c: C; photo?: string; mine: boolean; unread: boolean; onReply?: (t: string) => void; onResolve?: () => void; moveTargets?: C[]; onMoveUnder?: (to: string) => void }) {
   const { store, people } = useTripCtx();
   const [replying, setReplying] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -281,10 +308,17 @@ function CommentItem({ c, photo, mine, unread, onReply, onResolve }: { c: C; pho
           : <p className="cm-text"><LinkedText text={c.text} people={people as Person[]} /></p>}
         {!editing && (
           <div className="cm-actions">
-            {onReply && <button type="button" className="text-btn small" onClick={() => setReplying(!replying)}>Reply</button>}
+            {/* v0.132: Reply is a real button, so it's the obvious way to answer. */}
+            {onReply && <button type="button" className="outlined small cm-reply-btn" onClick={() => setReplying(!replying)}><span aria-hidden="true">{'\u21A9\uFE0E'}</span> Reply</button>}
             {mine && <button type="button" className="text-btn small" onClick={() => setEditing(true)}>Edit</button>}
             {mine && <button type="button" className="text-btn small" onClick={() => setConfirmDel(true)}>Delete</button>}
             {onResolve && <button type="button" className="text-btn small cm-resolve" onClick={onResolve} title="Moves this comment and its replies to Discussions, where it can be reopened">✓ Resolved</button>}
+            {moveTargets && moveTargets.length > 0 && onMoveUnder && (
+              <select className="cm-move" aria-label="Move this comment under another as a reply" value="" onChange={(e) => e.target.value && onMoveUnder(e.target.value)}>
+                <option value="">Move under…</option>
+                {moveTargets.map((t) => <option key={t.id} value={t.id}>{t.authorName.split(' ')[0]}: {t.text.slice(0, 40)}</option>)}
+              </select>
+            )}
           </div>
         )}
         {replying && onReply && <Composer placeholder={`Reply to ${c.authorName.split(' ')[0]}`} actionLabel="Reply" onPost={(t) => { onReply(t); setReplying(false); }} onCancel={() => setReplying(false)} autoFocus />}
@@ -306,7 +340,23 @@ function Composer({ onPost, onCancel, initial = '', placeholder = 'Add a comment
   const ta = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { if (autoFocus) ta.current?.focus(); }, [autoFocus]);
   // Grow with the text.
-  useEffect(() => { const el = ta.current; if (el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 240) + 'px'; } }, [t]);
+  // v0.132: grow with the text, counting the border, so no scroll bar shows until it's very long.
+  const fit = () => {
+    const el = ta.current;
+    if (!el || !el.offsetParent) return;
+    el.style.height = 'auto';
+    const h = el.scrollHeight + (el.offsetHeight - el.clientHeight);
+    el.style.height = Math.min(h, 240) + 'px';
+    el.style.overflowY = h > 240 ? 'auto' : 'hidden';
+  };
+  useEffect(fit, [t]);
+  useEffect(() => {
+    // The box can start inside a closed comment bar; size it again once it's visible.
+    const el = ta.current; if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => { if (el.offsetWidth) fit(); });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const send = () => { if (!t.trim()) return; onPost(t); setT(''); setQ(null); };
   // Typing @ suggests people on the trip.
   const look = (val: string, caret: number) => {

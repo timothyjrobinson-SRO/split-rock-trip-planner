@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { buildPlan, type Setup, type StopPick, type Travel } from './itinerary';
+import { buildPlan, type RideOffer, type Setup, type StopPick, type Travel } from './itinerary';
 import { useTripCtx, type Meta } from './trip';
 import { useBoats } from '../pages/Boats';
 
@@ -19,7 +19,8 @@ export function useItin() {
   const setTravel = (id: string, p: Partial<Travel>) => store.put('travel', id, { ...(store.get<Travel>('travel', id) || {}), ...p });
   const stops = store.list<StopPick>('stop');
   const boatsGoing = boatPlan.boats.length;
-  const plan = useMemo(() => buildPlan({ setup, travel, people, stops, river, boatsGoing }), [store.version, people.length, boatsGoing]); // eslint-disable-line react-hooks/exhaustive-deps
+  const declined = new Set(store.list<RideOffer>('rideOffer').filter((o) => o.declined).map((o) => `${o.rider}:${o.driver}`));
+  const plan = useMemo(() => buildPlan({ setup, travel, people, stops, river, boatsGoing, declined }), [store.version, people.length, boatsGoing]); // eslint-disable-line react-hooks/exhaustive-deps
   const by = (k: string) => (setup.answeredBy?.[k] ? ctx.nameOf(setup.answeredBy[k]) : undefined);
   const plannerId = (ctx.meta as Meta & { plannerId?: string }).plannerId;
   return { ...ctx, setup, setSetup, travel, setTravel, stops, plan, by, plannerId, boatPlan };

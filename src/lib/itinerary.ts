@@ -110,7 +110,7 @@ export type Travel = {
   roughRoads?: YN;
   needRide?: YN;
   pickup?: Place;
-  rideWith?: string; // manual choice of driver
+  rideWith?: string; // manual choice of driver (or an accepted suggestion, v0.132)
   /** Driving themselves but willing to carpool or meet up on the way (v0.11). */
   carpool?: YN;
   meetPlace?: Place;
@@ -135,6 +135,9 @@ export type StopPick = { type: 'gear' | 'pie'; store: Store; for: 'all' | string
 export const GEAR_SPACE = ['None', 'Some', 'Lots'];
 export const ACCOM_TYPES = ["Staying at a friend's", 'Camping', 'Motel', 'Shuttle yard'];
 
+/** A suggested ride's answers (v0.132), id "rider:driver". Both yes = the ride is set. */
+export type RideOffer = { rider: string; driver: string; riderOk?: boolean; driverOk?: boolean; declined?: boolean; declinedBy?: string; acceptedBy?: string };
+
 export type Car = {
   driverId: string;
   start: Place;
@@ -156,6 +159,11 @@ export type Plan = {
   destinationLabel: string;
   cars: Car[];
   unassigned: { id: string; reason: string }[];
+  /**
+   * Suggested rides (v0.132): the closest driver for each rider without one. Nothing is assigned
+   * until both the driver and the passenger accept (or a leader accepts for them).
+   */
+  suggestions: { riderId: string; driverId: string; extraKm?: number }[];
   notAnswered: string[];
   paddlers: number;
   boatsNeeded: number;
@@ -185,6 +193,8 @@ export function buildPlan(opts: {
   river: River;
   /** Boats going on the trip that need carrying (v0.16). */
   boatsGoing?: number;
+  /** Rider:driver pairs someone turned down (v0.132), so they aren't suggested again. */
+  declined?: Set<string>;
 }): Plan {
   const { setup, travel, people, stops, river } = opts;
   const { place: dest, label: destLabel } = destinationOf(setup);
@@ -220,23 +230,31 @@ export function buildPlan(opts: {
     if (!destLL || !hasCoords(pa) || !hasCoords(pb)) return 0;
     return haversine(ll(pb), destLL) - haversine(ll(pa), destLL);
   });
+  // v0.132: suggestions only. Seats are counted as if the suggestions were taken, so two riders
+  // aren't both pointed at the last seat; the real cars change only when a ride is accepted.
+  const suggestions: Plan['suggestions'] = [];
+  const free = new Map(cars.map((c) => [c.driverId, c.seatsLeft]));
   for (const r of pending) {
     const pos = where(travel[r.id]);
-    const open = cars.filter((c) => c.seatsLeft > 0);
+    const open = cars.filter((c) => (free.get(c.driverId) || 0) > 0 && !opts.declined?.has(`${r.id}:${c.driverId}`));
     if (!open.length) {
-      unassigned.push({ id: r.id, reason: 'No seats left in any car' });
+      unassigned.push({ id: r.id, reason: cars.some((c) => (free.get(c.driverId) || 0) > 0) ? 'No other driver to suggest' : 'No seats left in any car' });
       continue;
     }
     let best = open[0];
+    let extraKm: number | undefined;
     if (destLL && hasCoords(pos)) {
       const score = (c: Car) => (hasCoords(c.start) ? detour(ll(c.start), ll(pos), destLL) : 9999);
       best = open.sort((a, b) => score(a) - score(b))[0];
+      const sc = score(best);
+      if (sc < 9999) extraKm = Math.round(sc);
     } else if (!hasCoords(pos)) {
-      unassigned.push({ id: r.id, reason: 'Add a pick-up location so a driver can be matched' });
+      unassigned.push({ id: r.id, reason: 'Add a pick-up location so a driver can be suggested' });
       continue;
     }
-    best.passengers.push({ id: r.id, pickup: pos!, manual: false });
-    best.seatsLeft--;
+    suggestions.push({ riderId: r.id, driverId: best.driverId, extraKm });
+    free.set(best.driverId, (free.get(best.driverId) || 0) - 1);
+    unassigned.push({ id: r.id, reason: 'a suggested ride is waiting to be accepted' });
   }
   for (const c of cars) if (c.seatsLeft < 0) c.warnings.push(`${-c.seatsLeft} more passenger(s) than seats`);
 
@@ -297,7 +315,7 @@ export function buildPlan(opts: {
   }
   const permits = parking.filter((p) => p.paid).reduce((s, p) => s + p.vehicles, 0);
 
-  return { destination: dest, destinationLabel: destLabel, cars, unassigned, notAnswered, paddlers, boatsNeeded, roofSpace, parking, permits, shuttleRun, warnings };
+  return { destination: dest, destinationLabel: destLabel, cars, unassigned, suggestions, notAnswered, paddlers, boatsNeeded, roofSpace, parking, permits, shuttleRun, warnings };
 }
 
 function samePlace(a?: Place, b?: Place) {

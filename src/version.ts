@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.132.0',
+    date: '2026-12-28',
+    notes: [
+      'Transportation: the planner no longer puts riders in cars by itself. "Suggested rides" at the top of the card pairs each paddler who needs a ride with the driver who has the smallest detour; the ride is set once the driver and the passenger both accept (leaders can accept for both). "No thanks" drops that pairing and suggests the next driver. The * note is gone.',
+      'The first-time tour is now remembered on your profile, so it shows once per person instead of once per device.',
+      'Comment boxes grow with their text and no longer show a scroll bar.',
+      'Reply is now a clear button on each comment. The app owner can drag a comment onto another (or use "Move under…") to make it a reply, with Undo.',
+      'Boat cards: the hull size line stays right-aligned.',
+    ],
+  },
+  {
     version: '0.131.0',
     date: '2026-12-28',
     notes: [
