@@ -161,7 +161,7 @@ export function GearItemDialog({ open, item, cats, places = [], onSave, onDelete
 /** The library itself, on the profile. */
 export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Profile>) => void; page?: boolean }) {
   // On the full-page library, a floating + sits in the bottom-right corner; the feedback button moves up above it.
-  useEffect(() => { if (!page) return; document.body.classList.add('gl-page'); return () => document.body.classList.remove('gl-page'); }, [page]);
+  useEffect(() => { if (!page) return; document.body.classList.add('gl-onpage'); return () => document.body.classList.remove('gl-onpage'); }, [page]);
   const lib = libOf(p);
   const save = (next: Partial<GearLib>) => set({ gearLib: { ...lib, ...next } });
   const [view, setView] = useState<'list' | 'cards'>(() => (localStorage.getItem('srtp:glView') as 'list' | 'cards') || 'list');

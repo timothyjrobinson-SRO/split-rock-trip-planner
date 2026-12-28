@@ -3274,8 +3274,8 @@ label.gl-pick { display: inline-flex; flex-direction: row; align-items: center; 
 /* v0.141: floating + on the gear library page */
 .gl-fab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 56; background: #EA2088; }
 .gl-fab:hover { background: #c91a73; }
-body.gl-page .fbfab { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 68px); right: calc(max(16px, env(safe-area-inset-right)) + 6px); }
-body.gl-page .prof-shell, body.gl-page main { padding-bottom: 96px; }
+body.gl-onpage .fbfab { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 68px); right: calc(max(16px, env(safe-area-inset-right)) + 6px); }
+body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 /* Phones: the floating + replaces the Add button on the library page; the toolbar never runs off the card. */
 .gearlib { min-width: 0; }
 .gl-bar > .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
@@ -3295,3 +3295,9 @@ body.gl-page .prof-shell, body.gl-page main { padding-bottom: 96px; }
   .gl-bar > .seg button { flex: 1 1 0; padding-left: 6px; padding-right: 6px; }
 }
 .gl-list { grid-template-columns: minmax(0, 1fr); } .gearlib > *, .gl-group { min-width: 0; }
+/* v0.142: gear library page goes edge to edge in white on phones (no grey frame around the card). */
+@media (max-width: 600px) {
+  body.gl-onpage { background: #fff; }
+  body.gl-onpage main.page { padding-left: 0; padding-right: 0; padding-top: 0; background: #fff; }
+  body.gl-onpage .card.gl-page { margin: 0; border: 0; border-radius: 0; box-shadow: none; padding-left: 16px; padding-right: 16px; }
+}

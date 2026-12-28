@@ -145,11 +145,14 @@ export function GearLibraryPage() {
     const next = { ...profileStore().get<Profile>('profile', id), ...part, updated: new Date().toISOString() } as Profile;
     profileStore().put('profile', id, next);
   };
+  // The title uses the person's first name ("Bill's gear library"), falling back to "My" without one.
+  const first = (p.name || '').trim().split(/\s+/)[0];
+  const libTitle = first ? `${first}${/s$/i.test(first) ? '’' : '’s'} gear library` : 'My gear library';
   return (
-    <Shell title="My gear library">
+    <Shell title={libTitle}>
       <section className="card gl-page">
         <div className="gl-page-head">
-          <h1>My gear library</h1>
+          <h1>{libTitle}</h1>
           <p className="muted">Optional. The gear you own, by category, with photos if you like. On any trip, the Personal gear list card picks from it.</p>
         </div>
         <GearLibrary p={p} set={set} page />

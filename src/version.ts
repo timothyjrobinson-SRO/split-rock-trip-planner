@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.142.0',
+    date: '2026-12-28',
+    notes: ['The gear library page is titled with the person\u2019s first name ("Bill\u2019s gear library").', 'On phones it goes edge to edge in white (no grey frame around it), for more room. Larger screens keep the white card on grey.'],
+  },
+  {
     version: '0.141.0',
     date: '2026-12-28',
     notes: ['My gear library page: a floating pink + in the bottom-right corner adds an item. The feedback button moves up above it on this page.', 'On phones, the library fits the screen: the search box takes the full width, the sort buttons are shorter (Category, Location, A–Z, Newest) and long item names end in "…" instead of running off the card.'],
