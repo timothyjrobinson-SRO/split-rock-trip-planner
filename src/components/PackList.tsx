@@ -51,7 +51,7 @@ export function PersonalPackList() {
                     <label className="check">
                       <input type="checkbox" checked={!!i.packed} onChange={(e) => save(pack.items.map((x) => (x.id === i.id ? { ...x, packed: e.target.checked } : x)))} />
                       {i.photo ? <img className="pl-thumb" src={i.photo} alt="" loading="lazy" /> : null}
-                      <span><strong>{i.name}</strong>{i.brand && <span className="muted"> · {i.brand}</span>}{i.where && <span className="muted small"> · 📦 {i.where}</span>}</span>
+                      <span><strong>{i.qty && i.qty > 1 ? `×${i.qty} ` : ''}{i.name}</strong>{i.brand && <span className="muted"> · {i.brand}</span>}{i.where && <span className="muted small"> · 📦 {i.where}</span>}</span>
                     </label>
                     <button type="button" className="icon-btn sm" aria-label={`Take ${i.name} off the list`} title="Take off the list" onClick={() => save(pack.items.filter((x) => x.id !== i.id))}>✕</button>
                   </li>

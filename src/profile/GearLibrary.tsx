@@ -13,7 +13,9 @@ import { Linkify } from '../components/ui';
 
 export type GearLibItem = { id: string; name: string; brand?: string; cat: string; desc?: string; photo?: string; added?: string;
   /** Where it's kept at home (v0.139), e.g. "Garage, bin 3". */
-  where?: string };
+  where?: string;
+  /** How many of this item the person owns (v0.140). Blank means one. */
+  qty?: number };
 export type GearLib = { cats: string[]; items: GearLibItem[] };
 
 export const SUGGESTED_CATS = ['Camp gear', 'Kitchen gear', 'Boat gear', 'Whitewater gear', 'Clothing', 'Sleep system', 'Safety and first aid', 'Electronics', 'Personal items'];
@@ -34,14 +36,17 @@ export function seedFromProfile(p?: Profile): GearLibItem[] {
     const k = (name + '|' + cat).toLowerCase();
     if (!name.trim() || seen.has(k)) return;
     seen.add(k);
-    out.push({ id: 'seed-' + key, name: name.trim().replace(/^./, (c) => c.toUpperCase()), cat, desc, added });
+    const m = name.match(/\s+x\s*(\d+)\b/i);
+    const qty = m ? +m[1] : undefined;
+    const clean = m ? name.replace(m[0], '') : name;
+    out.push({ id: 'seed-' + key, name: clean.trim().replace(/^./, (c) => c.toUpperCase()), cat, desc, added, ...(qty && qty > 1 ? { qty } : {}) });
   };
   const gear = (p as Profile & { gear?: Record<string, { has?: boolean; detail?: string; kind?: string }> }).gear || {};
   for (const [id, g] of Object.entries(gear)) {
     if (!g?.has || id === 'tent') continue;
     const cat = OWNED_CAT[id] || 'Other';
     const parts = (g.detail || '').split(/,(?![^(]*\))/).map((x) => x.trim()).filter(Boolean);
-    if (parts.length && id !== 'inreach' && !(parts.length === 1 && parts[0].split(/\s+/).length <= 2)) parts.forEach((d, i) => push(`${id}-${i}`, d, cat, OWNED_NAME[id]));
+    if (parts.length && id !== 'inreach' && !(parts.length === 1 && parts[0].split(/\s+/).length <= 2)) parts.forEach((d, i) => push(`${id}-${i}`, d, cat));
     else push(id, OWNED_NAME[id] || id, cat, [g.kind, g.detail].filter(Boolean).join(': ') || undefined);
   }
   for (const t of p.tents || []) push('tent-' + t.id, t.name || 'Tent', 'Camp gear', t.sleeps ? `Sleeps ${t.sleeps}` : undefined);
@@ -94,7 +99,7 @@ export function GearItemDialog({ open, item, cats, places = [], onSave, onDelete
   const save = () => {
     if (!d.name.trim()) { setErr('Give the item a name.'); return; }
     const cat = d.cat === '__new' ? newCat.trim() || UNSORTED : d.cat;
-    onSave({ ...d, name: d.name.trim(), brand: d.brand?.trim() || undefined, where: d.where?.trim() || undefined, desc: d.desc?.trim() || undefined, cat, added: d.added || new Date().toISOString() }, d.cat === '__new' ? cat : undefined);
+    onSave({ ...d, name: d.name.trim(), brand: d.brand?.trim() || undefined, where: d.where?.trim() || undefined, qty: d.qty && d.qty > 1 ? Math.min(999, Math.round(d.qty)) : undefined, desc: d.desc?.trim() || undefined, cat, added: d.added || new Date().toISOString() }, d.cat === '__new' ? cat : undefined);
   };
   return (
     <Dialog open={open} onClose={() => !busy && onClose()} title={item ? 'Edit item' : 'Add an item'} closeX
@@ -111,6 +116,9 @@ export function GearItemDialog({ open, item, cats, places = [], onSave, onDelete
         </label>
         <label className="field"><span className="field-label">Brand (optional)</span>
           <input value={d.brand || ''} maxLength={60} placeholder="e.g. NRS" onChange={(e) => setD({ ...d, brand: e.target.value })} />
+        </label>
+        <label className="field gl-qty"><span className="field-label">Quantity</span>
+          <input type="number" inputMode="numeric" min={1} max={999} step={1} value={d.qty ?? 1} onChange={(e) => setD({ ...d, qty: Math.max(1, parseInt(e.target.value, 10) || 1) })} />
         </label>
         <label className="field"><span className="field-label">Category</span>
           <select value={d.cat} onChange={(e) => setD({ ...d, cat: e.target.value })}>
@@ -207,7 +215,7 @@ export function GearLibrary({ p, set }: { p: Profile; set: (x: Partial<Profile>)
           <>
             {i.photo ? <img className="gl-cardimg" src={i.photo} alt="" loading="lazy" /> : <span className="gl-cardimg gl-noimg" aria-hidden="true">{i.name.trim()[0]?.toUpperCase() || '•'}</span>}
             <span className="gl-cardtext">
-              <strong>{i.name}</strong>
+              <strong>{i.qty && i.qty > 1 ? <span className="gl-qtytag">×{i.qty}</span> : null}{i.name}</strong>
               {i.brand && <span className="muted small">{i.brand}</span>}
               {i.where && <span className="gl-where muted small">📦 {i.where}</span>}
               {sort !== 'cat' && <span className="tag">{i.cat}</span>}
@@ -217,7 +225,7 @@ export function GearLibrary({ p, set }: { p: Profile; set: (x: Partial<Profile>)
           <>
             {sort === 'cat' && <span className="gl-grip" aria-hidden="true">⋮⋮</span>}
             <GearPic item={i} className="gl-thumb" />
-            <span className="gl-name"><strong>{i.name}</strong>{i.brand && <span className="muted"> · {i.brand}</span>}</span>
+            <span className="gl-name"><strong>{i.qty && i.qty > 1 ? <span className="gl-qtytag">×{i.qty}</span> : null}{i.name}</strong>{i.brand && <span className="muted"> · {i.brand}</span>}</span>
             {i.where && sort !== 'where' && <span className="gl-where muted small" title="Storage location">📦 {i.where}</span>}
             {sort !== 'cat' && <span className="tag">{i.cat}</span>}
           </>
@@ -284,6 +292,7 @@ export function GearLibrary({ p, set }: { p: Profile; set: (x: Partial<Profile>)
         {show && (
           <div className="gl-detail">
             {show.photo && <img className="gl-detailimg" src={show.photo} alt={show.name} />}
+            {show.qty && show.qty > 1 && <p><strong>Quantity:</strong> {show.qty}</p>}
             {show.where && <p><strong>Storage location:</strong> {show.where}</p>}
             {show.desc ? <p className="prewrap"><Linkify text={show.desc} /></p> : <p className="muted">No description.</p>}
           </div>

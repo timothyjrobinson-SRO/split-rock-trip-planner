@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.140.0',
+    date: '2026-12-28',
+    notes: ['My gear library: each item has a Quantity. More than one shows as a small ×2 beside the name, in the library and in the Personal gear list.', 'Gear brought over from profile answers picks up counts written like "x2", and no longer gets a generic description.'],
+  },
+  {
     version: '0.139.1',
     date: '2026-12-28',
     notes: ['My gear library now starts with the gear people already entered on their profile: Camping gear I own (one item per thing listed in its details, like each stove or sleeping bag), My tents and My whitewater gear. If more is added there later, the library offers to add it.'],

@@ -3266,3 +3266,7 @@ label.gl-pick { display: inline-flex; flex-direction: row; align-items: center; 
 @media (max-width: 600px) { .gl-page { padding: 20px 16px 24px; } }
 .gl-where { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; } .gl-cards .gl-where { max-width: 100%; }
 .gl-import { margin: 0; padding: 10px 14px; border-radius: 12px; background: #eef1fb; color: #1d1f2b; }
+
+/* v0.140: gear library quantity */
+.gl-form .gl-qty input { max-width: 120px; }
+.gl-qtytag { display: inline-block; margin-right: 6px; padding: 0 8px; border-radius: 999px; background: #eef1fb; color: #2F4AB8; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; line-height: 22px; vertical-align: 1px; }
