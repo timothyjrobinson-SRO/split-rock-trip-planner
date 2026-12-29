@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.145.1',
+    date: '2026-12-28',
+    notes: ['Gear library: the Quantity box can be cleared while typing, so 1 can be replaced with any number. Left empty, it goes back to 1.'],
+  },
+  {
     version: '0.145.0',
     date: '2026-12-28',
     notes: ['Gear library card view shows two columns of cards on phones, with slightly smaller text to fit.'],

@@ -130,10 +130,11 @@ export function GearItemDialog({ open, item, cats, places = [], sets: allSets, o
   const [d, setD] = useState<GearLibItem>(item || { id: uid(), name: '', cat: cats[0] || UNSORTED });
   const [newCat, setNewCat] = useState('');
   const [more, setMore] = useState(false);
+  const [qtyText, setQtyText] = useState('1');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const last = useRef<string | null>(null);
-  if (open && last.current !== (item?.id || 'new')) { last.current = item?.id || 'new'; setD(item || { id: uid(), name: '', cat: cats[0] || UNSORTED }); setNewCat(''); setErr(''); setMore(false); setMade([]); setNewSet(null); setInSets(item && allSets ? allSets.filter((x) => x.items.includes(item.id)).map((x) => x.id) : []); }
+  if (open && last.current !== (item?.id || 'new')) { last.current = item?.id || 'new'; setD(item || { id: uid(), name: '', cat: cats[0] || UNSORTED }); setNewCat(''); setErr(''); setMore(false); setQtyText(String(item?.qty || 1)); setMade([]); setNewSet(null); setInSets(item && allSets ? allSets.filter((x) => x.items.includes(item.id)).map((x) => x.id) : []); }
   if (!open && last.current) last.current = null;
   const pick = async (f?: File) => {
     if (!f) return;
@@ -165,7 +166,10 @@ export function GearItemDialog({ open, item, cats, places = [], sets: allSets, o
           <input value={d.brand || ''} maxLength={60} placeholder="e.g. NRS" onChange={(e) => setD({ ...d, brand: e.target.value })} />
         </label>
         <label className="field gl-qty"><span className="field-label">Quantity</span>
-          <input type="number" inputMode="numeric" min={1} max={999} step={1} value={d.qty ?? 1} onChange={(e) => setD({ ...d, qty: Math.max(1, parseInt(e.target.value, 10) || 1) })} />
+          {/* The box may be emptied while typing (so "1" can be replaced by "4"); empty or 0 saves as 1. */}
+          <input type="number" inputMode="numeric" min={1} max={999} step={1} value={qtyText}
+            onChange={(e) => { const t = e.target.value.replace(/[^0-9]/g, '').slice(0, 3); setQtyText(t); setD({ ...d, qty: Math.max(1, parseInt(t, 10) || 1) }); }}
+            onBlur={() => { if (!qtyText || +qtyText < 1) setQtyText('1'); }} />
         </label>
         <label className="field"><span className="field-label">Category</span>
           <select value={d.cat} onChange={(e) => setD({ ...d, cat: e.target.value })}>
