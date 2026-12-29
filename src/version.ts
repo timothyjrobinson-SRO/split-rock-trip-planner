@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.156.1',
+    date: '2026-12-29',
+    notes: ['Boat details and the boat editor are a little narrower (880px, between the old 760px and 1000px).'],
+  },
+  {
     version: '0.156.0',
     date: '2026-12-29',
     notes: ['Boats: Fibreglass and Kevlar are always in the material list, with Royalex and Royalex Lite.'],

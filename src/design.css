@@ -3511,7 +3511,7 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .bl-outfit { gap: 18px; }
 .bl-outlist { display: grid; gap: 8px; }
 .bl-outlist h3 { margin: 0; font: 500 18px/24px Lexend, sans-serif; }
-@media (min-width: 761px) { .dlg.wide:has(.boatdetails), .dlg.wide:has(.bl-form) { width: min(1000px, 100%); } }
+@media (min-width: 761px) { .dlg.wide:has(.boatdetails), .dlg.wide:has(.bl-form) { width: min(880px, 100%); } }
 .boatdetails .gl-detailimg, .boatdetails .gl-car-frame { aspect-ratio: 16 / 9; max-height: 420px; width: 100%; }
 .boatdetails .gl-car-frame .gl-detailimg { max-height: none; height: 100%; }
 .boatdetails .gl-carousel + .ps-dl, .boatdetails .gl-detailimg + .ps-dl { margin-top: 14px; }
