@@ -5,7 +5,7 @@ import { blobToDataUrl, isShared, shrinkImage, uid, uploadPhoto } from '../lib/s
 import { Dialog } from '../components/m3';
 import { EditIcon, Linkify } from '../components/ui';
 import { BoatDetails, boatTitle, kindOf, makeModel } from '../components/Fleet';
-import { CanyonIcon } from '../components/VehicleLoad';
+import { BoatGlyph } from '../components/VehicleLoad';
 import { go } from '../lib/useHash';
 import type { FleetBoat } from '../lib/profile';
 
@@ -144,18 +144,33 @@ export const photosOf = (i: { photo?: string; morePhotos?: string[] }) => [i.pho
  * buttons to upload several pictures or take one with the camera. `upload` saves one picture and
  * returns its address; `onChange` gets an updater, so pictures picked together all land.
  */
-export function PhotoField({ photos, upload, onChange, onBusy, label = 'Photos (optional)' }: {
+export function PhotoField({ photos, upload, onChange, onBusy, label = 'Photos (optional)', acceptPaste }: {
   photos: string[]; upload: (f: File) => Promise<string>; onChange: (fn: (prev: string[]) => string[]) => void; onBusy?: (b: boolean) => void; label?: string;
+  /** Also take pictures pasted anywhere while this is showing (Ctrl/Cmd+V of a copied image). */
+  acceptPaste?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const pick = async (files?: FileList | null) => {
+  const pick = async (files?: FileList | File[] | null) => {
     const fs = files ? [...files] : [];
     if (!fs.length) return;
     setBusy(true); onBusy?.(true); setErr('');
     try { for (const f of fs) { const one = await upload(f); onChange((l) => [...l, one]); } } catch (e) { setErr(String((e as Error).message || e)); }
     setBusy(false); onBusy?.(false);
   };
+  const pickRef = useRef(pick);
+  pickRef.current = pick;
+  useEffect(() => {
+    if (!acceptPaste) return;
+    const onPaste = (e: ClipboardEvent) => {
+      const imgs = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith('image/'));
+      if (!imgs.length) return;
+      e.preventDefault();
+      void pickRef.current(imgs);
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [acceptPaste]);
   return (
     <div className="gl-photo">
       <span className="field-label">{label}</span>
@@ -182,6 +197,7 @@ export function PhotoField({ photos, upload, onChange, onBusy, label = 'Photos (
         )}
       </div>
       {photos.length > 1 && <p className="muted small">The main photo shows on the card. Open it to flip through the rest.</p>}
+      {acceptPaste && <p className="muted small">You can also paste a copied picture here.</p>}
       {busy && <p className="muted small">Saving the photo…</p>}
       {err && <p className="error small">{err}</p>}
     </div>
@@ -342,7 +358,7 @@ export function GearItemDialog({ open, item, preset, cats, subs = {}, places = [
         <label className="field"><span className="field-label">Description (optional)</span>
           <textarea rows={3} value={d.desc || ''} maxLength={1000} placeholder="Weight, colour, what it's good for…" onChange={(e) => setD({ ...d, desc: e.target.value })} />
         </label>
-        <PhotoField photos={photosOf(d)} upload={upload} onBusy={setBusy}
+        <PhotoField photos={photosOf(d)} upload={upload} onBusy={setBusy} acceptPaste={open}
           onChange={(fn) => setD((x) => { const l = fn(photosOf(x)); return { ...x, photo: l[0], morePhotos: l.length > 1 ? l.slice(1) : undefined }; })} />
         {(() => { const filled = MORE_KEYS.filter((k) => d[k] !== undefined && d[k] !== '').length; return (
           <button type="button" className="text-btn gl-morebtn" aria-expanded={more} onClick={() => setMore(!more)}>
@@ -644,12 +660,12 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
                         <button type="button" className="gl-open" onClick={() => setBoat(b)}>
                           {view === 'cards' ? (
                             <>
-                              <span className="gl-cardimg gl-noimg gl-boatpic" aria-hidden="true"><CanyonIcon size={92} /></span>
+                              <span className="gl-cardimg gl-noimg gl-boatpic" aria-hidden="true">{b.photo ? <GearImg className="gl-cardimg" src={b.photo} /> : <BoatGlyph kind={kindOf(b)} width={110} />}</span>
                               <span className="gl-cardtext"><strong>{boatTitle(p.name, b)}</strong><span className="muted small">{[kindOf(b), makeModel(b)].filter(Boolean).join(' · ')}</span><span className="gl-boatlink small">Boat details ›</span></span>
                             </>
                           ) : (
                             <>
-                              <span className="gl-thumb gl-noimg gl-boatpic" aria-hidden="true"><CanyonIcon size={30} /></span>
+                              <span className="gl-thumb gl-noimg gl-boatpic" aria-hidden="true">{b.photo ? <GearImg className="gl-thumb" src={b.photo} /> : <BoatGlyph kind={kindOf(b)} width={32} />}</span>
                               <span className="gl-name"><strong>{boatTitle(p.name, b)}</strong><span className="muted small">{[kindOf(b), makeModel(b)].filter(Boolean).join(' · ')}</span></span>
                               <span className="gl-boatlink small">Boat details ›</span>
                             </>

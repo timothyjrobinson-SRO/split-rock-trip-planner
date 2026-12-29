@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.154.0',
+    date: '2026-12-28',
+    notes: [
+      'Profile: the My boats card shows how many boats, with an "Open my boat list" button, like the gear library card.',
+      'Boat editor: fields line up (material is a normal field; condition and name get more room), and the maker\u2019s description, weight and link are gone, as is the handbook line under outfitting. Pasting a copied picture while editing a boat (or a gear item) adds it to the photos.',
+      'Boats without a photo: a solo canoe is drawn a little shorter and slightly slimmer with one seat; a kayak gets its own drawing. SRO boats have a pink pill.',
+    ],
+  },
+  {
     version: '0.153.0',
     date: '2026-12-28',
     notes: [

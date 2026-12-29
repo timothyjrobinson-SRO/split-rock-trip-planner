@@ -71,6 +71,36 @@ export function CanyonIcon({ filled = true, upright, size = 44 }: { filled?: boo
 }
 
 /**
+ * The stand-in picture for a boat with no photo (v0.154), drawn from above with nobody in it: the
+ * Canyon shape for a tandem canoe; for a solo canoe the same shape a bit shorter and only slightly
+ * narrower, with one centre seat; for a kayak a long slim pointed hull with an oval cockpit.
+ * `width` is the drawing's width in pixels for a tandem; the others keep the same scale.
+ */
+export function BoatGlyph({ kind, width = 150 }: { kind?: string; width?: number }) {
+  if (kind === 'Kayak') {
+    return (
+      <svg viewBox="0 0 112 22" width={width * 0.92} height={width * 0.92 * 0.2} className="canyon-ic on boat-glyph" aria-hidden="true">
+        <path className="ci-hull" d="M2 11 C20 6.6 38 5 56 5 C74 5 92 6.6 110 11 C92 15.4 74 17 56 17 C38 17 20 15.4 2 11 Z" />
+        <ellipse className="ci-gun" cx="56" cy="11" rx="11" ry="3.6" />
+        <line className="ci-th" x1="14" y1="11" x2="42" y2="11" /><line className="ci-th" x1="70" y1="11" x2="98" y2="11" />
+      </svg>
+    );
+  }
+  if (kind === 'Solo canoe') {
+    return (
+      <svg viewBox="0 0 112 22" width={width * 0.78} height={width * 0.78 * 0.2} className="canyon-ic on boat-glyph" aria-hidden="true">
+        <g transform="translate(56 11) scale(1 0.9) translate(-56 -11)">
+          <path className="ci-hull" d="M2 11 C14 3.2 34 1.6 56 1.6 C78 1.6 98 3.2 110 11 C98 18.8 78 20.4 56 20.4 C34 20.4 14 18.8 2 11 Z" />
+          <path className="ci-gun" d="M9 11 C20 5.4 37 4.2 56 4.2 C75 4.2 92 5.4 103 11 C92 16.6 75 17.8 56 17.8 C37 17.8 20 16.6 9 11 Z" />
+          <rect className="ci-seat" x="52" y="7" width="8" height="8" rx="1.5" />
+        </g>
+      </svg>
+    );
+  }
+  return <CanyonIcon size={width} />;
+}
+
+/**
  * One roof-rack or trailer spot (v0.134): reads as text, like the people pickers. The canoe icon
  * and the boat's name (or "+ Add a canoe"), with the native list opening on tap.
  */

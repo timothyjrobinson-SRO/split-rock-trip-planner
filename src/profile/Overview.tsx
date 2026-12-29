@@ -181,7 +181,17 @@ function TopicBody({ t, id, p, owner, onEdit }: { t: Topic; id: string; p: Profi
       return yes.length ? <div className="chips">{yes.map((g) => <span key={g.id} className="chip static">{g.id === 'pfd' && p.rescuePfd === 'yes' ? 'Rescue PFD' : g.label.replace(/ \(.*\)/, '')}</span>)}</div> : empty;
     }
     case 'fleet':
-      return <FleetList p={p} owner={owner} onEdit={owner ? () => go('boats') : onEdit} />;
+      // v0.154: like the gear library, a summary and a button to the boats page (others still see the list).
+      if (!owner) return <FleetList p={p} owner={owner} onEdit={onEdit} />;
+      {
+        const nb = (p.fleet || []).length;
+        return (
+          <div className="gl-summary">
+            <p className={nb ? '' : 'muted'}>{nb ? `${nb} boat${nb === 1 ? '' : 's'}` : 'No boats yet'}</p>
+            <button type="button" className="tonal small" onClick={() => go('boats')}>Open my boat list</button>
+          </div>
+        );
+      }
     case 'roles': {
       const roles = (p.roles || []).map((r) => ROLES.find((x) => x.id === r)?.label || r);
       return roles.length ? <div className="chips">{roles.map((r) => <span key={r} className="chip static">{r}</span>)}</div> : empty;

@@ -3495,3 +3495,12 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .bl-card { justify-items: stretch; align-content: start; align-items: start; }
 .bl-card > * { width: 100%; min-width: 0; }
 .bl-card { justify-content: stretch; grid-template-columns: minmax(0, 1fr); }
+/* v0.154: boat editor tidy-up; SRO pill */
+.bl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bl-grid .bl-wide { grid-column: span 2; }
+.bl-mat select { width: 100%; }
+.bl-mat input { margin-top: 8px; }
+.bl-grid .field select, .bl-grid .field input { width: 100%; min-width: 0; text-overflow: ellipsis; }
+@media (max-width: 720px) { .bl-grid { grid-template-columns: minmax(0, 1fr); } .bl-grid .bl-wide { grid-column: auto; } }
+.tag.bl-club { background: #EA2088; color: #fff; }
+.boat-glyph { display: block; }

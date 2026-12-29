@@ -9,15 +9,13 @@ import { useEffect, useRef, useState } from 'react';
 import type { FleetBoat, Profile } from '../lib/profile';
 import { CANOES } from '../data/canoes';
 import { Dialog } from '../components/m3';
-import { CanyonIcon } from '../components/VehicleLoad';
+import { BoatGlyph } from '../components/VehicleLoad';
 import {
-  BoatDetails, Checks, COLOUR_OPTIONS, CONDITIONS, CoOwners, KINDS, MaterialPick, OUTFIT_CHECKLIST, OUTFITTING_URL, ShareError,
+  BoatDetails, Checks, COLOUR_OPTIONS, CONDITIONS, CoOwners, KINDS, MaterialPick, OUTFIT_CHECKLIST, ShareError,
   boatTitle, boatWater, catalogOf, defaultBoatName, kindOf, makeModel, tripKind, useFleetSave, useSharedBoats,
 } from '../components/Fleet';
-import { interiorLitres } from '../components/BoatSchematic';
 import { GearImg, PhotoField, photosOf, saveGearPhoto } from './GearLibrary';
 import { myProfileId } from '../lib/profile';
-import { safeUrl } from '../lib/safe';
 import type { BoatKind } from '../data/canoeTypes';
 
 const OTHER = '__other';
@@ -27,7 +25,7 @@ const PlusIcon = () => <svg viewBox="0 0 24 24" width="26" height="26" aria-hidd
 function BoatPic({ b, className }: { b: FleetBoat; className: string }) {
   return b.photo
     ? <GearImg className={className} src={b.photo} alt="" />
-    : <span className={className + ' bl-noimg'} aria-hidden="true"><CanyonIcon size={150} /></span>;
+    : <span className={className + ' bl-noimg'} aria-hidden="true"><BoatGlyph kind={kindOf(b)} width={150} /></span>;
 }
 
 export function BoatList({ p, set, page }: { p: Profile; set: (x: Partial<Profile>) => void; page?: boolean }) {
@@ -65,7 +63,7 @@ export function BoatList({ p, set, page }: { p: Profile; set: (x: Partial<Profil
                     <span className="bl-tags">
                       {water && <span className="tag">{water === 'whitewater' ? 'Whitewater' : 'Flat water'}</span>}
                       {b.lend === 'yes' && !b.club && <span className="tag">Willing to lend</span>}
-                      {b.club && <span className="tag">{b.club} boat</span>}
+                      {b.club && <span className="tag bl-club">{b.club} boat</span>}
                       {!b.club && others.length > 0 && <span className="tag">With {others.map((o) => o.name.split(' ')[0]).join(', ')}</span>}
                     </span>
                   </span>
@@ -147,18 +145,12 @@ function BoatEditor({ owner, b, save, onRemove, onClose }: { owner: string; b: F
                     <input defaultValue={b.model} placeholder="e.g. Legend" onBlur={(e) => save({ model: e.target.value.trim() || undefined })} />
                   </label>
                 )}
-                {(cat || custom) && <div className="field bl-mat"><span className="field-label">Material</span><div className="row wrap"><MaterialPick b={b} cat={cat} save={save} /></div></div>}
+                {(cat || custom) && <label className="field bl-mat"><span className="field-label">Material</span><MaterialPick b={b} cat={cat} save={save} /></label>}
               </div>
-              {cat && (
-                <p className="muted small">
-                  {cat.use}{weight?.weight ? ` · ${b.material}: ${weight.weight}` : ''}{cat.capacity ? ` · Capacity ${cat.capacity}` : ''}{interiorLitres(cat) ? ` · Interior about ${interiorLitres(cat)} L` : ''}
-                  {cat.url && <> · <a href={safeUrl(cat.url)} target="_blank" rel="noreferrer">Maker's page</a></>}
-                </p>
-              )}
               <div className="bl-grid">
                 <label className="field"><span className="field-label">Built for</span>
                   {cat?.paddling
-                    ? <input readOnly value={flat ? 'Flat water (from the maker)' : 'Whitewater (from the maker)'} />
+                    ? <input readOnly value={flat ? 'Flat water' : 'Whitewater'} title="From the maker's listing" />
                     : (
                       <select value={b.water || ''} onChange={(e) => save({ water: (e.target.value || undefined) as FleetBoat['water'] })}>
                         <option value="">Not sure{flat ? ' (counted as flat water: Kevlar or aramid)' : ''}</option>
@@ -178,13 +170,13 @@ function BoatEditor({ owner, b, save, onRemove, onClose }: { owner: string; b: F
                     <input defaultValue={b.colourOther} placeholder="e.g. white, camo" onBlur={(e) => save({ colourOther: e.target.value.trim() || undefined })} />
                   </label>
                 )}
-                <label className="field"><span className="field-label">Condition</span>
+                <label className="field bl-wide"><span className="field-label">Condition</span>
                   <select value={b.condition || ''} onChange={(e) => save({ condition: e.target.value || undefined })}>
                     <option value="">Choose…</option>
                     {CONDITIONS.map((c) => <option key={c}>{c}</option>)}
                   </select>
                 </label>
-                <label className="field"><span className="field-label">Name on trips</span>
+                <label className="field bl-wide"><span className="field-label">Name on trips</span>
                   <input value={nameDraft} placeholder={defaultBoatName(owner, b)} maxLength={60} onChange={(e) => setNameDraft(e.target.value)}
                     onBlur={() => save({ name: nameDraft.trim() && nameDraft.trim() !== defaultBoatName(owner, b) ? nameDraft.trim() : undefined })} />
                 </label>
@@ -195,7 +187,7 @@ function BoatEditor({ owner, b, save, onRemove, onClose }: { owner: string; b: F
         </section>
 
         <section className="bl-sec">
-          <PhotoField photos={photosOf(b)} upload={saveGearPhoto}
+          <PhotoField photos={photosOf(b)} upload={saveGearPhoto} acceptPaste
             onChange={(fn) => { const l = fn(photosOf(latest.current)); const x = { photo: l[0], morePhotos: l.length > 1 ? l.slice(1) : undefined }; latest.current = { ...latest.current, ...x }; save(x); }} />
         </section>
 
@@ -210,7 +202,6 @@ function BoatEditor({ owner, b, save, onRemove, onClose }: { owner: string; b: F
             {b.outfitFor?.includes('tandem') && <div className="field"><span className="field-label">Tandem outfitting</span><Checks options={OUTFIT_CHECKLIST} value={b.outfitTandem} onChange={(outfitTandem) => save({ outfitTandem })} /></div>}
             {b.outfitFor?.includes('solo') && <div className="field"><span className="field-label">Solo outfitting</span><Checks options={OUTFIT_CHECKLIST} value={b.outfitSolo} onChange={(outfitSolo) => save({ outfitSolo })} /></div>}
             {kind === 'Tandem canoe' && tripKind(b) === 'Solo canoe' && <p className="muted small">Outfitted for solo only, so whitewater trips plan it as a solo boat.</p>}
-            <p className="muted small">What counts? See <a href={OUTFITTING_URL} target="_blank" rel="noreferrer">canoe outfitting in the Split Rock Handbook</a>.</p>
           </section>
         )}
 
