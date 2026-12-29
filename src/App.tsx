@@ -208,26 +208,6 @@ function TripShell({ tab }: { tab: string }) {
   // The Levels and weather tab was removed in v0.17.1; its old links open River Details.
   const T = TABS.find((t) => t.id === (MOVED[tab] || tab)) || TABS[0];
   const G = GROUPS.find((g) => g.pages.includes(T.id));
-  // v0.159: the section tabs' line is a pink-to-navy gradient. The open tab's outline picks up the same
-  // gradient at its own spot, so the two join without a seam; this keeps that spot up to date.
-  useEffect(() => {
-    const bar = document.querySelector<HTMLElement>('.shell .subtabs');
-    if (!bar) return;
-    let raf = 0;
-    const sync = () => {
-      raf = 0;
-      const btn = bar.querySelector<HTMLElement>('button.active');
-      const b = bar.getBoundingClientRect();
-      bar.style.setProperty('--grad-w', `${Math.round(b.width)}px`);
-      if (btn) bar.style.setProperty('--tab-x', `${Math.round(b.left - btn.getBoundingClientRect().left)}px`);
-    };
-    const on = () => { if (!raf) raf = requestAnimationFrame(sync); };
-    sync();
-    bar.addEventListener('scroll', on, { passive: true });
-    window.addEventListener('resize', on);
-    const ro = new ResizeObserver(on); ro.observe(bar);
-    return () => { bar.removeEventListener('scroll', on); window.removeEventListener('resize', on); ro.disconnect(); cancelAnimationFrame(raf); };
-  }, [T.id, G?.id]);
   useEffect(() => {
     if (ctx.meta.name && ctx.meta.name !== 'Loading trip…')
       rememberTrip({ id: ctx.tripId, name: ctx.meta.name, river: ctx.river.name, dates: ctx.meta.startDate, cover: ctx.meta.cover });

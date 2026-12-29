@@ -3538,3 +3538,13 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
     linear-gradient(var(--surface, #f4f4f8), var(--surface, #f4f4f8)) padding-box,
     linear-gradient(90deg, #EA2088, #0F1253) var(--tab-x, 0px) 0 / var(--grad-w, 100%) 100% no-repeat border-box !important;
 }
+.sectabs { background: linear-gradient(90deg, #EA2088, #0F1253) left bottom / 100% 2px no-repeat !important; }
+.sectabs button.active, .sectabs button.active:hover {
+  border-color: transparent !important;
+  background:
+    linear-gradient(var(--surface, #f4f4f8), var(--surface, #f4f4f8)) padding-box,
+    linear-gradient(90deg, #EA2088, #0F1253) var(--tab-x, 0px) 0 / var(--grad-w, 100%) 100% no-repeat border-box !important;
+}
+.dlg .sectabs button.active, .card .sectabs button.active, .dlg .sectabs button.active:hover, .card .sectabs button.active:hover {
+  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #EA2088, #0F1253) var(--tab-x, 0px) 0 / var(--grad-w, 100%) 100% no-repeat border-box !important;
+}

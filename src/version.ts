@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.159.1',
+    date: '2026-12-29',
+    notes: ['The pink-to-navy tab line now covers every row of folder tabs: Food, Gear, and the tabs inside Boats, Vehicles and elsewhere, not just the section tabs.'],
+  },
+  {
     version: '0.159.0',
     date: '2026-12-29',
     notes: ['The line under the section tabs (Roster, Route info and so on) runs from SRO pink to navy. The open tab\u2019s outline takes the same gradient at its spot, so it joins the line without a seam.'],
