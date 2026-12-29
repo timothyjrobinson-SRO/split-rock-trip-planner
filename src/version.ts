@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.147.1',
+    date: '2026-12-28',
+    notes: ['Gear library intro now reads: "Build your own personal gear list. Draw from this list within any trip."'],
+  },
+  {
     version: '0.147.0',
     date: '2026-12-28',
     notes: [

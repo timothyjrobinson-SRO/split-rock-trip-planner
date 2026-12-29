@@ -153,7 +153,7 @@ export function GearLibraryPage() {
       <section className="card gl-page">
         <div className="gl-page-head">
           <h1>{libTitle}</h1>
-          <p className="muted">Optional. The gear you own, by category, with photos if you like. Group gear into sets (like a day paddle) too. On any trip, the Personal gear list card picks from it.</p>
+          <p className="muted">Build your own personal gear list. Draw from this list within any trip.</p>
         </div>
         <GearLibrary p={p} set={set} page />
       </section>
