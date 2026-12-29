@@ -3394,3 +3394,9 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .gl-group.cat-drop { box-shadow: inset 0 3px 0 #EA2088; }
 .gl-group.dragging { opacity: .5; }
 .gl-cathead > .gl-catgrip { flex: none; margin-right: 2px; } .gl-cathead > .gl-catgrip + h4 { margin-right: auto; }
+
+/* v0.149: gear library wallpaper band */
+.gl-wall { margin: -28px -32px 4px; height: 72px; overflow: hidden; border-radius: 14px 14px 0 0; background: #fdf0f6; border-bottom: 1px solid #f6d3e5; }
+.gl-wall-row { display: flex; flex-wrap: nowrap; align-items: center; height: 100%; width: max-content; padding-left: 12px; white-space: nowrap; font-family: 'Noto Emoji', sans-serif; line-height: 1; user-select: none; pointer-events: none; }
+.gl-wall-row span { display: inline-block; flex: none; }
+@media (max-width: 600px) { body.gl-onpage .card.gl-page { padding-top: 20px; } .gl-wall { margin: -20px -16px 0; border-radius: 0; height: 68px; } .gl-wall-row { padding-top: 8px; } }

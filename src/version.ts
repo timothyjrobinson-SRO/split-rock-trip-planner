@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.149.0',
+    date: '2026-12-28',
+    notes: ['Gear library page: a pale pink band of gear icons across the top, scattered like wallpaper (pans, pots, packs, boots, compass, map, axe, saw, fishing pole and more). Always one row; it repeats on wide screens.'],
+  },
+  {
     version: '0.148.0',
     date: '2026-12-28',
     notes: [

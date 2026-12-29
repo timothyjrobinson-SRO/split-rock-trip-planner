@@ -130,6 +130,30 @@ function ImportMine({ onDone }: { onDone: (id: string) => void }) {
 }
 
 /** #/gear-library (v0.138): My gear library on its own full page. */
+/**
+ * Decorative band across the top of the gear library page (v0.149): gear icons scattered like
+ * wallpaper, in one row that never wraps; it repeats to fill wide screens and is cut off on narrow
+ * ones. The order and the little tilts and sizes come from a fixed shuffle, so it looks the same
+ * every visit. Purely decoration: hidden from screen readers.
+ */
+const WALL_ICONS = ['\u{1F373}', '\u{1F372}', '\u{1F963}', '\u{1F944}', '\u{1F392}', '\u{1F526}', '\u{1F9ED}', '\u{1F5FA}', '\u{1F50B}', '\u231A', '\u{1F9E5}', '\u{1F9E4}', '\u{1F97E}', '\u{1F9E6}', '\u{1F9E2}', '\u{1F455}', '\u{1FA79}', '\u{1FA93}', '\u{1FA9A}', '\u{1F3A3}'];
+const WALL = (() => {
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const order = WALL_ICONS.map((ic) => ({ ic, k: rnd() })).sort((a, b) => a.k - b.k).map((x) => x.ic);
+  return order.map((ic, i) => ({ ic, size: 22 + Math.round(rnd() * 12), turn: Math.round(rnd() * 36 - 18), lift: Math.round(rnd() * 16 - 8), gap: 14 + Math.round(rnd() * 18), pink: (i + Math.round(rnd())) % 3 !== 0, fade: 0.4 + rnd() * 0.35 }));
+})();
+function GearWallpaper() {
+  const tile = WALL.map((w, i) => (
+    <span key={i} style={{ fontSize: w.size, transform: `translateY(${w.lift}px) rotate(${w.turn}deg)`, marginRight: w.gap, color: w.pink ? '#EA2088' : '#0F1253', opacity: w.fade }}>{w.ic + '\uFE0E'}</span>
+  ));
+  return (
+    <div className="gl-wall" aria-hidden="true">
+      <div className="gl-wall-row">{tile}{tile}{tile}</div>
+    </div>
+  );
+}
+
 export function GearLibraryPage() {
   const ps = useTrip(profileStore());
   const id = myProfileId();
@@ -151,6 +175,7 @@ export function GearLibraryPage() {
   return (
     <Shell title={libTitle}>
       <section className="card gl-page">
+        <GearWallpaper />
         <div className="gl-page-head">
           <h1>{libTitle}</h1>
           <p className="muted">Build your own personal gear list. Draw from this list within any trip.</p>
