@@ -295,7 +295,7 @@ export function ShuttleCard() {
     : '';
   return (
     <section className={'card shuttle-card' + (mapSrc ? ' has-map' : '')}>
-      <h2>Shuttle</h2>
+      <h2><span className="h-ic" aria-hidden="true">🚐</span>Shuttle</h2>
       <div className="shuttle-cols"><div className="shuttle-main">
       <dl className="setup-list">
         <div className={'setup-row' + (canEdit ? '' : ' ro')}>

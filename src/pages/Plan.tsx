@@ -81,7 +81,7 @@ export function DogsCard() {
   };
   return (
     <section className="card dogs-card">
-      <h2>Children and dogs</h2>
+      <h2><span className="h-ic" aria-hidden="true">🐕</span>Children and dogs</h2>
       <div className="row wrap kd-checks">
         {CONDITIONAL_SECTIONS.map((c) => (
           <label key={c.key} className="check"><input type="checkbox" checked={meta[c.when] === 'yes'} onChange={(e) => toggle(c, e.target.checked)} /> {c.when === 'children' ? 'Children (under 18) are coming' : 'Dogs are coming'}</label>
@@ -125,7 +125,7 @@ export function SkillsReview() {
   const skillDoneCount = SKILLS_REVIEW.flatMap((g) => g.items.map((i) => `${g.group}:${i}`)).filter(skillDone).length;
   return (
     <section className="card">
-      <h2>Whitewater skills and knowledge review ({skillDoneCount}/{skillCount})</h2>
+      <h2><span className="h-ic" aria-hidden="true">🌊</span>Whitewater skills and knowledge review ({skillDoneCount}/{skillCount})</h2>
       <p className="muted">Things to review before hitting the whitewater (in the car, or at the first campsite). Tick them off as a group.{river.handbookUrl ? <> See the <a href={river.handbookUrl} target="_blank" rel="noreferrer">Whitewater Handbook</a>.</> : null}</p>
       <div className="skills-flow">
         {SKILLS_REVIEW.map((g) => (

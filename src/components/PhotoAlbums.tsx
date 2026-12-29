@@ -33,7 +33,7 @@ export function PhotoAlbums() {
   return (
     <section className="card albums">
       <div className="info-head">
-        <h2>Google photo albums</h2>
+        <h2><span className="h-ic" aria-hidden="true">📷</span>Google photo albums</h2>
         {any && <button className="icon-btn edit-ic" aria-label="Change or remove the album links" title="Edit" onClick={() => setEdit(true)}><EditIcon /></button>}
       </div>
       <div className="album-rows">

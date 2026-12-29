@@ -193,9 +193,21 @@ export function VehiclesView({ bare, cardExtra }: { bare?: boolean; cardExtra?: 
           );
         })}
       </div>
-      {boats.length > 0 && (unloaded.length
-        ? <p className="warn small">Not loaded yet: {unloaded.map((b) => boatTitle(b)).join(', ')}.</p>
-        : <p className="ok-text small">✓ Every boat has a spot on a roof rack or trailer.</p>)}
+      {/* v0.163: what's still open in one small box: boats with no spot, and paddlers with no ride. */}
+      {(() => {
+        const notLoaded = boats.length ? unloaded : [];
+        const noRide = plan.unassigned;
+        if (!notLoaded.length && !noRide.length) return boats.length ? <p className="ok-text small">✓ Every boat has a spot on a roof rack or trailer.</p> : null;
+        return (
+          <div className="vl-pending" role="status">
+            <h4>Pending issues</h4>
+            <ul>
+              {notLoaded.length > 0 && <li><strong>Not loaded yet:</strong> {notLoaded.map((b) => boatTitle(b)).join(', ')}.</li>}
+              {noRide.length > 0 && <li><strong>Still need a ride:</strong> {noRide.map((u) => `${nameOf(u.id)} (${u.reason})`).join('; ')}</li>}
+            </ul>
+          </div>
+        );
+      })()}
     </div>
   );
 }

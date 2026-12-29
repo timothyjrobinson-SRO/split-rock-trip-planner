@@ -5,6 +5,16 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.163.0',
+    date: '2026-12-29',
+    notes: [
+      'Trip plan: every card title has an icon (to do lists, shuttle, accommodations, transportation, children and dogs, skills review, itinerary, the ride home, gear clean-up, gear to return, photo albums, debrief).',
+      'Transportation: boats not loaded yet and paddlers still needing a ride are listed together in a small "Pending issues" box.',
+      '"Ride home" is now "The ride home".',
+      'Accommodations: a blank entry (opened, then closed without filling in) no longer shows as a bare "Accommodation" and no longer hides "Not needed for this trip"; closing an empty one now discards it.',
+    ],
+  },
+  {
     version: '0.162.0',
     date: '2026-12-29',
     notes: [

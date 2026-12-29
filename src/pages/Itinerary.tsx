@@ -318,7 +318,7 @@ function PlanSummary({ plan }: { plan: Plan }) {
   return (
     <section className="card planout">
       <div className="row spread wrap">
-        <h2>Transportation</h2>
+        <h2><span className="h-ic" aria-hidden="true">🚗</span>Transportation</h2>
         <button className="small" onClick={async () => { await navigator.clipboard?.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800); }}>{copied ? 'Copied' : 'Copy plan as text'}</button>
       </div>
       {!plan.destination && <p className="muted">Go through the trip set-up above to build the plan.</p>}
@@ -365,7 +365,7 @@ function PlanSummary({ plan }: { plan: Plan }) {
           </div>
         </Dialog>
       ); })()}
-      {plan.unassigned.length > 0 && <p className="warn">Still need a ride: {plan.unassigned.map((u) => `${nameOf(u.id)} (${u.reason})`).join('; ')}</p>}
+      {/* Moved into the Pending issues box with the unloaded boats (v0.163). */}
 
       <TravelSummaries />
       <Comments thread="pretrip-plan" label="Transportation" />
@@ -691,7 +691,7 @@ function GettingHome() {
         </section>
       )}
       <section className="card planout">
-        <h2>Ride home</h2>
+        <h2><span className="h-ic" aria-hidden="true">🏠</span>The ride home</h2>
         <p className="muted small">Built from everyone's return trip plans (Welcome questions), not assumed to match the trip up.</p>
         <div className="cars horizontal">
           {home.cars.map((c) => {
@@ -749,14 +749,16 @@ function AccomCard({ when }: { when: 'before' | 'after' }) {
   // A place named in the old Trip set-up form still shows until it's added here properly.
   const old = when === 'before' ? (setup.accom === 'yes' ? setup.accomPlace?.text : '') : (setup.postAccom === 'yes' ? setup.postAccomPlace?.text : '');
   const side = (r: { when?: string; start?: string }) => r.when || (r.start && start && r.start < start ? 'before' : 'after');
-  const accoms = useReservations().filter((r) => r.kind === 'Accommodation' && side(r as { when?: string; start?: string }) === when);
+  // v0.163: a blank one (opened, then closed without filling in) doesn't count; it showed as a bare "Accommodation".
+  const filled = (r: { what?: string; where?: string; start?: string; end?: string; cost?: unknown; notes?: string; conf?: string }) => !!(r.what || r.where || r.start || r.end || r.cost || r.notes || r.conf);
+  const accoms = useReservations().filter((r) => r.kind === 'Accommodation' && side(r as { when?: string; start?: string }) === when && filled(r as never));
   const [addAccom, setAddAccom] = useState('');
   // v0.131: the crew can say no accommodations are needed, so the card reads as settled.
   const none = !!store.get<{ none?: boolean }>('itin', `accomNone-${when}`)?.none;
   const setNone = (v: boolean) => store.put('itin', `accomNone-${when}`, { none: v });
   return (
     <section className="card accomcard">
-      <h2>Accommodations {when} the trip</h2>
+      <h2><span className="h-ic" aria-hidden="true">🛏</span>Accommodations {when} the trip</h2>
       {accoms.length || old ? <ul className="info small">{!accoms.length && old && <li>🛏 {old}</li>}{accoms.map((r) => <li key={r.id}>🛏 {r.what || 'Accommodation'}{r.where ? `, ${r.where}` : ''}{r.start ? ` · ${r.start}` : ''}</li>)}</ul>
         : !addAccom && (none
           ? <p className="accom-none"><span aria-hidden="true">✓</span> No accommodations needed {when} this trip.</p>
@@ -764,7 +766,7 @@ function AccomCard({ when }: { when: 'before' | 'after' }) {
       {addAccom ? (
         <div className="resvcard accom-form">
           <ReservationForm value={store.get('reservation', addAccom) || { id: addAccom, kind: 'Accommodation' }} people={people} onChange={(r) => store.put('reservation', addAccom, { ...r, when })} />
-          <div className="row card-actions"><button className="filled small" onClick={() => setAddAccom('')}>Done</button></div>
+          <div className="row card-actions"><button className="filled small" onClick={() => { const r = store.get('reservation', addAccom); if (!r || !filled(r as never)) store.remove('reservation', addAccom); setAddAccom(''); }}>Done</button></div>
         </div>
       ) : (
         <div className="row wrap card-actions">

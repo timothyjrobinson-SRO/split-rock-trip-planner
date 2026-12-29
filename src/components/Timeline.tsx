@@ -273,7 +273,7 @@ export function Timeline({ phases, title, intro, addPhase, empty, person, top, b
     <section className="card timeline-card">
       {title && (
         <div className="dc-head tl-head">
-          <h2>{title}</h2>
+          <h2><span className="h-ic" aria-hidden="true">🗺</span>{title}</h2>
           {filterable && me && (
             <div className="seg" role="radiogroup" aria-label="Whose plans to show">
               <button type="button" role="radio" aria-checked={view === 'all'} className={view === 'all' ? 'on' : ''} onClick={() => setView('all')}>Whole crew</button>

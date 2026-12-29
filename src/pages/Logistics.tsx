@@ -140,7 +140,7 @@ export function TripDebrief() {
   return (
     <section className="card debrief-card" id="debrief">
       <div className="row spread wrap">
-        <h2>Trip debrief</h2>
+        <h2><span className="h-ic" aria-hidden="true">💭</span>Trip debrief</h2>
         {me ? <button className={has ? 'tonal' : 'filled'} onClick={start}>{has ? 'Edit my reflections' : 'Add my reflections'}</button> : <span className="muted small">Pick your name under "I am…" at the top to add yours.</span>}
       </div>
       <p className="muted small">Everyone's reflections on the trip, shared with the whole crew.</p>
@@ -182,7 +182,7 @@ export function DebriefPage() {
   return (
     <div className="stack">
       <section className="card">
-        <h2>Gear clean-up and return</h2>
+        <h2><span className="h-ic" aria-hidden="true">🧽</span>Gear clean-up and return</h2>
         {/* v0.98: no yes/no question; the plan, or a note that there isn't one yet. */}
         {setup.gearPlanText?.trim() || editPlan ? (
           <Field value={setup.gearPlanText} placeholder="e.g. Dry tents at Jacob's on Monday, barrels back to Bill" onSave={(gearPlanText) => { setSetup({ gearPlanText, gearPlan: gearPlanText.trim() ? 'yes' : undefined }); setEditPlan(false); }} />
@@ -202,7 +202,7 @@ export function DebriefPage() {
       <StageChecklist stage="post" title="Post-trip to do list" />
 
       <section className="card">
-        <h2>Gear to return</h2>
+        <h2><span className="h-ic" aria-hidden="true">📦</span>Gear to return</h2>
         {loans.length ? (
           <ul className="checklist">
             {loans.map((l) => (
