@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.153.0',
+    date: '2026-12-28',
+    notes: [
+      'My boats has its own page (from the pen on the My boats card), in the gear library\u2019s style: a card per boat with its picture, or a plain canoe drawing when there isn\u2019t one. Tap a card for its details; Edit opens one form with everything, in sections (the boat, photos, outfitting, gear that stays with it, owners and lending, notes) instead of a run of questions.',
+      'Boats can have several photos, added the same way as gear library items, with a carousel in the boat\u2019s details. Boats also have a notes box.',
+    ],
+  },
+  {
     version: '0.152.0',
     date: '2026-12-28',
     notes: [

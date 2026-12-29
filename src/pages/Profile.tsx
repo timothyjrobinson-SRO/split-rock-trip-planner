@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTrip } from '../lib/store';
 import { decodeProfile, missingCore, myProfileId, newProfileId, profileStore, setMyProfileId, setProfileKey, syncProfileToTrips, type Profile } from '../lib/profile';
 import { go } from '../lib/useHash';
+import { BoatList } from '../profile/BoatList';
 import { VERSION_LABEL } from '../version';
 import { CREDIT_TEXT, Credit } from '../components/ui';
 import { TextField } from '../components/m3';
@@ -145,6 +146,37 @@ function GearWallpaper() {
     <div className="gl-wall" aria-hidden="true">
       <div className="gl-wall-row">{tile}{tile}{tile}</div>
     </div>
+  );
+}
+
+/** #/boats (v0.153): My boats on its own page, in the gear library's style. */
+export function BoatListPage() {
+  const ps = useTrip(profileStore());
+  const id = myProfileId();
+  const p = id ? ps.get<Profile>('profile', id) : undefined;
+  if (!id || !p) {
+    return (
+      <Shell title="My boats">
+        <section className="card"><h2>Make your profile first</h2><p className="ask-help">Your boats live on your paddler profile.</p><button type="button" className="filled" onClick={() => go('profile')}>Go to my profile</button></section>
+      </Shell>
+    );
+  }
+  const set = (part: Partial<Profile>) => {
+    const next = { ...profileStore().get<Profile>('profile', id), ...part, updated: new Date().toISOString() } as Profile;
+    profileStore().put('profile', id, next);
+  };
+  const first = (p.name || '').trim().split(/\s+/)[0];
+  const title = first ? `${first}${/s$/i.test(first) ? '’' : '’s'} boats` : 'My boats';
+  return (
+    <Shell title={title}>
+      <section className="card gl-page bl-page">
+        <div className="gl-page-head">
+          <h1>{title}</h1>
+          <p className="muted">The boats you own, including ones you share. Trips use them to plan who brings what, and who can borrow.</p>
+        </div>
+        <BoatList p={p} set={set} page />
+      </section>
+    </Shell>
   );
 }
 

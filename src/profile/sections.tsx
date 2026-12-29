@@ -17,7 +17,7 @@ import { callSheet, isShared } from '../lib/store';
 import { Choice, YesNo, emailError, phoneError } from '../components/itin';
 import { CertPicker, MyGear, Radios } from '../components/ProfileCore';
 import { PhotoPicker } from '../components/Avatar';
-import { MyFleet } from '../components/Fleet';
+import { BoatList } from './BoatList';
 import { FamilyEditor } from '../components/Family';
 import { PaddlerSurvey } from '../components/PaddlerSurvey';
 import { Lending, MyVehicles } from '../components/Vehicles';
@@ -381,7 +381,7 @@ export const TOPICS: Topic[] = [
     id: 'fleet', title: 'My boats', icon: '🚣', group: 'gear',
     intro: 'Boats you own, so planners can seat the crew.',
     summary: (p) => (p.fleet?.length ? n(p.fleet.length, 'boat') : 'None added'),
-    Form: ({ p, set }) => <MyFleet p={p} set={set} />,
+    Form: ({ p, set }) => <BoatList p={p} set={set} />,
   },
 
   {

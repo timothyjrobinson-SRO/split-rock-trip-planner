@@ -136,11 +136,60 @@ export async function saveGearPhoto(file: File): Promise<string> {
   return blobToDataUrl(await shrinkImage(file, 320, 0.6));
 }
 
-/** Every photo of an item, main first. */
-export const photosOf = (i: GearLibItem) => [i.photo, ...(i.morePhotos || [])].filter(Boolean) as string[];
+/** Every photo of an item (or a boat), main first. */
+export const photosOf = (i: { photo?: string; morePhotos?: string[] }) => [i.photo, ...(i.morePhotos || [])].filter(Boolean) as string[];
+
+/**
+ * Photos for a gear item or a boat (v0.151, shared v0.153): tiles with ✕ and "Make main", and
+ * buttons to upload several pictures or take one with the camera. `upload` saves one picture and
+ * returns its address; `onChange` gets an updater, so pictures picked together all land.
+ */
+export function PhotoField({ photos, upload, onChange, onBusy, label = 'Photos (optional)' }: {
+  photos: string[]; upload: (f: File) => Promise<string>; onChange: (fn: (prev: string[]) => string[]) => void; onBusy?: (b: boolean) => void; label?: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const pick = async (files?: FileList | null) => {
+    const fs = files ? [...files] : [];
+    if (!fs.length) return;
+    setBusy(true); onBusy?.(true); setErr('');
+    try { for (const f of fs) { const one = await upload(f); onChange((l) => [...l, one]); } } catch (e) { setErr(String((e as Error).message || e)); }
+    setBusy(false); onBusy?.(false);
+  };
+  return (
+    <div className="gl-photo">
+      <span className="field-label">{label}</span>
+      {photos.length > 0 && (
+        <ul className="gl-thumbs">
+          {photos.map((src, i) => (
+            <li key={src + i} className="gl-ph">
+              <GearImg src={src} alt={`Photo ${i + 1}`} />
+              {i === 0 ? <span className="gl-mainpill">Main</span>
+                : <button type="button" className="gl-makemain" title="Show this one first, on the card" onClick={() => onChange((l) => [src, ...l.filter((x) => x !== src)])}>Make main</button>}
+              <button type="button" className="gl-thumbx" aria-label={`Remove photo ${i + 1}`} title="Remove" onClick={() => onChange((l) => l.filter((x) => x !== src))}>✕</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="row wrap">
+        <label className="button outlined small gl-pick"><span aria-hidden="true">🖼</span> {photos.length ? 'Add more pictures' : 'Upload pictures'}
+          <input type="file" accept="image/*" multiple hidden onChange={(e) => { pick(e.target.files); e.target.value = ''; }} />
+        </label>
+        {touch() && (
+          <label className="button outlined small gl-pick"><span aria-hidden="true">📷</span> Take a photo
+            <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { pick(e.target.files); e.target.value = ''; }} />
+          </label>
+        )}
+      </div>
+      {photos.length > 1 && <p className="muted small">The main photo shows on the card. Open it to flip through the rest.</p>}
+      {busy && <p className="muted small">Saving the photo…</p>}
+      {err && <p className="error small">{err}</p>}
+    </div>
+  );
+}
 
 /** The photos of an opened item, one at a time: arrows, dots, swipe on a phone, arrow keys. */
-function GearCarousel({ photos, name }: { photos: string[]; name: string }) {
+export function GearCarousel({ photos, name }: { photos: string[]; name: string }) {
   const [at, setAt] = useState(0);
   const n = photos.length;
   const go = (k: number) => setAt((x) => (x + k + n) % n);
@@ -215,21 +264,7 @@ export function GearItemDialog({ open, item, preset, cats, subs = {}, places = [
   if (!open && last.current) last.current = null;
   if (open && last.current !== (item?.id || 'new')) { last.current = item?.id || 'new'; setD(item || { id: uid(), name: '', cat: preset?.cat || cats[0] || UNSORTED, sub: preset?.sub }); setNewCat(''); setErr(''); setMore(false); setNewSub(''); setQtyText(String(item?.qty || 1)); setMade([]); setNewSet(null); setInSets(item && allSets ? allSets.filter((x) => x.items.includes(item.id)).map((x) => x.id) : []); }
   if (!open && last.current) last.current = null;
-  // All of the item's photos, main first. Several can be picked at once; each is added to the end.
-  const pics = photosOf(d);
-  const setPics = (list: string[]) => setD((x) => ({ ...x, photo: list[0], morePhotos: list.length > 1 ? list.slice(1) : undefined }));
-  const pick = async (files?: FileList | null) => {
-    const fs = files ? [...files] : [];
-    if (!fs.length) return;
-    setBusy(true); setErr('');
-    try {
-      for (const f of fs) {
-        const one = drive ? await uploadDrivePhoto(drive, await shrinkImage(f, 1200, 0.8)) : await saveGearPhoto(f);
-        setD((x) => { const l = [...photosOf(x), one]; return { ...x, photo: l[0], morePhotos: l.length > 1 ? l.slice(1) : undefined }; });
-      }
-    } catch (e) { setErr(String((e as Error).message || e)); }
-    setBusy(false);
-  };
+  const upload = async (f: File) => (drive ? uploadDrivePhoto(drive, await shrinkImage(f, 1200, 0.8)) : saveGearPhoto(f));
   const save = () => {
     if (!d.name.trim()) { setErr('Give the item a name.'); return; }
     if (d.sub === '__new' && !newSub.trim()) { setErr('Give the new subcategory a name, or pick None.'); return; }
@@ -307,33 +342,8 @@ export function GearItemDialog({ open, item, preset, cats, subs = {}, places = [
         <label className="field"><span className="field-label">Description (optional)</span>
           <textarea rows={3} value={d.desc || ''} maxLength={1000} placeholder="Weight, colour, what it's good for…" onChange={(e) => setD({ ...d, desc: e.target.value })} />
         </label>
-        <div className="gl-photo">
-          <span className="field-label">Photos (optional)</span>
-          {pics.length > 0 && (
-            <ul className="gl-thumbs">
-              {pics.map((src, i) => (
-                <li key={src + i} className="gl-ph">
-                  <GearImg src={src} alt={`Photo ${i + 1}`} />
-                  {i === 0 ? <span className="gl-mainpill">Main</span>
-                    : <button type="button" className="gl-makemain" title="Show this one first, on the card" onClick={() => setPics([src, ...pics.filter((_, j) => j !== i)])}>Make main</button>}
-                  <button type="button" className="gl-thumbx" aria-label={`Remove photo ${i + 1}`} title="Remove" onClick={() => setPics(pics.filter((_, j) => j !== i))}>✕</button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="row wrap">
-            <label className="button outlined small gl-pick"><span aria-hidden="true">🖼</span> {pics.length ? 'Add more pictures' : 'Upload pictures'}
-              <input type="file" accept="image/*" multiple hidden onChange={(e) => { pick(e.target.files); e.target.value = ''; }} />
-            </label>
-            {touch() && (
-              <label className="button outlined small gl-pick"><span aria-hidden="true">📷</span> Take a photo
-                <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { pick(e.target.files); e.target.value = ''; }} />
-              </label>
-            )}
-          </div>
-          {pics.length > 1 && <p className="muted small">The main photo shows on the card. Open the item to flip through the rest.</p>}
-          {busy && <p className="muted small">Saving the photo…</p>}
-        </div>
+        <PhotoField photos={photosOf(d)} upload={upload} onBusy={setBusy}
+          onChange={(fn) => setD((x) => { const l = fn(photosOf(x)); return { ...x, photo: l[0], morePhotos: l.length > 1 ? l.slice(1) : undefined }; })} />
         {(() => { const filled = MORE_KEYS.filter((k) => d[k] !== undefined && d[k] !== '').length; return (
           <button type="button" className="text-btn gl-morebtn" aria-expanded={more} onClick={() => setMore(!more)}>
             <span aria-hidden="true">{more ? '−' : '+'}</span> {more ? 'Fewer details' : 'More details'}{!more && filled ? ` (${filled} filled in)` : ''}
@@ -429,7 +439,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
   const boatsShown = fleet.filter((b) => !q.trim() || [boatTitle(p.name, b), makeModel(b), kindOf(b)].some((x) => x?.toLowerCase().includes(q.trim().toLowerCase())));
   const [boat, setBoat] = useState<FleetBoat | null>(null);
   const [boatInfo, setBoatInfo] = useState(false);
-  const toBoatList = () => { try { sessionStorage.setItem('srtp:openTopic', 'fleet'); } catch { /* fine */ } go('profile'); };
+  const toBoatList = (editId?: string) => { try { if (editId) sessionStorage.setItem('srtp:editBoat', editId); } catch { /* fine */ } go('boats'); };
   const groups: [string, GearLibItem[]][] = sort === 'cat'
     ? cats.map((c) => [c, shown.filter((i) => i.cat === c).sort(az)] as [string, GearLibItem[]]).filter(([c, l]) => l.length || (c === boatCat && boatsShown.length) || (!q && (lib.cats.includes(c) || c === boatCat)))
     : sort === 'where'
@@ -726,7 +736,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
       </Dialog>
       {page && !edit && !show && <button type="button" className="fab gl-fab" aria-label="Add an item" title="Add an item" onClick={() => { setPreset(undefined); setEdit('new'); }}><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none" /></svg></button>}
       <SetItemsDialog set={choose} lib={lib} onClose={() => setChoose(null)} onSave={(ids) => { if (choose) saveSets(sets.map((x) => (x.id === choose.id ? { ...x, items: ids } : x))); setChoose(null); }} />
-      {boat && <BoatDetails owner={p.name} b={boat} onClose={() => setBoat(null)} onEdit={() => { setBoat(null); toBoatList(); }} />}
+      {boat && <BoatDetails owner={p.name} b={boat} onClose={() => setBoat(null)} onEdit={() => { const id = boat.id; setBoat(null); toBoatList(id); }} />}
       <Dialog open={boatInfo} onClose={() => setBoatInfo(false)} title="Boats live in your boat list" closeX
         footer={<><span className="spacer" /><button type="button" className="text-btn" onClick={() => setBoatInfo(false)}>Close</button><button type="button" className="filled" onClick={() => { setBoatInfo(false); toBoatList(); }}>Open my boat list</button></>}>
         <p>Boats have their own details (hull, outfitting, float bags, lending and more), so they’re added and edited in My boats on your profile. Every boat there shows up here on its own.</p>

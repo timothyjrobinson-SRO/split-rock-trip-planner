@@ -39,6 +39,11 @@ export type FleetBoat = {
   club?: string;
   /** Willing to lend this boat to other paddlers on a trip (v0.131). Only these can be offered to borrow. */
   lend?: YN;
+  /** Pictures of the boat (v0.153), main first in `photo`, the rest in `morePhotos`. */
+  photo?: string;
+  morePhotos?: string[];
+  /** Anything else about the boat (v0.153). */
+  notes?: string;
 };
 
 export type Cert = { has: boolean; level?: string; expires?: string; notes?: string };

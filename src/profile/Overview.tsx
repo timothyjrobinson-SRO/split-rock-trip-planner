@@ -99,7 +99,7 @@ export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string;
               const miss = editable ? t.missing?.(p) || [] : [];
               return (
                 <ProfSec key={t.id} wide={t.id === 'history'} closed={t.id === 'repairkit'} title={t.title} icon={t.icon}
-                  extra={<>{miss.length > 0 && <span className="tag warn">{miss.length} left</span>}{editable && t.id !== 'fleet' && <button className="icon-btn edit-ic" aria-label={`Edit ${t.title}`} title="Edit" onClick={() => (t.id === 'gearlib' ? go('gear-library') : setOpen(t))}><EditIcon /></button>}</>}>
+                  extra={<>{miss.length > 0 && <span className="tag warn">{miss.length} left</span>}{editable && <button className="icon-btn edit-ic" aria-label={`Edit ${t.title}`} title="Edit" onClick={() => (t.id === 'gearlib' ? go('gear-library') : t.id === 'fleet' ? go('boats') : setOpen(t))}><EditIcon /></button>}</>}>
                   <TopicBody t={t} id={id} p={p} owner={editable} onEdit={() => setOpen(t)} />
                 </ProfSec>
               );
@@ -181,7 +181,7 @@ function TopicBody({ t, id, p, owner, onEdit }: { t: Topic; id: string; p: Profi
       return yes.length ? <div className="chips">{yes.map((g) => <span key={g.id} className="chip static">{g.id === 'pfd' && p.rescuePfd === 'yes' ? 'Rescue PFD' : g.label.replace(/ \(.*\)/, '')}</span>)}</div> : empty;
     }
     case 'fleet':
-      return <FleetList p={p} owner={owner} onEdit={onEdit} />;
+      return <FleetList p={p} owner={owner} onEdit={owner ? () => go('boats') : onEdit} />;
     case 'roles': {
       const roles = (p.roles || []).map((r) => ROLES.find((x) => x.id === r)?.label || r);
       return roles.length ? <div className="chips">{roles.map((r) => <span key={r} className="chip static">{r}</span>)}</div> : empty;

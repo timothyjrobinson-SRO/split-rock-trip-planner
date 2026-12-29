@@ -3470,3 +3470,28 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .ps-fold > ul { margin-top: 8px; }
 .ps-vehicles li { line-height: 1.5; }
 .ps-vehicles { list-style: none; padding-left: 0; display: grid; gap: 6px; }
+/* v0.153: My boats page, in the gear library's style */
+.bl { display: grid; gap: 18px; }
+.bl-bar { display: flex; gap: 10px; flex-wrap: wrap; }
+.bl-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.bl-card { display: grid; width: 100%; padding: 0; border: 1px solid #e4e6ee; border-radius: 14px; overflow: hidden; background: #fff; text-align: left; cursor: pointer; font: inherit; color: inherit; transition: box-shadow .15s, border-color .15s; }
+.bl-card:hover { border-color: #d6d9e4; box-shadow: 0 4px 16px rgba(15,18,83,.10); }
+.bl-card:focus-visible { outline: 2px solid #EA2088; outline-offset: 2px; }
+.bl-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #f3f4f8; }
+.bl-noimg { display: grid; place-items: center; background: #eef1fb; }
+.bl-noimg svg { width: 72%; height: auto; }
+.bl-text { display: grid; gap: 4px; padding: 12px 14px 14px; }
+.bl-text strong { font: 600 16px/22px Lexend, sans-serif; color: #1d1f2b; }
+.bl-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.bl-form { display: grid; gap: 22px; }
+.bl-sec { display: grid; gap: 12px; }
+.bl-sec + .bl-sec { padding-top: 18px; border-top: 1px solid #e4e6ee; }
+.bl-sec h3 { margin: 0; font: 500 18px/24px Lexend, sans-serif; }
+.bl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.bl-mat select, .bl-mat input { min-width: 0; flex: 1; }
+.bl-seg { display: inline-flex; flex-wrap: wrap; }
+.bl-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px 16px; }
+@media (max-width: 600px) { .bl-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .bl-text { padding: 8px 10px 10px; } .bl-text strong { font-size: 14px; line-height: 19px; } }
+.bl-card { justify-items: stretch; align-content: start; align-items: start; }
+.bl-card > * { width: 100%; min-width: 0; }
+.bl-card { justify-content: stretch; grid-template-columns: minmax(0, 1fr); }
