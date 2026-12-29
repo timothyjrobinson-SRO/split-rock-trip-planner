@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.150.2',
+    date: '2026-12-28',
+    notes: ['Gear library: the icon band runs from SRO pink to SRO navy (#0F1253). Category names are larger (20px) than the items under them; subcategory names sit between the two.'],
+  },
+  {
     version: '0.150.1',
     date: '2026-12-28',
     notes: ['Gear library icon band: the pink-to-blue gradient is now the band\u2019s background, with white icons on it.'],

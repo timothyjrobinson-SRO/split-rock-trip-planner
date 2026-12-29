@@ -133,7 +133,7 @@ function ImportMine({ onDone }: { onDone: (id: string) => void }) {
 /**
  * Decorative band across the top of the gear library page (v0.149): gear icons scattered like
  * wallpaper, in one row that never wraps; it repeats to fill wide screens and is cut off on narrow
- * ones. White icons sit in a straight, evenly spaced row on a pink-to-blue gradient band; the order comes from a fixed shuffle, so it looks the same every visit. Purely decoration: hidden from screen readers.
+ * ones. White icons sit in a straight, evenly spaced row on a pink-to-navy gradient band; the order comes from a fixed shuffle, so it looks the same every visit. Purely decoration: hidden from screen readers.
  */
 const WALL_ICONS = ['\u{1F373}', '\u{1F372}', '\u{1F963}', '\u{1F944}', '\u{1F392}', '\u{1F526}', '\u{1F9ED}', '\u{1F5FA}', '\u{1F50B}', '\u231A', '\u{1F9E5}', '\u{1F9E4}', '\u{1F97E}', '\u{1F9E6}', '\u{1F9E2}', '\u{1F455}', '\u{1FA79}', '\u{1FA93}', '\u{1FA9A}', '\u{1F3A3}'];
 const WALL = (() => {
