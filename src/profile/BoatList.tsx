@@ -13,8 +13,9 @@ import { BoatGlyph } from '../components/VehicleLoad';
 import {
   BoatDetails, OUTFIT_GENERAL, OUTFIT_LABEL, OUTFIT_SOLO, OUTFIT_TANDEM, generalOf, soloOf, tandemOf, COLOUR_OPTIONS, CONDITIONS, CoOwners, KINDS, MaterialPick, ShareError,
   boatTitle, boatWater, catalogOf, defaultBoatName, kindOf, makeModel, tripKind, useFleetSave, useSharedBoats,
+  boatLendTo,
 } from '../components/Fleet';
-import { GearImg, PhotoField, photosOf, saveGearPhoto } from './GearLibrary';
+import { GearImg, LEND_TO, PhotoField, photosOf, saveGearPhoto } from './GearLibrary';
 import { myProfileId } from '../lib/profile';
 import type { BoatKind } from '../data/canoeTypes';
 
@@ -68,7 +69,7 @@ export function BoatList({ p, set, page, readOnly }: { p: Profile; set: (x: Part
                     <span className="muted small">{[b.kind && kindOf(b), makeModel(b) !== kindOf(b) && makeModel(b)].filter(Boolean).join(' · ')}</span>
                     <span className="bl-tags">
                       {water && <span className="tag">{water === 'whitewater' ? 'Whitewater' : 'Flat water'}</span>}
-                      {b.lend === 'yes' && !b.club && <span className="tag">Willing to lend</span>}
+                      {boatLendTo(b) && <span className="tag">Lends to {boatLendTo(b) === 'guests' ? 'members and guests' : 'core members'}</span>}
                       {b.club && <span className="tag bl-club">{b.club} boat</span>}
                       {!b.club && others.length > 0 && <span className="tag">With {others.map((o) => o.name.split(' ')[0]).join(', ')}</span>}
                     </span>
@@ -232,7 +233,13 @@ function BoatEditor({ owner, b, save, onRemove, onClose }: { owner: string; b: F
         {kind && (
           <section className="bl-sec">
             <h3>Owners and lending</h3>
-            {!b.club && <label className="check"><input type="checkbox" checked={b.lend === 'yes'} onChange={(e) => save({ lend: e.target.checked ? 'yes' : 'no' })} /> Willing to lend it to other paddlers on a trip</label>}
+            {/* v0.167: the same lending choice as the gear library, for every boat (SRO boats too). */}
+            <label className="field bl-lend"><span className="field-label">Lending</span>
+              <select value={boatLendTo(b) || ''} onChange={(e) => { const v = (e.target.value || undefined) as FleetBoat['lendTo']; save({ lendTo: v, lend: v ? 'yes' : 'no' }); }}>
+                <option value="">Not for lending</option>
+                {LEND_TO.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+            </label>
             <CoOwners owner={owner} b={b} save={save} />
           </section>
         )}

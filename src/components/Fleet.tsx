@@ -9,7 +9,7 @@ import { account } from '../lib/auth';
 import { hullFor, hullName, hullSize } from '../data/hulls';
 import { Dialog } from './m3';
 import { safeUrl } from '../lib/safe';
-import { GearCarousel, photosOf } from '../profile/GearLibrary';
+import { GearCarousel, LEND_TO, photosOf } from '../profile/GearLibrary';
 
 export const KINDS: BoatKind[] = ['Tandem canoe', 'Solo canoe', 'Kayak'];
 export const COLOUR_OPTIONS = ['Red', 'Orange', 'Yellow', 'Blue', 'Green', 'Other'];
@@ -295,6 +295,9 @@ export function boatOnTrips(b: FleetBoat): TripUse[] {
 
 export const yn = (v?: string) => (v === 'yes' ? 'Yes' : v === 'no' ? 'No' : '—');
 /** Everything about one boat, for reading: tapping a boat in the profile's My boats card opens this. */
+/** Who a boat can be lent to (v0.167). Boats ticked "willing to lend" before this count as core members. */
+export const boatLendTo = (b: FleetBoat): FleetBoat['lendTo'] => b.lendTo || (b.lend === 'yes' ? 'core' : undefined);
+
 export function BoatDetails({ owner, b, onClose, onEdit }: { owner: string; b: FleetBoat; onClose: () => void; onEdit?: () => void }) {
   const cat = catalogOf(b);
   const hull = hullFor(b.catalogId, makeModel(b));
@@ -329,7 +332,7 @@ export function BoatDetails({ owner, b, onClose, onEdit }: { owner: string; b: F
           <dt>Painters</dt><dd>{yn(b.dedPainters)}</dd>
           <dt>Bailer and sponge</dt><dd>{yn(b.dedBailer)}</dd>
           <dt>Spray deck</dt><dd>{yn(b.sprayDeck)}</dd>
-          {!b.club && <><dt>Willing to lend</dt><dd>{yn(b.lend)}</dd></>}
+          <dt>Lending</dt><dd>{LEND_TO.find(([k]) => k === boatLendTo(b))?.[1] || 'Not for lending'}</dd>
           {b.notes && <><dt>Notes</dt><dd className="prewrap">{b.notes}</dd></>}
         </dl>
         <h3 className="bd-h">Repairs</h3>

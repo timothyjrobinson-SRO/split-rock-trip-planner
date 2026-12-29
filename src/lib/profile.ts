@@ -41,6 +41,8 @@ export type FleetBoat = {
   club?: string;
   /** Willing to lend this boat to other paddlers on a trip (v0.131). Only these can be offered to borrow. */
   lend?: YN;
+  /** Who it can be lent to (v0.167): Core SRO members, or members and guests. Set means lend = 'yes'. */
+  lendTo?: 'core' | 'guests';
   /** Pictures of the boat (v0.153), main first in `photo`, the rest in `morePhotos`. */
   photo?: string;
   morePhotos?: string[];

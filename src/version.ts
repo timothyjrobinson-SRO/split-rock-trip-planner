@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.167.0',
+    date: '2026-12-29',
+    notes: [
+      'My boats: every boat, SRO boats included, has a Lending choice in its editor (Not for lending, Core SRO members, Core SRO members and guests), the same as the gear library. It shows in the boat\u2019s details and as a tag on its card. Boats already marked "willing to lend" start as Core SRO members.',
+    ],
+  },
+  {
     version: '0.166.0',
     date: '2026-12-29',
     notes: [
