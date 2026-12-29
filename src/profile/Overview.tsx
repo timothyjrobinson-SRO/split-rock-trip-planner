@@ -16,6 +16,7 @@ import { ProfileCard } from '../components/ProfileCard';
 import { CoreProfileSummary } from '../components/ProfileCore';
 import { Dialog, LinearProgress, Menu } from '../components/m3';
 import { ConnectButton } from './extras';
+import { vehicleLabel, trailerLabel } from '../components/Vehicles';
 import { GROUP_LABELS, REQUIRED, TOPICS, type SetProfile, type Topic } from './sections';
 
 export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string; p: Profile; set: SetProfile; editable: boolean; onSetup: (step: number) => void }) {
@@ -97,7 +98,7 @@ export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string;
             {items.map((t) => {
               const miss = editable ? t.missing?.(p) || [] : [];
               return (
-                <ProfSec key={t.id} wide={t.id === 'history'} title={t.title} icon={t.icon}
+                <ProfSec key={t.id} wide={t.id === 'history'} closed={t.id === 'repairkit'} title={t.title} icon={t.icon}
                   extra={<>{miss.length > 0 && <span className="tag warn">{miss.length} left</span>}{editable && t.id !== 'fleet' && <button className="icon-btn edit-ic" aria-label={`Edit ${t.title}`} title="Edit" onClick={() => (t.id === 'gearlib' ? go('gear-library') : setOpen(t))}><EditIcon /></button>}</>}>
                   <TopicBody t={t} id={id} p={p} owner={editable} onEdit={() => setOpen(t)} />
                 </ProfSec>
@@ -124,9 +125,9 @@ export function ProfileOverview({ id, p, set, editable, onSetup }: { id: string;
  * One profile card that folds up (v0.108.5). Cards with nothing in them start closed; the rest start
  * open. The cards flow in columns, so a short card doesn't leave a big empty space beside a tall one.
  */
-function ProfSec({ title, icon, extra, wide, children }: { title: string; icon: string; extra: ReactNode; wide?: boolean; children: ReactNode }) {
+function ProfSec({ title, icon, extra, wide, closed, children }: { title: string; icon: string; extra: ReactNode; wide?: boolean; closed?: boolean; children: ReactNode }) {
   const body = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(!closed);
   useLayoutEffect(() => {
     // Empty: it says "Not filled in yet" and has nothing to press (My boats keeps its Add button showing).
     const b = body.current;
@@ -148,7 +149,7 @@ function ProfSec({ title, icon, extra, wide, children }: { title: string; icon: 
 }
 
 /** Topics anyone can see on someone else's profile. Contact, health and settings stay private. */
-const PUBLIC_TOPICS = ['paddling', 'training', 'mygear', 'fleet', 'repairkit', 'roles', 'interests', 'prefs', 'history'];
+const PUBLIC_TOPICS = ['paddling', 'training', 'fleet', 'repairkit', 'roles', 'interests', 'prefs', 'history'];
 
 function Stat({ n, label }: { n: number; label: string }) {
   return <div className="ps-stat" role="listitem"><strong>{n}</strong><span>{label}</span></div>;
@@ -186,8 +187,21 @@ function TopicBody({ t, id, p, owner, onEdit }: { t: Topic; id: string; p: Profi
       return roles.length ? <div className="chips">{roles.map((r) => <span key={r} className="chip static">{r}</span>)}</div> : empty;
     }
     case 'repairkit': {
+      // Its card starts closed (v0.152): the list can be long.
       const xs = kitItems(p);
       return xs.length ? <ul className="ps-list">{xs.map((x, i) => <li key={i}>{x}</li>)}</ul> : empty;
+    }
+    case 'vehicles': {
+      // v0.152: each vehicle and trailer by name, not just how many.
+      const vs = p.vehicles || [];
+      const ts = p.trailers || [];
+      if (!vs.length && !ts.length) return empty;
+      return (
+        <ul className="ps-list ps-vehicles">
+          {vs.map((v) => <li key={v.id}><span aria-hidden="true">🚙︎</span> {vehicleLabel(v)}<span className="muted small">{[v.passengers != null && `${v.passengers} passenger${v.passengers === 1 ? '' : 's'}`, v.roofBoats ? `${v.roofBoats} boat${v.roofBoats === 1 ? '' : 's'} on the roof` : '', v.canTow === 'yes' && 'can tow'].filter(Boolean).map((x) => ' · ' + x).join('')}</span></li>)}
+          {ts.map((t) => <li key={t.id}><span aria-hidden="true">🛻︎</span> {trailerLabel(t, p.name)}<span className="muted small">{t.boats ? ` · ${t.boats} boat${t.boats === 1 ? '' : 's'}` : ''}{t.lend ? ' · willing to lend' : ''}</span></li>)}
+        </ul>
+      );
     }
     case 'interests': {
       const xs = p.interests || [];

@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.152.0',
+    date: '2026-12-28',
+    notes: [
+      'Profile: My whitewater gear, Camping gear I own and Lending are gone from the profile; the gear library covers them now. "Needed to join a trip" is now "Critical info". The Vehicles and trailers card lists each vehicle and trailer. My repair kit starts closed.',
+      'Gear library: boats from My boats show in the Boats (or Canoes) category on their own, read-only, each with a "Boat details" link to the same boat details as the boat list. The + on that category explains that boats are managed in the boat list, with a button to open it. Items can\u2019t be dragged into that category.',
+    ],
+  },
+  {
     version: '0.151.0',
     date: '2026-12-28',
     notes: [

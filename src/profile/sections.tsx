@@ -376,24 +376,14 @@ export const TOPICS: Topic[] = [
     summary: (p) => (p.gearLibDrive ? 'In Google Drive' : p.gearLib?.items?.length ? n(p.gearLib.items.length, 'item') : 'Empty'),
     Form: ({ p, set }) => <GearLibrary p={p} set={set} />,
   },
-  {
-    id: 'mygear', title: 'My whitewater gear', icon: '🎒', group: 'gear',
-    intro: 'Which whitewater gear you have. It fills in every trip\'s gear list.',
-    summary: (p) => { const a = MY_GEAR.filter((g) => p.myGear?.[g.id]).length; return a ? `${a} of ${MY_GEAR.length} answered` : 'Not started'; },
-    Form: ({ p, set }) => <MyGear p={p} set={set} />,
-  },
+
   {
     id: 'fleet', title: 'My boats', icon: '🚣', group: 'gear',
     intro: 'Boats you own, so planners can seat the crew.',
     summary: (p) => (p.fleet?.length ? n(p.fleet.length, 'boat') : 'None added'),
     Form: ({ p, set }) => <MyFleet p={p} set={set} />,
   },
-  {
-    id: 'campgear', title: 'Camping gear I own', icon: '⛺', group: 'gear',
-    intro: 'Tents, stoves and the rest. Marked "Have it" on trips you join.',
-    summary: (p) => { const k = Object.values(p.gear || {}).filter((g) => g.has).length; return k ? n(k, 'item') : 'None ticked'; },
-    Form: CampGearForm,
-  },
+
   {
     id: 'repairkit', title: 'My repair kit', icon: '🔧', group: 'gear',
     intro: 'Optional. What you usually pack in a repair kit.',
@@ -406,12 +396,7 @@ export const TOPICS: Topic[] = [
     summary: (p) => `${n((p.vehicles || []).length, 'vehicle')}, ${n((p.trailers || []).length, 'trailer')}`,
     Form: ({ p, set }) => <MyVehicles p={p} set={set} />,
   },
-  {
-    id: 'lending', title: 'Lending', icon: '🤝', group: 'gear',
-    intro: 'Boats and gear you\'re happy to lend to paddling partners.',
-    summary: (p) => (p.lendBoats?.length || p.lendGear ? 'Set' : 'Nothing offered'),
-    Form: ({ p, set }) => <Lending p={p} set={set} />,
-  },
+
   {
     id: 'family', title: 'Children and dogs', icon: '🐕', group: 'trips',
     intro: 'Who you bring along. You can pick them when you plan a trip.',
@@ -458,7 +443,7 @@ export const TOPICS: Topic[] = [
 
 export const REQUIRED = TOPICS.filter((t) => t.required);
 export const GROUP_LABELS: Record<Topic['group'], string> = {
-  required: 'Needed to join a trip',
+  required: 'Critical info',
   gear: 'Boats and gear',
   trips: 'On trips',
   people: 'Other',

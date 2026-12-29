@@ -4,6 +4,10 @@ import { connectDrive, disconnectDrive, driveAvailable, loadDrive, recreateDrive
 import { blobToDataUrl, isShared, shrinkImage, uid, uploadPhoto } from '../lib/store';
 import { Dialog } from '../components/m3';
 import { EditIcon, Linkify } from '../components/ui';
+import { BoatDetails, boatTitle, kindOf, makeModel } from '../components/Fleet';
+import { CanyonIcon } from '../components/VehicleLoad';
+import { go } from '../lib/useHash';
+import type { FleetBoat } from '../lib/profile';
 
 /** Plain plus, the same weight as the pen icon beside it. */
 function PlusIcon() {
@@ -413,9 +417,21 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
     return lib.items.filter((i) => !t || [i.name, i.brand, i.cat, i.sub, i.desc, i.where, i.size, i.components, i.privateNotes].some((x) => x?.toLowerCase().includes(t)));
   }, [lib.items, q]);
   const az = (a: GearLibItem, b: GearLibItem) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
-  const cats = [...lib.cats, ...[...new Set(lib.items.map((i) => i.cat))].filter((c) => !lib.cats.includes(c))];
+  const baseCats = [...lib.cats, ...[...new Set(lib.items.map((i) => i.cat))].filter((c) => !lib.cats.includes(c))];
+  /*
+   * Boats (v0.152) come from the person's boat list (My boats), not from the library: they're shown,
+   * read-only, in the Boats/Canoes category and open the same boat details as the boat list. Nothing
+   * about them is saved here, and no library item can be moved into that category.
+   */
+  const fleet: FleetBoat[] = p.fleet || [];
+  const boatCat = baseCats.find((c) => /^(boats?|canoes?)$/i.test(c.trim())) || (fleet.length ? 'Boats' : null);
+  const cats = boatCat && !baseCats.includes(boatCat) ? [...baseCats, boatCat] : baseCats;
+  const boatsShown = fleet.filter((b) => !q.trim() || [boatTitle(p.name, b), makeModel(b), kindOf(b)].some((x) => x?.toLowerCase().includes(q.trim().toLowerCase())));
+  const [boat, setBoat] = useState<FleetBoat | null>(null);
+  const [boatInfo, setBoatInfo] = useState(false);
+  const toBoatList = () => { try { sessionStorage.setItem('srtp:openTopic', 'fleet'); } catch { /* fine */ } go('profile'); };
   const groups: [string, GearLibItem[]][] = sort === 'cat'
-    ? cats.map((c) => [c, shown.filter((i) => i.cat === c).sort(az)] as [string, GearLibItem[]]).filter(([c, l]) => l.length || (!q && lib.cats.includes(c)))
+    ? cats.map((c) => [c, shown.filter((i) => i.cat === c).sort(az)] as [string, GearLibItem[]]).filter(([c, l]) => l.length || (c === boatCat && boatsShown.length) || (!q && (lib.cats.includes(c) || c === boatCat)))
     : sort === 'where'
       ? [...new Set(shown.map((i) => i.where?.trim() || ''))].sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b))).map((w) => [w ? '📦 ' + w : 'No storage location', shown.filter((i) => (i.where?.trim() || '') === w).sort(az)] as [string, GearLibItem[]])
       : [['', [...shown].sort(sort === 'az' ? az : (a, b) => (b.added || '').localeCompare(a.added || ''))]];
@@ -567,17 +583,25 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
         </>
       )}
       {sort !== 'set' && groups.map(([cat, list]) => (
-        <section key={cat || 'all'} className={'gl-group' + (over === cat && drag ? ' drop-on' : '') + (over === cat && catDrag && catDrag !== cat ? ' cat-drop' : '') + (catDrag === cat ? ' dragging' : '')}
-          onDragOver={sort === 'cat' ? (e) => { if (drag || catDrag) { e.preventDefault(); setOver(cat); } } : undefined}
+        <section key={cat || 'all'} className={'gl-group' + (over === cat && drag ? (cat === boatCat ? ' no-drop' : ' drop-on') : '') + (over === cat && catDrag && catDrag !== cat ? ' cat-drop' : '') + (catDrag === cat ? ' dragging' : '')}
+          onDragOver={sort === 'cat' ? (e) => { if (catDrag || (drag && cat !== boatCat)) { e.preventDefault(); setOver(cat); } else if (drag) { e.dataTransfer.dropEffect = 'none'; setOver(cat); } } : undefined}
           onDragLeave={sort === 'cat' ? (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver((x) => (x === cat ? null : x)); } : undefined}
-          onDrop={sort === 'cat' ? (e) => { e.preventDefault(); if (catDrag) dropCat(catDrag, cat); else if (drag) moveTo(drag, cat); setDrag(null); setCatDrag(null); setOver(null); } : undefined}>
+          onDrop={sort === 'cat' ? (e) => { e.preventDefault(); if (catDrag) dropCat(catDrag, cat); else if (drag && cat !== boatCat) moveTo(drag, cat); setDrag(null); setCatDrag(null); setOver(null); } : undefined}>
           {/* Dropping on the category itself (outside a subcategory) files the item with no subcategory. */}
           {cat && (
             <div className="gl-cathead" draggable={sort === 'cat' && catEdit?.old !== cat}
               onDragStart={(e) => { if ((e.target as HTMLElement).closest('.gl-item')) return; e.stopPropagation(); setCatDrag(cat); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', cat); }}
               onDragEnd={() => { setCatDrag(null); setOver(null); }}>
               {sort === 'cat' && catEdit?.old !== cat && <span className="gl-grip gl-catgrip" aria-hidden="true" title="Drag to reorder">⋮⋮</span>}
-              {catEdit?.old === cat ? (
+              {catEdit?.old === cat && cat === boatCat ? (
+                <span className="gl-nameedit gl-boatedit">
+                  <h4>{cat}</h4>
+                  <button type="button" className="icon-btn sm gl-move" aria-label={`Move ${cat} up`} title="Move up" disabled={cats.indexOf(cat) === 0} onClick={() => moveCat(cat, -1)}>↑</button>
+                  <button type="button" className="icon-btn sm gl-move" aria-label={`Move ${cat} down`} title="Move down" disabled={cats.indexOf(cat) === cats.length - 1} onClick={() => moveCat(cat, 1)}>↓</button>
+                  <button type="button" className="text-btn small" onClick={() => setCatEdit(null)}>Done</button>
+                  <span className="muted small">Boats come from your boat list, so this category can only be moved.</span>
+                </span>
+              ) : catEdit?.old === cat ? (
                 <span className="gl-nameedit">
                   <input className="gl-catinput" autoFocus value={catEdit.name} maxLength={40} aria-label="Category name"
                     onChange={(e) => setCatEdit({ old: cat, name: e.target.value })} onBlur={() => renameCat(cat, catEdit.name)}
@@ -591,19 +615,42 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
                     onMouseDown={(e) => e.preventDefault()} onClick={() => moveCat(cat, 1)}>↓</button>
                   <button type="button" className="text-btn small gl-addsub" onMouseDown={(e) => e.preventDefault()} onClick={() => { setCatEdit(null); setSubAdd(cat); setSubNew(''); }}>+ Subcategory</button>
                 </span>
-              ) : <h4>{cat} <span className="muted small">{list.length}</span>
+              ) : <h4>{cat} <span className="muted small">{list.length + (cat === boatCat ? boatsShown.length : 0)}</span>
                 {sort === 'cat' && <button type="button" className="icon-btn sm gl-pen" aria-label={`Rename or delete the ${cat} category`} title="Edit" onClick={() => setCatEdit({ old: cat, name: cat })}><EditIcon /></button>}
-                {sort === 'cat' && <button type="button" className="icon-btn sm gl-pen gl-plus" aria-label={`Add an item to ${cat}`} title={`Add an item to ${cat}`} onClick={() => addIn(cat)}><PlusIcon /></button>}
+                {sort === 'cat' && <button type="button" className="icon-btn sm gl-pen gl-plus" aria-label={`Add an item to ${cat}`} title={`Add an item to ${cat}`} onClick={() => (cat === boatCat ? setBoatInfo(true) : addIn(cat))}><PlusIcon /></button>}
               </h4>}
             </div>
           )}
           {sort === 'cat' && cat ? (() => {
             const sbs = subsOf(cat).filter((sb) => !q || list.some((i) => i.sub === sb));
             const loose = list.filter((i) => !i.sub || !sbs.includes(i.sub));
+            const boatsHere = cat === boatCat ? boatsShown : [];
             return (
               <>
+                {boatsHere.length > 0 && (
+                  <ul className={(view === 'cards' ? 'gl-cards' : 'gl-list') + ' gl-boats'}>
+                    {boatsHere.map((b) => (
+                      <li key={'boat-' + b.id} className="gl-item gl-boat">
+                        <button type="button" className="gl-open" onClick={() => setBoat(b)}>
+                          {view === 'cards' ? (
+                            <>
+                              <span className="gl-cardimg gl-noimg gl-boatpic" aria-hidden="true"><CanyonIcon size={92} /></span>
+                              <span className="gl-cardtext"><strong>{boatTitle(p.name, b)}</strong><span className="muted small">{[kindOf(b), makeModel(b)].filter(Boolean).join(' · ')}</span><span className="gl-boatlink small">Boat details ›</span></span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="gl-thumb gl-noimg gl-boatpic" aria-hidden="true"><CanyonIcon size={30} /></span>
+                              <span className="gl-name"><strong>{boatTitle(p.name, b)}</strong><span className="muted small">{[kindOf(b), makeModel(b)].filter(Boolean).join(' · ')}</span></span>
+                              <span className="gl-boatlink small">Boat details ›</span>
+                            </>
+                          )}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {loose.length ? <ul className={view === 'cards' ? 'gl-cards' : 'gl-list'}>{loose.map((i) => item(i))}</ul>
-                  : !sbs.length && subAdd !== cat ? <p className="gl-empty muted small">{drag ? 'Drop here' : 'Empty. Drag items here, or add one.'}</p> : null}
+                  : !sbs.length && subAdd !== cat && !boatsHere.length ? <p className="gl-empty muted small">{drag ? 'Drop here' : 'Empty. Drag items here, or add one.'}</p> : null}
                 {sbs.map((sb) => { const sl = list.filter((i) => i.sub === sb); const key = cat + '\u0000' + sb; return (
                   <div key={sb} className={'gl-sub' + (over === key && drag ? ' drop-on' : '')}
                     onDragOver={(e) => { if (drag && !catDrag) { e.preventDefault(); e.stopPropagation(); setOver(key); } }}
@@ -679,8 +726,13 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
       </Dialog>
       {page && !edit && !show && <button type="button" className="fab gl-fab" aria-label="Add an item" title="Add an item" onClick={() => { setPreset(undefined); setEdit('new'); }}><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none" /></svg></button>}
       <SetItemsDialog set={choose} lib={lib} onClose={() => setChoose(null)} onSave={(ids) => { if (choose) saveSets(sets.map((x) => (x.id === choose.id ? { ...x, items: ids } : x))); setChoose(null); }} />
+      {boat && <BoatDetails owner={p.name} b={boat} onClose={() => setBoat(null)} onEdit={() => { setBoat(null); toBoatList(); }} />}
+      <Dialog open={boatInfo} onClose={() => setBoatInfo(false)} title="Boats live in your boat list" closeX
+        footer={<><span className="spacer" /><button type="button" className="text-btn" onClick={() => setBoatInfo(false)}>Close</button><button type="button" className="filled" onClick={() => { setBoatInfo(false); toBoatList(); }}>Open my boat list</button></>}>
+        <p>Boats have their own details (hull, outfitting, float bags, lending and more), so they’re added and edited in My boats on your profile. Every boat there shows up here on its own.</p>
+      </Dialog>
       <DriveBar p={p} pid={pid} set={set} lib={lib} />
-      <GearItemDialog open={!!edit} item={edit === 'new' ? null : edit} preset={edit === 'new' ? preset : undefined} cats={cats} subs={Object.fromEntries(cats.map((c) => [c, subsOf(c)]))} sets={sets} drive={link} places={[...new Set(lib.items.map((i) => i.where).filter(Boolean) as string[])]} onSave={upsert}
+      <GearItemDialog open={!!edit} item={edit === 'new' ? null : edit} preset={edit === 'new' ? preset : undefined} cats={cats.filter((c) => c !== boatCat)} subs={Object.fromEntries(cats.map((c) => [c, subsOf(c)]))} sets={sets} drive={link} places={[...new Set(lib.items.map((i) => i.where).filter(Boolean) as string[])]} onSave={upsert}
         onDelete={edit && edit !== 'new' ? () => { if (confirm(`Delete "${edit.name}" from your gear?`)) remove(edit.id); } : undefined} onClose={() => setEdit(null)} />
     </div>
   );
