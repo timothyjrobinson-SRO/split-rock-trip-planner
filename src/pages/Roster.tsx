@@ -217,9 +217,10 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
     <section className="card roster-card">
       <div className="roster-head">
         <h2><span className="h-ic" aria-hidden="true">👥</span>Roster</h2>
-        <div className="todo-sub roster-count"><span className="tag">{crew.length} paddler{crew.length === 1 ? '' : 's'}</span></div>
-        {/* v0.124: leaders see when everyone was last on and what they've changed. */}
-        {canSeeActivity && <button type="button" className="text-btn small act-link" onClick={() => go(`trip/${tripId}/activity`)}>📊 Crew activity</button>}
+        <div className="todo-sub roster-count"><span className="tag">{crew.length} paddler{crew.length === 1 ? '' : 's'}</span>
+          {/* v0.124: leaders see when everyone was last on and what they've changed (beside the count since v0.159.3). */}
+          {canSeeActivity && <button type="button" className="text-btn small act-link" onClick={() => go(`trip/${tripId}/activity`)}>📊 Crew activity</button>}
+        </div>
       </div>
       <div className="gridscroll">
         <table className="paddlertable">

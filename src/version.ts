@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.159.3',
+    date: '2026-12-29',
+    notes: ['Roster: the Crew activity link sits to the right of the paddler count.'],
+  },
+  {
     version: '0.159.2',
     date: '2026-12-29',
     notes: ['The line under every row of folder tabs is plain SRO pink again (the pink-to-navy gradient is undone).'],

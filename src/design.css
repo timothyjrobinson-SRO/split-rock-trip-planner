@@ -3530,3 +3530,6 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 @media (min-width: 960px) {
   .hero-topo > img, .hero-topo-map { top: -25%; height: 150%; inset: auto 0 auto 0; transform: translateY(var(--topo-shift, 0px)); will-change: transform; }
 }
+/* v0.159.3: Crew activity beside the paddler count */
+.roster-count { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.roster-head .roster-count .act-link { margin-left: 0; }
