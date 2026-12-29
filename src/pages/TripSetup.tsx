@@ -13,7 +13,7 @@ import { Dialog } from '../components/m3';
 import { Comments } from '../components/Comments';
 import { useItin } from '../lib/useItin';
 import { fmtTime, type Setup, type Car, type Travel } from '../lib/itinerary';
-import { directionsUrl, hasCoords, placeUrl, type Place } from '../lib/places';
+import { directionsUrl, driveEstimate, hasCoords, placeUrl, type Place } from '../lib/places';
 import { useIsLeader } from './Dashboard';
 import { timeLabel } from '../components/TimePick';
 
@@ -233,6 +233,31 @@ export function SetupCard() {
  * its details (the same answers as the set-up form), and add notes and the cost, which goes into
  * Costs and is split with everyone.
  */
+/**
+ * Road distance between two places (v0.162), worked out by the free OSRM road router from their map
+ * points and kept on the device so it's only asked once. Until it answers (or if it can't be reached)
+ * it shows a rough estimate (straight line x 1.3), marked "about".
+ */
+function useRoadKm(a?: Place, b?: Place): string {
+  const ok = hasCoords(a) && hasCoords(b);
+  const key = ok ? `srtp:roadkm:${a!.lat!.toFixed(4)},${a!.lng!.toFixed(4)};${b!.lat!.toFixed(4)},${b!.lng!.toFixed(4)}` : '';
+  const cached = () => { try { return key ? Number(localStorage.getItem(key)) || 0 : 0; } catch { return 0; } };
+  const [km, setKm] = useState<number>(cached);
+  useEffect(() => {
+    setKm(cached());
+    if (!ok || cached() || !navigator.onLine) return;
+    let off = false;
+    fetch(`https://router.project-osrm.org/route/v1/driving/${a!.lng},${a!.lat};${b!.lng},${b!.lat}?overview=false`)
+      .then((r) => r.json())
+      .then((j) => { const m = j?.routes?.[0]?.distance; if (m && !off) { const v = Math.round(m / 1000); try { localStorage.setItem(key, String(v)); } catch { /* fine */ } setKm(v); } })
+      .catch(() => { /* keep the estimate */ });
+    return () => { off = true; };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!ok) return '';
+  if (km) return `${km} km by road`;
+  return `about ${Math.round(driveEstimate([[a!.lat!, a!.lng!], [b!.lat!, b!.lng!]]).km)} km`;
+}
+
 export function ShuttleCard() {
   const { setup, setSetup, plannerId, people, nameOf, river, meta } = useItin();
   // v0.112: where the shuttle drives from and to, each a map link, and the drive itself.
@@ -251,6 +276,7 @@ export function ShuttleCard() {
    * take-out, or the route's own start such as Foleyet for the Missinaibi) to its end (the put-in or
    * drop-off). Google's plain embed needs no key; it uses the places' map points when set.
    */
+  const km = useRoadKm(from, to);
   const pt = (p: Place) => (hasCoords(p) ? `${p.lat},${p.lng}` : p.text);
   const mapSrc = from?.text && to?.text && shuttleValue(setup) && shuttleValue(setup) !== 'No shuttle'
     ? `https://maps.google.com/maps?saddr=${encodeURIComponent(pt(from))}&daddr=${encodeURIComponent(pt(to))}&output=embed`
@@ -277,10 +303,12 @@ export function ShuttleCard() {
           {canEdit && <button type="button" className="icon-btn sm" aria-label="Change the type of shuttle" title="Change" onClick={() => setOne('shuttle')}><EditIcon /></button>}
         </div>
         {sv && sv !== 'No shuttle' && (<>
-          <div className={'setup-row' + (canEdit ? '' : ' ro')}><dt>From</dt><dd>{from ? <a href={from.url || placeUrl(from)} target="_blank" rel="noreferrer">📍 {from.text}</a> : <span className="muted">Take-out not set</span>}</dd>
+          <div className={'setup-row' + (canEdit ? '' : ' ro')}><dt>From</dt><dd>{from ? <><span className="pin-ic" aria-hidden="true">📍</span><a href={from.url || placeUrl(from)} target="_blank" rel="noreferrer">{from.text}</a></> : <span className="muted">Take-out not set</span>}</dd>
             {canEdit && <button type="button" className="icon-btn sm" aria-label="Change where the shuttle starts" title="Change" onClick={() => setFromEdit(true)}><EditIcon /></button>}</div>
-          <div className={'setup-row' + (canEdit ? '' : ' ro')}><dt>To</dt><dd>{to ? <a href={to.url || placeUrl(to)} target="_blank" rel="noreferrer">📍 {to.text}</a> : <span className="muted">Put-in not set</span>}</dd>
+          <div className={'setup-row' + (canEdit ? '' : ' ro')}><dt>To</dt><dd>{to ? <><span className="pin-ic" aria-hidden="true">📍</span><a href={to.url || placeUrl(to)} target="_blank" rel="noreferrer">{to.text}</a></> : <span className="muted">Put-in not set</span>}</dd>
             {canEdit && <button type="button" className="icon-btn sm" aria-label="Change where the shuttle ends" title="Change" onClick={() => setToEdit(true)}><EditIcon /></button>}</div>
+          {/* The rough estimate only shows when there's no drive length from the route or set-up to go on. */}
+          {km && (!km.startsWith('about') || !drive) && <div className="setup-row ro"><dt>Distance</dt><dd>{km}</dd></div>}
           {(drive || driveUrl) && <div className="setup-row ro"><dt>Drive</dt><dd>{drive}{drive && driveUrl ? ' · ' : ''}{driveUrl && <a href={driveUrl} target="_blank" rel="noreferrer">Directions in Google Maps</a>}</dd></div>}
         </>)}
         {sv && sv !== 'No shuttle' && (
@@ -306,9 +334,10 @@ export function ShuttleCard() {
       {Number(setup.shuttleCost) > 0 && <p className="muted small">The cost is in Trip details › Costs, split with everyone.</p>}
       </div>
       {mapSrc && (
-        <div className="shuttle-map">
+        <figure className="shuttle-map">
           <iframe title={`Shuttle drive from ${from!.text} to ${to!.text}`} src={mapSrc} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
-        </div>
+          <figcaption>Shuttle route</figcaption>
+        </figure>
       )}
       </div>
       <ShuttleExtraDialog open={extra} onClose={() => setExtra(false)} />

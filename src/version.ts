@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.162.0',
+    date: '2026-12-29',
+    notes: [
+      'Shuttle card: the map pin beside From and To is no longer part of the link (only the place name is underlined). The map has a "Shuttle route" caption, and a new Distance row gives the road distance, worked out automatically from the two ends.',
+      'Missinaibi: the Foleyet train station now points at the station itself rather than the middle of town, so the shuttle map starts at the station.',
+    ],
+  },
+  {
     version: '0.161.0',
     date: '2026-12-29',
     notes: ['Shuttle card: a Google map of the shuttle drive sits to the right of the details (below them on phones), from where the shuttle starts (the take-out, or the route\u2019s own start such as Foleyet on the Missinaibi) to where it ends (the put-in or drop-off). It follows the From and To in the card, so changing either updates the map.'],

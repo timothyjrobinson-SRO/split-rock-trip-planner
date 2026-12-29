@@ -3543,3 +3543,8 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .shuttle-map { border-radius: 12px; overflow: hidden; border: 1px solid #e4e6ee; background: #f3f4f8; min-height: 280px; }
 .shuttle-map iframe { display: block; width: 100%; height: 100%; min-height: 280px; border: 0; }
 @media (min-width: 900px) { .shuttle-card.has-map .shuttle-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; } .shuttle-map, .shuttle-map iframe { min-height: 320px; } }
+/* v0.162: map pin sits outside the link (only the place name is underlined); map caption */
+.pin-ic { margin-right: 4px; text-decoration: none; }
+.shuttle-map { margin: 0; display: flex; flex-direction: column; }
+.shuttle-map iframe { flex: 1; }
+.shuttle-map figcaption { padding: 8px 12px; font: 600 13px/18px 'Open Sans', sans-serif; color: #5d6275; background: #fff; border-top: 1px solid #e4e6ee; }
