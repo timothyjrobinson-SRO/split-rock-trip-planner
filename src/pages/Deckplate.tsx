@@ -1,4 +1,3 @@
-import { SafetyQuizCard } from '../components/SafetyQuiz';
 import { Linkify } from '../components/ui';
 import { welcomeIfConfirmed } from '../lib/membership';
 import { useTravelSentence } from './Itinerary';
@@ -57,7 +56,6 @@ export default function Deckplate() {
       <ProposedDates />
       <MyTravelCard />
       <MyToDo />
-      <SafetyQuizCard />
       <section className="card pointer-card">
         <div><strong><span className="h-ic" aria-hidden="true">🗓</span>My itinerary</strong><span className="muted small"> The Trip itinerary with just your own rides and plans</span></div>
         <button className="tonal" onClick={() => { try { localStorage.setItem(`srtp:itinView:${tripId}`, 'mine'); } catch { /* ignore */ } go(`trip/${tripId}/itinerary`); }}>Open</button>

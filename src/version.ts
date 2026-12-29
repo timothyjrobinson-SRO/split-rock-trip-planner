@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.165.0',
+    date: '2026-12-29',
+    notes: [
+      'Whitewater safety quiz: it now opens in a large pop-up, so you stay in the planner, and your score shows as soon as you finish. The card moved to Trip plan \u203a Pre-trip (off My details and the To do tab).',
+      'The quiz task stays on everyone\u2019s Pre-trip to do list, ticked for each paddler who has passed or had it waived (it can\u2019t be ticked by hand), with a "Go to the quiz" link that scrolls to the card and flashes it.',
+      'Only trip leaders see scores and waivers; everyone else sees a tick for each paddler who has met the requirement.',
+    ],
+  },
+  {
     version: '0.164.0',
     date: '2026-12-29',
     notes: [

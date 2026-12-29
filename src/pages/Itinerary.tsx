@@ -93,7 +93,6 @@ export function GroupTodoPage() {
   return (
     <div className="stack">
       <StageChecklist stage="pre" title="Pre-trip to do list" top={<PrepPrompts match={/dates|crew|Pre-trip|getting there|boats/i} />} />
-      <SafetyQuizCard />
     </div>
   );
 }
@@ -107,6 +106,7 @@ export function PreTripPage() {
       <AccomCard when="before" />
       <PreTrip />
       <DogsCard />
+      <SafetyQuizCard />
       <SkillsReview />
       {/* v0.164: the Reservations card left Pre-trip; reservations live in Trip details › Reservations. */}
     </div>

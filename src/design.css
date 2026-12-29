@@ -3562,3 +3562,13 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .sq-crew li:last-child { border-bottom: 0; }
 .sq-name { flex: 1; min-width: 0; }
 .tag.sq-waived { background: #eef1fb; color: #2F4AB8; }
+/* v0.165: the quiz in a large pop-up; ticks only for non-leaders */
+.dlg.wide:has(.quiz-frame) { width: min(1100px, 96vw); max-width: none; }
+.dlg-body:has(.quiz-frame) { padding: 0; overflow: hidden; }
+.quiz-frame { display: block; width: 100%; height: min(78vh, 900px); border: 0; background: #fff; }
+@media (max-width: 640px) { .quiz-frame { height: calc(100dvh - 140px); } }
+.sq-tick { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #c9ccd8; display: inline-grid; place-items: center; font-weight: 700; color: #fff; }
+.sq-tick.ok { background: #2e7d4f; border-color: #2e7d4f; }
+.t2-link { display: inline-block; margin-top: 4px; }
+.gdec-p button:disabled { cursor: default; opacity: 1; }
+#safety-quiz { scroll-margin-top: 140px; }

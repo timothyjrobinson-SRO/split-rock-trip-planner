@@ -9,6 +9,7 @@ import type { Setup, Travel } from './itinerary';
 import { CONDITIONAL_SECTIONS } from '../data/template';
 import { defaultsStore, type Seed } from './defaults';
 import { quizNeeded, quizStatus } from './quiz';
+import { myProfileId } from './profile';
 
 export type Stage = 'pre' | 'river' | 'post';
 export const STAGES: { id: Stage; label: string; icon: string }[] = [
@@ -21,7 +22,11 @@ export const STAGES: { id: Stage; label: string; icon: string }[] = [
 export type StoredTask = { text: string; assignee?: string; done: boolean; order: number; stage?: Stage; everyone?: boolean };
 export type GroupTask = { id: string; text: string; stage: Stage; who: 'all' | 'group' | string[]; auto?: boolean; detail?: string; order: number;
   /** Only for the people in `who` (children and dogs, v0.52): left off everyone else's lists. */
-  personal?: boolean };
+  personal?: boolean;
+  /** v0.165: ticked by the app only (e.g. the safety quiz), never by hand. */
+  locked?: boolean;
+  /** v0.165: a button on the task that opens the place to do it (page path and the card's id). */
+  link?: { path: string; anchor: string; label: string } };
 /** Whether a task shows on this person's lists: personal tasks only for the people they're for. */
 export const visibleTo = (t: GroupTask, me?: string) => !t.personal || (!!me && Array.isArray(t.who) && t.who.includes(me));
 
@@ -60,10 +65,11 @@ export function tripTasks(store: TripStore, people: { id: string; name: string }
     const homeless = (people as { id: string; rsvp?: string }[]).filter((p) => p.rsvp !== 'no' && !placed.has(p.id)).map((p) => p.id);
     if (homeless.length) auto.push({ id: 'auto:tent', text: 'Find a spot in a tent', detail: 'Pick a tent in Trip details › Tents, or add your own.', stage: 'pre', who: homeless, auto: true, personal: true, order: -8 });
   }
-  // v0.164: the SRO Whitewater safety quiz, for everyone who hasn't passed it and hasn't had it waived.
+  // v0.164/0.165: the SRO Whitewater safety quiz. It stays on everyone's list (like the emergency
+  // contact task) so the crew can see who still needs it; a pass or a leader's waiver ticks each person.
   if (quizNeeded(meta)) {
-    const owe = (people as { id: string; rsvp?: string; profileId?: string }[]).filter((p) => p.rsvp !== 'no' && ['none', 'tried'].includes(quizStatus(store, p.id, p.profileId).state)).map((p) => p.id);
-    if (owe.length) auto.push({ id: 'auto:quiz', text: 'Pass the SRO Whitewater safety quiz', detail: 'Open it from My details › Whitewater safety quiz (your name is filled in, and your score comes back here). 80% passes.', stage: 'pre', who: owe, auto: true, personal: true, order: -9.5 });
+    const crew = (people as { id: string; rsvp?: string }[]).filter((p) => p.rsvp !== 'no').map((p) => p.id);
+    if (crew.length) auto.push({ id: 'auto:quiz', text: 'Pass the SRO Whitewater safety quiz', detail: '80% passes. Your name is filled in, and your score comes back here by itself.', stage: 'pre', who: crew, auto: true, locked: true, link: { path: 'pretrip', anchor: 'safety-quiz', label: 'Go to the quiz' }, order: -9.5 });
   }
   if (unwelcomed.length) auto.push({ id: 'auto:welcome', text: 'Answer the Welcome to the Trip questions (travel, boat, return trip)', stage: 'pre', who: unwelcomed, auto: true, order: -9 });
   for (const p of people) {
@@ -125,10 +131,18 @@ const repairOf = (store: TripStore, t: GroupTask) => {
 };
 
 export function isDone(store: TripStore, t: GroupTask, personId?: string) {
+  if (t.id === 'auto:quiz') return !!personId && ['passed', 'waived'].includes(quizStatus(store, personId, quizProfileOf(store, personId)).state);
   const rep = repairOf(store, t);
   if (rep) return !!rep.a.repairs?.find((r) => r.id === rep.rid)?.done;
   if (t.who === 'group') return t.id.startsWith('post:') ? !!store.get<{ done: boolean }>('postTask', t.id.slice(5))?.done : !!store.get<StoredTask>('task', t.id)?.done;
   return !!personId && !!store.get<{ done: boolean }>('taskDone', `${t.id}|${personId}`)?.done;
+}
+
+/** The profile a paddler's quiz pass is kept on: their trip record's link, or this device's own profile for me. */
+function quizProfileOf(store: TripStore, personId: string) {
+  const pr = store.get<{ profileId?: string }>('person', personId)?.profileId;
+  if (pr) return pr;
+  try { return personId === localStorage.getItem('srtp:me:' + store.tripId) ? myProfileId() || undefined : undefined; } catch { return undefined; }
 }
 
 export function setDone(store: TripStore, t: GroupTask, personId: string | undefined, done: boolean) {

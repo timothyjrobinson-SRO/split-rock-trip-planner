@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Comments, useThreadCount } from './Comments';
 import { useTripCtx } from '../lib/trip';
 import { STAGES, assignees, complete, isDone, setDone, tripTasks, visibleTo, waitingOn, type GroupTask, type Stage } from '../lib/tasks';
-import { go } from '../lib/useHash';
+import { go, goTo } from '../lib/useHash';
 import { uid } from '../lib/store';
 import { Dialog } from './m3';
 import { Avatar } from './Avatar';
@@ -26,7 +26,7 @@ const EditPencil = () => <svg viewBox="0 0 24 24" width="18" height="18" aria-hi
  * as name tags. Tasks people added have a pencil to change the wording or who does it.
  */
 function TaskRow({ t }: { t: GroupTask }) {
-  const { store, people, nameOf, me } = useTripCtx();
+  const { store, people, nameOf, me, tripId } = useTripCtx();
   const [edit, setEdit] = useState(false);
   const thread = 'task:' + t.id;
   const { count, unread } = useThreadCount(thread);
@@ -49,7 +49,7 @@ function TaskRow({ t }: { t: GroupTask }) {
   const whoLabel = t.who === 'all' ? 'Everyone' : t.who === 'group' ? 'The group' : Array.isArray(t.who) ? t.who.map((x) => nameOf(x).split(' ')[0]).join(', ') : '';
   const tick = t.who === 'group'
     ? <input type="checkbox" aria-label={t.text} checked={isDone(store, t)} onChange={(e) => setDone(store, t, undefined, e.target.checked)} />
-    : mine
+    : mine && !t.locked
       ? <input type="checkbox" aria-label={`${t.text} (my part)`} checked={isDone(store, t, me)} onChange={(e) => setDone(store, t, me, e.target.checked)} />
       : <span className={'t2-ring' + (done ? ' done' : '')} aria-hidden="true">{done ? '✓' : ''}</span>;
   return (
@@ -58,6 +58,7 @@ function TaskRow({ t }: { t: GroupTask }) {
       <div className="t2-main">
         <div className="t2-title">{t.text}</div>
         {t.detail && <div className="t2-detail">{t.detail}</div>}
+        {t.link && <button type="button" className="linkish small t2-link" onClick={() => goTo(`trip/${tripId}/${t.link!.path}`, t.link!.anchor)}>{t.link.label} ›</button>}
         {many && (
           <ul className="gdec-people t2-people">
             {who.map((id) => {
@@ -65,7 +66,7 @@ function TaskRow({ t }: { t: GroupTask }) {
               const p = people.find((x) => x.id === id) as { name: string; photo?: string } | undefined;
               return (
                 <li key={id} className={'gdec-p ' + (d ? 'done' : 'none')}>
-                  <button type="button" title={d ? 'Done. Tap to untick' : 'Not done yet. Tap to tick'} aria-pressed={d} onClick={() => setDone(store, t, id, !d)}>
+                  <button type="button" title={t.locked ? (d ? 'Done' : 'Not done yet') : d ? 'Done. Tap to untick' : 'Not done yet. Tap to tick'} aria-pressed={d} disabled={t.locked} onClick={() => setDone(store, t, id, !d)}>
                     <Avatar name={p?.name} photo={p?.photo} size={22} />
                     <span className="gdec-name">{nameOf(id).split(' ')[0]}</span>
                     <span className="gdec-mark" aria-hidden="true">{d ? '✓' : ''}</span>
@@ -222,8 +223,12 @@ export function MyToDo() {
         <ul className="tasks">
           {mine.map((t) => (
             <li key={t.id} className="taskrow">
-              <label className="check"><input type="checkbox" checked={false} onChange={() => setDone(store, t, me, true)} /> {t.text}</label>
-              <span className="muted small"> From {STAGES.find((s) => s.id === t.stage)!.label}</span>
+              {t.locked
+                ? <span className="check"><span className="t2-ring" aria-hidden="true" /> {t.text}</span>
+                : <label className="check"><input type="checkbox" checked={false} onChange={() => setDone(store, t, me, true)} /> {t.text}</label>}
+              {t.link
+                ? <button type="button" className="linkish small" onClick={() => goTo(`trip/${tripId}/${t.link!.path}`, t.link!.anchor)}>{t.link.label} ›</button>
+                : <span className="muted small"> From {STAGES.find((s) => s.id === t.stage)!.label}</span>}
             </li>
           ))}
         </ul>
