@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.159.2',
+    date: '2026-12-29',
+    notes: ['The line under every row of folder tabs is plain SRO pink again (the pink-to-navy gradient is undone).'],
+  },
+  {
     version: '0.159.1',
     date: '2026-12-29',
     notes: ['The pink-to-navy tab line now covers every row of folder tabs: Food, Gear, and the tabs inside Boats, Vehicles and elsewhere, not just the section tabs.'],
