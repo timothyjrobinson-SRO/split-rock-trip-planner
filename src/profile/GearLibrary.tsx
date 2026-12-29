@@ -676,13 +676,13 @@ export function GearLibrary({ p, set, page, readOnly }: { p: Profile; set: (x: P
                           {view === 'cards' ? (
                             <>
                               <span className="gl-cardimg gl-noimg gl-boatpic" aria-hidden="true">{b.photo ? <GearImg className="gl-cardimg" src={b.photo} /> : <BoatGlyph kind={kindOf(b)} width={110} />}</span>
-                              <span className="gl-cardtext"><strong>{boatTitle(p.name, b)}</strong><span className="muted small">{[kindOf(b), makeModel(b)].filter(Boolean).join(' · ')}</span><span className="gl-boatlink small">Boat details ›</span></span>
+                              <span className="gl-cardtext"><strong>{boatTitle(p.name, b)}</strong><span className="muted small">{[kindOf(b), makeModel(b)].filter(Boolean).join(' · ')}</span><span className="gl-boatlink small" aria-hidden="true"><span className="gl-bl-word">Boat details </span>›</span></span>
                             </>
                           ) : (
                             <>
                               <span className="gl-thumb gl-noimg gl-boatpic" aria-hidden="true">{b.photo ? <GearImg className="gl-thumb" src={b.photo} /> : <BoatGlyph kind={kindOf(b)} width={32} />}</span>
                               <span className="gl-name"><strong>{boatTitle(p.name, b)}</strong><span className="muted small">{[kindOf(b), makeModel(b)].filter(Boolean).join(' · ')}</span></span>
-                              <span className="gl-boatlink small">Boat details ›</span>
+                              <span className="gl-boatlink small" aria-hidden="true"><span className="gl-bl-word">Boat details </span>›</span>
                             </>
                           )}
                         </button>

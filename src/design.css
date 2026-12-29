@@ -3600,3 +3600,9 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .bl-notes-h { font: 600 12px/1.3 'Lexend', sans-serif; color: #5d6275; text-transform: uppercase; letter-spacing: .04em; }
 .bl-notes-t { font-size: 13px; line-height: 1.4; color: #1d1f2b; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .bd-notes { margin: 0; }
+/* v0.170: on phones a boat row in the gear library shows just › (tapping the row opens the boat), so the name has room. */
+@media (max-width: 640px) {
+  .gl-bl-word { display: none; }
+  .gl-list .gl-boatlink { font-size: 22px; line-height: 1; padding-left: 4px; }
+  .gl-cards .gl-boatlink { display: none; }
+}

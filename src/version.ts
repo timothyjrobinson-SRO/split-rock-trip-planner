@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.170.0',
+    date: '2026-12-29',
+    notes: [
+      'Gear library on phones: boats no longer say "Boat details", so their names have room; tapping a boat still opens its details.',
+    ],
+  },
+  {
     version: '0.169.0',
     date: '2026-12-29',
     notes: [
