@@ -43,6 +43,8 @@ export type FleetBoat = {
   lend?: YN;
   /** Who it can be lent to (v0.167): Core SRO members, or members and guests. Set means lend = 'yes'. */
   lendTo?: 'core' | 'guests';
+  /** Kept out of view when others browse this person's boats or gear library (v0.169). */
+  hidden?: boolean;
   /** Pictures of the boat (v0.153), main first in `photo`, the rest in `morePhotos`. */
   photo?: string;
   morePhotos?: string[];

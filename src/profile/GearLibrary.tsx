@@ -459,7 +459,7 @@ export function GearLibrary({ p, set, page, readOnly }: { p: Profile; set: (x: P
    * read-only, in the Boats/Canoes category and open the same boat details as the boat list. Nothing
    * about them is saved here, and no library item can be moved into that category.
    */
-  const fleet: FleetBoat[] = p.fleet || [];
+  const fleet: FleetBoat[] = (p.fleet || []).filter((b) => !(readOnly && b.hidden));
   const boatCat = baseCats.find((c) => /^(boats?|canoes?)$/i.test(c.trim())) || (fleet.length ? 'Boats' : null);
   const cats = boatCat && !baseCats.includes(boatCat) ? [...baseCats, boatCat] : baseCats;
   const boatsShown = fleet.filter((b) => !q.trim() || [boatTitle(p.name, b), makeModel(b), kindOf(b)].some((x) => x?.toLowerCase().includes(q.trim().toLowerCase())));

@@ -55,9 +55,9 @@ export function BoatList({ p, set, page, readOnly }: { p: Profile; set: (x: Part
           <button type="button" className={'filled small' + (page ? ' gl-addbtn' : '')} onClick={newBoat}>+ Add a boat</button>
         </div>
       )}
-      {fleet.length ? (
+      {fleet.some((b) => !(readOnly && b.hidden)) ? (
         <ul className="bl-cards">
-          {fleet.map((b) => {
+          {fleet.filter((b) => !(readOnly && b.hidden)).map((b) => {
             const water = boatWater(b);
             const others = (b.owners || []).filter((o) => o.pid !== myProfileId());
             return (
@@ -71,6 +71,7 @@ export function BoatList({ p, set, page, readOnly }: { p: Profile; set: (x: Part
                       {water && <span className="tag">{water === 'whitewater' ? 'Whitewater' : 'Flat water'}</span>}
                       {boatLendTo(b) && <span className="tag">Lends to {boatLendTo(b) === 'guests' ? 'members and guests' : 'core members'}</span>}
                       {b.club && <span className="tag bl-club">{b.club} boat</span>}
+                      {b.hidden && !readOnly && <span className="tag">Hidden from others</span>}
                       {!b.club && others.length > 0 && <span className="tag">With {others.map((o) => o.name.split(' ')[0]).join(', ')}</span>}
                     </span>
                     {/* v0.168: the boat's notes on its card. */}
@@ -242,6 +243,7 @@ function BoatEditor({ owner, b, save, onRemove, onClose }: { owner: string; b: F
                 {LEND_TO.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select>
             </label>
+            <label className="check bl-hide"><input type="checkbox" checked={!!b.hidden} onChange={(e) => save({ hidden: e.target.checked || undefined })} /> Hide from others <span className="muted small">(it won't show when others browse your boats)</span></label>
             <CoOwners owner={owner} b={b} save={save} />
           </section>
         )}

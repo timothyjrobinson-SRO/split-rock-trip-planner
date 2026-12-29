@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.169.0',
+    date: '2026-12-29',
+    notes: [
+      'My boats: "Hide from others" under the Lending choice in each boat\u2019s editor. A hidden boat doesn\u2019t show when others browse your boats or your gear library, and is tagged "Hidden from others" on your own card.',
+    ],
+  },
+  {
     version: '0.168.0',
     date: '2026-12-29',
     notes: [
