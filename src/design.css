@@ -3530,3 +3530,11 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 @media (min-width: 960px) {
   .hero-topo > img, .hero-topo-map { top: -25%; height: 150%; inset: auto 0 auto 0; transform: translateY(var(--topo-shift, 0px)); will-change: transform; }
 }
+/* v0.159: section tab line is a pink-to-navy gradient; the open tab's outline uses the same gradient at its position */
+.shell .subtabs { background: linear-gradient(90deg, #EA2088, #0F1253) left bottom / 100% 2px no-repeat !important; }
+.shell .subtabs button.active, .shell .subtabs button.active:hover {
+  border-color: transparent !important;
+  background:
+    linear-gradient(var(--surface, #f4f4f8), var(--surface, #f4f4f8)) padding-box,
+    linear-gradient(90deg, #EA2088, #0F1253) var(--tab-x, 0px) 0 / var(--grad-w, 100%) 100% no-repeat border-box !important;
+}

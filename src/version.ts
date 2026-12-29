@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.159.0',
+    date: '2026-12-29',
+    notes: ['The line under the section tabs (Roster, Route info and so on) runs from SRO pink to navy. The open tab\u2019s outline takes the same gradient at its spot, so it joins the line without a seam.'],
+  },
+  {
     version: '0.158.0',
     date: '2026-12-29',
     notes: ['Topo header (Missinaibi trial): zoomed out a step so more country shows around the route, and it now drifts slower than the page as you scroll (parallax). Skipped on devices set to reduce motion.'],
