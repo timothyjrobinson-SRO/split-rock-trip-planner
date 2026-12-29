@@ -26,6 +26,8 @@ function TrashIcon() {
  */
 
 export type GearLibItem = { id: string; name: string; brand?: string; cat: string; desc?: string; photo?: string; added?: string;
+  /** Photos after the first (v0.151). `photo` stays the main one, shown on cards and lists. */
+  morePhotos?: string[];
   /** Where it's kept at home (v0.139), e.g. "Garage, bin 3". */
   where?: string;
   /** How many of this item the person owns (v0.140). Blank means one. */
@@ -130,6 +132,35 @@ export async function saveGearPhoto(file: File): Promise<string> {
   return blobToDataUrl(await shrinkImage(file, 320, 0.6));
 }
 
+/** Every photo of an item, main first. */
+export const photosOf = (i: GearLibItem) => [i.photo, ...(i.morePhotos || [])].filter(Boolean) as string[];
+
+/** The photos of an opened item, one at a time: arrows, dots, swipe on a phone, arrow keys. */
+function GearCarousel({ photos, name }: { photos: string[]; name: string }) {
+  const [at, setAt] = useState(0);
+  const n = photos.length;
+  const go = (k: number) => setAt((x) => (x + k + n) % n);
+  const startX = useRef<number | null>(null);
+  if (at >= n && n) setAt(0);
+  if (n < 2) return <GearImg className="gl-detailimg" src={photos[0]} alt={name} />;
+  return (
+    <div className="gl-carousel" role="group" aria-roledescription="carousel" aria-label={`Photos of ${name}`} tabIndex={0}
+      onKeyDown={(e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } }}
+      onTouchStart={(e) => { startX.current = e.touches[0].clientX; }}
+      onTouchEnd={(e) => { if (startX.current == null) return; const dx = e.changedTouches[0].clientX - startX.current; startX.current = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); }}>
+      <div className="gl-car-frame">
+        <GearImg className="gl-detailimg" src={photos[at]} alt={`${name}, photo ${at + 1} of ${n}`} />
+        <button type="button" className="gl-car-btn prev" aria-label="Previous photo" onClick={() => go(-1)}>‹</button>
+        <button type="button" className="gl-car-btn next" aria-label="Next photo" onClick={() => go(1)}>›</button>
+        <span className="gl-car-count" aria-live="polite">{at + 1} / {n}</span>
+      </div>
+      <div className="gl-car-dots">
+        {photos.map((_, i) => <button key={i} type="button" className={i === at ? 'on' : ''} aria-label={`Photo ${i + 1}`} aria-current={i === at} onClick={() => setAt(i)} />)}
+      </div>
+    </div>
+  );
+}
+
 /** A gear photo; "drive:" photos (kept in the person's own Google Drive) are fetched for display. */
 export function GearImg({ src, className, alt = '' }: { src?: string; className?: string; alt?: string }) {
   const u = useGearImg(src);
@@ -180,10 +211,19 @@ export function GearItemDialog({ open, item, preset, cats, subs = {}, places = [
   if (!open && last.current) last.current = null;
   if (open && last.current !== (item?.id || 'new')) { last.current = item?.id || 'new'; setD(item || { id: uid(), name: '', cat: preset?.cat || cats[0] || UNSORTED, sub: preset?.sub }); setNewCat(''); setErr(''); setMore(false); setNewSub(''); setQtyText(String(item?.qty || 1)); setMade([]); setNewSet(null); setInSets(item && allSets ? allSets.filter((x) => x.items.includes(item.id)).map((x) => x.id) : []); }
   if (!open && last.current) last.current = null;
-  const pick = async (f?: File) => {
-    if (!f) return;
+  // All of the item's photos, main first. Several can be picked at once; each is added to the end.
+  const pics = photosOf(d);
+  const setPics = (list: string[]) => setD((x) => ({ ...x, photo: list[0], morePhotos: list.length > 1 ? list.slice(1) : undefined }));
+  const pick = async (files?: FileList | null) => {
+    const fs = files ? [...files] : [];
+    if (!fs.length) return;
     setBusy(true); setErr('');
-    try { const photo = drive ? await uploadDrivePhoto(drive, await shrinkImage(f, 1200, 0.8)) : await saveGearPhoto(f); setD((x) => ({ ...x, photo })); } catch (e) { setErr(String((e as Error).message || e)); }
+    try {
+      for (const f of fs) {
+        const one = drive ? await uploadDrivePhoto(drive, await shrinkImage(f, 1200, 0.8)) : await saveGearPhoto(f);
+        setD((x) => { const l = [...photosOf(x), one]; return { ...x, photo: l[0], morePhotos: l.length > 1 ? l.slice(1) : undefined }; });
+      }
+    } catch (e) { setErr(String((e as Error).message || e)); }
     setBusy(false);
   };
   const save = () => {
@@ -264,18 +304,30 @@ export function GearItemDialog({ open, item, preset, cats, subs = {}, places = [
           <textarea rows={3} value={d.desc || ''} maxLength={1000} placeholder="Weight, colour, what it's good for…" onChange={(e) => setD({ ...d, desc: e.target.value })} />
         </label>
         <div className="gl-photo">
-          <span className="field-label">Photo (optional)</span>
-          {d.photo && <div className="gl-photo-prev"><GearImg src={d.photo} /><button type="button" className="text-btn small" onClick={() => setD({ ...d, photo: undefined })}>Remove photo</button></div>}
+          <span className="field-label">Photos (optional)</span>
+          {pics.length > 0 && (
+            <ul className="gl-thumbs">
+              {pics.map((src, i) => (
+                <li key={src + i} className="gl-ph">
+                  <GearImg src={src} alt={`Photo ${i + 1}`} />
+                  {i === 0 ? <span className="gl-mainpill">Main</span>
+                    : <button type="button" className="gl-makemain" title="Show this one first, on the card" onClick={() => setPics([src, ...pics.filter((_, j) => j !== i)])}>Make main</button>}
+                  <button type="button" className="gl-thumbx" aria-label={`Remove photo ${i + 1}`} title="Remove" onClick={() => setPics(pics.filter((_, j) => j !== i))}>✕</button>
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="row wrap">
-            <label className="button outlined small gl-pick"><span aria-hidden="true">🖼</span> {d.photo ? 'Change picture' : 'Upload a picture'}
-              <input type="file" accept="image/*" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
+            <label className="button outlined small gl-pick"><span aria-hidden="true">🖼</span> {pics.length ? 'Add more pictures' : 'Upload pictures'}
+              <input type="file" accept="image/*" multiple hidden onChange={(e) => { pick(e.target.files); e.target.value = ''; }} />
             </label>
             {touch() && (
               <label className="button outlined small gl-pick"><span aria-hidden="true">📷</span> Take a photo
-                <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
+                <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { pick(e.target.files); e.target.value = ''; }} />
               </label>
             )}
           </div>
+          {pics.length > 1 && <p className="muted small">The main photo shows on the card. Open the item to flip through the rest.</p>}
           {busy && <p className="muted small">Saving the photo…</p>}
         </div>
         {(() => { const filled = MORE_KEYS.filter((k) => d[k] !== undefined && d[k] !== '').length; return (
@@ -607,7 +659,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
         </>}>
         {show && (
           <div className="gl-detail">
-            {show.photo && <GearImg className="gl-detailimg" src={show.photo} alt={show.name} />}
+            {show.photo && <GearCarousel photos={photosOf(show)} name={show.name} />}
             {show.qty && show.qty > 1 && <p><strong>Quantity:</strong> {show.qty}</p>}
             {sets.some((st) => st.items.includes(show.id)) && <p className="gl-insets"><strong>Sets:</strong> {sets.filter((st) => st.items.includes(show.id)).map((st) => <span key={st.id} className="tag">{st.name}</span>)}</p>}
             {show.where && <p><strong>Storage location:</strong> {show.where}</p>}

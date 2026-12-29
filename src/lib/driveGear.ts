@@ -174,13 +174,18 @@ export async function connectDrive(pid: string, lib: GearLib): Promise<DriveLink
 export async function disconnectDrive(pid: string, upload: (f: File) => Promise<string>): Promise<GearLib> {
   const c = readCache(pid);
   const lib: GearLib = c?.lib ? JSON.parse(JSON.stringify(c.lib)) : { cats: [], items: [], sets: [] };
-  const withPhotos = lib.items.filter((i) => i.photo?.startsWith('drive:'));
+  const withPhotos = lib.items.filter((i) => [i.photo, ...(i.morePhotos || [])].some((x) => x?.startsWith('drive:')));
   if (withPhotos.length) {
     setStatus({ state: 'busy', msg: 'Copying photos out of Google Drive…' });
+    const out = async (src?: string) => {
+      if (!src?.startsWith('drive:')) return src;
+      const blob = await photoBlob(src.slice(6), true);
+      return blob ? upload(new File([blob], 'gear.jpg', { type: blob.type || 'image/jpeg' })) : undefined;
+    };
     try {
       for (const it of withPhotos) {
-        const blob = await photoBlob(it.photo!.slice(6), true);
-        it.photo = blob ? await upload(new File([blob], 'gear.jpg', { type: blob.type || 'image/jpeg' })) : undefined;
+        it.photo = await out(it.photo);
+        if (it.morePhotos) it.morePhotos = (await Promise.all(it.morePhotos.map(out))).filter(Boolean) as string[];
       }
     } finally { setStatus({ state: 'idle' }); }
   }

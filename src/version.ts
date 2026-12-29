@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.151.0',
+    date: '2026-12-28',
+    notes: [
+      'Gear library items can have several photos. Pick many at once, remove any, and choose which is the main one (shown on the card and in lists). Opening the item shows them as a carousel: arrows, dots, swipe on a phone, or the arrow keys.',
+      'The icons in the gear library header come in a new random order on each visit.',
+      'The line down the side of a subcategory, and the line that shows where a dragged category will land, run from SRO pink to navy.',
+    ],
+  },
+  {
     version: '0.150.2',
     date: '2026-12-28',
     notes: ['Gear library: the icon band runs from SRO pink to SRO navy (#0F1253). Category names are larger (20px) than the items under them; subcategory names sit between the two.'],

@@ -3420,3 +3420,35 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .gearlib .gl-cathead h4 .small { font-size: 14px; }
 .gearlib .gl-subhead h5 { font-size: 17px; line-height: 22px; }
 @media (max-width: 600px) { .gearlib .gl-cathead h4 { font-size: 19px; line-height: 24px; } }
+/* v0.151: gradient side line on subcategories; several photos per item */
+.gl-sub { border-left: 3px solid transparent; border-image: linear-gradient(180deg, #EA2088, #0F1253) 1; border-radius: 0; }
+.gl-sub.drop-on { border-image: linear-gradient(180deg, #EA2088, #EA2088) 1; }
+.gl-group.cat-drop { box-shadow: none; background-image: linear-gradient(90deg, #EA2088, #0F1253); background-size: 100% 3px; background-repeat: no-repeat; background-position: top; }
+.gl-thumbs { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.gl-ph { position: relative; width: 96px; height: 96px; border-radius: 10px; overflow: hidden; background: #f3f4f8; border: 1px solid #e4e6ee; }
+.gl-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gl-mainpill, .gl-makemain { position: absolute; left: 6px; bottom: 6px; padding: 1px 8px; border-radius: 999px; font: 600 11px/18px 'Open Sans', sans-serif; border: 0; }
+.gl-mainpill { background: #EA2088; color: #fff; }
+.gl-makemain { background: rgba(255,255,255,.92); color: #0F1253; cursor: pointer; }
+.gl-makemain:hover { background: #fff; text-decoration: underline; }
+.gl-thumbx { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(15,18,83,.75); color: #fff; font-size: 12px; line-height: 24px; cursor: pointer; padding: 0; }
+.gl-thumbx:hover { background: #0F1253; }
+.gl-carousel { display: grid; gap: 8px; outline: none; }
+.gl-carousel:focus-visible .gl-car-frame { outline: 2px solid #EA2088; outline-offset: 2px; }
+.gl-car-frame { position: relative; border-radius: 12px; overflow: hidden; background: #f3f4f8; }
+.gl-car-frame .gl-detailimg { display: block; width: 100%; margin: 0; }
+.gl-car-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.9); color: #0F1253; font: 600 26px/38px Lexend, sans-serif; cursor: pointer; box-shadow: 0 2px 8px rgba(15,18,83,.2); padding: 0; }
+.gl-car-btn:hover { background: #fff; }
+.gl-car-btn.prev { left: 10px; } .gl-car-btn.next { right: 10px; }
+.gl-car-count { position: absolute; right: 10px; bottom: 10px; padding: 2px 10px; border-radius: 999px; background: rgba(15,18,83,.75); color: #fff; font: 600 12px/20px 'Open Sans', sans-serif; }
+.gl-car-dots { display: flex; justify-content: center; gap: 8px; }
+.gl-car-dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 0; background: #d6d9e4; cursor: pointer; }
+.gl-car-dots button.on { background: #EA2088; }
+
+/* buttons inside photo tiles and the carousel skip the app's general button sizing */
+.gl-ph button, .gl-car-dots button, .gl-car-btn { min-height: 0; min-width: 0; box-shadow: none; }
+.gl-makemain, .gl-mainpill { height: auto; line-height: 18px; padding: 1px 8px; }
+.gl-thumbx { width: 24px; height: 24px; min-height: 24px; }
+.gl-car-dots button { width: 10px; height: 10px; min-height: 10px; flex: none; }
+.gl-car-btn { width: 40px; height: 40px; min-height: 40px; display: grid; place-items: center; line-height: 1; }
+.gl-car-btn.next, .gl-car-btn.prev { box-shadow: 0 2px 8px rgba(15,18,83,.2); }

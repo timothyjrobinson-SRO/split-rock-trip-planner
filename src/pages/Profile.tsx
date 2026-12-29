@@ -133,19 +133,14 @@ function ImportMine({ onDone }: { onDone: (id: string) => void }) {
 /**
  * Decorative band across the top of the gear library page (v0.149): gear icons scattered like
  * wallpaper, in one row that never wraps; it repeats to fill wide screens and is cut off on narrow
- * ones. White icons sit in a straight, evenly spaced row on a pink-to-navy gradient band; the order comes from a fixed shuffle, so it looks the same every visit. Purely decoration: hidden from screen readers.
+ * ones. White icons sit in a straight, evenly spaced row on a pink-to-navy gradient band; the order is shuffled afresh on each visit. Purely decoration: hidden from screen readers.
  */
 const WALL_ICONS = ['\u{1F373}', '\u{1F372}', '\u{1F963}', '\u{1F944}', '\u{1F392}', '\u{1F526}', '\u{1F9ED}', '\u{1F5FA}', '\u{1F50B}', '\u231A', '\u{1F9E5}', '\u{1F9E4}', '\u{1F97E}', '\u{1F9E6}', '\u{1F9E2}', '\u{1F455}', '\u{1FA79}', '\u{1FA93}', '\u{1FA9A}', '\u{1F3A3}'];
-const WALL = (() => {
-  let seed = 7;
-  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  const order = WALL_ICONS.map((ic) => ({ ic, k: rnd() })).sort((a, b) => a.k - b.k).map((x) => x.ic);
-  return order.map((ic) => ({ ic }));
-})();
+/** A fresh shuffle each time the page is opened. */
+const shuffled = () => WALL_ICONS.map((ic) => ({ ic, k: Math.random() })).sort((a, b) => a.k - b.k).map((x) => x.ic);
 function GearWallpaper() {
-  const tile = WALL.map((w, i) => (
-    <span key={i}>{w.ic + '\uFE0E'}</span>
-  ));
+  const [order] = useState(shuffled);
+  const tile = order.map((ic, i) => <span key={i}>{ic + '\uFE0E'}</span>);
   return (
     <div className="gl-wall" aria-hidden="true">
       <div className="gl-wall-row">{tile}{tile}{tile}</div>
