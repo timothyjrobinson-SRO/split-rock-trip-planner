@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.160.0',
+    date: '2026-12-29',
+    notes: ['Transportation: the driver cards and the vehicle cards are one list now, at the top, in the vehicle card style (people, seats, boats on each rack). Each card has a Travel plan button that opens the driving details: starting point, pick-ups, gear space, trailer, leave time, route, schedule and Google Maps directions. Names, vehicle, seats and boat counts are no longer repeated.'],
+  },
+  {
     version: '0.159.3',
     date: '2026-12-29',
     notes: ['Roster: the Crew activity link sits to the right of the paddler count.'],

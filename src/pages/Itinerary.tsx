@@ -311,6 +311,7 @@ function PlanSummary({ plan }: { plan: Plan }) {
   const groupLeg: Place[] = [plan.destination, setup.shuttle === 'yes' && setup.selfShuttle === 'no' && plan.destinationLabel !== 'Shuttle meeting point' ? o.meet : null, plan.destination !== setup.putIn ? setup.putIn : null].filter((x): x is Place => !!x?.text);
   const [copied, setCopied] = useState(false);
   const [editDrivers, setEditDrivers] = useState(false);
+  const [travelFor, setTravelFor] = useState<string | null>(null);
   const text = planText(plan, setup, nameOf);
   const self = setup.shuttle === 'yes' && setup.selfShuttle === 'yes';
 
@@ -324,41 +325,49 @@ function PlanSummary({ plan }: { plan: Plan }) {
       {plan.warnings.map((w) => <div key={w} className="banner">⚠ {w}</div>)}
       <RideSuggestions plan={plan} />
 
-      <div className="row spread wrap"><h3>Drivers and passengers</h3><button className="icon-btn sm" aria-label="Edit the drivers" title="Edit the drivers" onClick={() => setEditDrivers(true)}><EditIcon /></button></div>
+      {/*
+        v0.160: one list of drivers and vehicles (the vehicle cards), at the top. Each card's Travel plan
+        button opens the driving details that used to fill the separate driver cards: starting point,
+        pick-ups, trailer, leave time, route and schedule. Names, vehicle, seats and boat counts are on
+        the card itself, so they aren't repeated in the window.
+      */}
+      <div className="row spread wrap"><h3>Drivers and vehicles</h3><button className="icon-btn sm" aria-label="Edit the drivers" title="Edit the drivers" onClick={() => setEditDrivers(true)}><EditIcon /></button></div>
       {editDrivers && <DriversDialog onClose={() => setEditDrivers(false)} />}
-      {plan.cars.length === 0 && <p className="muted">No drivers yet.</p>}
-      <div className="cars horizontal">
-        {plan.cars.map((c) => {
-          const t = travel[c.driverId] || {};
-          return (
-            <div className="car" key={c.driverId}>
-              <div className="carrow"><span className="muted small">Driver</span><strong>{nameOf(c.driverId)}</strong>{t.vehicle && <span className="small muted"> {vehicleLabel(t.vehicle)}</span>}</div>
-              <div className="carrow"><span className="muted small">Starting point</span>{c.start.text ? (hasCoords(c.start) ? <a href={placeUrl(c.start)} target="_blank" rel="noreferrer">{c.start.text}</a> : c.start.text) : <span className="warn">not set</span>}</div>
-              <div className="carrow"><span className="muted small">Passengers</span>
-                {c.passengers.length ? (
-                  <ul className="small">{c.passengers.map((p) => { const pt = travel[p.id] || {}; return <li key={p.id}>{nameOf(p.id)} <span className="muted">{pt.pickupType ? PICKUP_LABEL[pt.pickupType] : 'pick-up type not set'}{pt.pickupType !== 'driver' && p.pickup.text ? ` (${p.pickup.text})` : ''}{pt.pickupTime ? `, ${pt.pickupTime}` : ''}</span></li>; })}</ul>
-                ) : <span className="small muted">none yet</span>}
-                {c.seatsLeft > 0 && <span className="muted small">{c.seatsLeft} seat(s) free</span>}
+      {plan.cars.length === 0 ? <p className="muted">No drivers yet.</p> : <p className="muted small">Who rides in each vehicle, and which canoe goes on which roof rack or trailer. Boats can also be loaded from each boat's card on the Boats page.</p>}
+      <VehiclesView bare cardExtra={(id) => { const c = plan.cars.find((x) => x.driverId === id); return c ? (
+        <button type="button" className="outlined small vl-travelbtn" onClick={() => setTravelFor(id)}>
+          🧭 Travel plan{c.warnings.length ? <span className="vl-warnpip" title={c.warnings.join(' ')}> ⚠</span> : null}
+        </button>
+      ) : null; }} />
+      {(() => { const c = plan.cars.find((x) => x.driverId === travelFor); if (!c) return null; const t = travel[c.driverId] || {}; return (
+        <Dialog open closeX wide onClose={() => setTravelFor(null)} title={`${nameOf(c.driverId).split(' ')[0]}'s travel plan`}
+          supporting={t.vehicle ? vehicleLabel(t.vehicle) : undefined}
+          footer={<><span className="spacer" /><a className="button outlined" href={directionsUrl(c.route)} target="_blank" rel="noreferrer">🧭 Open in Google Maps</a><button type="button" className="filled" onClick={() => setTravelFor(null)}>Done</button></>}>
+          <div className="car travelplan">
+            {c.warnings.map((w) => <div key={w} className="warn small">{w}</div>)}
+            <div className="carrow"><span className="muted small">Starting point</span>{c.start.text ? (hasCoords(c.start) ? <a href={placeUrl(c.start)} target="_blank" rel="noreferrer">{c.start.text}</a> : c.start.text) : <span className="warn">not set</span>}</div>
+            {c.passengers.length > 0 && (
+              <div className="carrow"><span className="muted small">Pick-ups</span>
+                <ul className="small">{c.passengers.map((p) => { const pt = travel[p.id] || {}; return <li key={p.id}>{nameOf(p.id)} <span className="muted">{pt.pickupType ? PICKUP_LABEL[pt.pickupType] : 'pick-up type not set'}{pt.pickupType !== 'driver' && p.pickup.text ? ` (${p.pickup.text})` : ''}{pt.pickupTime ? `, ${pt.pickupTime}` : ''}</span></li>; })}</ul>
               </div>
-              <div className="carrow"><span className="muted small">Gear</span><span className="small">Boats: {c.roofBoats + c.trailerBoats} ({c.roofBoats} on the roof{c.trailerBoats ? `, ${c.trailerBoats} on the trailer` : ''}) · Gear space: {c.gearSpace || '?'}</span></div>
-              <TrailerTab driverId={c.driverId} canEdit={c.driverId === me || me === plannerId} t={t} onChange={(trailerPlan) => setTravel(c.driverId, { trailerPlan })} />
-              {c.leaveAt && <div className="small"><strong>Leave by {fmtTime(c.leaveAt)}</strong> <span className="muted">(estimate)</span></div>}
+            )}
+            {c.gearSpace ? <div className="carrow"><span className="muted small">Gear space</span><span className="small">{c.gearSpace}</span></div> : null}
+            <TrailerTab driverId={c.driverId} canEdit={c.driverId === me || me === plannerId} t={t} onChange={(trailerPlan) => setTravel(c.driverId, { trailerPlan })} />
+            {c.leaveAt && <div className="small"><strong>Leave by {fmtTime(c.leaveAt)}</strong> <span className="muted">(estimate)</span></div>}
+            <div className="carrow"><span className="muted small">Route</span>
               <ol className="routelist">
                 {c.route.map((p, i) => (
                   <li key={i}>{i === 0 ? 'Start: ' : i === c.route.length - 1 ? `${plan.destinationLabel}: ` : ''}{hasCoords(p) ? <a href={placeUrl(p)} target="_blank" rel="noreferrer">{p.text}</a> : p.text || '?'}</li>
                 ))}
               </ol>
-              {c.warnings.map((w) => <div key={w} className="warn small">{w}</div>)}
-              <CarSchedule c={c} />
-              <a className="button small primary" href={directionsUrl(c.route)} target="_blank" rel="noreferrer">🧭 Open in Google Maps</a>
             </div>
-          );
-        })}
-      </div>
+            <CarSchedule c={c} />
+          </div>
+        </Dialog>
+      ); })()}
       {plan.unassigned.length > 0 && <p className="warn">Still need a ride: {plan.unassigned.map((u) => `${nameOf(u.id)} (${u.reason})`).join('; ')}</p>}
 
       <TravelSummaries />
-      <VehiclesView />
       <Comments thread="pretrip-plan" label="Transportation" />
     </section>
   );

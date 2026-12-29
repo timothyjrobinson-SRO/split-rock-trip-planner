@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useItin } from '../lib/useItin';
 import { useTripCtx } from '../lib/trip';
 import { Avatar } from './Avatar';
@@ -125,16 +126,20 @@ function VehicleIcon({ body, size = 40 }: { body: Body; size?: number }) {
   return <span className="tenticon vl-icon" style={{ fontSize: Math.round(size * 0.8) }} aria-hidden="true">{body === 'truck' ? '🛻' : body === 'van' ? '🚐' : '🚗'}</span>;
 }
 
-/** At the bottom of Transportation: each vehicle, its people, and the canoes it carries. */
-export function VehiclesView() {
+/**
+ * In Transportation: each vehicle, its people, and the canoes it carries. Since v0.160 this is the
+ * one list of drivers too (the old separate driver cards are gone); `cardExtra` adds each driver's
+ * Travel plan button, and `bare` leaves out the heading when Transportation supplies its own.
+ */
+export function VehiclesView({ bare, cardExtra }: { bare?: boolean; cardExtra?: (driverId: string) => ReactNode } = {}) {
   const { plan, travel, people, nameOf } = useItin();
   const { unloaded, boatTitle, boats, at } = useCarry();
   const photo = (id: string) => (people.find((p) => p.id === id) as { photo?: string } | undefined)?.photo;
   if (!plan.cars.length) return null;
   return (
     <div className="vl">
-      <h3>Vehicles and trailers</h3>
-      <p className="muted small">Who rides in each vehicle, and which canoe goes on which roof rack or trailer. Boats can also be loaded from each boat's card on the Boats page.</p>
+      {!bare && <h3>Vehicles and trailers</h3>}
+      {!bare && <p className="muted small">Who rides in each vehicle, and which canoe goes on which roof rack or trailer. Boats can also be loaded from each boat's card on the Boats page.</p>}
       <div className="vl-grid">
         {plan.cars.map((c) => {
           const t = travel[c.driverId] || {};
@@ -183,6 +188,7 @@ export function VehiclesView() {
                   )}
                 </div>
               )}
+              {cardExtra?.(c.driverId)}
             </div>
           );
         })}

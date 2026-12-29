@@ -3533,3 +3533,7 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 /* v0.159.3: Crew activity beside the paddler count */
 .roster-count { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
 .roster-head .roster-count .act-link { margin-left: 0; }
+/* v0.160: Travel plan button on each vehicle card; the plan in a window */
+.vl-card .vl-travelbtn { justify-self: start; margin-top: 4px; }
+.vl-warnpip { color: #b3261e; margin-left: 4px; }
+.travelplan { display: grid; gap: 12px; border: 0; padding: 0; background: none; box-shadow: none; }
