@@ -373,7 +373,7 @@ export const TOPICS: Topic[] = [
   {
     id: 'gearlib', title: 'My gear library', icon: '🧰', group: 'gear',
     intro: 'Optional. The gear you own, by category, with photos if you like. On any trip, the Personal gear list card picks from it.',
-    summary: (p) => (p.gearLib?.items?.length ? n(p.gearLib.items.length, 'item') : 'Empty'),
+    summary: (p) => (p.gearLibDrive ? 'In Google Drive' : p.gearLib?.items?.length ? n(p.gearLib.items.length, 'item') : 'Empty'),
     Form: ({ p, set }) => <GearLibrary p={p} set={set} />,
   },
   {

@@ -202,7 +202,7 @@ function TopicBody({ t, id, p, owner, onEdit }: { t: Topic; id: string; p: Profi
       const n = p.gearLib?.items?.length || 0;
       return (
         <div className="gl-summary">
-          <p className={n ? '' : 'muted'}>{n ? `${n} item${n === 1 ? '' : 's'} in ${new Set(p.gearLib!.items.map((i) => i.cat)).size} categor${new Set(p.gearLib!.items.map((i) => i.cat)).size === 1 ? 'y' : 'ies'}` : 'Empty'}</p>
+          {p.gearLibDrive ? <p>Kept in {owner ? 'your' : 'their'} Google Drive</p> : <p className={n ? '' : 'muted'}>{n ? `${n} item${n === 1 ? '' : 's'} in ${new Set(p.gearLib!.items.map((i) => i.cat)).size} categor${new Set(p.gearLib!.items.map((i) => i.cat)).size === 1 ? 'y' : 'ies'}` : 'Empty'}</p>}
           {owner && <button type="button" className="tonal small" onClick={() => go('gear-library')}>Open my gear library</button>}
         </div>
       );

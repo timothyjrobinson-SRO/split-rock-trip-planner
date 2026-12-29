@@ -3,7 +3,7 @@ import { useTripCtx } from '../lib/trip';
 import { myProfileId, profileIdFor, profileStore, type Profile } from '../lib/profile';
 import { Dialog } from './m3';
 import { Section } from './ui';
-import { GearItemDialog, libOf, type GearLibItem } from '../profile/GearLibrary';
+import { GearImg, GearItemDialog, useMyLib, type GearLibItem } from '../profile/GearLibrary';
 import { go } from '../lib/useHash';
 
 /**
@@ -19,7 +19,8 @@ export function PersonalPackList() {
   const pid = profileIdFor(person) || myProfileId();
   const ps = profileStore();
   const prof = pid ? ps.get<Profile>('profile', pid) : undefined;
-  const lib = libOf(prof);
+  // Only the person's own library is read here; a Drive-kept one comes from this device's copy.
+  const { lib, save: saveLib, link, hasCopy } = useMyLib(prof, pid === myProfileId() ? pid : null, (x) => { const fresh = ps.get<Profile>('profile', pid!); if (fresh) ps.put('profile', pid!, { ...fresh, ...x, updated: new Date().toISOString() }); });
   const pack = (me && store.get<Pack>('packList', me)) || { items: [] };
   const [open, setOpen] = useState(false);
   const [pick, setPick] = useState<string[]>([]);
@@ -50,7 +51,7 @@ export function PersonalPackList() {
                   <li key={i.id} className={i.packed ? 'packed' : ''}>
                     <label className="check">
                       <input type="checkbox" checked={!!i.packed} onChange={(e) => save(pack.items.map((x) => (x.id === i.id ? { ...x, packed: e.target.checked } : x)))} />
-                      {i.photo ? <img className="pl-thumb" src={i.photo} alt="" loading="lazy" /> : null}
+                      <GearImg className="pl-thumb" src={i.photo} />
                       <span><strong>{i.qty && i.qty > 1 ? `×${i.qty} ` : ''}{i.name}</strong>{i.brand && <span className="muted"> · {i.brand}</span>}{i.where && <span className="muted small"> · 📦 {i.where}</span>}</span>
                     </label>
                     <button type="button" className="icon-btn sm" aria-label={`Take ${i.name} off the list`} title="Take off the list" onClick={() => save(pack.items.filter((x) => x.id !== i.id))}>✕</button>
@@ -96,7 +97,7 @@ export function PersonalPackList() {
                 {list.map((i) => (
                   <label key={i.id} className="check pl-pickrow">
                     <input type="checkbox" checked={pick.includes(i.id)} onChange={(e) => setPick(e.target.checked ? [...pick, i.id] : pick.filter((x) => x !== i.id))} />
-                    {i.photo ? <img className="pl-thumb" src={i.photo} alt="" loading="lazy" /> : null}
+                    <GearImg className="pl-thumb" src={i.photo} />
                     <span>{i.name}{i.brand && <span className="muted"> · {i.brand}</span>}</span>
                   </label>
                 ))}
@@ -105,17 +106,15 @@ export function PersonalPackList() {
           </div>
         ) : (
           <div className="ask-help">
-            <p>Your gear library is empty. It lives on your profile, outside any trip, so you only fill it in once.</p>
+            <p>{hasCopy ? 'Your gear library is empty. It lives on your profile, outside any trip, so you only fill it in once.' : 'Your gear library is kept in your Google Drive. Open it once on this device to bring a copy here.'}</p>
             <button type="button" className="outlined small" onClick={() => { setOpen(false); go('gear-library'); }}>Open my gear library</button>
           </div>
         )}
       </Dialog>
       {canWriteLib && (
-        <GearItemDialog open={adding} item={null} cats={lib.cats} onClose={() => setAdding(false)}
+        <GearItemDialog open={adding} item={null} cats={lib.cats} drive={link} onClose={() => setAdding(false)}
           onSave={(it, newCat) => {
-            const fresh = ps.get<Profile>('profile', pid) || prof!;
-            const l = libOf(fresh);
-            ps.put('profile', pid, { ...fresh, gearLib: { ...l, cats: newCat && !l.cats.includes(newCat) ? [...l.cats, newCat] : l.cats, items: [...l.items, it] }, updated: new Date().toISOString() });
+            saveLib({ cats: newCat && !lib.cats.includes(newCat) ? [...lib.cats, newCat] : lib.cats, items: [...lib.items, it] });
             setPick((x) => [...x, it.id]);
             setAdding(false);
           }} />

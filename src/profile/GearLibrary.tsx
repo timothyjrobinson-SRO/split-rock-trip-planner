@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Profile } from '../lib/profile';
+import { myProfileId, type Profile } from '../lib/profile';
+import { connectDrive, disconnectDrive, driveAvailable, loadDrive, recreateDrive, saveDrive, uploadDrivePhoto, useDriveCache, useDriveStatus, useGearImg, hasToken, type DriveLink } from '../lib/driveGear';
 import { blobToDataUrl, isShared, shrinkImage, uid, uploadPhoto } from '../lib/store';
 import { Dialog } from '../components/m3';
 import { EditIcon, Linkify } from '../components/ui';
@@ -81,6 +82,23 @@ export function seedFromProfile(p?: Profile): GearLibItem[] {
   for (const [id, v] of Object.entries(p.myGear || {})) if (v === 'yes' && MY_GEAR_NAME[id]) push('my-' + id, MY_GEAR_NAME[id], MY_GEAR_CAT[id] || 'Paddling');
   return out;
 }
+/**
+ * The person's own library and how to save it: on the profile (the usual), or in their Google
+ * Drive when they've turned that on (v0.146; see lib/driveGear.ts). setProfile is only needed
+ * for the profile case.
+ */
+export function useMyLib(p: Profile | undefined, pid: string | null, setProfile?: (x: Partial<Profile>) => void) {
+  const link = p?.gearLibDrive;
+  const dc = useDriveCache(link && pid ? pid : null);
+  const lib: GearLib = link
+    ? { cats: dc?.lib?.cats?.length ? dc.lib.cats : SUGGESTED_CATS, items: dc?.lib?.items || [], sets: dc?.lib?.sets || [] }
+    : libOf(p);
+  const save = (next: Partial<GearLib>) => {
+    if (link && pid) void saveDrive(pid, link, { ...lib, ...next });
+    else setProfile?.({ gearLib: { ...lib, ...next } });
+  };
+  return { lib, save, link, hasCopy: !link || !!dc };
+}
 export const libOf = (p?: Profile): GearLib => ({
   cats: p?.gearLib?.cats?.length ? p.gearLib.cats : SUGGESTED_CATS,
   items: p?.gearLib ? p.gearLib.items || [] : seedFromProfile(p),
@@ -90,7 +108,7 @@ const UNSORTED = 'Other';
 const touch = () => typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 
 /** Saves a gear photo: to Drive when signed in and online, or a small copy inside the profile. */
-async function saveGearPhoto(file: File): Promise<string> {
+export async function saveGearPhoto(file: File): Promise<string> {
   if (isShared && navigator.onLine) {
     try {
       const url = await uploadPhoto('profiles', file, 'gear', 1200);
@@ -100,16 +118,24 @@ async function saveGearPhoto(file: File): Promise<string> {
   return blobToDataUrl(await shrinkImage(file, 320, 0.6));
 }
 
-/** Picture of an item, or a plain placeholder with the first letter. */
+/** A gear photo; "drive:" photos (kept in the person's own Google Drive) are fetched for display. */
+export function GearImg({ src, className, alt = '' }: { src?: string; className?: string; alt?: string }) {
+  const u = useGearImg(src);
+  return u ? <img className={className} src={u} alt={alt} loading="lazy" /> : null;
+}
+/** Picture of an item, or a plain placeholder with the first letter (also while a Drive photo is out of reach). */
 function GearPic({ item, className }: { item: GearLibItem; className?: string }) {
-  return item.photo
-    ? <img className={className} src={item.photo} alt="" loading="lazy" />
+  const u = useGearImg(item.photo);
+  return u
+    ? <img className={className} src={u} alt="" loading="lazy" />
     : <span className={(className || '') + ' gl-noimg'} aria-hidden="true">{item.name.trim()[0]?.toUpperCase() || '•'}</span>;
 }
 
 /** Add or edit one item: name, brand, category, description, photo (upload, or the camera on a phone). */
-export function GearItemDialog({ open, item, cats, places = [], sets: allSets, onSave, onDelete, onClose }: {
+export function GearItemDialog({ open, item, cats, places = [], sets: allSets, drive, onSave, onDelete, onClose }: {
   open: boolean; item: GearLibItem | null; cats: string[]; places?: string[];
+  /** Set when the library is kept in the person's Google Drive: new photos go there too. */
+  drive?: DriveLink;
   /** The library's sets; when given, the form shows them as chips to tick (and can start a new one). */
   sets?: GearSet[];
   /** setsAfter: every set (new ones included) with this item's membership applied. */
@@ -139,7 +165,7 @@ export function GearItemDialog({ open, item, cats, places = [], sets: allSets, o
   const pick = async (f?: File) => {
     if (!f) return;
     setBusy(true); setErr('');
-    try { const photo = await saveGearPhoto(f); setD((x) => ({ ...x, photo })); } catch (e) { setErr(String((e as Error).message || e)); }
+    try { const photo = drive ? await uploadDrivePhoto(drive, await shrinkImage(f, 1200, 0.8)) : await saveGearPhoto(f); setD((x) => ({ ...x, photo })); } catch (e) { setErr(String((e as Error).message || e)); }
     setBusy(false);
   };
   const save = () => {
@@ -205,7 +231,7 @@ export function GearItemDialog({ open, item, cats, places = [], sets: allSets, o
         </label>
         <div className="gl-photo">
           <span className="field-label">Photo (optional)</span>
-          {d.photo && <div className="gl-photo-prev"><img src={d.photo} alt="" /><button type="button" className="text-btn small" onClick={() => setD({ ...d, photo: undefined })}>Remove photo</button></div>}
+          {d.photo && <div className="gl-photo-prev"><GearImg src={d.photo} /><button type="button" className="text-btn small" onClick={() => setD({ ...d, photo: undefined })}>Remove photo</button></div>}
           <div className="row wrap">
             <label className="button outlined small gl-pick"><span aria-hidden="true">🖼</span> {d.photo ? 'Change picture' : 'Upload a picture'}
               <input type="file" accept="image/*" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
@@ -266,8 +292,8 @@ export function GearItemDialog({ open, item, cats, places = [], sets: allSets, o
 export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Profile>) => void; page?: boolean }) {
   // On the full-page library, a floating + sits in the bottom-right corner; the feedback button moves up above it.
   useEffect(() => { if (!page) return; document.body.classList.add('gl-onpage'); return () => document.body.classList.remove('gl-onpage'); }, [page]);
-  const lib = libOf(p);
-  const save = (next: Partial<GearLib>) => set({ gearLib: { ...lib, ...next } });
+  const pid = myProfileId();
+  const { lib, save, link, hasCopy } = useMyLib(p, pid, set);
   const [view, setView] = useState<'list' | 'cards'>(() => (localStorage.getItem('srtp:glView') as 'list' | 'cards') || 'list');
   const [sort, setSort] = useState<'cat' | 'set' | 'az' | 'new' | 'where'>(() => (localStorage.getItem('srtp:glSort') as 'cat' | 'set' | 'az' | 'new' | 'where') || 'cat');
   const [q, setQ] = useState('');
@@ -330,7 +356,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
       <button type="button" className="gl-open" onClick={() => setShow(i)}>
         {view === 'cards' ? (
           <>
-            {i.photo ? <img className="gl-cardimg" src={i.photo} alt="" loading="lazy" /> : <span className="gl-cardimg gl-noimg" aria-hidden="true">{i.name.trim()[0]?.toUpperCase() || '•'}</span>}
+            <GearPic item={i} className="gl-cardimg" />
             <span className="gl-cardtext">
               <strong>{i.qty && i.qty > 1 ? <span className="gl-qtytag">×{i.qty}</span> : null}{i.name}</strong>
               {i.brand && <span className="muted small">{i.brand}</span>}
@@ -353,6 +379,8 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
     </li>
   );
 
+  // Kept in Google Drive but this device has no copy yet: only the load button, not an empty library.
+  if (link && !hasCopy) return <div className="gearlib"><DriveBar p={p} pid={pid} set={set} lib={lib} /></div>;
   return (
     <div className="gearlib">
       <div className="gl-bar">
@@ -457,7 +485,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
         </>}>
         {show && (
           <div className="gl-detail">
-            {show.photo && <img className="gl-detailimg" src={show.photo} alt={show.name} />}
+            {show.photo && <GearImg className="gl-detailimg" src={show.photo} alt={show.name} />}
             {show.qty && show.qty > 1 && <p><strong>Quantity:</strong> {show.qty}</p>}
             {sets.some((st) => st.items.includes(show.id)) && <p className="gl-insets"><strong>Sets:</strong> {sets.filter((st) => st.items.includes(show.id)).map((st) => <span key={st.id} className="tag">{st.name}</span>)}</p>}
             {show.where && <p><strong>Storage location:</strong> {show.where}</p>}
@@ -477,7 +505,8 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
       </Dialog>
       {page && !edit && !show && <button type="button" className="fab gl-fab" aria-label="Add an item" title="Add an item" onClick={() => setEdit('new')}><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none" /></svg></button>}
       <SetItemsDialog set={choose} lib={lib} onClose={() => setChoose(null)} onSave={(ids) => { if (choose) saveSets(sets.map((x) => (x.id === choose.id ? { ...x, items: ids } : x))); setChoose(null); }} />
-      <GearItemDialog open={!!edit} item={edit === 'new' ? null : edit} cats={cats} sets={sets} places={[...new Set(lib.items.map((i) => i.where).filter(Boolean) as string[])]} onSave={upsert}
+      <DriveBar p={p} pid={pid} set={set} lib={lib} />
+      <GearItemDialog open={!!edit} item={edit === 'new' ? null : edit} cats={cats} sets={sets} drive={link} places={[...new Set(lib.items.map((i) => i.where).filter(Boolean) as string[])]} onSave={upsert}
         onDelete={edit && edit !== 'new' ? () => { if (confirm(`Delete "${edit.name}" from your gear?`)) remove(edit.id); } : undefined} onClose={() => setEdit(null)} />
     </div>
   );
@@ -501,7 +530,7 @@ function SetItemsDialog({ set: st, lib, onSave, onClose }: { set: GearSet | null
               {list.map((i) => (
                 <label key={i.id} className="check pl-pickrow">
                   <input type="checkbox" checked={pick.includes(i.id)} onChange={(e) => setPick(e.target.checked ? [...pick, i.id] : pick.filter((x) => x !== i.id))} />
-                  {i.photo ? <img className="pl-thumb" src={i.photo} alt="" loading="lazy" /> : null}
+                  <GearImg className="pl-thumb" src={i.photo} />
                   <span>{i.name}{i.brand && <span className="muted"> · {i.brand}</span>}</span>
                 </label>
               ))}
@@ -510,5 +539,83 @@ function SetItemsDialog({ set: st, lib, onSave, onClose }: { set: GearSet | null
         </div>
       ) : <p className="ask-help">Add some gear to your library first.</p>}
     </Dialog>
+  );
+}
+
+const ago = (iso?: string) => {
+  if (!iso) return '';
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(iso).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+};
+/**
+ * The small line at the bottom of the library about where it's kept, with the switch to keep it
+ * in the person's own Google Drive (or back on their profile), and Drive's status when it's on.
+ */
+function DriveBar({ p, pid, set, lib }: { p: Profile; pid: string | null; set: (x: Partial<Profile>) => void; lib: GearLib }) {
+  const link = p.gearLibDrive;
+  const st = useDriveStatus();
+  const dc = useDriveCache(link && pid ? pid : null);
+  const [ask, setAsk] = useState<'on' | 'off' | null>(null);
+  const [err, setErr] = useState('');
+  const [working, setWorking] = useState(false);
+  // Opening the library on a device with Google's permission in hand fetches the latest quietly.
+  useEffect(() => { if (link && pid) void loadDrive(pid, link, false); }, [link?.fileId, pid]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!driveAvailable || !pid) return null;
+  const run = async (f: () => Promise<void>) => { setErr(''); setWorking(true); try { await f(); } catch (e) { setErr((e as Error).message || String(e)); } setWorking(false); };
+  const turnOn = () => run(async () => { const l = await connectDrive(pid, lib); set({ gearLibDrive: l, gearLib: undefined }); setAsk(null); });
+  const turnOff = () => run(async () => { const back = await disconnectDrive(pid, saveGearPhoto); set({ gearLib: back, gearLibDrive: undefined }); setAsk(null); });
+  const busy = working || st.state === 'busy';
+  return (
+    <div className="gl-drive">
+      {link && st.state === 'missing' && (
+        <div className="gl-drivewarn" role="alert">
+          <p><strong>Your gear library file is missing from Google Drive.</strong> It was deleted, moved to the trash or moved out of the app’s reach. You can restore it from Drive’s trash, then Sync now, or save the copy on this device as a new file.</p>
+          <div className="row wrap">
+            <button type="button" className="outlined small" disabled={busy} onClick={() => run(async () => { await loadDrive(pid, link, true); })}>Sync now</button>
+            <button type="button" className="filled small" disabled={busy} onClick={() => run(async () => { const l = await recreateDrive(pid, link); set({ gearLibDrive: l }); })}>Save this copy as a new file</button>
+          </div>
+        </div>
+      )}
+      {link && !dc && st.state !== 'missing' && (
+        <div className="gl-drivewarn">
+          <p>Your gear library is kept in your Google Drive. This device doesn’t have a copy yet.</p>
+          <button type="button" className="filled small" disabled={busy} onClick={() => run(() => loadDrive(pid, link, true))}>Load it from Google Drive</button>
+        </div>
+      )}
+      {link && st.state === 'error' && <p className="gl-driveerr small" role="alert">{st.msg} Your changes are kept on this device. <button type="button" className="text-btn small" disabled={busy} onClick={() => run(() => loadDrive(pid, link, true))}>Try again</button></p>}
+      {err && <p className="gl-driveerr small" role="alert">{err}</p>}
+      <p className="gl-driveline muted small">
+        {link ? (
+          <>
+            <span aria-hidden="true">☁</span>{' '}
+            {busy ? (st.msg || 'Saving…')
+              : dc?.pending ? 'Saved on this device; not yet in your Google Drive.'
+                : <>Kept in your Google Drive{dc?.synced ? `, synced ${ago(dc.synced)}` : ''}.</>}
+            {/* Without a copy here, moving it back would empty the library, so that waits until it's loaded. */}
+            {dc && <>{' '}<button type="button" className="text-btn small" disabled={busy} onClick={() => run(() => loadDrive(pid, link, true))}>{dc.pending ? 'Save now' : 'Sync now'}</button>
+            <button type="button" className="text-btn small" disabled={busy} onClick={() => setAsk('off')}>Keep it on my profile instead</button></>}
+          </>
+        ) : (
+          <>Saved on your paddler profile. <button type="button" className="text-btn small" onClick={() => setAsk('on')}>Keep it in my Google Drive instead</button></>
+        )}
+      </p>
+      <Dialog open={ask === 'on'} onClose={() => setAsk(null)} title="Keep your gear library in your Google Drive?" closeX
+        footer={<><span className="spacer" /><button type="button" className="text-btn" onClick={() => setAsk(null)}>Cancel</button><button type="button" className="filled" disabled={busy} onClick={turnOn}>{busy ? 'Connecting…' : 'Continue to Google'}</button></>}>
+        <div className="gl-driveask">
+          <p>Your library will be saved as a file called “SRO gear library.json” in a folder called “SRO Trip Planner” in your own Google Drive. Photos you add from now on go in that folder too. It will no longer be saved on your paddler profile.</p>
+          <p>Google will ask you to let this app use Google Drive. The app can only see the files it makes itself, never the rest of your Drive.</p>
+          <p className="muted small">Every so often, saving opens a quick Google window to confirm again. If you delete or move the file in Drive, the app will tell you and can save its own copy again.</p>
+          {err && <p className="gl-driveerr small" role="alert">{err}</p>}
+        </div>
+      </Dialog>
+      <Dialog open={ask === 'off'} onClose={() => setAsk(null)} title="Keep your gear library on your profile?" closeX
+        footer={<><span className="spacer" /><button type="button" className="text-btn" onClick={() => setAsk(null)}>Cancel</button><button type="button" className="filled" disabled={busy} onClick={turnOff}>{busy ? 'Moving…' : 'Move it back'}</button></>}>
+        <div className="gl-driveask">
+          <p>Your library will be saved on your paddler profile again, with copies of its photos. The file in your Google Drive stays there; you can delete it yourself.</p>
+          {dc?.pending && !hasToken() && <p className="muted small">This device has changes that aren’t in Drive yet. They come with it.</p>}
+          {err && <p className="gl-driveerr small" role="alert">{err}</p>}
+        </div>
+      </Dialog>
+    </div>
   );
 }

@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.146.0',
+    date: '2026-12-28',
+    notes: [
+      'Gear library: an optional link at the bottom, "Keep it in my Google Drive instead". The library is then saved as a file in a "SRO Trip Planner" folder in the person\u2019s own Google Drive (photos too), instead of on their profile. The app can only see the files it makes there.',
+      'Each device keeps a copy, so the library opens straight away and works offline. A line at the bottom shows when it last synced, with Sync now. A new device shows a "Load it from Google Drive" button.',
+      'If the file is deleted or moved in Drive, the library says so and can save its copy as a new file. "Keep it on my profile instead" moves it back, with its photos.',
+    ],
+  },
+  {
     version: '0.145.1',
     date: '2026-12-28',
     notes: ['Gear library: the Quantity box can be cleared while typing, so 1 can be replaced with any number. Left empty, it goes back to 1.'],
