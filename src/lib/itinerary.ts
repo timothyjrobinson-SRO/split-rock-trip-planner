@@ -278,7 +278,8 @@ export function buildPlan(opts: {
       const toMeet = driveEstimate([startLL, ...ordered.map((p) => p.pos), ...myStops.filter(hasCoords).map(ll), destLL]);
       c.leaveAt = new Date(new Date(setup.meetDateTime).getTime() - (toMeet.minutes + 10 * ordered.length + 20 * myStops.length + 15) * 60000);
     }
-    if (!hasCoords(c.start)) c.warnings.push('Add a starting location to plan the route');
+    // v0.164: a start typed in but not found on the map is said so (it used to read as missing).
+    if (!hasCoords(c.start)) c.warnings.push(c.start?.text ? `"${c.start.text}" isn't on the map yet, so the route can't be planned. Open the driver's travel answers and pick the place again (adding the town helps).` : 'Add a starting location to plan the route');
   }
 
   // 4. Boats and gear

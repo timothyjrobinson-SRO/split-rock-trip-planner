@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.164.0',
+    date: '2026-12-29',
+    notes: [
+      'New trip requirement on whitewater trips: everyone passes the SRO Whitewater safety quiz (80%), or a trip leader waives it. A Whitewater safety quiz card on My details and the To do tab opens the site\u2019s own quiz with your name filled in, and your score comes back by itself. It lists the whole crew (passed, waived, not passed yet, not taken), with Waive and Undo waiver for leaders. A pass is kept on your profile, so it counts on every trip. Until then it\u2019s on your Pre-trip to do list.',
+      'Driver starting points typed in but not found on the map are looked up again, so the route can be planned; if that still fails, the card says so instead of asking for a start that\u2019s already there.',
+      'Pre-trip: the Reservations card is gone (reservations stay in Trip details \u203a Reservations).',
+    ],
+  },
+  {
     version: '0.163.0',
     date: '2026-12-29',
     notes: [

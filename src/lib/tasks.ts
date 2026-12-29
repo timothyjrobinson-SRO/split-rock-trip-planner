@@ -8,6 +8,7 @@ import type { TripStore } from './store';
 import type { Setup, Travel } from './itinerary';
 import { CONDITIONAL_SECTIONS } from '../data/template';
 import { defaultsStore, type Seed } from './defaults';
+import { quizNeeded, quizStatus } from './quiz';
 
 export type Stage = 'pre' | 'river' | 'post';
 export const STAGES: { id: Stage; label: string; icon: string }[] = [
@@ -58,6 +59,11 @@ export function tripTasks(store: TripStore, people: { id: string; name: string }
     const placed = new Set(store.list<{ occupants?: string[] }>('tent').flatMap((t) => t.occupants || []));
     const homeless = (people as { id: string; rsvp?: string }[]).filter((p) => p.rsvp !== 'no' && !placed.has(p.id)).map((p) => p.id);
     if (homeless.length) auto.push({ id: 'auto:tent', text: 'Find a spot in a tent', detail: 'Pick a tent in Trip details › Tents, or add your own.', stage: 'pre', who: homeless, auto: true, personal: true, order: -8 });
+  }
+  // v0.164: the SRO Whitewater safety quiz, for everyone who hasn't passed it and hasn't had it waived.
+  if (quizNeeded(meta)) {
+    const owe = (people as { id: string; rsvp?: string; profileId?: string }[]).filter((p) => p.rsvp !== 'no' && ['none', 'tried'].includes(quizStatus(store, p.id, p.profileId).state)).map((p) => p.id);
+    if (owe.length) auto.push({ id: 'auto:quiz', text: 'Pass the SRO Whitewater safety quiz', detail: 'Open it from My details › Whitewater safety quiz (your name is filled in, and your score comes back here). 80% passes.', stage: 'pre', who: owe, auto: true, personal: true, order: -9.5 });
   }
   if (unwelcomed.length) auto.push({ id: 'auto:welcome', text: 'Answer the Welcome to the Trip questions (travel, boat, return trip)', stage: 'pre', who: unwelcomed, auto: true, order: -9 });
   for (const p of people) {

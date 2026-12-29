@@ -1,10 +1,11 @@
+import { SafetyQuizCard } from '../components/SafetyQuiz';
 import { useEffect, useState } from 'react';
 import { Choice, Field, PlaceField, Q, YesNo } from '../components/itin';
 import { PersonSelect } from '../components/ui';
 import { fmtKm } from '../lib/geo';
 import { buildReturn, fmtTime, type Car, type Plan, type PostTravel, type RideOffer, type RiverDay, type Setup, type Travel } from '../lib/itinerary';
 import { uid } from '../lib/store';
-import { directionsUrl, findStores, hasCoords, ll, placeUrl, samplesAlong, type Place, type Store } from '../lib/places';
+import { directionsUrl, findStores, geocode, hasCoords, ll, placeUrl, samplesAlong, type Place, type Store } from '../lib/places';
 import { profileIdFor, profileStore, type Profile } from '../lib/profile';
 import { useItin } from '../lib/useItin';
 import { useTripCtx } from '../lib/trip';
@@ -92,6 +93,7 @@ export function GroupTodoPage() {
   return (
     <div className="stack">
       <StageChecklist stage="pre" title="Pre-trip to do list" top={<PrepPrompts match={/dates|crew|Pre-trip|getting there|boats/i} />} />
+      <SafetyQuizCard />
     </div>
   );
 }
@@ -106,7 +108,7 @@ export function PreTripPage() {
       <PreTrip />
       <DogsCard />
       <SkillsReview />
-      <ReservationCard />
+      {/* v0.164: the Reservations card left Pre-trip; reservations live in Trip details › Reservations. */}
     </div>
   );
 }
@@ -312,6 +314,17 @@ function PlanSummary({ plan }: { plan: Plan }) {
   const [copied, setCopied] = useState(false);
   const [editDrivers, setEditDrivers] = useState(false);
   const [travelFor, setTravelFor] = useState<string | null>(null);
+  // v0.164: a driver's start that was saved as text only (offline, or the lookup failed) is looked up
+  // again here and saved with its map point, so the route and leave time can be worked out.
+  useEffect(() => {
+    let off = false;
+    for (const c of plan.cars) {
+      const st = travel[c.driverId]?.start;
+      if (!st?.text || hasCoords(st)) continue;
+      geocode(st.text).then((pos) => { if (pos && !off) setTravel(c.driverId, { start: { ...st, lat: pos[0], lng: pos[1] } }); }).catch(() => { /* stays as text */ });
+    }
+    return () => { off = true; };
+  }, [plan.cars.map((c) => `${c.driverId}:${travel[c.driverId]?.start?.text || ''}`).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
   const text = planText(plan, setup, nameOf);
   const self = setup.shuttle === 'yes' && setup.selfShuttle === 'yes';
 

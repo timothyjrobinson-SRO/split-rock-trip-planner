@@ -244,6 +244,9 @@ function pull_(trip, since, idsText, ownText, b) {
           if (!wanted[id]) continue;
         } else if (kind === 'invite') {
           if (!owned[id.slice(id.lastIndexOf(':') + 1)]) continue;
+        } else if (kind === 'quizResult') {
+          // Safety quiz results (v0.164), written by the SRO quiz app: readable like the profile itself.
+          if (!wanted[id]) continue;
         } else continue;
       }
       rows.push({
