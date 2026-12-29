@@ -333,8 +333,9 @@ export function BoatDetails({ owner, b, onClose, onEdit }: { owner: string; b: F
           <dt>Bailer and sponge</dt><dd>{yn(b.dedBailer)}</dd>
           <dt>Spray deck</dt><dd>{yn(b.sprayDeck)}</dd>
           <dt>Lending</dt><dd>{LEND_TO.find(([k]) => k === boatLendTo(b))?.[1] || 'Not for lending'}</dd>
-          {b.notes && <><dt>Notes</dt><dd className="prewrap">{b.notes}</dd></>}
         </dl>
+        <h3 className="bd-h">Notes</h3>
+        {b.notes?.trim() ? <p className="prewrap bd-notes">{b.notes.trim()}</p> : <p className="muted small">No notes.</p>}
         <h3 className="bd-h">Repairs</h3>
         {open.length || done.length || b.planOutfit === 'yes' ? (
           <ul className="bd-repairs">
