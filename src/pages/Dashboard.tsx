@@ -28,6 +28,7 @@ import { useTrip, type Rec } from '../lib/store';
 import { useOwnTents, type Tent } from './Tents';
 import { OfflineCardBody } from '../components/Offline';
 import { useBoats } from './Boats';
+import { HeroTopo, TOPO_HERO_TRIPS } from '../components/HeroTopo';
 import { BOAT_TYPES, seatsOf } from '../data/boats';
 import type { Receipt } from './Costs';
 
@@ -386,7 +387,19 @@ function longRange(cal: ReturnType<typeof tripCalendar>) {
 }
 
 function Hero() {
-  const { meta, store, tripId, people } = useTripCtx();
+  const { meta, store, tripId, people, river } = useTripCtx();
+  const { setup } = useItin();
+  // v0.157 trial: the trip's river as a topo map behind the header (the route's line, or put-in to take-out).
+  const topoLine = (() => {
+    let all = false;
+    try { all = localStorage.getItem('srtp:topoHeroAll') === '1'; } catch { /* private mode */ }
+    if (!TOPO_HERO_TRIPS.has(tripId) && !all) return [];
+    const route = river.routes.find((r) => r.id === meta.routeId) || river.routes[0];
+    if (route?.line && route.line.length > 1) return route.line;
+    const pi = (setup.putIn && hasCoords(setup.putIn) ? setup.putIn : undefined) || route?.putInPlace || river.accessPoints.putIn;
+    const to = (setup.takeOut && hasCoords(setup.takeOut) ? setup.takeOut : undefined) || route?.takeOutPlace || river.accessPoints.takeOut;
+    return pi && to && hasCoords(pi) && hasCoords(to) ? [[pi.lat, pi.lng], [to.lat, to.lng]] as [number, number][] : [];
+  })();
   const { info } = useTripInfo();
   const leader = useIsLeader();
   const cover = coverFor(meta.cover, meta.name);
@@ -412,9 +425,10 @@ function Hero() {
     return () => document.removeEventListener('paste', onPaste);
   }, [leader, src]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <section className={'dash-hero' + (src ? ' has-cover' : '') + (up.over ? ' dragover' : '')} {...(leader ? up.handlers : {})} tabIndex={leader ? 0 : undefined} aria-label="Trip summary">
+    <section className={'dash-hero' + (src ? ' has-cover' : '') + (topoLine.length > 1 ? ' has-topo' : '') + (up.over ? ' dragover' : '')} {...(leader ? up.handlers : {})} tabIndex={leader ? 0 : undefined} aria-label="Trip summary">
       {/* Wide screens (v0.52): a soft, blurred copy of the trip photo behind the whole header. */}
-      {src && <div className="hero-bg" aria-hidden="true"><div style={{ backgroundImage: `url("${src}")` }} /></div>}
+      {topoLine.length > 1 ? <HeroTopo tripId={tripId} line={topoLine} />
+        : src && <div className="hero-bg" aria-hidden="true"><div style={{ backgroundImage: `url("${src}")` }} /></div>}
       <div className="hero-cover">
         {src ? <img src={src} alt="" onError={() => setBroken(cover || '')} /> : (
           <div className="cover-empty">

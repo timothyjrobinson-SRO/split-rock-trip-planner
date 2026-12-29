@@ -147,6 +147,9 @@ function style(dem: any): any {
   };
 }
 
+/** The topo style on its own, for a plain MapLibre map (v0.157: the trip header's background). */
+export const topoStyle = () => style(makeDem());
+
 /** The topo map as a Leaflet layer. */
 export function topoLayer(): L.Layer {
   return maplibreGL({

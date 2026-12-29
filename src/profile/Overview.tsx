@@ -149,7 +149,7 @@ function ProfSec({ title, icon, extra, wide, closed, children }: { title: string
 }
 
 /** Topics anyone can see on someone else's profile. Contact, health and settings stay private. */
-const PUBLIC_TOPICS = ['paddling', 'training', 'fleet', 'repairkit', 'roles', 'interests', 'prefs', 'history'];
+const PUBLIC_TOPICS = ['paddling', 'training', 'gearlib', 'fleet', 'repairkit', 'roles', 'interests', 'prefs', 'history'];
 
 function Stat({ n, label }: { n: number; label: string }) {
   return <div className="ps-stat" role="listitem"><strong>{n}</strong><span>{label}</span></div>;
@@ -182,7 +182,12 @@ function TopicBody({ t, id, p, owner, onEdit }: { t: Topic; id: string; p: Profi
     }
     case 'fleet':
       // v0.154: like the gear library, a summary and a button to the boats page (others still see the list).
-      if (!owner) return <FleetList p={p} owner={owner} onEdit={onEdit} />;
+      if (!owner) return (p.fleet || []).length ? (
+        <div className="gl-summary">
+          <FleetList p={p} owner={owner} onEdit={onEdit} />
+          <button type="button" className="tonal small" onClick={() => go(`boats/${id}`)}>Browse {(p.name || '').split(' ')[0] || 'their'}’s boats</button>
+        </div>
+      ) : <FleetList p={p} owner={owner} onEdit={onEdit} />;
       {
         const nb = (p.fleet || []).length;
         return (
@@ -228,6 +233,7 @@ function TopicBody({ t, id, p, owner, onEdit }: { t: Topic; id: string; p: Profi
         <div className="gl-summary">
           {p.gearLibDrive ? <p>Kept in {owner ? 'your' : 'their'} Google Drive</p> : <p className={n ? '' : 'muted'}>{n ? `${n} item${n === 1 ? '' : 's'} in ${new Set(p.gearLib!.items.map((i) => i.cat)).size} categor${new Set(p.gearLib!.items.map((i) => i.cat)).size === 1 ? 'y' : 'ies'}` : 'Empty'}</p>}
           {owner && <button type="button" className="tonal small" onClick={() => go('gear-library')}>Open my gear library</button>}
+          {!owner && (p.gearLib?.items?.length || 0) > 0 && !p.gearLibDrive && <button type="button" className="tonal small" onClick={() => go(`gear-library/${id}`)}>Browse {(p.name || '').split(' ')[0] || 'their'}’s gear library</button>}
         </div>
       );
     }

@@ -150,10 +150,14 @@ function GearWallpaper() {
 }
 
 /** #/boats (v0.153): My boats on its own page, in the gear library's style. */
-export function BoatListPage() {
+export function BoatListPage({ pid }: { pid?: string }) {
   const ps = useTrip(profileStore());
-  const id = myProfileId();
+  const me = myProfileId();
+  // v0.157: #/boats/<profile id> shows someone else's boats to browse.
+  const other = !!pid && pid !== me;
+  const id = other ? pid : me;
   const p = id ? ps.get<Profile>('profile', id) : undefined;
+  if (other && !p) return <Shell title="Boats"><section className="card"><p className="ask-help">This paddler's profile isn't on this device yet.</p></section></Shell>;
   if (!id || !p) {
     return (
       <Shell title="My boats">
@@ -172,18 +176,22 @@ export function BoatListPage() {
       <section className="card gl-page bl-page">
         <div className="gl-page-head">
           <h1>{title}</h1>
-          <p className="muted">The boats you own, including ones you share. Trips use them to plan who brings what, and who can borrow.</p>
+          <p className="muted">{other ? `Boats ${first || 'this paddler'} owns. Tap one for its details.` : 'The boats you own, including ones you share. Trips use them to plan who brings what, and who can borrow.'}</p>
         </div>
-        <BoatList p={p} set={set} page />
+        <BoatList p={p} set={set} page readOnly={other} />
       </section>
     </Shell>
   );
 }
 
-export function GearLibraryPage() {
+export function GearLibraryPage({ pid }: { pid?: string }) {
   const ps = useTrip(profileStore());
-  const id = myProfileId();
+  const me = myProfileId();
+  // v0.157: #/gear-library/<profile id> shows someone else's library to browse.
+  const other = !!pid && pid !== me;
+  const id = other ? pid : me;
   const p = id ? ps.get<Profile>('profile', id) : undefined;
+  if (other && !p) return <Shell title="Gear library"><section className="card"><p className="ask-help">This paddler's profile isn't on this device yet.</p></section></Shell>;
   if (!id || !p) {
     return (
       <Shell title="My gear library">
@@ -204,9 +212,9 @@ export function GearLibraryPage() {
         <GearWallpaper />
         <div className="gl-page-head">
           <h1>{libTitle}</h1>
-          <p className="muted">Build your own personal gear list. Draw from this list within any trip.</p>
+          <p className="muted">{other ? `The gear ${first || 'this paddler'} owns. Tap anything for its details.` : 'Build your own personal gear list. Draw from this list within any trip.'}</p>
         </div>
-        <GearLibrary p={p} set={set} page />
+        <GearLibrary p={p} set={set} page readOnly={other} />
       </section>
     </Shell>
   );

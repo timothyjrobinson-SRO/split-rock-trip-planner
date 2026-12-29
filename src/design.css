@@ -3515,3 +3515,14 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .boatdetails .gl-detailimg, .boatdetails .gl-car-frame { aspect-ratio: 16 / 9; max-height: 420px; width: 100%; }
 .boatdetails .gl-car-frame .gl-detailimg { max-height: none; height: 100%; }
 .boatdetails .gl-carousel + .ps-dl, .boatdetails .gl-detailimg + .ps-dl { margin-top: 14px; }
+/* v0.157 trial: topo map behind the trip header, washed into one pale lavender with a slight blur */
+.hero-topo { display: none; }
+@media (min-width: 960px) {
+  .dash-hero .hero-topo { display: block; position: absolute; z-index: -1; top: -40px; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); overflow: hidden; pointer-events: none; background: #f3f2fb; }
+  .hero-topo > img, .hero-topo-map { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(.55) brightness(1.32) blur(1.2px); }
+  .hero-topo::after { content: ''; position: absolute; inset: 0; background: #7b6fe0; mix-blend-mode: color; opacity: .55; }
+  .hero-topo::before { content: ''; position: absolute; inset: 0; z-index: 1; background: rgba(247, 246, 253, .35); }
+}
+/* v0.157: someone else's gear library, browse only */
+.gl-ro .gl-pen, .gl-ro .gl-plus, .gl-ro .gl-addcat, .gl-ro .gl-unset, .gl-ro .gl-import, .gl-ro .gl-grip, .gl-ro .gl-catacts, .gl-ro .gl-hint, .gl-ro .gl-empty, .gl-ro .gl-newcat { display: none !important; }
+.gl-ro .gl-cathead[draggable] { cursor: default; }

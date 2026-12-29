@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.157.0',
+    date: '2026-12-29',
+    notes: [
+      'Trial on the Missinaibi 2027 trip: on wide screens, the trip header\u2019s background is a topo map of the trip\u2019s own river (the Paddler\u2019s Topo map, washed into pale lavender and slightly blurred, with the route a shade darker). It\u2019s drawn once and saved on the device, so it loads instantly and works offline after that.',
+      'Profiles: other paddlers can browse your gear library and your boats (Browse ___\u2019s gear library / boats on your profile). Browsing only: nothing can be changed, and private notes stay hidden. A library kept in your own Google Drive can\u2019t be browsed.',
+    ],
+  },
+  {
     version: '0.156.1',
     date: '2026-12-29',
     notes: ['Boat details and the boat editor are a little narrower (880px, between the old 760px and 1000px).'],

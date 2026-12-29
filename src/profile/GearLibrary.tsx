@@ -405,15 +405,22 @@ export function GearItemDialog({ open, item, preset, cats, subs = {}, places = [
 }
 
 /** The library itself, on the profile. */
-export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Profile>) => void; page?: boolean }) {
+export function GearLibrary({ p, set, page, readOnly }: { p: Profile; set: (x: Partial<Profile>) => void; page?: boolean;
+  /** Someone else's library (v0.157): browse only. Nothing can be added, moved or changed, and private notes stay hidden. */
+  readOnly?: boolean;
+}) {
   // On the full-page library, a floating + sits in the bottom-right corner; the feedback button moves up above it.
-  useEffect(() => { if (!page) return; document.body.classList.add('gl-onpage'); return () => document.body.classList.remove('gl-onpage'); }, [page]);
-  const pid = myProfileId();
-  const { lib, save, link, hasCopy } = useMyLib(p, pid, set);
+  useEffect(() => { if (!page || readOnly) return; document.body.classList.add('gl-onpage'); return () => document.body.classList.remove('gl-onpage'); }, [page, readOnly]);
+  const pid = readOnly ? null : myProfileId();
+  const mine = useMyLib(p, pid, set);
+  const { lib, link } = mine;
+  const hasCopy = readOnly ? true : mine.hasCopy;
+  const save = readOnly ? ((_x: Partial<GearLib>) => { /* browsing only */ }) : mine.save;
   const [view, setView] = useState<'list' | 'cards'>(() => (localStorage.getItem('srtp:glView') as 'list' | 'cards') || 'list');
   const [sort, setSort] = useState<'cat' | 'set' | 'az' | 'new' | 'where'>(() => (localStorage.getItem('srtp:glSort') as 'cat' | 'set' | 'az' | 'new' | 'where') || 'cat');
   const [q, setQ] = useState('');
-  const [edit, setEdit] = useState<GearLibItem | null | 'new'>(null);
+  const [edit, setEditRaw] = useState<GearLibItem | null | 'new'>(null);
+  const setEdit = (x: GearLibItem | null | 'new') => { if (!readOnly || x === null) setEditRaw(x); };
   const [preset, setPreset] = useState<{ cat: string; sub?: string } | undefined>(undefined);
   const addIn = (cat: string, sub?: string) => { setPreset({ cat, sub }); setEdit('new'); };
   const [show, setShow] = useState<GearLibItem | null>(null);
@@ -457,7 +464,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
   const [boatInfo, setBoatInfo] = useState(false);
   const toBoatList = (editId?: string) => { try { if (editId) sessionStorage.setItem('srtp:editBoat', editId); } catch { /* fine */ } go('boats'); };
   const groups: [string, GearLibItem[]][] = sort === 'cat'
-    ? cats.map((c) => [c, shown.filter((i) => i.cat === c).sort(az)] as [string, GearLibItem[]]).filter(([c, l]) => l.length || (c === boatCat && boatsShown.length) || (!q && (lib.cats.includes(c) || c === boatCat)))
+    ? cats.map((c) => [c, shown.filter((i) => i.cat === c).sort(az)] as [string, GearLibItem[]]).filter(([c, l]) => l.length || (c === boatCat && boatsShown.length) || (!q && !readOnly && (lib.cats.includes(c) || c === boatCat)))
     : sort === 'where'
       ? [...new Set(shown.map((i) => i.where?.trim() || ''))].sort((a, b) => (!a ? 1 : !b ? -1 : a.localeCompare(b))).map((w) => [w ? '📦 ' + w : 'No storage location', shown.filter((i) => (i.where?.trim() || '') === w).sort(az)] as [string, GearLibItem[]])
       : [['', [...shown].sort(sort === 'az' ? az : (a, b) => (b.added || '').localeCompare(a.added || ''))]];
@@ -516,7 +523,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
   };
 
   const item = (i: GearLibItem, inSet?: string) => (
-    <li key={i.id} className={'gl-item' + (drag === i.id ? ' dragging' : '')} draggable={sort === 'cat' || sort === 'set'}
+    <li key={i.id} className={'gl-item' + (drag === i.id ? ' dragging' : '')} draggable={!readOnly && (sort === 'cat' || sort === 'set')}
       onDragStart={(e) => { setDrag(i.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', i.id); }}
       onDragEnd={() => { setDrag(null); setOver(null); }}>
       <button type="button" className="gl-open" onClick={() => setShow(i)}>
@@ -546,12 +553,13 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
   );
 
   // Kept in Google Drive but this device has no copy yet: only the load button, not an empty library.
+  if (readOnly && link) return <div className="gearlib"><p className="ask-help">{(p.name || 'This paddler').split(' ')[0]} keeps their gear library in their own Google Drive, so it can't be browsed here.</p></div>;
   if (link && !hasCopy) return <div className="gearlib"><DriveBar p={p} pid={pid} set={set} lib={lib} /></div>;
   return (
-    <div className="gearlib">
+    <div className={'gearlib' + (readOnly ? ' gl-ro' : '')}>
       <div className="gl-bar">
-        <button type="button" className={"filled small" + (page ? " gl-addbtn" : "")} onClick={() => { setPreset(undefined); setEdit('new'); }}>+ Add an item</button>
-        <input className="gl-search" type="search" value={q} placeholder="Search my gear" aria-label="Search my gear" onChange={(e) => setQ(e.target.value)} />
+        {!readOnly && <button type="button" className={"filled small" + (page ? " gl-addbtn" : "")} onClick={() => { setPreset(undefined); setEdit('new'); }}>+ Add an item</button>}
+        <input className="gl-search" type="search" value={q} placeholder={readOnly ? "Search gear" : "Search my gear"} aria-label="Search my gear" onChange={(e) => setQ(e.target.value)} />
         <div className="seg" role="group" aria-label="Sort">
           {([['cat', 'By category', 'Category'], ['set', 'By set', 'Set'], ['where', 'By location', 'Location'], ['az', 'A–Z', 'A–Z'], ['new', 'Newest', 'Newest']] as const).map(([k, l, sh]) => <button key={k} type="button" className={sort === k ? 'on' : ''} aria-pressed={sort === k} aria-label={l} onClick={() => pickSort(k)}><span className="gl-long">{l}</span><span className="gl-short" aria-hidden="true">{sh}</span></button>)}
         </div>
@@ -605,7 +613,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
               <button type="button" className="text-btn small" onClick={() => setAddSet(false)}>Cancel</button>
             </div>
           ) : <button type="button" className="text-btn small gl-addcat" onClick={() => setAddSet(true)}>+ New set</button>}
-          {sets.length > 0 && lib.items.length > 1 && <p className="muted small">Drag an item onto a set, or use Choose gear, to add it. An item can be in more than one set.</p>}
+          {sets.length > 0 && lib.items.length > 1 && <p className="muted small gl-hint">Drag an item onto a set, or use Choose gear, to add it. An item can be in more than one set.</p>}
         </>
       )}
       {sort !== 'set' && groups.map(([cat, list]) => (
@@ -615,7 +623,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
           onDrop={sort === 'cat' ? (e) => { e.preventDefault(); if (catDrag) dropCat(catDrag, cat); else if (drag && cat !== boatCat) moveTo(drag, cat); setDrag(null); setCatDrag(null); setOver(null); } : undefined}>
           {/* Dropping on the category itself (outside a subcategory) files the item with no subcategory. */}
           {cat && (
-            <div className="gl-cathead" draggable={sort === 'cat' && catEdit?.old !== cat}
+            <div className="gl-cathead" draggable={!readOnly && sort === 'cat' && catEdit?.old !== cat}
               onDragStart={(e) => { if ((e.target as HTMLElement).closest('.gl-item')) return; e.stopPropagation(); setCatDrag(cat); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', cat); }}
               onDragEnd={() => { setCatDrag(null); setOver(null); }}>
               {sort === 'cat' && catEdit?.old !== cat && <span className="gl-grip gl-catgrip" aria-hidden="true" title="Drag to reorder">⋮⋮</span>}
@@ -722,12 +730,12 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
           <button type="button" className="text-btn small" onClick={() => setAddCat(false)}>Cancel</button>
         </div>
       ) : <button type="button" className="text-btn small gl-addcat" onClick={() => setAddCat(true)}>+ New category</button>)}
-      {sort === 'cat' && lib.items.length > 1 && <p className="muted small">Drag an item onto another category or subcategory to move it. On a phone, open the item and change it there. Drag a category by its heading to reorder, or use the pen beside it (which also adds subcategories).</p>}
+      {sort === 'cat' && lib.items.length > 1 && <p className="muted small gl-hint">Drag an item onto another category or subcategory to move it. On a phone, open the item and change it there. Drag a category by its heading to reorder, or use the pen beside it (which also adds subcategories).</p>}
 
       <Dialog open={!!show} onClose={() => setShow(null)} title={show?.name || ''} closeX supporting={[show?.brand, show && (show.sub ? `${show.cat} › ${show.sub}` : show.cat)].filter(Boolean).join(' · ')}
         footer={<>
           <span className="spacer" />
-          <button type="button" className="outlined" onClick={() => { const s = show; setShow(null); setEdit(s); }}>Edit</button>
+          {!readOnly && <button type="button" className="outlined" onClick={() => { const s = show; setShow(null); setEdit(s); }}>Edit</button>}
           <button type="button" className="filled" onClick={() => setShow(null)}>Done</button>
         </>}>
         {show && (
@@ -746,18 +754,18 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
             )}
             {show.components && <div><strong>Included components</strong><p className="prewrap"><Linkify text={show.components} /></p></div>}
             {show.lendTo && <div><strong>Lending: {LEND_TO.find(([k]) => k === show.lendTo)?.[1]}</strong>{show.lendHow && <p className="prewrap"><Linkify text={show.lendHow} /></p>}</div>}
-            {show.privateNotes && <div className="gl-private"><strong>Private notes</strong><p className="prewrap"><Linkify text={show.privateNotes} /></p></div>}
+            {show.privateNotes && !readOnly && <div className="gl-private"><strong>Private notes</strong><p className="prewrap"><Linkify text={show.privateNotes} /></p></div>}
           </div>
         )}
       </Dialog>
-      {page && !edit && !show && <button type="button" className="fab gl-fab" aria-label="Add an item" title="Add an item" onClick={() => { setPreset(undefined); setEdit('new'); }}><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none" /></svg></button>}
+      {page && !readOnly && !edit && !show && <button type="button" className="fab gl-fab" aria-label="Add an item" title="Add an item" onClick={() => { setPreset(undefined); setEdit('new'); }}><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none" /></svg></button>}
       <SetItemsDialog set={choose} lib={lib} onClose={() => setChoose(null)} onSave={(ids) => { if (choose) saveSets(sets.map((x) => (x.id === choose.id ? { ...x, items: ids } : x))); setChoose(null); }} />
-      {boat && <BoatDetails owner={p.name} b={boat} onClose={() => setBoat(null)} onEdit={() => { const id = boat.id; setBoat(null); toBoatList(id); }} />}
+      {boat && <BoatDetails owner={p.name} b={boat} onClose={() => setBoat(null)} onEdit={readOnly ? undefined : () => { const id = boat.id; setBoat(null); toBoatList(id); }} />}
       <Dialog open={boatInfo} onClose={() => setBoatInfo(false)} title="Boats live in your boat list" closeX
         footer={<><span className="spacer" /><button type="button" className="text-btn" onClick={() => setBoatInfo(false)}>Close</button><button type="button" className="filled" onClick={() => { setBoatInfo(false); toBoatList(); }}>Open my boat list</button></>}>
         <p>Boats have their own details (hull, outfitting, float bags, lending and more), so they’re added and edited in My boats on your profile. Every boat there shows up here on its own.</p>
       </Dialog>
-      <DriveBar p={p} pid={pid} set={set} lib={lib} />
+      {!readOnly && <DriveBar p={p} pid={pid} set={set} lib={lib} />}
       <GearItemDialog open={!!edit} item={edit === 'new' ? null : edit} preset={edit === 'new' ? preset : undefined} cats={cats.filter((c) => c !== boatCat)} subs={Object.fromEntries(cats.map((c) => [c, subsOf(c)]))} sets={sets} drive={link} places={[...new Set(lib.items.map((i) => i.where).filter(Boolean) as string[])]} onSave={upsert}
         onDelete={edit && edit !== 'new' ? () => { if (confirm(`Delete "${edit.name}" from your gear?`)) remove(edit.id); } : undefined} onClose={() => setEdit(null)} />
     </div>

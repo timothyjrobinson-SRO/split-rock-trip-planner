@@ -189,8 +189,8 @@ function Routes() {
   if (parts[0] === 'join') return <JoinTrip />;
   if (parts[0] === 'find-trips') return <FindTrips />;
   if (parts[0] === 'todo') return <TodoPage />;
-  if (parts[0] === 'gear-library') return <GearLibraryPage />;
-  if (parts[0] === 'boats') return <BoatListPage />;
+  if (parts[0] === 'gear-library') return <GearLibraryPage pid={parts[1]} />;
+  if (parts[0] === 'boats') return <BoatListPage pid={parts[1]} />;
   if (parts[0] === 'feedback') return <FeedbackBoard />;
   if (parts[0]?.startsWith('profile')) {
     const [id, query] = (parts[1] || '').split('?');

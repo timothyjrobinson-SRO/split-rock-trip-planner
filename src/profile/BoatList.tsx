@@ -28,26 +28,32 @@ function BoatPic({ b, className }: { b: FleetBoat; className: string }) {
     : <span className={className + ' bl-noimg'} aria-hidden="true"><BoatGlyph kind={kindOf(b)} width={150} /></span>;
 }
 
-export function BoatList({ p, set, page }: { p: Profile; set: (x: Partial<Profile>) => void; page?: boolean }) {
+export function BoatList({ p, set, page, readOnly }: { p: Profile; set: (x: Partial<Profile>) => void; page?: boolean;
+  /** Someone else's boats (v0.157): browse only. */
+  readOnly?: boolean;
+}) {
   const { fleet, save, add, remove } = useFleetSave(p, set);
-  useSharedBoats(myProfileId(), p, set);
+  useSharedBoats(readOnly ? '' : myProfileId(), p, set);
   const [show, setShow] = useState<string | null>(null);
   const [edit, setEdit] = useState<string | null>(null);
   // Arriving from a boat's details elsewhere (the gear library, the profile) opens its editor.
   useEffect(() => {
+    if (readOnly) return;
     const id = sessionStorage.getItem('srtp:editBoat');
     if (id) { sessionStorage.removeItem('srtp:editBoat'); if (fleet.some((b) => b.id === id)) setEdit(id); }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const newBoat = () => setEdit(add());
   // On its own page the floating + sits in the corner and the feedback button moves up (as in the gear library).
-  useEffect(() => { if (!page) return; document.body.classList.add('gl-onpage'); return () => document.body.classList.remove('gl-onpage'); }, [page]);
+  useEffect(() => { if (!page || readOnly) return; document.body.classList.add('gl-onpage'); return () => document.body.classList.remove('gl-onpage'); }, [page]);
   const shown = fleet.find((b) => b.id === show);
   const editing = fleet.find((b) => b.id === edit);
   return (
     <div className="bl">
-      <div className="bl-bar">
-        <button type="button" className={'filled small' + (page ? ' gl-addbtn' : '')} onClick={newBoat}>+ Add a boat</button>
-      </div>
+      {!readOnly && (
+        <div className="bl-bar">
+          <button type="button" className={'filled small' + (page ? ' gl-addbtn' : '')} onClick={newBoat}>+ Add a boat</button>
+        </div>
+      )}
       {fleet.length ? (
         <ul className="bl-cards">
           {fleet.map((b) => {
@@ -55,7 +61,7 @@ export function BoatList({ p, set, page }: { p: Profile; set: (x: Partial<Profil
             const others = (b.owners || []).filter((o) => o.pid !== myProfileId());
             return (
               <li key={b.id}>
-                <button type="button" className="bl-card" onClick={() => (b.kind ? setShow(b.id) : setEdit(b.id))}>
+                <button type="button" className="bl-card" onClick={() => (b.kind || readOnly ? setShow(b.id) : setEdit(b.id))}>
                   <BoatPic b={b} className="bl-img" />
                   <span className="bl-text">
                     <strong>{b.kind ? boatTitle(p.name, b) : 'New boat (not filled in)'}</strong>
@@ -72,11 +78,11 @@ export function BoatList({ p, set, page }: { p: Profile; set: (x: Partial<Profil
             );
           })}
         </ul>
-      ) : <p className="ask-help">No boats yet. Add the boats you own, including ones you share with someone, so trips can plan who brings what.</p>}
+      ) : <p className="ask-help">{readOnly ? 'No boats listed yet.' : 'No boats yet. Add the boats you own, including ones you share with someone, so trips can plan who brings what.'}</p>}
       <ShareError />
-      {page && <button type="button" className="fab gl-fab" aria-label="Add a boat" title="Add a boat" onClick={newBoat}><PlusIcon /></button>}
-      {shown && <BoatDetails owner={p.name} b={shown} onClose={() => setShow(null)} onEdit={() => { setShow(null); setEdit(shown.id); }} />}
-      {editing && (
+      {page && !readOnly && <button type="button" className="fab gl-fab" aria-label="Add a boat" title="Add a boat" onClick={newBoat}><PlusIcon /></button>}
+      {shown && <BoatDetails owner={p.name} b={shown} onClose={() => setShow(null)} onEdit={readOnly ? undefined : () => { setShow(null); setEdit(shown.id); }} />}
+      {editing && !readOnly && (
         <BoatEditor owner={p.name} b={editing} save={(x) => save(editing.id, x)}
           onRemove={() => { if (confirm((editing.owners?.length || 0) > 1 ? 'Remove this boat from your boats? The other owners keep it.' : 'Remove this boat from your boats?')) { remove(editing); setEdit(null); } }}
           onClose={() => { if (!editing.kind && !editing.maker && !editing.photo) remove(editing); setEdit(null); }} />
