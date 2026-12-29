@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.148.0',
+    date: '2026-12-28',
+    notes: [
+      'Gear library: the Drive option at the bottom now reads "Host this data in your own Google Drive account. It will still be accessible here, but will live in your account." with a one-colour Drive icon.',
+      'Categories can be reordered: drag a category by its heading, or use the up and down arrows that appear with the pen. New categories go to the bottom.',
+    ],
+  },
+  {
     version: '0.147.1',
     date: '2026-12-28',
     notes: ['Gear library intro now reads: "Build your own personal gear list. Draw from this list within any trip."'],

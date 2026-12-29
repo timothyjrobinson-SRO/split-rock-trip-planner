@@ -5,6 +5,10 @@ import { blobToDataUrl, isShared, shrinkImage, uid, uploadPhoto } from '../lib/s
 import { Dialog } from '../components/m3';
 import { EditIcon, Linkify } from '../components/ui';
 
+/** Google Drive's triangle mark, drawn in one colour (outline), to sit beside the Drive option. */
+function DriveIcon() {
+  return <svg className="gl-driveicon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M8.6 3.5h6.8l6.1 10.6-3.4 5.9H5.9l-3.4-5.9z" /><path d="M8.6 3.5l6.1 10.6h6.8M15.4 3.5L9.3 14.1 5.9 20M2.5 14.1h12.2" /></svg>;
+}
 /** A small outline trash can, matching the pen icon's line weight. */
 function TrashIcon() {
   return <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5.5M14 11v5.5" /></svg>;
@@ -324,6 +328,8 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
   const [show, setShow] = useState<GearLibItem | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
+  // Category being dragged by its heading (separate from items, so the two never mix).
+  const [catDrag, setCatDrag] = useState<string | null>(null);
   const [catEdit, setCatEdit] = useState<{ old: string; name: string } | null>(null);
   const [addCat, setAddCat] = useState(false);
   const [newCat, setNewCat] = useState('');
@@ -378,6 +384,19 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
     const n = lib.items.filter((x) => x.cat === c && x.sub === sb).length;
     if (n && !confirm(`Delete the "${sb}" subcategory? Its ${n} item${n === 1 ? '' : 's'} stay in ${c}.`)) return;
     save({ subs: { ...subs, [c]: subsOf(c).filter((x) => x !== sb) }, items: lib.items.map((x) => (x.cat === c && x.sub === sb ? { ...x, sub: undefined } : x)) });
+  };
+  /** Reorders categories: by one step (the arrows while editing a name) or to just before another (dragging a heading). */
+  const moveCat = (c: string, delta: number) => {
+    const a = [...cats]; const i = a.indexOf(c); const j = i + delta;
+    if (i < 0 || j < 0 || j >= a.length) return;
+    [a[i], a[j]] = [a[j], a[i]];
+    save({ cats: a });
+  };
+  const dropCat = (c: string, before: string) => {
+    if (c === before) return;
+    const a = cats.filter((x) => x !== c);
+    a.splice(a.indexOf(before), 0, c);
+    save({ cats: a });
   };
   const renameCat = (old: string, name: string) => {
     const n = name.trim();
@@ -487,13 +506,16 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
         </>
       )}
       {sort !== 'set' && groups.map(([cat, list]) => (
-        <section key={cat || 'all'} className={'gl-group' + (over === cat && drag ? ' drop-on' : '')}
-          onDragOver={sort === 'cat' ? (e) => { if (drag) { e.preventDefault(); setOver(cat); } } : undefined}
+        <section key={cat || 'all'} className={'gl-group' + (over === cat && drag ? ' drop-on' : '') + (over === cat && catDrag && catDrag !== cat ? ' cat-drop' : '') + (catDrag === cat ? ' dragging' : '')}
+          onDragOver={sort === 'cat' ? (e) => { if (drag || catDrag) { e.preventDefault(); setOver(cat); } } : undefined}
           onDragLeave={sort === 'cat' ? (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver((x) => (x === cat ? null : x)); } : undefined}
-          onDrop={sort === 'cat' ? (e) => { e.preventDefault(); if (drag) moveTo(drag, cat); setDrag(null); setOver(null); } : undefined}>
+          onDrop={sort === 'cat' ? (e) => { e.preventDefault(); if (catDrag) dropCat(catDrag, cat); else if (drag) moveTo(drag, cat); setDrag(null); setCatDrag(null); setOver(null); } : undefined}>
           {/* Dropping on the category itself (outside a subcategory) files the item with no subcategory. */}
           {cat && (
-            <div className="gl-cathead">
+            <div className="gl-cathead" draggable={sort === 'cat' && catEdit?.old !== cat}
+              onDragStart={(e) => { if ((e.target as HTMLElement).closest('.gl-item')) return; e.stopPropagation(); setCatDrag(cat); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', cat); }}
+              onDragEnd={() => { setCatDrag(null); setOver(null); }}>
+              {sort === 'cat' && catEdit?.old !== cat && <span className="gl-grip gl-catgrip" aria-hidden="true" title="Drag to reorder">⋮⋮</span>}
               {catEdit?.old === cat ? (
                 <span className="gl-nameedit">
                   <input className="gl-catinput" autoFocus value={catEdit.name} maxLength={40} aria-label="Category name"
@@ -502,6 +524,10 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
                   {/* mousedown is stopped so the field doesn't save (blur) before the delete runs */}
                   <button type="button" className="icon-btn sm gl-trash" aria-label={`Delete the ${cat} category`} title="Delete this category"
                     onMouseDown={(e) => e.preventDefault()} onClick={() => { setCatEdit(null); deleteCat(cat); }}><TrashIcon /></button>
+                  <button type="button" className="icon-btn sm gl-move" aria-label={`Move ${cat} up`} title="Move up" disabled={cats.indexOf(cat) === 0}
+                    onMouseDown={(e) => e.preventDefault()} onClick={() => moveCat(cat, -1)}>↑</button>
+                  <button type="button" className="icon-btn sm gl-move" aria-label={`Move ${cat} down`} title="Move down" disabled={cats.indexOf(cat) === cats.length - 1}
+                    onMouseDown={(e) => e.preventDefault()} onClick={() => moveCat(cat, 1)}>↓</button>
                   <button type="button" className="text-btn small gl-addsub" onMouseDown={(e) => e.preventDefault()} onClick={() => { setCatEdit(null); setSubAdd(cat); setSubNew(''); }}>+ Subcategory</button>
                 </span>
               ) : <h4>{cat} <span className="muted small">{list.length}</span>
@@ -518,7 +544,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
                   : !sbs.length && subAdd !== cat ? <p className="gl-empty muted small">{drag ? 'Drop here' : 'Empty. Drag items here, or add one.'}</p> : null}
                 {sbs.map((sb) => { const sl = list.filter((i) => i.sub === sb); const key = cat + '\u0000' + sb; return (
                   <div key={sb} className={'gl-sub' + (over === key && drag ? ' drop-on' : '')}
-                    onDragOver={(e) => { if (drag) { e.preventDefault(); e.stopPropagation(); setOver(key); } }}
+                    onDragOver={(e) => { if (drag && !catDrag) { e.preventDefault(); e.stopPropagation(); setOver(key); } }}
                     onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver((x) => (x === key ? cat : x)); }}
                     onDrop={(e) => { e.preventDefault(); e.stopPropagation(); if (drag) moveTo(drag, cat, sb); setDrag(null); setOver(null); }}>
                     <div className="gl-subhead">
@@ -560,7 +586,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
           <button type="button" className="text-btn small" onClick={() => setAddCat(false)}>Cancel</button>
         </div>
       ) : <button type="button" className="text-btn small gl-addcat" onClick={() => setAddCat(true)}>+ New category</button>)}
-      {sort === 'cat' && lib.items.length > 1 && <p className="muted small">Drag an item onto another category or subcategory to move it. On a phone, open the item and change it there. To add a subcategory, use the pen beside a category.</p>}
+      {sort === 'cat' && lib.items.length > 1 && <p className="muted small">Drag an item onto another category or subcategory to move it. On a phone, open the item and change it there. Drag a category by its heading to reorder, or use the pen beside it (which also adds subcategories).</p>}
 
       <Dialog open={!!show} onClose={() => setShow(null)} title={show?.name || ''} closeX supporting={[show?.brand, show && (show.sub ? `${show.cat} › ${show.sub}` : show.cat)].filter(Boolean).join(' · ')}
         footer={<>
@@ -681,7 +707,10 @@ function DriveBar({ p, pid, set, lib }: { p: Profile; pid: string | null; set: (
             <button type="button" className="text-btn small" disabled={busy} onClick={() => setAsk('off')}>Keep it on my profile instead</button></>}
           </>
         ) : (
-          <>Saved on your paddler profile. <button type="button" className="text-btn small" onClick={() => setAsk('on')}>Keep it in my Google Drive instead</button></>
+          <button type="button" className="gl-drivelink" onClick={() => setAsk('on')}>
+            <DriveIcon />
+            <span>Host this data in your own Google Drive account. It will still be accessible here, but will live in your account.</span>
+          </button>
         )}
       </p>
       <Dialog open={ask === 'on'} onClose={() => setAsk(null)} title="Keep your gear library in your Google Drive?" closeX

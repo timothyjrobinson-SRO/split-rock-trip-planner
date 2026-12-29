@@ -3381,3 +3381,16 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .gl-subhead h5 { display: inline-flex; align-items: center; gap: 6px; margin: 0; font: 600 15px/20px Lexend, sans-serif; color: #1d1f2b; }
 .gl-addsub { white-space: nowrap; }
 .gl-newsub { margin-top: 12px; }
+
+/* v0.148: Drive option line; reordering categories */
+.gl-drivelink { display: inline-flex; align-items: flex-start; gap: 8px; padding: 4px 0; border: 0; background: none; color: #5d6275; font: 400 13px/18px 'Open Sans', sans-serif; text-align: left; cursor: pointer; }
+.gl-drivelink:hover span { color: #1d1f2b; text-decoration: underline; text-underline-offset: 2px; }
+.gl-drivelink:focus-visible { outline: 2px solid #EA2088; outline-offset: 2px; border-radius: 4px; }
+.gl-driveicon { flex: none; margin-top: 0; color: #1d1f2b; }
+.gl-move { font-size: 16px; color: #5d6275; }
+.gl-move:disabled { opacity: .3; }
+.gl-cathead[draggable=true] { cursor: grab; }
+.gl-catgrip { margin-left: -6px; }
+.gl-group.cat-drop { box-shadow: inset 0 3px 0 #EA2088; }
+.gl-group.dragging { opacity: .5; }
+.gl-cathead > .gl-catgrip { flex: none; margin-right: 2px; } .gl-cathead > .gl-catgrip + h4 { margin-right: auto; }
