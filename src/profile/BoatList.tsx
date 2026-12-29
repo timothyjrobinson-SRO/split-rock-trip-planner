@@ -11,7 +11,7 @@ import { CANOES } from '../data/canoes';
 import { Dialog } from '../components/m3';
 import { BoatGlyph } from '../components/VehicleLoad';
 import {
-  BoatDetails, Checks, COLOUR_OPTIONS, CONDITIONS, CoOwners, KINDS, MaterialPick, OUTFIT_CHECKLIST, ShareError,
+  BoatDetails, OUTFIT_GENERAL, OUTFIT_LABEL, OUTFIT_SOLO, OUTFIT_TANDEM, generalOf, soloOf, tandemOf, COLOUR_OPTIONS, CONDITIONS, CoOwners, KINDS, MaterialPick, ShareError,
   boatTitle, boatWater, catalogOf, defaultBoatName, kindOf, makeModel, tripKind, useFleetSave, useSharedBoats,
 } from '../components/Fleet';
 import { GearImg, PhotoField, photosOf, saveGearPhoto } from './GearLibrary';
@@ -97,13 +97,21 @@ function BoatEditor({ owner, b, save, onRemove, onClose }: { owner: string; b: F
   const isCanoe = kind !== 'Kayak';
   const flat = boatWater(b) === 'flatwater';
   const weight = cat?.materials.find((m) => m.name === b.material);
-  const toggle = (l: string[] | undefined, v: string) => ((l || []).includes(v) ? (l || []).filter((x) => x !== v) : [...(l || []), v]);
   const ynBox = (v: FleetBoat['dedPainters'], key: keyof FleetBoat, label: string) => (
     <label className="check"><input type="checkbox" checked={v === 'yes'} onChange={(e) => save({ [key]: e.target.checked ? 'yes' : 'no' } as Partial<FleetBoat>)} /> {label}</label>
   );
   // Photos are saved one by one as they upload, so each update starts from the newest list.
   const latest = useRef(b);
   latest.current = b;
+  /** Any tick counts as outfitted; ticks under Tandem or Solo say which way (used to plan the boat on trips). */
+  const setOutfit = (x: { general?: string[]; tandem?: string[]; solo?: string[] }) => {
+    const general = x.general ?? generalOf(b);
+    const outfitTandem = x.tandem ?? tandemOf(b);
+    const outfitSolo = x.solo ?? soloOf(b);
+    const outfitFor = [...(outfitTandem.length ? ['tandem' as const] : []), ...(outfitSolo.length ? ['solo' as const] : [])];
+    const any = general.length + outfitTandem.length + outfitSolo.length > 0;
+    save({ outfitGeneral: general, outfitTandem, outfitSolo, outfitFor, outfitted: any ? 'yes' : b.planOutfit === 'yes' ? 'no' : undefined });
+  };
   const [nameDraft, setNameDraft] = useState(b.name || '');
   const [notes, setNotes] = useState(b.notes || '');
   return (
@@ -192,15 +200,11 @@ function BoatEditor({ owner, b, save, onRemove, onClose }: { owner: string; b: F
         </section>
 
         {kind && isCanoe && !flat && (
-          <section className="bl-sec">
-            <h3>Outfitting</h3>
-            <div className="chips">
-              {(['tandem', 'solo'] as const).map((x) => <button key={x} type="button" className={'chip' + (b.outfitFor?.includes(x) ? ' on' : '')} onClick={() => { const outfitFor = toggle(b.outfitFor, x) as FleetBoat['outfitFor']; save({ outfitFor, outfitted: outfitFor?.length ? 'yes' : undefined }); }}>{x === 'tandem' ? 'Outfitted for tandem' : 'Outfitted for solo'}</button>)}
-              <button type="button" className={'chip' + (b.outfitted === 'no' ? ' on' : '')} onClick={() => save(b.outfitted === 'no' ? { outfitted: undefined } : { outfitted: 'no', outfitFor: [] })}>Not outfitted</button>
-            </div>
-            {b.outfitted === 'no' && <label className="check"><input type="checkbox" checked={b.planOutfit === 'yes'} onChange={(e) => save({ planOutfit: e.target.checked ? 'yes' : 'no' })} /> I plan to outfit it (added to its repairs)</label>}
-            {b.outfitFor?.includes('tandem') && <div className="field"><span className="field-label">Tandem outfitting</span><Checks options={OUTFIT_CHECKLIST} value={b.outfitTandem} onChange={(outfitTandem) => save({ outfitTandem })} /></div>}
-            {b.outfitFor?.includes('solo') && <div className="field"><span className="field-label">Solo outfitting</span><Checks options={OUTFIT_CHECKLIST} value={b.outfitSolo} onChange={(outfitSolo) => save({ outfitSolo })} /></div>}
+          <section className="bl-sec bl-outfit">
+            <OutfitList title="Outfitting" options={OUTFIT_GENERAL} value={generalOf(b)} onChange={(l) => setOutfit({ general: l })} />
+            <OutfitList title="Tandem outfitting" options={OUTFIT_TANDEM} value={tandemOf(b)} onChange={(l) => setOutfit({ tandem: l })} />
+            <OutfitList title="Solo outfitting" options={OUTFIT_SOLO} value={soloOf(b)} onChange={(l) => setOutfit({ solo: l })} />
+            {b.outfitted !== 'yes' && <label className="check"><input type="checkbox" checked={b.planOutfit === 'yes'} onChange={(e) => save({ planOutfit: e.target.checked ? 'yes' : 'no', outfitted: 'no' })} /> Not outfitted yet, but I plan to (added to its repairs)</label>}
             {kind === 'Tandem canoe' && tripKind(b) === 'Solo canoe' && <p className="muted small">Outfitted for solo only, so whitewater trips plan it as a solo boat.</p>}
           </section>
         )}
@@ -234,5 +238,20 @@ function BoatEditor({ owner, b, save, onRemove, onClose }: { owner: string; b: F
         </section>
       </div>
     </Dialog>
+  );
+}
+
+/** One outfitting list: a heading and a tick box per item. */
+function OutfitList({ title, options, value, onChange }: { title: string; options: string[]; value: string[]; onChange: (l: string[]) => void }) {
+  const on = (o: string) => value.some((v) => v.toLowerCase() === o.toLowerCase());
+  return (
+    <div className="bl-outlist">
+      <h3>{title}</h3>
+      <div className="bl-checks">
+        {options.map((o) => (
+          <label key={o} className="check"><input type="checkbox" checked={on(o)} onChange={() => onChange(on(o) ? value.filter((v) => v.toLowerCase() !== o.toLowerCase()) : [...value, o])} /> {OUTFIT_LABEL[o] || o}</label>
+        ))}
+      </div>
+    </div>
   );
 }

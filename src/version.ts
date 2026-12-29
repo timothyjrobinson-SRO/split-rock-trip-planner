@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.155.0',
+    date: '2026-12-29',
+    notes: [
+      'Boat details: wider, the photo fills its frame edge to edge (cropped to fit), and Edit is a plain outlined button beside a pink Done.',
+      'Boat editor: outfitting is three lists of tick boxes: Outfitting (grab handles, flotation cages, skid plates), Tandem outfitting (kneeling pads, thigh straps) and Solo outfitting (kneeling pads, thigh straps, saddle, foot braces). Any tick counts as outfitted; ticks under Tandem or Solo say which way. Older answers carry over.',
+    ],
+  },
+  {
     version: '0.154.0',
     date: '2026-12-28',
     notes: [

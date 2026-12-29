@@ -21,6 +21,8 @@ export type FleetBoat = {
   outfitted?: 'yes' | 'no' | 'unsure';
   planOutfit?: YN;
   outfitFor?: ('tandem' | 'solo')[];
+  /** Outfitting for either way of paddling: grab handles, flotation cages, skid plates (v0.155). */
+  outfitGeneral?: string[];
   outfitTandem?: string[];
   outfitSolo?: string[];
   dedFloatBags?: YN;

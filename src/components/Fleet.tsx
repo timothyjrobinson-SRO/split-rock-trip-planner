@@ -14,6 +14,20 @@ import { GearCarousel, photosOf } from '../profile/GearLibrary';
 export const KINDS: BoatKind[] = ['Tandem canoe', 'Solo canoe', 'Kayak'];
 export const COLOUR_OPTIONS = ['Red', 'Orange', 'Yellow', 'Blue', 'Green', 'Other'];
 export const OUTFIT_CHECKLIST = ['Grab Handles', 'Floatation Cage', 'Kneeling Pads', 'Thigh straps', 'Skid plates'];
+/*
+ * Outfitting in three lists (v0.155): what suits either way of paddling, then what's for tandem and
+ * what's for solo. The stored words stay the older ones (the boat drawings look for them); OUTFIT_LABEL
+ * is how they read.
+ */
+export const OUTFIT_GENERAL = ['Grab Handles', 'Floatation Cage', 'Skid plates'];
+export const OUTFIT_TANDEM = ['Kneeling Pads', 'Thigh straps'];
+export const OUTFIT_SOLO = ['Kneeling Pads', 'Thigh straps', 'Saddle', 'Foot braces'];
+export const OUTFIT_LABEL: Record<string, string> = { 'Grab Handles': 'Grab handles', 'Floatation Cage': 'Flotation cages', 'Skid plates': 'Skid plates', 'Kneeling Pads': 'Kneeling pads', 'Thigh straps': 'Thigh straps', Saddle: 'Saddle', 'Foot braces': 'Foot braces' };
+const eqi = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+/** The general outfitting; older boats had it ticked inside the tandem or solo list. */
+export const generalOf = (b: FleetBoat) => b.outfitGeneral ?? OUTFIT_GENERAL.filter((g) => [...(b.outfitTandem || []), ...(b.outfitSolo || [])].some((x) => eqi(x, g)));
+export const tandemOf = (b: FleetBoat) => (b.outfitTandem || []).filter((x) => !OUTFIT_GENERAL.some((g) => eqi(g, x)));
+export const soloOf = (b: FleetBoat) => (b.outfitSolo || []).filter((x) => !OUTFIT_GENERAL.some((g) => eqi(g, x)));
 export const CONDITIONS = [
   'New or practically new.',
   'Slightly used with superficial damage.',
@@ -60,7 +74,7 @@ export function boatWater(b: FleetBoat): 'whitewater' | 'flatwater' | undefined 
 }
 /** Flat water boats can't go on whitewater trips. Whitewater boats can go on either. */
 export const okForTrip = (b: FleetBoat, tripPaddling?: string) => !(tripPaddling !== 'Flat Water' && boatWater(b) === 'flatwater');
-export const outfitOf = (b: FleetBoat): Outfit => (b.outfitted === 'yes' ? { tandem: b.outfitFor?.includes('tandem') ? b.outfitTandem : [], solo: b.outfitFor?.includes('solo') ? b.outfitSolo : [] } : {});
+export const outfitOf = (b: FleetBoat): Outfit => (b.outfitted === 'yes' ? { tandem: [...generalOf(b), ...(b.outfitFor?.includes('tandem') ? tandemOf(b) : [])], solo: [...generalOf(b), ...(b.outfitFor?.includes('solo') ? soloOf(b) : [])] } : {});
 export function boatSummary(b: FleetBoat) {
   const c = catalogOf(b);
   const bits = [
@@ -289,9 +303,11 @@ export function BoatDetails({ owner, b, onClose, onEdit }: { owner: string; b: F
   const open = uses.flatMap((u) => u.repairs.filter((r) => !r.done).map((r) => ({ ...r, trip: u.trip })));
   const done = uses.flatMap((u) => u.repairs.filter((r) => r.done).map((r) => ({ ...r, trip: u.trip })));
   const others = (b.owners || []).filter((o) => o.pid !== myProfileId());
-  const outfit = b.outfitted === 'yes' ? (b.outfitFor || []).map((x) => `${x === 'tandem' ? 'Tandem' : 'Solo'}: ${((x === 'tandem' ? b.outfitTandem : b.outfitSolo) || []).join(', ') || 'nothing ticked'}`) : [];
+  const lab = (l: string[]) => l.map((x) => OUTFIT_LABEL[x] || x).join(', ');
+  const outfit = b.outfitted === 'yes' ? [generalOf(b).length ? lab(generalOf(b)) : '', tandemOf(b).length ? `Tandem: ${lab(tandemOf(b))}` : '', soloOf(b).length ? `Solo: ${lab(soloOf(b))}` : ''].filter(Boolean) : [];
   return (
-    <Dialog open closeX onClose={onClose} title={boatTitle(owner, b)} supporting={[kindOf(b), water === 'whitewater' ? 'whitewater boat' : water === 'flatwater' ? 'flat water boat' : ''].filter(Boolean).join(' · ')} actionLabel={onEdit ? 'Edit' : undefined} action={onEdit}>
+    <Dialog open closeX wide onClose={onClose} title={boatTitle(owner, b)} supporting={[kindOf(b), water === 'whitewater' ? 'whitewater boat' : water === 'flatwater' ? 'flat water boat' : ''].filter(Boolean).join(' · ')}
+      footer={<><span className="spacer" />{onEdit && <button type="button" className="outlined" onClick={onEdit}>Edit</button>}<button type="button" className="filled" onClick={onClose}>Done</button></>}>
       <div className="boatdetails">
         {photosOf(b).length > 0 && <GearCarousel photos={photosOf(b)} name={boatTitle(owner, b)} />}
         <dl className="ps-dl">
