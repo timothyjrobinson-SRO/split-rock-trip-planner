@@ -3572,3 +3572,26 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .t2-link { display: inline-block; margin-top: 4px; }
 .gdec-p button:disabled { cursor: default; opacity: 1; }
 #safety-quiz { scroll-margin-top: 140px; }
+/* v0.166 */
+.ride-auto { margin: 6px 0 0; }
+.gl-hidecheck { margin: 2px 0 4px; }
+.gl-hiddentag { display: block; font-style: italic; }
+.gl-name + .gl-hiddentag { display: inline; white-space: nowrap; }
+.gl-lendrow { display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; background: #f7f8fa; }
+.gl-lendrow .field { margin: 0; }
+.gl-lendrow p { margin: 0; }
+.gl-drivelink span { text-decoration: underline; text-underline-offset: 2px; }
+.boatdetails .bd-top > .ps-dl { margin-bottom: 0; }
+.boatdetails .bd-top + .ps-dl { margin-top: 0; }
+@media (min-width: 761px) {
+  .boatdetails .bd-top.has-pic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-bottom: 0; }
+  .boatdetails .bd-top.has-pic .gl-detailimg, .boatdetails .bd-top.has-pic .gl-car-frame { aspect-ratio: 4 / 3; max-height: none; }
+  .boatdetails .bd-top.has-pic + .ps-dl { margin-top: 14px !important; }
+}
+@media (max-width: 760px) { .boatdetails .bd-top + .ps-dl { margin-top: 0 !important; } }
+.dlg-body:has(.quiz-frame) { position: relative; }
+.quiz-loading { position: absolute; inset: 0; display: grid; place-items: center; background: #fff; z-index: 1; }
+.quiz-loading .sro-loader { padding: 0; }
+.boatdetails .bd-pic + .ps-dl { margin-top: 14px; }
+@media (min-width: 761px) { .boatdetails .bd-top.has-pic .bd-pic + .ps-dl { margin-top: 0; } }
+@media (max-width: 760px) { .boatdetails .bd-top + .ps-dl { margin-top: var(--sp-2) !important; } }

@@ -309,7 +309,10 @@ export function BoatDetails({ owner, b, onClose, onEdit }: { owner: string; b: F
     <Dialog open closeX wide onClose={onClose} title={boatTitle(owner, b)} supporting={[kindOf(b), water === 'whitewater' ? 'whitewater boat' : water === 'flatwater' ? 'flat water boat' : ''].filter(Boolean).join(' · ')}
       footer={<><span className="spacer" />{onEdit && <button type="button" className="outlined" onClick={onEdit}>Edit</button>}<button type="button" className="filled" onClick={onClose}>Done</button></>}>
       <div className="boatdetails">
-        {photosOf(b).length > 0 && <GearCarousel photos={photosOf(b)} name={boatTitle(owner, b)} />}
+        {/* v0.166: on wider screens the picture takes the left half, the main facts sit beside it, and
+            the rest runs full width underneath. */}
+        <div className={'bd-top' + (photosOf(b).length ? ' has-pic' : '')}>
+        {photosOf(b).length > 0 && <div className="bd-pic"><GearCarousel photos={photosOf(b)} name={boatTitle(owner, b)} /></div>}
         <dl className="ps-dl">
           <dt>Make and model</dt><dd>{makeModel(b) || '—'}{b.material ? ` · ${b.material}` : ''}</dd>
           {(hull || cat?.lengthCm) && <><dt>Size</dt><dd>{hull ? hullSize(hull) : `${Math.round(cat!.lengthCm!)} × ${Math.round(cat!.widthCm || 0)} cm`}</dd></>}
@@ -318,6 +321,9 @@ export function BoatDetails({ owner, b, onClose, onEdit }: { owner: string; b: F
           {b.club && <><dt>Owned by</dt><dd>{b.club === 'SRO' ? 'SRO (Split Rock Outdoors)' : b.club}</dd></>}
           {!b.club && others.length > 0 && <><dt>Co-owned with</dt><dd>{others.map((o) => o.name).join(', ')}</dd></>}
           <dt>Condition</dt><dd>{b.condition || '—'}</dd>
+        </dl>
+        </div>
+        <dl className="ps-dl">
           {water !== 'flatwater' && kindOf(b) !== 'Kayak' && <><dt>Outfitted</dt><dd>{b.outfitted === 'yes' ? outfit.join('; ') || 'Yes' : b.outfitted === 'no' ? (b.planOutfit === 'yes' ? 'No, planned' : 'No') : b.outfitted === 'unsure' ? 'Not sure' : '—'}</dd></>}
           {water !== 'flatwater' && <><dt>Float bags</dt><dd>{yn(b.dedFloatBags)}</dd><dt>Thigh straps</dt><dd>{yn(b.dedThighStraps)}</dd></>}
           <dt>Painters</dt><dd>{yn(b.dedPainters)}</dd>

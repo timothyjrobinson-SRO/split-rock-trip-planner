@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.166.0',
+    date: '2026-12-29',
+    notes: [
+      'The ride home: "Worked out from the return plans" is no longer a big pink button. If you haven\u2019t picked a driver, a quiet line says so; tap a picked chip again to clear it.',
+      'Whitewater safety quiz: the SRO waves show while the quiz loads in its pop-up.',
+      'Gear library: each item has a Lending choice (Not for lending, Core SRO members, Core SRO members and guests) in the item editor and right in its details, plus "Hide from others" so it doesn\u2019t show when others browse your library. Hidden items are marked for you, and hidden gear isn\u2019t offered for lending.',
+      'Gear library: the "Host this data in your own Google Drive account." link is underlined.',
+      'Boat details on wider screens: the picture takes the left half, with the main facts beside it and the rest full width below.',
+    ],
+  },
+  {
     version: '0.165.0',
     date: '2026-12-29',
     notes: [

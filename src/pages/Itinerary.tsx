@@ -730,17 +730,19 @@ function GettingHome() {
             {/* v0.109: chosen with SRO pill buttons instead of a plain drop-down. */}
             <p className="field-label">I'm riding home with</p>
             <div className="ride-chips" role="radiogroup" aria-label="Riding home with">
-              {[{ id: '', name: 'Worked out from the return plans' }, ...drivers, { id: 'own', name: 'Making my own way' }].map((d) => {
+              {[...drivers, { id: 'own', name: 'Making my own way' }].map((d) => {
                 const on = (post[me].rideHomeWith || '') === d.id;
                 const person = d.id && d.id !== 'own' ? people.find((p) => p.id === d.id) as { photo?: string } | undefined : undefined;
                 return (
-                  <button key={d.id || 'auto'} type="button" role="radio" aria-checked={on} className={'ride-chip' + (on ? ' on' : '')} onClick={() => setPost(me, { rideHomeWith: d.id })}>
+                  <button key={d.id || 'auto'} type="button" role="radio" aria-checked={on} className={'ride-chip' + (on ? ' on' : '')} title={on ? 'Tap again to clear' : undefined} onClick={() => setPost(me, { rideHomeWith: on ? '' : d.id })}>
                     {d.id && d.id !== 'own' ? <Avatar name={d.name} photo={person?.photo} size={26} /> : <span className="rc-ic" aria-hidden="true">{d.id === 'own' ? '🚶' : '🔄'}</span>}
                     {d.name}
                   </button>
                 );
               })}
             </div>
+            {/* v0.166: nothing picked is the default, said in a quiet line rather than a big selected button. */}
+            {!post[me].rideHomeWith && <p className="muted small ride-auto">Not picked, so it's worked out from the return plans.</p>}
           </div>
         )}
         <Comments thread="post:rideHome" label="Ride home" />

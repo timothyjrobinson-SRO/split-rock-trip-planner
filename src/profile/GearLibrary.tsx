@@ -48,11 +48,13 @@ export type GearLibItem = { id: string; name: string; brand?: string; cat: strin
   components?: string;
   lendHow?: string;
   /** Who may borrow it: core members only, or core members and guests. Blank means not for lending. */
-  lendTo?: 'core' | 'guests' };
+  lendTo?: 'core' | 'guests';
+  /** v0.166: kept out of view when others browse this library. */
+  hidden?: boolean };
 export type GearCondition = 'new' | 'excellent' | 'good' | 'fair' | 'poor' | 'repair';
 export const CONDITIONS: [GearCondition, string][] = [['new', 'New'], ['excellent', 'Excellent'], ['good', 'Good'], ['fair', 'Fair'], ['poor', 'Poor'], ['repair', 'Requires repair']];
-export const LEND_TO: ['core' | 'guests', string][] = [['core', 'Core members'], ['guests', 'Core members and guests']];
-const MORE_KEYS = ['size', 'privateNotes', 'condition', 'value', 'components', 'lendHow', 'lendTo'] as const;
+export const LEND_TO: ['core' | 'guests', string][] = [['core', 'Core SRO members'], ['guests', 'Core SRO members and guests']];
+const MORE_KEYS = ['size', 'privateNotes', 'condition', 'value', 'components', 'lendHow'] as const;
 const money = (n: number) => '$' + n.toLocaleString('en-CA', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 /**
  * A set (v0.143) is a named group of items that cuts across categories, like "Day paddle" or
@@ -288,7 +290,7 @@ export function GearItemDialog({ open, item, preset, cats, subs = {}, places = [
     const cat = d.cat === '__new' ? newCat.trim() || UNSORTED : d.cat;
     onSave({ ...d, name: d.name.trim(), brand: d.brand?.trim() || undefined, where: d.where?.trim() || undefined, qty: d.qty && d.qty > 1 ? Math.min(999, Math.round(d.qty)) : undefined,
       size: d.size?.trim() || undefined, privateNotes: d.privateNotes?.trim() || undefined, components: d.components?.trim() || undefined, lendHow: d.lendHow?.trim() || undefined,
-      value: d.value && d.value > 0 ? Math.round(d.value * 100) / 100 : undefined, condition: d.condition || undefined, lendTo: d.lendTo || undefined, desc: d.desc?.trim() || undefined, cat, sub, added: d.added || new Date().toISOString() }, d.cat === '__new' ? cat : undefined, sets ? sets.map((x) => ({ ...x, items: inSets.includes(x.id) ? [...new Set([...x.items, d.id])] : x.items.filter((y) => y !== d.id) })) : undefined);
+      value: d.value && d.value > 0 ? Math.round(d.value * 100) / 100 : undefined, condition: d.condition || undefined, lendTo: d.lendTo || undefined, hidden: d.hidden || undefined, desc: d.desc?.trim() || undefined, cat, sub, added: d.added || new Date().toISOString() }, d.cat === '__new' ? cat : undefined, sets ? sets.map((x) => ({ ...x, items: inSets.includes(x.id) ? [...new Set([...x.items, d.id])] : x.items.filter((y) => y !== d.id) })) : undefined);
   };
   return (
     <Dialog open={open} onClose={() => !busy && onClose()} title={item ? 'Edit item' : 'Add an item'} closeX
@@ -352,6 +354,18 @@ export function GearItemDialog({ open, item, preset, cats, subs = {}, places = [
             </div>
           </fieldset>
         )}
+        <label className="field"><span className="field-label">Lending</span>
+          <select value={d.lendTo || ''} onChange={(e) => setD({ ...d, lendTo: (e.target.value || undefined) as GearLibItem['lendTo'] })}>
+            <option value="">Not for lending</option>
+            {LEND_TO.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+        </label>
+        {d.lendTo && (
+          <label className="field"><span className="field-label">Lending instructions (optional)</span>
+            <textarea rows={2} value={d.lendHow || ''} maxLength={600} placeholder="e.g. Dry it out before returning. Pick up from my garage." onChange={(e) => setD({ ...d, lendHow: e.target.value })} />
+          </label>
+        )}
+        <label className="check gl-hidecheck"><input type="checkbox" checked={!!d.hidden} onChange={(e) => setD({ ...d, hidden: e.target.checked || undefined, ...(e.target.checked ? { lendTo: undefined } : {}) })} /> Hide from others <span className="muted small">(only you see it in your library)</span></label>
         <label className="field"><span className="field-label">Storage location (optional)</span>
           <input value={d.where || ''} maxLength={80} placeholder="e.g. Garage, blue bin 3" list="gl-where" onChange={(e) => setD({ ...d, where: e.target.value })} />
         </label>
@@ -382,17 +396,6 @@ export function GearItemDialog({ open, item, preset, cats, subs = {}, places = [
             <label className="field"><span className="field-label">Included components (optional)</span>
               <textarea rows={2} value={d.components || ''} maxLength={600} placeholder="e.g. Poles, fly, footprint, stuff sack" onChange={(e) => setD({ ...d, components: e.target.value })} />
             </label>
-            <label className="field"><span className="field-label">Lending access</span>
-              <select value={d.lendTo || ''} onChange={(e) => setD({ ...d, lendTo: (e.target.value || undefined) as GearLibItem['lendTo'] })}>
-                <option value="">Not for lending</option>
-                {LEND_TO.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-              </select>
-            </label>
-            {d.lendTo && (
-              <label className="field"><span className="field-label">Lending instructions (optional)</span>
-                <textarea rows={2} value={d.lendHow || ''} maxLength={600} placeholder="e.g. Dry it out before returning. Pick up from my garage." onChange={(e) => setD({ ...d, lendHow: e.target.value })} />
-              </label>
-            )}
             <label className="field"><span className="field-label">Private notes (optional)</span>
               <textarea rows={2} value={d.privateNotes || ''} maxLength={1000} placeholder="Only you see these" onChange={(e) => setD({ ...d, privateNotes: e.target.value })} />
             </label>
@@ -447,8 +450,8 @@ export function GearLibrary({ p, set, page, readOnly }: { p: Profile; set: (x: P
 
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();
-    return lib.items.filter((i) => !t || [i.name, i.brand, i.cat, i.sub, i.desc, i.where, i.size, i.components, i.privateNotes].some((x) => x?.toLowerCase().includes(t)));
-  }, [lib.items, q]);
+    return lib.items.filter((i) => !(readOnly && i.hidden)).filter((i) => !t || [i.name, i.brand, i.cat, i.sub, i.desc, i.where, i.size, i.components, i.privateNotes].some((x) => x?.toLowerCase().includes(t)));
+  }, [lib.items, q, readOnly]);
   const az = (a: GearLibItem, b: GearLibItem) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
   const baseCats = [...lib.cats, ...[...new Set(lib.items.map((i) => i.cat))].filter((c) => !lib.cats.includes(c))];
   /*
@@ -478,6 +481,8 @@ export function GearLibrary({ p, set, page, readOnly }: { p: Profile; set: (x: P
     save({ items, cats: newC && !lib.cats.includes(newC) ? [...lib.cats, newC] : lib.cats, subs: withSub(it.cat, it.sub), ...(setsAfter ? { sets: setsAfter } : {}) });
     setEdit(null);
   };
+  // v0.166: change one item straight from its details (lending, hide from others), keeping it open.
+  const quick = (it: GearLibItem) => { save({ items: lib.items.map((x) => (x.id === it.id ? it : x)) }); setShow(it); };
   const remove = (id: string) => { save({ items: lib.items.filter((x) => x.id !== id), sets: sets.map((x) => ({ ...x, items: x.items.filter((y) => y !== id) })) }); setEdit(null); setShow(null); };
   const moveTo = (id: string, cat: string, sub?: string) => save({ items: lib.items.map((x) => (x.id === id ? { ...x, cat, sub } : x)) });
   const [subEdit, setSubEdit] = useState<{ cat: string; old: string; name: string } | null>(null);
@@ -532,6 +537,7 @@ export function GearLibrary({ p, set, page, readOnly }: { p: Profile; set: (x: P
             <GearPic item={i} className="gl-cardimg" />
             <span className="gl-cardtext">
               <strong>{i.qty && i.qty > 1 ? <span className="gl-qtytag">×{i.qty}</span> : null}{i.name}</strong>
+              {i.hidden && !readOnly && <span className="gl-hiddentag muted small">Hidden from others</span>}
               {i.brand && <span className="muted small">{i.brand}</span>}
               {i.where && <span className="gl-where muted small">📦 {i.where}</span>}
               {sort !== 'cat' && <span className="tag">{i.sub ? `${i.cat} › ${i.sub}` : i.cat}</span>}
@@ -542,6 +548,7 @@ export function GearLibrary({ p, set, page, readOnly }: { p: Profile; set: (x: P
             {(sort === 'cat' || sort === 'set') && <span className="gl-grip" aria-hidden="true">⋮⋮</span>}
             <GearPic item={i} className="gl-thumb" />
             <span className="gl-name"><strong>{i.qty && i.qty > 1 ? <span className="gl-qtytag">×{i.qty}</span> : null}{i.name}</strong>{i.brand && <span className="muted"> · {i.brand}</span>}</span>
+            {i.hidden && !readOnly && <span className="gl-hiddentag muted small">Hidden</span>}
             {i.condition === 'repair' && <span className="tag gl-repairtag">Needs repair</span>}
             {i.where && sort !== 'where' && <span className="gl-where muted small" title="Storage location">📦 {i.where}</span>}
             {sort !== 'cat' && <span className="tag">{i.cat}</span>}
@@ -753,7 +760,20 @@ export function GearLibrary({ p, set, page, readOnly }: { p: Profile; set: (x: P
               </dl>
             )}
             {show.components && <div><strong>Included components</strong><p className="prewrap"><Linkify text={show.components} /></p></div>}
-            {show.lendTo && <div><strong>Lending: {LEND_TO.find(([k]) => k === show.lendTo)?.[1]}</strong>{show.lendHow && <p className="prewrap"><Linkify text={show.lendHow} /></p>}</div>}
+            {readOnly
+              ? show.lendTo && <div><strong>Lending: {LEND_TO.find(([k]) => k === show.lendTo)?.[1]}</strong>{show.lendHow && <p className="prewrap"><Linkify text={show.lendHow} /></p>}</div>
+              : (
+                <div className="gl-lendrow">
+                  <label className="field"><span className="field-label">Lending</span>
+                    <select value={show.lendTo || ''} onChange={(e) => { const it = { ...show, lendTo: (e.target.value || undefined) as GearLibItem['lendTo'], ...(e.target.value ? { hidden: undefined } : {}) }; quick(it); }}>
+                      <option value="">Not for lending</option>
+                      {LEND_TO.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                    </select>
+                  </label>
+                  <label className="check"><input type="checkbox" checked={!!show.hidden} onChange={(e) => quick({ ...show, hidden: e.target.checked || undefined, ...(e.target.checked ? { lendTo: undefined } : {}) })} /> Hide from others</label>
+                  {show.lendTo && show.lendHow && <p className="prewrap"><Linkify text={show.lendHow} /></p>}
+                </div>
+              )}
             {show.privateNotes && !readOnly && <div className="gl-private"><strong>Private notes</strong><p className="prewrap"><Linkify text={show.privateNotes} /></p></div>}
           </div>
         )}

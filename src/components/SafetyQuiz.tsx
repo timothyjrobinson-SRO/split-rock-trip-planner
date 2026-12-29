@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Dialog } from './m3';
+import { Loader } from './ui';
 import { useTripCtx } from '../lib/trip';
 import { myProfileId, profileStore } from '../lib/profile';
 import { HANDBOOK, QUIZ_PAGE, quizLink, quizNeeded, quizStatus, type QuizStatus } from '../lib/quiz';
@@ -20,6 +21,8 @@ export function SafetyQuizCard({ compact }: { compact?: boolean }) {
   const leader = useIsLeader();
   const [checking, setChecking] = useState(false);
   const [open, setOpen] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => { if (open) setLoaded(false); }, [open]);
   // The quiz says when it's finished (Quiz.html tellPlanner_): fetch the new score straight away.
   useEffect(() => {
     const on = (e: MessageEvent) => { if (e.data && e.data.srtpQuiz === 'done') { store.pull(); profileStore().pull(); } };
@@ -80,7 +83,9 @@ export function SafetyQuizCard({ compact }: { compact?: boolean }) {
       )}
       {mine && (
         <Dialog open={open} onClose={close} title="SRO Whitewater safety quiz" wide closeX actionLabel="Close">
-          <iframe className="quiz-frame" title="SRO Whitewater safety quiz" src={quizLink(tripId, { id: mine.id, name: mine.name, profileId: profOf(mine) })} allow="clipboard-write" />
+          {/* v0.166: the SRO waves until the quiz has loaded (it takes a couple of seconds). */}
+          {!loaded && <div className="quiz-loading"><Loader label="Loading the quiz" /></div>}
+          <iframe onLoad={() => setLoaded(true)} className={'quiz-frame' + (loaded ? '' : ' loading')} title="SRO Whitewater safety quiz" src={quizLink(tripId, { id: mine.id, name: mine.name, profileId: profOf(mine) })} allow="clipboard-write" />
         </Dialog>
       )}
       <p className="muted small">The quiz is the same one as on the <a href={QUIZ_PAGE} target="_blank" rel="noreferrer">Split Rock site</a>.</p>
