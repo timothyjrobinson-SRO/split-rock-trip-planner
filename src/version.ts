@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.161.0',
+    date: '2026-12-29',
+    notes: ['Shuttle card: a Google map of the shuttle drive sits to the right of the details (below them on phones), from where the shuttle starts (the take-out, or the route\u2019s own start such as Foleyet on the Missinaibi) to where it ends (the put-in or drop-off). It follows the From and To in the card, so changing either updates the map.'],
+  },
+  {
     version: '0.160.0',
     date: '2026-12-29',
     notes: ['Transportation: the driver cards and the vehicle cards are one list now, at the top, in the vehicle card style (people, seats, boats on each rack). Each card has a Travel plan button that opens the driving details: starting point, pick-ups, gear space, trailer, leave time, route, schedule and Google Maps directions. Names, vehicle, seats and boat counts are no longer repeated.'],

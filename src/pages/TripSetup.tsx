@@ -13,7 +13,7 @@ import { Dialog } from '../components/m3';
 import { Comments } from '../components/Comments';
 import { useItin } from '../lib/useItin';
 import { fmtTime, type Setup, type Car, type Travel } from '../lib/itinerary';
-import { directionsUrl, placeUrl, type Place } from '../lib/places';
+import { directionsUrl, hasCoords, placeUrl, type Place } from '../lib/places';
 import { useIsLeader } from './Dashboard';
 import { timeLabel } from '../components/TimePick';
 
@@ -246,6 +246,15 @@ export function ShuttleCard() {
   const to: (Place & { url?: string }) | undefined = setup.shuttleTo?.text ? setup.shuttleTo : route?.shuttleTo || (setup.putIn?.text ? setup.putIn : route?.putInPlace);
   const driveUrl = route?.shuttleUrl || (from && to ? directionsUrl([from, to]) : '');
   const drive = setup.shuttleLength || route?.shuttle || '';
+  /*
+   * v0.161: Google's own map of the shuttle drive, beside the details: from the shuttle start (the
+   * take-out, or the route's own start such as Foleyet for the Missinaibi) to its end (the put-in or
+   * drop-off). Google's plain embed needs no key; it uses the places' map points when set.
+   */
+  const pt = (p: Place) => (hasCoords(p) ? `${p.lat},${p.lng}` : p.text);
+  const mapSrc = from?.text && to?.text && shuttleValue(setup) && shuttleValue(setup) !== 'No shuttle'
+    ? `https://maps.google.com/maps?saddr=${encodeURIComponent(pt(from))}&daddr=${encodeURIComponent(pt(to))}&output=embed`
+    : '';
   const leader = useIsLeader();
   const canEdit = leader || !plannerId;
   const [one, setOne] = useState<StepId | null>(null);
@@ -259,8 +268,9 @@ export function ShuttleCard() {
     : sv === 'Self shuttle' ? [setup.takeOut?.text && `Take-out: ${setup.takeOut.text}`, setup.shuttleDriverIds?.length ? `Left at the take-out: ${setup.shuttleDriverIds.map((x) => nameOf(x).split(' ')[0]).join(', ')}` : '', setup.dropOffDriver ? `${nameOf(setup.dropOffDriver).split(' ')[0]} drives the drivers back` : '', setup.shuttleLength].filter(Boolean).join(' · ')
     : '';
   return (
-    <section className="card shuttle-card">
+    <section className={'card shuttle-card' + (mapSrc ? ' has-map' : '')}>
       <h2>Shuttle</h2>
+      <div className="shuttle-cols"><div className="shuttle-main">
       <dl className="setup-list">
         <div className={'setup-row' + (canEdit ? '' : ' ro')}>
           <dt>Type</dt><dd className={sv ? '' : 'muted'}>{sv || 'Not decided yet'}</dd>
@@ -294,6 +304,13 @@ export function ShuttleCard() {
         </dl>
       )}
       {Number(setup.shuttleCost) > 0 && <p className="muted small">The cost is in Trip details › Costs, split with everyone.</p>}
+      </div>
+      {mapSrc && (
+        <div className="shuttle-map">
+          <iframe title={`Shuttle drive from ${from!.text} to ${to!.text}`} src={mapSrc} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+        </div>
+      )}
+      </div>
       <ShuttleExtraDialog open={extra} onClose={() => setExtra(false)} />
       <Dialog open={fromEdit} onClose={() => setFromEdit(false)} title="Where does the shuttle start?">
         <PlaceField noLocate value={from} onChange={(shuttleFrom) => setSetup({ shuttleFrom })} />
