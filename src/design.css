@@ -3410,3 +3410,7 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .gl-wall-row span { transform: none; margin: 0; color: transparent; opacity: 1; }
 @media (max-width: 600px) { .gl-wall-row { padding-top: 0; font-size: 24px; gap: 22px; } .gl-wall { height: 60px; } }
 .gl-driveline > .gl-drivenote { margin-left: -6px; }
+/* v0.150.1: the gradient is the band's background; icons are white on it */
+.gl-wall { background: linear-gradient(90deg, #EA2088, #2F4AB8); border-bottom: 0; }
+.gl-wall-row { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; }
+.gl-wall-row span { color: #fff; opacity: .92; }
