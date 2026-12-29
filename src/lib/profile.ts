@@ -56,7 +56,7 @@ export type NotifySettings = { email: 'off' | 'hourly' | 'daily'; events: 'invol
 
 export type Profile = {
   /** My gear library (v0.137): the gear this person owns, by category, with optional photos. */
-  gearLib?: { cats: string[]; items: { id: string; name: string; brand?: string; cat: string; desc?: string; photo?: string; added?: string }[]; sets?: { id: string; name: string; items: string[] }[] };
+  gearLib?: { cats: string[]; items: { id: string; name: string; brand?: string; cat: string; desc?: string; photo?: string; added?: string }[]; sets?: { id: string; name: string; items: string[] }[]; subs?: Record<string, string[]> };
   /** Set when the gear library is kept in the person's own Google Drive instead (v0.146; lib/driveGear.ts). */
   gearLibDrive?: { fileId: string; folderId: string; since: string };
   /** When this person finished or skipped the first-time trip tour (v0.132), so it shows once per account. */

@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.147.0',
+    date: '2026-12-28',
+    notes: [
+      'Gear library: subcategories inside categories (like Paddling \u203a Helmets). Add one from the pen beside a category (+ Subcategory), or pick or start one in the item form.',
+      'Subcategories show as their own groups inside the category, each with a pen to rename or delete. Drag items into a subcategory, or onto the category to take them out. Deleting a subcategory keeps its items in the category.',
+    ],
+  },
+  {
     version: '0.146.0',
     date: '2026-12-28',
     notes: [

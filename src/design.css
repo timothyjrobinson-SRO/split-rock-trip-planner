@@ -3373,3 +3373,11 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .gl-driveask { display: grid; gap: 10px; }
 .gl-driveask p { margin: 0; }
 .gl-drivewarn button { justify-self: start; }
+
+/* v0.147: subcategories inside a gear library category */
+.gl-sub { margin-top: 12px; padding: 10px 0 4px 14px; border-left: 3px solid #e4e6ee; border-radius: 0 0 0 4px; }
+.gl-sub.drop-on { border-left-color: #EA2088; background: #fdf0f6; }
+.gl-subhead { display: flex; align-items: center; gap: 8px; min-height: 32px; margin-bottom: 4px; }
+.gl-subhead h5 { display: inline-flex; align-items: center; gap: 6px; margin: 0; font: 600 15px/20px Lexend, sans-serif; color: #1d1f2b; }
+.gl-addsub { white-space: nowrap; }
+.gl-newsub { margin-top: 12px; }
