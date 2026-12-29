@@ -5,6 +5,10 @@ import { blobToDataUrl, isShared, shrinkImage, uid, uploadPhoto } from '../lib/s
 import { Dialog } from '../components/m3';
 import { EditIcon, Linkify } from '../components/ui';
 
+/** Plain plus, the same weight as the pen icon beside it. */
+function PlusIcon() {
+  return <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>;
+}
 /** Google Drive's triangle mark, drawn in one colour (outline), to sit beside the Drive option. */
 function DriveIcon() {
   return <svg className="gl-driveicon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M8.6 3.5h6.8l6.1 10.6-3.4 5.9H5.9l-3.4-5.9z" /><path d="M8.6 3.5l6.1 10.6h6.8M15.4 3.5L9.3 14.1 5.9 20M2.5 14.1h12.2" /></svg>;
@@ -140,7 +144,9 @@ function GearPic({ item, className }: { item: GearLibItem; className?: string })
 }
 
 /** Add or edit one item: name, brand, category, description, photo (upload, or the camera on a phone). */
-export function GearItemDialog({ open, item, cats, subs = {}, places = [], sets: allSets, drive, onSave, onDelete, onClose }: {
+export function GearItemDialog({ open, item, preset, cats, subs = {}, places = [], sets: allSets, drive, onSave, onDelete, onClose }: {
+  /** For a new item: start it in this category (and subcategory), e.g. from a category's + button. */
+  preset?: { cat: string; sub?: string };
   open: boolean; item: GearLibItem | null; cats: string[]; places?: string[];
   /** Each category's subcategories, offered once a category is picked. */
   subs?: Record<string, string[]>;
@@ -171,7 +177,8 @@ export function GearItemDialog({ open, item, cats, subs = {}, places = [], sets:
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const last = useRef<string | null>(null);
-  if (open && last.current !== (item?.id || 'new')) { last.current = item?.id || 'new'; setD(item || { id: uid(), name: '', cat: cats[0] || UNSORTED }); setNewCat(''); setErr(''); setMore(false); setNewSub(''); setQtyText(String(item?.qty || 1)); setMade([]); setNewSet(null); setInSets(item && allSets ? allSets.filter((x) => x.items.includes(item.id)).map((x) => x.id) : []); }
+  if (!open && last.current) last.current = null;
+  if (open && last.current !== (item?.id || 'new')) { last.current = item?.id || 'new'; setD(item || { id: uid(), name: '', cat: preset?.cat || cats[0] || UNSORTED, sub: preset?.sub }); setNewCat(''); setErr(''); setMore(false); setNewSub(''); setQtyText(String(item?.qty || 1)); setMade([]); setNewSet(null); setInSets(item && allSets ? allSets.filter((x) => x.items.includes(item.id)).map((x) => x.id) : []); }
   if (!open && last.current) last.current = null;
   const pick = async (f?: File) => {
     if (!f) return;
@@ -325,6 +332,8 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
   const [sort, setSort] = useState<'cat' | 'set' | 'az' | 'new' | 'where'>(() => (localStorage.getItem('srtp:glSort') as 'cat' | 'set' | 'az' | 'new' | 'where') || 'cat');
   const [q, setQ] = useState('');
   const [edit, setEdit] = useState<GearLibItem | null | 'new'>(null);
+  const [preset, setPreset] = useState<{ cat: string; sub?: string } | undefined>(undefined);
+  const addIn = (cat: string, sub?: string) => { setPreset({ cat, sub }); setEdit('new'); };
   const [show, setShow] = useState<GearLibItem | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
@@ -447,7 +456,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
   return (
     <div className="gearlib">
       <div className="gl-bar">
-        <button type="button" className={"filled small" + (page ? " gl-addbtn" : "")} onClick={() => setEdit('new')}>+ Add an item</button>
+        <button type="button" className={"filled small" + (page ? " gl-addbtn" : "")} onClick={() => { setPreset(undefined); setEdit('new'); }}>+ Add an item</button>
         <input className="gl-search" type="search" value={q} placeholder="Search my gear" aria-label="Search my gear" onChange={(e) => setQ(e.target.value)} />
         <div className="seg" role="group" aria-label="Sort">
           {([['cat', 'By category', 'Category'], ['set', 'By set', 'Set'], ['where', 'By location', 'Location'], ['az', 'A–Z', 'A–Z'], ['new', 'Newest', 'Newest']] as const).map(([k, l, sh]) => <button key={k} type="button" className={sort === k ? 'on' : ''} aria-pressed={sort === k} aria-label={l} onClick={() => pickSort(k)}><span className="gl-long">{l}</span><span className="gl-short" aria-hidden="true">{sh}</span></button>)}
@@ -532,6 +541,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
                 </span>
               ) : <h4>{cat} <span className="muted small">{list.length}</span>
                 {sort === 'cat' && <button type="button" className="icon-btn sm gl-pen" aria-label={`Rename or delete the ${cat} category`} title="Edit" onClick={() => setCatEdit({ old: cat, name: cat })}><EditIcon /></button>}
+                {sort === 'cat' && <button type="button" className="icon-btn sm gl-pen gl-plus" aria-label={`Add an item to ${cat}`} title={`Add an item to ${cat}`} onClick={() => addIn(cat)}><PlusIcon /></button>}
               </h4>}
             </div>
           )}
@@ -558,6 +568,7 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
                         </span>
                       ) : <h5>{sb} <span className="muted small">{sl.length}</span>
                         <button type="button" className="icon-btn sm gl-pen" aria-label={`Rename or delete the ${sb} subcategory`} title="Edit" onClick={() => setSubEdit({ cat, old: sb, name: sb })}><EditIcon /></button>
+                        <button type="button" className="icon-btn sm gl-pen gl-plus" aria-label={`Add an item to ${sb}`} title={`Add an item to ${sb}`} onClick={() => addIn(cat, sb)}><PlusIcon /></button>
                       </h5>}
                     </div>
                     {sl.length ? <ul className={view === 'cards' ? 'gl-cards' : 'gl-list'}>{sl.map((i) => item(i))}</ul>
@@ -614,10 +625,10 @@ export function GearLibrary({ p, set, page }: { p: Profile; set: (x: Partial<Pro
           </div>
         )}
       </Dialog>
-      {page && !edit && !show && <button type="button" className="fab gl-fab" aria-label="Add an item" title="Add an item" onClick={() => setEdit('new')}><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none" /></svg></button>}
+      {page && !edit && !show && <button type="button" className="fab gl-fab" aria-label="Add an item" title="Add an item" onClick={() => { setPreset(undefined); setEdit('new'); }}><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none" /></svg></button>}
       <SetItemsDialog set={choose} lib={lib} onClose={() => setChoose(null)} onSave={(ids) => { if (choose) saveSets(sets.map((x) => (x.id === choose.id ? { ...x, items: ids } : x))); setChoose(null); }} />
       <DriveBar p={p} pid={pid} set={set} lib={lib} />
-      <GearItemDialog open={!!edit} item={edit === 'new' ? null : edit} cats={cats} subs={Object.fromEntries(cats.map((c) => [c, subsOf(c)]))} sets={sets} drive={link} places={[...new Set(lib.items.map((i) => i.where).filter(Boolean) as string[])]} onSave={upsert}
+      <GearItemDialog open={!!edit} item={edit === 'new' ? null : edit} preset={edit === 'new' ? preset : undefined} cats={cats} subs={Object.fromEntries(cats.map((c) => [c, subsOf(c)]))} sets={sets} drive={link} places={[...new Set(lib.items.map((i) => i.where).filter(Boolean) as string[])]} onSave={upsert}
         onDelete={edit && edit !== 'new' ? () => { if (confirm(`Delete "${edit.name}" from your gear?`)) remove(edit.id); } : undefined} onClose={() => setEdit(null)} />
     </div>
   );
@@ -707,10 +718,13 @@ function DriveBar({ p, pid, set, lib }: { p: Profile; pid: string | null; set: (
             <button type="button" className="text-btn small" disabled={busy} onClick={() => setAsk('off')}>Keep it on my profile instead</button></>}
           </>
         ) : (
+          <>
           <button type="button" className="gl-drivelink" onClick={() => setAsk('on')}>
             <DriveIcon />
-            <span>Host this data in your own Google Drive account. It will still be accessible here, but will live in your account.</span>
+            <span>Host this data in your own Google Drive account.</span>
           </button>
+          <span className="gl-drivenote">It will still be accessible here, but will live in your account.</span>
+          </>
         )}
       </p>
       <Dialog open={ask === 'on'} onClose={() => setAsk(null)} title="Keep your gear library in your Google Drive?" closeX

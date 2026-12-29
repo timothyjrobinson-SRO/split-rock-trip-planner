@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.150.0',
+    date: '2026-12-28',
+    notes: [
+      'Gear library: each category and subcategory heading has a + beside its pen to add an item straight into it.',
+      'The icon band at the top is now a straight, evenly spaced row, shaded from SRO pink on the left to SRO blue on the right.',
+      'Only "Host this data in your own Google Drive account." is the link; the sentence after it is plain text.',
+    ],
+  },
+  {
     version: '0.149.0',
     date: '2026-12-28',
     notes: ['Gear library page: a pale pink band of gear icons across the top, scattered like wallpaper (pans, pots, packs, boots, compass, map, axe, saw, fishing pole and more). Always one row; it repeats on wide screens.'],

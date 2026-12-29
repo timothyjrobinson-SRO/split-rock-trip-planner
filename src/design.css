@@ -3400,3 +3400,13 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .gl-wall-row { display: flex; flex-wrap: nowrap; align-items: center; height: 100%; width: max-content; padding-left: 12px; white-space: nowrap; font-family: 'Noto Emoji', sans-serif; line-height: 1; user-select: none; pointer-events: none; }
 .gl-wall-row span { display: inline-block; flex: none; }
 @media (max-width: 600px) { body.gl-onpage .card.gl-page { padding-top: 20px; } .gl-wall { margin: -20px -16px 0; border-radius: 0; height: 68px; } .gl-wall-row { padding-top: 8px; } }
+
+/* v0.150: Drive note outside the link; + beside category pens; straight gradient wallpaper */
+.gl-driveline { align-items: flex-start; }
+.gl-drivenote { color: #5d6275; font-size: 13px; line-height: 18px; padding: 4px 0; }
+.gl-plus svg { width: 16px; height: 16px; }
+.gl-wall { background: #f7f8fc; border-bottom: 1px solid #e4e6ee; }
+.gl-wall-row { width: 100%; padding: 0 0 0 18px; gap: 26px; font-size: 26px; background: linear-gradient(90deg, #EA2088, #2F4AB8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gl-wall-row span { transform: none; margin: 0; color: transparent; opacity: 1; }
+@media (max-width: 600px) { .gl-wall-row { padding-top: 0; font-size: 24px; gap: 22px; } .gl-wall { height: 60px; } }
+.gl-driveline > .gl-drivenote { margin-left: -6px; }
