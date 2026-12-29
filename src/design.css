@@ -3606,3 +3606,8 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
   .gl-list .gl-boatlink { font-size: 22px; line-height: 1; padding-left: 4px; }
   .gl-cards .gl-boatlink { display: none; }
 }
+/* v0.171: segmented menus are flat (SRO style): no inner track, no shadow on the picked button. */
+.seg button { -webkit-appearance: none; appearance: none; }
+.seg button.on { box-shadow: none; }
+.gearlib .seg { padding: 0; background: #fff; box-shadow: none; }
+.gearlib .seg button, .gearlib .seg button.on { box-shadow: none; background-image: none; }

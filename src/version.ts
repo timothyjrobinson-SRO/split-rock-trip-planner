@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.171.0',
+    date: '2026-12-29',
+    notes: [
+      'Flat menus: the sort and view switches (gear library and elsewhere) lose their inner grey track and shadow, to match the flat SRO style.',
+    ],
+  },
+  {
     version: '0.170.0',
     date: '2026-12-29',
     notes: [
