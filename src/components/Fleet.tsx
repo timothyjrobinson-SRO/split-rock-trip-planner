@@ -513,7 +513,8 @@ function BoatForm({ owner, b, save, remove }: { owner: string; b: FleetBoat; sav
  * Material (v0.80.2): the maker's current materials, plus Royalex and Royalex Lite, which aren't
  * made any more but are in many older boats, plus anything else typed in.
  */
-const LEGACY_MATERIALS = ['Royalex', 'Royalex Lite'];
+/** Always offered (v0.156: plus fibreglass and Kevlar), on top of whatever the maker lists. */
+const LEGACY_MATERIALS = ['Royalex', 'Royalex Lite', 'Fibreglass', 'Kevlar'];
 const MAT_OTHER = '__othermat';
 export function MaterialPick({ b, cat, save }: { b: FleetBoat; cat?: CatalogBoat; save: (x: Partial<FleetBoat>) => void }) {
   const listed = (cat?.materials || []).map((m) => ({ name: m.name, note: m.weight }));
