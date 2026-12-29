@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.158.0',
+    date: '2026-12-29',
+    notes: ['Topo header (Missinaibi trial): zoomed out a step so more country shows around the route, and it now drifts slower than the page as you scroll (parallax). Skipped on devices set to reduce motion.'],
+  },
+  {
     version: '0.157.0',
     date: '2026-12-29',
     notes: [

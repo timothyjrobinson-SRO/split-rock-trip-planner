@@ -17,9 +17,23 @@ const hash = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = 
 
 export function HeroTopo({ tripId, line }: { tripId: string; line: LatLng[] }) {
   const pts = line.filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]));
-  const key = `${location.origin}/__hero-topo/${tripId}/v1-${hash(JSON.stringify(pts))}`;
+  const key = `${location.origin}/__hero-topo/${tripId}/v2-${hash(JSON.stringify(pts))}`;
   const [img, setImg] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+  // Parallax (v0.158): as the page scrolls, the map drifts at a third of the speed. Skipped when the
+  // device asks for less motion.
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    const move = () => { raf = 0; const top = el.getBoundingClientRect().top; el.style.setProperty("--topo-shift", `${Math.round(-Math.min(top, 0) * 0.35)}px`); };
+    const on = () => { if (!raf) raf = requestAnimationFrame(move); };
+    move();
+    document.addEventListener('scroll', on, { capture: true, passive: true });
+    window.addEventListener('resize', on);
+    return () => { document.removeEventListener('scroll', on, { capture: true }); window.removeEventListener('resize', on); cancelAnimationFrame(raf); };
+  }, [img]);
   useEffect(() => {
     if (pts.length < 2) return;
     let off = false;
@@ -40,10 +54,11 @@ export function HeroTopo({ tripId, line }: { tripId: string; line: LatLng[] }) {
       const m = new maplibregl.Map({
         container: box.current, style: topoStyle(), interactive: false, attributionControl: false,
         preserveDrawingBuffer: true, fadeDuration: 0,
-        bounds: [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]],
-        fitBoundsOptions: { padding: { top: 30, bottom: 30, left: Math.round(box.current.clientWidth * 0.12), right: Math.round(box.current.clientWidth * 0.12) } },
       } as any);
       map = m;
+      // Fit the whole route, then step back a little more (v0.158) so there's country around it.
+      m.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: 30, duration: 0 });
+      m.setZoom(Math.max(3, m.getZoom() - 0.9));
       m.on('load', () => {
         m.addSource('trip-route', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: pts.map((p) => [p[1], p[0]]) } } });
         m.addLayer({ id: 'trip-route', type: 'line', source: 'trip-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#2b2f6b', 'line-width': 3, 'line-opacity': 0.55 } });
@@ -67,7 +82,7 @@ export function HeroTopo({ tripId, line }: { tripId: string; line: LatLng[] }) {
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   if (pts.length < 2) return null;
   return (
-    <div className="hero-topo" aria-hidden="true" data-key={key}>
+    <div className="hero-topo" aria-hidden="true" data-key={key} ref={wrap}>
       {img ? <img src={img} alt="" /> : <div ref={box} className="hero-topo-map" />}
     </div>
   );

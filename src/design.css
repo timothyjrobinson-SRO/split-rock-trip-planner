@@ -3526,3 +3526,7 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 /* v0.157: someone else's gear library, browse only */
 .gl-ro .gl-pen, .gl-ro .gl-plus, .gl-ro .gl-addcat, .gl-ro .gl-unset, .gl-ro .gl-import, .gl-ro .gl-grip, .gl-ro .gl-catacts, .gl-ro .gl-hint, .gl-ro .gl-empty, .gl-ro .gl-newcat { display: none !important; }
 .gl-ro .gl-cathead[draggable] { cursor: default; }
+/* v0.158: the topo background is taller than the header and drifts as the page scrolls (parallax) */
+@media (min-width: 960px) {
+  .hero-topo > img, .hero-topo-map { top: -25%; height: 150%; inset: auto 0 auto 0; transform: translateY(var(--topo-shift, 0px)); will-change: transform; }
+}
