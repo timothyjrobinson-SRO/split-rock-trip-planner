@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.180.2',
+    date: '2026-12-30',
+    notes: [
+      'Maps: the pin pop-up has a Drive button beside 📷 Photo, so you can add a photo from Google Drive without opening the details.',
+    ],
+  },
+  {
     version: '0.180.1',
     date: '2026-12-30',
     notes: [

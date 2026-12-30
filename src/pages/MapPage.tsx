@@ -1046,12 +1046,17 @@ function PhotoViewer({ photos, start, onClose }: { photos: PinPhoto[]; start: nu
 /** A camera button for the map pop-up (v0.99): one tap to photograph where you're standing. */
 function PopupCamera({ kind, pinId }: { kind: Feature['kind']; pinId: string }) {
   const { busy, upload } = usePinUpload(kind, pinId);
+  const cat = kind === 'campsite' ? 'campsite' : 'photo';
   return (
-    <label className="text-btn small fp-cam" title="Add a photo">
-      {busy ? 'Uploading…' : '📷 Photo'}
-      <input type="file" accept="image/*" {...(PHONE ? { capture: 'environment' as const } : { multiple: true })} hidden disabled={busy}
-        onChange={(e) => { upload(e.target.files, kind === 'campsite' ? 'campsite' : 'photo', 'river'); e.target.value = ''; }} />
-    </label>
+    <>
+      <label className="text-btn small fp-cam" title="Add a photo">
+        {busy ? 'Uploading…' : '📷 Photo'}
+        <input type="file" accept="image/*" {...(PHONE ? { capture: 'environment' as const } : { multiple: true })} hidden disabled={busy}
+          onChange={(e) => { upload(e.target.files, cat, 'river'); e.target.value = ''; }} />
+      </label>
+      {/* v0.180.2: Google Drive from the pop-up too. */}
+      <DriveButton multiple className="text-btn small fp-cam" label="Drive" disabled={busy} onFiles={(f) => upload(f, cat, 'river')} />
+    </>
   );
 }
 
