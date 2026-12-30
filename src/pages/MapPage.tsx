@@ -155,7 +155,11 @@ export default function MapPage() {
 
   // River pins this trip has hidden ("Delete for this trip", v0.101). The river map keeps them.
   const hidden = new Set(store.list<{ id: string }>('hiddenPin').map((h) => h.id));
-  const rapids = riverStore.list<Rapid>('rapid').filter((x) => !hidden.has(x.id)).sort((a, b) => a.order - b.order);
+  // v0.186: rapids are numbered in the order the river flows past them (their distance down the route),
+  // so adding or moving one renumbers everything below it. Without a route line, the saved order is used.
+  const flowKm = (p: LatLng) => (route.line.length > 1 ? locate(route.line, p).km : 0);
+  const rapids = riverStore.list<Rapid>('rapid').filter((x) => !hidden.has(x.id))
+    .sort((a, b) => (route.line.length > 1 ? flowKm(a.pos) - flowKm(b.pos) : 0) || a.order - b.order);
   const camps = riverStore.list<Camp>('campsite').filter((x) => !hidden.has(x.id));
   const pois = riverStore.list<Poi>('poi').filter((x) => !hidden.has(x.id));
   // This trip's own marks live in the trip's data, with the same shapes as the river's.
@@ -780,7 +784,7 @@ function FeaturePopup({ feature, num, km, distFromMe, note, riverName, onClose, 
 }
 
 function FeatureSheet({ feature, edit: editMode, canRiver, riverName, km, distFromMe, onClose }: { feature: Feature; edit: boolean; canRiver: boolean; riverName: string; km: number; distFromMe: number | null; onClose: () => void }) {
-  const { riverStore, store: tripStore, me, nameOf } = useTripCtx();
+  const { riverStore, store: tripStore, me, nameOf, route: fsRoute } = useTripCtx();
   const isTrip = feature.scope === 'trip';
   // River-map details are changed only by leaders and SRO members; this trip's own marks by anyone.
   const edit = editMode && (isTrip || canRiver);
@@ -833,7 +837,7 @@ function FeatureSheet({ feature, edit: editMode, canRiver, riverName, km, distFr
             {field('Length', 'length')}
             {field('Description', 'description', true)}
             {field('Hazards', 'hazards', true, 'warn')}
-            {edit && (
+            {edit && !(fsRoute.line.length > 1) && (
               <label className="fs-field">
                 <span>Order (downstream)</span>
                 <input type="number" value={f.order} onChange={(e) => set({ order: +e.target.value })} />

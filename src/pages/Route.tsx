@@ -25,8 +25,8 @@ export function useRiverPlaces() {
   const putInName = river.accessOptions?.putIns.find((o) => o.id === meta.putInId)?.name || river.accessOptions?.putIns.find((o) => o.typical)?.name || shortName(route.putIn) || 'Put-in';
   const takeOutName = river.accessOptions?.takeOuts.find((o) => o.id === meta.takeOutId)?.name || river.accessOptions?.takeOuts.find((o) => o.typical)?.name || shortName(route.takeOut) || 'Take-out';
   const camps = riverStore.list<{ name: string; pos: [number, number] }>('campsite');
-  const rapids = riverStore.list<{ name: string; difficulty: string; pos: [number, number]; portage?: string }>('rapid');
   const kmOf = (p: [number, number]) => locate(route.line, p).km;
+  const rapids = riverStore.list<{ name: string; difficulty: string; pos: [number, number]; portage?: string }>('rapid').sort((a, b) => (route.line.length > 1 ? kmOf(a.pos) - kmOf(b.pos) : 0));
   const places: RiverPlace[] = [
     { id: 'putin', name: putInName, km: 0 },
     ...camps.map((c) => ({ id: c.id, name: c.name, km: kmOf(c.pos) })).sort((a, b) => a.km - b.km),

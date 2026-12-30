@@ -55,7 +55,7 @@ export default function TripBook() {
   const tents = store.list<{ id: string; name?: string; ownerId: string; occupants: string[] }>('tent');
   const tentOf = (id: string) => { const t = tents.find((x) => x.occupants?.includes(id)); return t ? t.name || `${nameOf(t.ownerId).split(' ')[0]}'s tent` : ''; };
   const kmOf = (p: [number, number]) => (route.line.length > 1 ? locate(route.line, p).km : 0);
-  const rapids = riverStore.list<Rapid>('rapid').sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const rapids = riverStore.list<Rapid>('rapid').sort((a, b) => (route.line.length > 1 ? kmOf(a.pos) - kmOf(b.pos) : 0) || (a.order ?? 0) - (b.order ?? 0));
   const portages = [...riverStore.list<Poi>('poi'), ...store.list<Poi>('poi')].filter((p) => p.type === 'portage' || p.icon === 'portage' || /\bportage\b/i.test(p.name)).sort((a, b) => kmOf(a.pos) - kmOf(b.pos));
   const gear = store.list<GearItem>('gear').filter((g) => g.group === 'communal' && gearShown(g, meta, store.list('child').length, store.list('dog').length));
   const gs = store.list<GS>('gearStatus');
