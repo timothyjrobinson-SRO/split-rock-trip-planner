@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react';
+import { DriveButton } from './DrivePick';
+import { cropImage } from './Cropper';
 import { shrinkImage } from '../lib/store';
 import { safeUrl, imgUrl } from '../lib/safe';
 
@@ -32,7 +34,8 @@ export function Avatar({ name, photo, size = 32 }: { name?: string; photo?: stri
 export function PhotoPicker({ name, photo, onChange }: { name?: string; photo?: string; onChange: (dataUrl: string | undefined) => void }) {
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
-  const pick = async (f?: File) => {
+  const pick = async (f0?: File) => {
+    const f = await cropImage(f0, { shape: 'square' });
     if (!f) return;
     setBusy(true);
     try {
@@ -47,6 +50,7 @@ export function PhotoPicker({ name, photo, onChange }: { name?: string; photo?: 
       <Avatar name={name} photo={photo} size={72} />
       <input ref={ref} type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
       <button className="small" onClick={() => ref.current?.click()} disabled={busy}>{busy ? 'Saving…' : photo ? 'Change photo' : 'Add a photo'}</button>
+      <DriveButton className="ghost small" onFiles={(fs) => pick(fs[0])} disabled={busy} />
       {photo && <button className="ghost small" onClick={() => onChange(undefined)}>Remove</button>}
     </div>
   );

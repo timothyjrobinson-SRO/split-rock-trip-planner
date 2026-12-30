@@ -1,4 +1,6 @@
 import { QuarterDateTime } from '../components/TimePick';
+import { DriveButton } from '../components/DrivePick';
+import { cropImage } from '../components/Cropper';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Choice, Q, YesNo } from '../components/itin';
 import { Avatar } from '../components/Avatar';
@@ -505,7 +507,7 @@ function DateRangePicker({ ranges, onChange, length }: { ranges: DateRange[]; on
 /** Attach a confirmation (picture or PDF), kept with the trip. */
 export function AttachField({ value, onChange, label }: { value?: Attachment; onChange: (f?: Attachment) => void; label: string }) {
   // v0.131: an SRO-style picker in place of the browser's grey "Choose File" box.
-  const read = (f?: File) => { if (!f) return; const rd = new FileReader(); rd.onload = () => onChange({ name: f.name, type: f.type, url: String(rd.result) }); rd.readAsDataURL(f); };
+  const read = async (f0?: File) => { const f = await cropImage(f0); if (!f) return; const rd = new FileReader(); rd.onload = () => onChange({ name: f.name, type: f.type, url: String(rd.result) }); rd.readAsDataURL(f); };
   return (
     <div className="attach">
       <p className="small attach-help">{label}</p>
@@ -522,6 +524,7 @@ export function AttachField({ value, onChange, label }: { value?: Attachment; on
           <input type="file" accept="image/*,application/pdf" hidden onChange={(e) => { read(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
       )}
+      {!value && <DriveButton pdf onFiles={(fs) => read(fs[0])} />}
     </div>
   );
 }

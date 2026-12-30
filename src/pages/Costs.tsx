@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { DriveButton } from '../components/DrivePick';
+import { cropImages } from '../components/Cropper';
 import { PersonSelect, money } from '../components/ui';
 import { uploadPhoto } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
@@ -93,7 +95,8 @@ export default function Costs() {
     setEditId(null);
     setAdding(false);
   };
-  const photo = async (f: FileList | null) => {
+  const photo = async (f0: FileList | File[] | null) => {
+    const f = await cropImages(f0 ? [...f0].slice(0, 1) : []);
     if (!f?.[0]) return;
     setBusy(true);
     try {
@@ -180,6 +183,7 @@ export default function Costs() {
           </div>
           <div className="row wrap">
             <label className="button outlined">{busy ? 'Uploading…' : r.photo ? '✓ Receipt photo added' : '📷 Photo of receipt'}<input type="file" accept="image/*" hidden onChange={(e) => photo(e.target.files)} /></label>
+            <DriveButton onFiles={photo} className="outlined" />
           </div>
           {!me && <p className="muted small">Pick your name at the top so the app records who entered each receipt.</p>}
         </div>

@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.180.0',
+    date: '2026-12-30',
+    notes: [
+      'Crop pictures as you add them, everywhere a picture goes in: gear and boats, profile photos, the trip cover, announcements, map pin photos and uploaded maps, receipts, notes, discussions, the trip report, booking confirmations and ideas & bugs. Drag the frame, drag a corner to resize, rotate a quarter turn, or pick a shape (Free, Square, 4:3, 16:9). Skip keeps the whole picture; with several pictures, Skip the rest. Profile photos start square, gear and boats 4:3.',
+      '"From Google Drive" beside those upload buttons picks pictures (and PDFs for maps and confirmations) straight from your own Google Drive, then crops and uploads them like any other. Shows once the app\u2019s Google API key is set.',
+    ],
+  },
+  {
     version: '0.179.0',
     date: '2026-12-30',
     notes: [

@@ -72,7 +72,7 @@ class NeedPermission extends Error {}
  * Gets permission. interactive=false only uses one already in hand (no window). interactive=true
  * may open Google's window, so it must run from a click (browsers block pop-ups otherwise).
  */
-async function getToken(interactive: boolean, consent = false): Promise<string> {
+export async function getToken(interactive: boolean, consent = false): Promise<string> {
   if (hasToken() && !consent) return tok!.t;
   if (!interactive) throw new NeedPermission('Google Drive needs permission again.');
   await loadGoogle();

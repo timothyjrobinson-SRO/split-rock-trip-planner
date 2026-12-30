@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { cropImage } from '../components/Cropper';
 import { useRecipes } from './Menu';
 import { computeBalances, type Receipt } from './Costs';
 import type { Note } from './Notes';
@@ -97,7 +98,7 @@ export default function Report() {
           {dirty && <button className="tonal" onClick={() => save()}>Save</button>}
           <label className="button outlined">
             Add photo
-            <input type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; const url = await uploadPhoto(tripId, f, 'report'); const b = body + `\n\n![photo](${url})\n`; setBody(b); save(b); }} />
+            <input type="file" accept="image/*" hidden onChange={async (e) => { const f = await cropImage(e.target.files?.[0]); e.target.value = ''; if (!f) return; const url = await uploadPhoto(tripId, f, 'report'); const b = body + `\n\n![photo](${url})\n`; setBody(b); save(b); }} />
           </label>
           <Menu label="Export the report" items={[
             { icon: '📋', label: 'Copy text', onSelect: () => { navigator.clipboard?.writeText(body); } },

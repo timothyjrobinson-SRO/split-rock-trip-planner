@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CropHost } from './components/Cropper';
 import Home, { JoinTrip } from './pages/Home';
 import ProfilePage, { BoatListPage, GearLibraryPage } from './pages/Profile';
 import PlanTrip from './pages/PlanTrip';
@@ -126,7 +127,7 @@ function FindTrips() {
 }
 
 export default function App() {
-  return <><Splash /><MoveBanner /><Gated /><FeedbackButton />{REVIEW_ON && <Review />}</>;
+  return <><Splash /><MoveBanner /><Gated /><FeedbackButton /><CropHost />{REVIEW_ON && <Review />}</>;
 }
 
 /** On the old github.io address: offer to move to planner.splitrockoutdoors.ca, once it's live. */

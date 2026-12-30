@@ -6,6 +6,7 @@
  * picture attached (untick to leave it off, or paste or pick your own instead). The app version, the page
  * and the device go along with it. The card lands on the board (#/feedback) with an ID like B-3 or I-7.
  */
+import { cropImage } from './Cropper';
 import { useEffect, useRef, useState, type ClipboardEvent } from 'react';
 import { Dialog } from './m3';
 import { go, useHash } from '../lib/useHash';
@@ -108,8 +109,9 @@ function FeedbackBox({ shot, onClose, onSent }: { shot: string | null; onClose: 
   const txt = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { setTimeout(() => txt.current?.focus(), 80); }, []);
   const pickType = (t: FbType) => { setType(t); try { localStorage.setItem('srtp:fbType', t); } catch { /* ignore */ } };
-  const addFile = async (f?: File | null) => {
-    if (!f || !f.type.startsWith('image/')) return;
+  const addFile = async (f0?: File | null) => {
+    if (!f0 || !f0.type.startsWith('image/')) return;
+    const f = (await cropImage(f0))!;
     try { setPic(await fileToJpeg(f)); setUsePic(true); } catch (e) { setErr((e as Error).message); }
   };
   const onPaste = (e: ClipboardEvent) => {

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { DriveButton } from '../components/DrivePick';
+import { cropImages } from '../components/Cropper';
 import { myProfileId, type Profile } from '../lib/profile';
 import { connectDrive, disconnectDrive, driveAvailable, loadDrive, recreateDrive, saveDrive, uploadDrivePhoto, useDriveCache, useDriveStatus, useGearImg, hasToken, type DriveLink } from '../lib/driveGear';
 import { blobToDataUrl, isShared, shrinkImage, uid, uploadPhoto } from '../lib/store';
@@ -154,7 +156,7 @@ export function PhotoField({ photos, upload, onChange, onBusy, label = 'Photos (
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const pick = async (files?: FileList | File[] | null) => {
-    const fs = files ? [...files] : [];
+    const fs = await cropImages(files ? [...files] : [], { shape: '4:3' });
     if (!fs.length) return;
     setBusy(true); onBusy?.(true); setErr('');
     try { for (const f of fs) { const one = await upload(f); onChange((l) => [...l, one]); } } catch (e) { setErr(String((e as Error).message || e)); }
@@ -192,6 +194,7 @@ export function PhotoField({ photos, upload, onChange, onBusy, label = 'Photos (
         <label className="button outlined small gl-pick"><span aria-hidden="true">🖼</span> {photos.length ? 'Add more pictures' : 'Upload pictures'}
           <input type="file" accept="image/*" multiple hidden onChange={(e) => { pick(e.target.files); e.target.value = ''; }} />
         </label>
+        <DriveButton multiple onFiles={pick} className="outlined small gl-pick" />
         {touch() && (
           <label className="button outlined small gl-pick"><span aria-hidden="true">📷</span> Take a photo
             <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { pick(e.target.files); e.target.value = ''; }} />

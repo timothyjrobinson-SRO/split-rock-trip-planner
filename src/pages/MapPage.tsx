@@ -1,4 +1,6 @@
 import { Linkify } from '../components/ui';
+import { DriveButton } from '../components/DrivePick';
+import { cropImages } from '../components/Cropper';
 import L from 'leaflet';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -973,7 +975,8 @@ function usePinUpload(kind: Feature['kind'], pinId: string) {
   const canRiver = useCanEditRiver();
   const [busy, setBusy] = useState(false);
   // v0.175: trip leaders and SRO members choose where a photo goes; everyone else's stay with this trip.
-  const upload = async (files: FileList | null, cat: string, where: PinPhoto['where'] = 'river') => {
+  const upload = async (picked: FileList | File[] | null, cat: string, where: PinPhoto['where'] = 'river') => {
+    const files = await cropImages(picked);
     if (!files?.length) return;
     const toRiver = canRiver && where === 'river';
     setBusy(true);
@@ -1057,7 +1060,7 @@ function PinPhotos({ kind, pinId, riverName: river }: { kind: Feature['kind']; p
   const [cat, setCat] = useState(cats[0].id);
   const { busy, upload: up, canRiver } = usePinUpload(kind, pinId);
   const [where, setWhere] = useState<PinPhoto['where']>('river');
-  const upload = (files: FileList | null) => up(files, cat, where);
+  const upload = (files: FileList | File[] | null) => up(files, cat, where);
   const photos = usePinPhotoList(pinId);
   const [view, setView] = useState<number | null>(null);
   // Grouped by what they show (campsites), in one list for other pins; the viewer steps through them in this order.
@@ -1104,6 +1107,7 @@ function PinPhotos({ kind, pinId, riverName: river }: { kind: Feature['kind']; p
             {busy && !PHONE ? 'Uploading…' : PHONE ? 'Add from photos' : '📷 Add photos'}
             <input type="file" accept="image/*" multiple hidden disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
           </label>
+          <DriveButton multiple onFiles={upload} disabled={busy} />
         </div>
       </div>
       {view != null && <PhotoViewer photos={order} start={view} onClose={() => setView(null)} />}
@@ -1132,7 +1136,8 @@ function MapImages() {
     if (!navigator.onLine) { e.preventDefault(); alert('This PDF isn\'t saved on this device yet. Use "Get ready for offline" in the ⋮ menu next time you have signal.'); }
   };
   const imgs = store.list<MapImage>('mapimage').sort((a, b) => a.created.localeCompare(b.created));
-  const upload = async (files: FileList | null) => {
+  const upload = async (picked: FileList | File[] | null) => {
+    const files = await cropImages(picked);
     if (!files?.length) return;
     setBusy(true);
     try {
@@ -1160,6 +1165,7 @@ function MapImages() {
           {busy ? 'Uploading…' : '+ Upload a map'}
           <input type="file" accept="image/*,application/pdf" multiple hidden disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
         </label>
+        <DriveButton multiple pdf onFiles={upload} disabled={busy} />
       </div>
       {!imgs.length && <p className="muted">Photos, scans or PDFs of your own maps for this trip: guidebook pages you've marked up, hand-drawn route sketches, screenshots.</p>}
       {imgs.length > 0 && (

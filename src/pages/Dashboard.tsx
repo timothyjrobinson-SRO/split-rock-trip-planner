@@ -1,4 +1,5 @@
 import { Comments } from '../components/Comments';
+import { drivePickAvailable, pickFromDrive } from '../components/DrivePick';
 import { readState, updateReadState } from '../lib/readState';
 import { PostPhotos } from '../components/PhotoZoom';
 import { gearShown } from '../data/template';
@@ -433,7 +434,7 @@ function Hero() {
       <div className="hero-cover">
         {src ? <img src={src} alt="" onError={() => setBroken(cover || '')} /> : (
           <div className="cover-empty">
-            {leader ? <button className="tonal" onClick={up.choose}><ImageIcon /> {broken ? 'Add the trip photo again' : 'Add a trip photo'}</button> : <span aria-hidden="true">🛶</span>}
+            {leader ? <><button className="tonal" onClick={up.choose}><ImageIcon /> {broken ? 'Add the trip photo again' : 'Add a trip photo'}</button>{up.drive}</> : <span aria-hidden="true">🛶</span>}
             {leader && <span className="small muted">{broken ? "The trip photo didn't load. " : ''}{fine ? `or drag a picture here, or copy one and press ${/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘V' : 'Ctrl+V'}` : ''}</span>}
           </div>
         )}
@@ -441,6 +442,7 @@ function Hero() {
         {leader && src && (
           <Menu label="Trip photo" className="icon-btn cover-edit" icon={<EditIcon />} items={[
             { label: 'Change the photo', onSelect: up.choose },
+            ...(drivePickAvailable ? [{ label: 'Choose from Google Drive', onSelect: () => { pickFromDrive().then((f) => { if (f.length) up.add(f); }).catch((e) => alert(e.message)); } }] : []),
             { label: 'Remove the photo', danger: true, onSelect: () => setCover('') },
           ]} />
         )}
@@ -652,6 +654,7 @@ function Composer({ post, onDone }: { post?: Post & { id: string }; onDone: () =
       {open && (
         <div className="composer-bar">
           <button className="icon-btn" onClick={up.choose} aria-label="Add pictures" title="Add pictures (or paste them)"><ImageIcon /></button>
+          {up.drive}
           <span className="small muted hint">Paste or drop pictures here</span>
           <span className="spacer" />
           <button className="text-btn" onClick={cancel}>Cancel</button>

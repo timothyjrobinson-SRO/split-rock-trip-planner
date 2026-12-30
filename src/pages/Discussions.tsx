@@ -7,6 +7,8 @@
  * italics and underline only, cleaned before it is saved and again before it is shown) and photos,
  * which can be uploaded or pasted straight into the box.
  */
+import { DriveButton } from '../components/DrivePick';
+import { cropImages } from '../components/Cropper';
 import { PostPhotos } from '../components/PhotoZoom';
 import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from 'react';
 import { useTripCtx } from '../lib/trip';
@@ -502,8 +504,8 @@ export function RichComposer({ onPost, onCancel, actionLabel = 'Post', placehold
     return () => document.removeEventListener('selectionchange', on);
   }, []);
 
-  const addFiles = (files: File[]) => {
-    const imgs = files.filter((f) => f.type.startsWith('image/')).slice(0, 10);
+  const addFiles = async (files: File[]) => {
+    const imgs = await cropImages(files.filter((f) => f.type.startsWith('image/')).slice(0, 10));
     for (const f of imgs) {
       const key = Math.random().toString(36).slice(2);
       const preview = URL.createObjectURL(f);
@@ -565,6 +567,7 @@ export function RichComposer({ onPost, onCancel, actionLabel = 'Post', placehold
           <span>Photo</span>
           <input type="file" accept="image/*" multiple hidden onChange={(e) => { addFiles([...(e.target.files || [])]); e.target.value = ''; }} />
         </label>
+        <DriveButton multiple onFiles={addFiles} className="rc-b rc-photo" label="Drive" />
         <span className="rc-hint">Paste pictures into the box. Paste a link over selected words to link them. Type @ to tag someone.</span>
       </div>
       <div

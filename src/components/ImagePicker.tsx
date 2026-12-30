@@ -1,4 +1,6 @@
 import { useRef, useState, type ClipboardEvent, type DragEvent, type ReactNode } from 'react';
+import { DriveButton } from './DrivePick';
+import { cropImages } from './Cropper';
 import { uploadPhoto } from '../lib/store';
 
 /** Image files from a paste or a drop (screenshots, copied photos). */
@@ -25,8 +27,8 @@ export function useImageUpload(tripId: string, folder: string, onAdd: (url: stri
   const [over, setOver] = useState(false);
   const [error, setError] = useState('');
   const input = useRef<HTMLInputElement>(null);
-  const add = async (files: File[]) => {
-    const imgs = files.filter((f) => f.type.startsWith('image/'));
+  const add = async (picked: File[]) => {
+    const imgs = (await cropImages(picked.filter((f) => f.type.startsWith('image/'))));
     if (!imgs.length) return;
     setError('');
     setBusy((n) => n + imgs.length);
@@ -45,7 +47,8 @@ export function useImageUpload(tripId: string, folder: string, onAdd: (url: stri
   const fileInput: ReactNode = (
     <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => { add(Array.from(e.target.files || [])); e.target.value = ''; }} />
   );
-  return { busy, over, error, handlers, fileInput, add, choose: () => input.current?.click() };
+  const drive: ReactNode = <DriveButton multiple onFiles={add} className="text-btn small" />;
+  return { busy, over, error, handlers, fileInput, add, drive, choose: () => input.current?.click() };
 }
 
 export function ImageIcon() {

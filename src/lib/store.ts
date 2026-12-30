@@ -18,12 +18,14 @@ export type Rec<T = any> = { id: string; kind: string; data: T; updated_at: stri
 type TripCache = Record<string, Record<string, Rec>>; // kind -> id -> record
 
 // The Sheet's web app URL comes from public/config.js (editable after deploying) or a build-time env var.
-const RUNTIME = ((window as any).SRTP_CONFIG || {}) as { sheetUrl?: string; googleClientId?: string };
+const RUNTIME = ((window as any).SRTP_CONFIG || {}) as { sheetUrl?: string; googleClientId?: string; googleApiKey?: string };
 const SHEET_URL = (RUNTIME.sheetUrl || (import.meta.env.VITE_SHEET_URL as string | undefined) || '').trim();
 export const isShared = !!SHEET_URL;
 
 /** Google sign-in (v0.27): the session code this device got when signing in, sent with every request. */
 export const GOOGLE_CLIENT_ID = (RUNTIME.googleClientId || '').trim();
+/** A Google API key (v0.180), only for Google's file picker ("From Google Drive"). */
+export const GOOGLE_API_KEY = (RUNTIME.googleApiKey || '').trim();
 export const authOn = isShared && !!GOOGLE_CLIENT_ID;
 export const sessionCode = () => localStorage.getItem('srtp:session') || '';
 

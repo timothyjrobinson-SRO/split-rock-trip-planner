@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { cropImage } from '../components/Cropper';
 import { Editable, Linkify } from '../components/ui';
 import { uploadPhoto } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
@@ -59,7 +60,7 @@ export default function Notes() {
             <button className="ghost small" onClick={() => setEdit(edit === n.id ? null : n.id)}>{edit === n.id ? 'Done' : 'Edit'}</button>
             <label className="button ghost small">
               Add photo
-              <input type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; if (f) store.patch('note', n.id, { photos: [...(n.photos || []), await uploadPhoto(tripId, f, 'notes')] }); }} />
+              <input type="file" accept="image/*" hidden onChange={async (e) => { const f = await cropImage(e.target.files?.[0]); e.target.value = ''; if (f) store.patch('note', n.id, { photos: [...(n.photos || []), await uploadPhoto(tripId, f, 'notes')] }); }} />
             </label>
             <button className="ghost small" onClick={() => confirm('Delete this note?') && store.remove('note', n.id)}>Delete</button>
           </div>
