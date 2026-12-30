@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.187.0',
+    date: '2026-12-30',
+    notes: ['The app version shows in small, faint type in the top bar, beside the sync status (on wider screens; phones still have it at the foot of each page).'],
+  },
+  {
     version: '0.186.0',
     date: '2026-12-30',
     notes: ['Maps: rapids are numbered in the order the river flows past them, worked out from where they sit on the route. Adding or moving one renumbers every rapid below it, on the map, in the List, Route info and the trip book. The manual Order box only shows where a river has no route line.'],

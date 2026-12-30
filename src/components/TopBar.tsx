@@ -1,4 +1,5 @@
 import { isFbStaff } from '../lib/feedback';
+import { APP_VERSION } from '../version';
 import { Avatar } from './Avatar';
 // The same mark as the favicon and the installed app's icon (v0.98).
 import logoUrl from '../assets/app-mark.png';
@@ -51,6 +52,8 @@ export function TopBar() {
         <button type="button" className="title-link" onClick={() => go(`trip/${tripId}/home`)} aria-label={`${meta.name}: trip home`}><strong>{meta.name}</strong></button>
       </div>
       <span className={'syncstate ' + (online ? store.status : 'offline')} role="status" aria-live="polite"><span className="syncdot" aria-hidden="true" />{status}</span>
+      {/* v0.187: the app version, quietly, beside the sync status. */}
+      <span className="topver" title="App version">v{APP_VERSION}</span>
       <NotificationBell />
       {mine ? (
         // Your photo opens your profile (v0.69); switching to someone else is gone.
