@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.188.0',
+    date: '2026-12-30',
+    notes: ['Maps: clicking a pin opens its details beside the map straight away (as well as its pop-up), and clicking another pin switches to that one. In full screen, the pop-up alone shows.'],
+  },
+  {
     version: '0.187.0',
     date: '2026-12-30',
     notes: ['The app version shows in small, faint type in the top bar, beside the sync status (on wider screens; phones still have it at the foot of each page).'],

@@ -151,6 +151,8 @@ export default function MapPage() {
   const popup = useRef<L.Popup | null>(null);
   // Full screen: the map fills the window (and uses the browser's full screen where it can).
   const [full, setFull] = useState(false);
+  const fullRef = useRef(false);
+  fullRef.current = full;
   const bodyEl = useRef<HTMLDivElement>(null);
 
   // River pins this trip has hidden ("Delete for this trip", v0.101). The river map keeps them.
@@ -338,7 +340,8 @@ export default function MapPage() {
       const movable = editMode && (scope === 'trip' || canRiver);
       const mk = L.marker(p, { icon, draggable: movable, title, riseOnHover: true }).addTo(g);
       if (!L.Browser.mobile) mk.bindTooltip(escapeHtml(title), { direction: 'top', offset: [0, -14], className: 'sro-tip' });
-      mk.on('click', () => { mk.closeTooltip(); setPop({ kind, id, scope }); });
+      // v0.188: a click also opens the pin's details beside the map (in full screen the pop-up does the job).
+      mk.on('click', () => { mk.closeTooltip(); setPop({ kind, id, scope }); if (!fullRef.current) setSelected({ kind, id, scope }); });
       mk.on('dragend', () => {
         const ll = mk.getLatLng();
         recordUndo('Move a pin', [[storeOf(scope), kind, id]]);
