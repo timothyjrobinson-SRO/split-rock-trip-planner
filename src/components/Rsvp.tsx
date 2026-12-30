@@ -28,7 +28,15 @@ export function useRsvpStatus() {
       : !p.rsvp && invites.some((i) => i.personId === p.id && i.status === 'pending') ? 'invited' : 'tbd';
 }
 
-export function RsvpControl({ person, compact }: { person: P; compact?: boolean }) {
+/** The status icon from the home page roster card (v0.182): ✓ confirmed, ? not decided, ✉ invited, ✕ declined. */
+export const RS_ICON: Record<Rs, string> = { yes: '✓', tbd: '?', invited: '✉', no: '✕' };
+export const rsLabel = (st: Rs) => (st === 'tbd' ? 'Not decided yet' : RS_TEXT[st]);
+
+/**
+ * compact: the status only (the home page card). icon (v0.182, the Roster page): the status icon; tap it
+ * to change your own, or (trip leaders) anyone's. onRemove adds "Remove from the trip" to that window.
+ */
+export function RsvpControl({ person, compact, icon, onRemove }: { person: P; compact?: boolean; icon?: boolean; onRemove?: () => void }) {
   const { store, me, meta, tripId } = useTripCtx();
   const leader = useIsLeader();
   const status = useRsvpStatus();
@@ -58,6 +66,50 @@ export function RsvpControl({ person, compact }: { person: P; compact?: boolean 
     }
   };
   const label = <span className={'small cw-st rsvp ' + st}>{RS_TEXT[st]}</span>;
+  const [sureRemove, setSureRemove] = useState(false);
+  if (icon) {
+    const ic = <span className={'tp-st st-' + st} aria-hidden="true">{RS_ICON[st]}</span>;
+    if (!canSet) return <span className="rsvp-icon" role="img" aria-label={rsLabel(st)} title={rsLabel(st)}>{ic}</span>;
+    return (
+      <>
+        <button type="button" className="rsvp-icon can" aria-label={`${self ? 'Your' : first + "'s"} confirmation: ${rsLabel(st)}. Change`} title={`${rsLabel(st)} · tap to change`} onClick={() => { setSureRemove(false); setPick(true); }}>{ic}</button>
+        <Dialog open={pick} onClose={() => setPick(false)} title={self ? 'Are you coming?' : `Is ${first} coming?`} footer={<>
+          {onRemove && !self && <button type="button" className="text-btn danger" onClick={() => setSureRemove(true)}>Remove from the trip</button>}
+          <span className="spacer" /><button type="button" className="text-btn" onClick={() => setPick(false)}>Cancel</button>
+        </>}>
+          <div className="rsvp-pick rsvp-pick-ic">
+            {(['yes', 'tbd', 'no'] as const).map((v) => (
+              <button key={v} type="button" className={'chip' + ((st === 'invited' ? 'tbd' : st) === v ? ' on' : '')} onClick={() => { setPick(false); set(v); }}>
+                <span className={'tp-st st-' + v} aria-hidden="true">{RS_ICON[v]}</span>{RS_TEXT[v]}
+              </button>
+            ))}
+          </div>
+          {sureRemove && onRemove && (
+            <div className="rsvp-remove">
+              <p className="small">Remove {first} from the trip? Their boat seat, tent spot, travel answers and jobs are cleared.</p>
+              <div className="row"><button type="button" className="small danger" onClick={() => { setPick(false); onRemove(); }}>Remove {first}</button><button type="button" className="ghost small" onClick={() => setSureRemove(false)}>Keep</button></div>
+            </div>
+          )}
+        </Dialog>
+        <Dialog open={ask === 'other'} onClose={() => setAsk(null)} title={`Mark ${first} as declined?`} actionLabel="Mark as declined"
+          action={() => { store.patch('person', person.id, { rsvp: 'no', committed: false, rsvpBy: me || undefined }); setAsk(null); }}>
+          <p>{first} stays on the trip's crew list as not coming. They can change it themselves.</p>
+        </Dialog>
+        <Dialog open={ask === 'confirm'} onClose={() => setAsk(null)} title="Not coming on this trip?" actionLabel="Yes, I'm not coming" action={() => setAsk('observe')}>
+          <p>You're about to decline <strong>{meta.name || 'this trip'}</strong>. You'll come off the crew: seats, tents, meals, gear and tasks won't include you any more.</p>
+        </Dialog>
+        <Dialog open={ask === 'observe'} onClose={() => !busy && setAsk(null)} title="Keep following along?" footer={<>
+          <button type="button" className="text-btn" disabled={busy} onClick={() => finish(false)}>Leave the trip</button>
+          <span className="spacer" />
+          <button type="button" className="filled" disabled={busy} onClick={() => finish(true)}>Stay as an observer</button>
+        </>}>
+          <p>You can stay in the app as an <strong>observer</strong>: you'll see how the plans come together, but everything is view only and you won't be listed on the crew.</p>
+          <p className="muted small">Or leave the trip, and it comes off your list of trips. A trip leader can add you back either way.</p>
+          {err && <p className="warn small">{err}</p>}
+        </Dialog>
+      </>
+    );
+  }
   // Your own status is a dropdown. On the Roster card (compact) that's all; on the Roster page
   // leaders change someone else's with a pencil (v0.79.1).
   if (!self && (compact || !canSet)) return label;

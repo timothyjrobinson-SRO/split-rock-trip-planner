@@ -207,9 +207,10 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
     if (b?.bringing === 'no' && b.hasSpace === 'no') out.push('🛶 Needs to borrow or rent a canoe');
     return out;
   };
-  const roleCell = (role: string, m?: Member, name?: string) => (
+  // v0.182: a plain "Member" only shows to leaders (who can change it); everyone sees Trip leader and Editor.
+  const roleCell = (role: string, m?: Member, name?: string) => role === 'member' && !leader ? null : (
     <span className="row role-cell">
-      {role ? <span className={'rolepill' + (role === 'leader' ? ' lead' : role === 'editor' ? ' editor' : '')}>{role === 'leader' ? 'Trip leader' : ROLE_LABEL[role] || role}</span> : <span className="muted small">{authOn ? 'Not signed in yet' : '—'}</span>}
+      {role ? <span className={'rolepill' + (role === 'leader' ? ' lead' : role === 'editor' ? ' editor' : '')}>{role === 'leader' ? 'Trip leader' : ROLE_LABEL[role] || role}</span> : <span className="muted small">{authOn ? 'Not signed in' : ''}</span>}
       {leader && m && <button type="button" className="icon-btn sm" aria-label={`Change ${name || m.name}'s role`} title="Change role" onClick={() => setEditing(m)}><EditIcon /></button>}
     </span>
   );
@@ -222,38 +223,42 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
           {canSeeActivity && <button type="button" className="text-btn small act-link" onClick={() => go(`trip/${tripId}/activity`)}>📊 Crew activity</button>}
         </div>
       </div>
-      <div className="gridscroll">
-        <table className="paddlertable">
-          <thead><tr><th>Paddler</th><th>Role</th><th>Confirmed</th><th>Important details</th><th /></tr></thead>
-          <tbody>
-            {crew.map((p) => {
-              const st = status(p as P & { rsvp?: 'yes' | 'maybe' | 'no' });
-              const d = details(p);
-              return (
-                <tr key={p.id}>
-                  <td><span className="row"><PersonButton person={p as P & { photo?: string }} />{p.id === me && <span className="tag ok">You</span>}</span></td>
-                  <td>{roleCell(roleOf(p), memberOf(p), p.name)}</td>
-                  <td><RsvpControl person={p as P & { rsvp?: 'yes' | 'maybe' | 'no' }} /></td>
-                  <td className="small">{d.length ? d.map((x) => <div key={x}>{x}</div>) : <span className="muted">None</span>}</td>
-                  <td className="pt-actions">
-                    <span className="row">
-                      {p.profileId ? <button className="text-btn small" onClick={() => go(`profile/${p.profileId}`)}>See profile</button> : <span className="muted small noprof">No profile yet</span>}
-                      {(planner || leader) && (st === 'no' || (!p.profileId && st === 'pending')) && <RemoveButton name={p.name} onRemove={() => { removePaddler(store, p.id); if (store.get('invite', p.id)) store.remove('invite', p.id); }} />}
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
-            {offList.map((m) => (
-              <tr key={'m' + m.mid} className="offlist">
-                <td><span className="row"><Avatar name={m.name} size={32} /><span>{m.name}</span>{m.mid === crewList.me && <span className="tag ok">You</span>}</span></td>
-                <td>{roleCell(m.role, m)}</td>
-                <td colSpan={3} className="small muted">Has access to the trip, but isn't on the roster yet.</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {/* v0.182: a plain list (no table): photo, the name (links to the profile), the status icon from the
+          home page card (tap to change; leaders can remove someone from there), and the role. */}
+      <ul className="rst-list">
+        {crew.map((p) => {
+          const d = details(p);
+          const canRemove = planner || leader;
+          return (
+            <li key={p.id} className="rst-row">
+              <PersonButton person={p as P & { photo?: string }} size={40}><span className="sr-only">Contact details</span></PersonButton>
+              <div className="rst-main">
+                <div className="rst-top">
+                  {p.profileId
+                    ? <button type="button" className="rst-name" onClick={() => go(`profile/${p.profileId}`)}>{p.name}</button>
+                    : <span className="rst-name plain">{p.name}</span>}
+                  {p.id === me && <span className="tag ok">You</span>}
+                  <span className="rst-role-in">{roleCell(roleOf(p), memberOf(p), p.name)}</span>
+                </div>
+                {d.length > 0 && <div className="rst-details">{d.map((x) => <span key={x}>{x}</span>)}</div>}
+              </div>
+              <RsvpControl icon person={p as P & { rsvp?: 'yes' | 'maybe' | 'no' }} onRemove={canRemove ? () => { removePaddler(store, p.id); if (store.get('invite', p.id)) store.remove('invite', p.id); } : undefined} />
+              <div className="rst-role">{roleCell(roleOf(p), memberOf(p), p.name)}</div>
+            </li>
+          );
+        })}
+        {offList.map((m) => (
+          <li key={'m' + m.mid} className="rst-row offlist">
+            <Avatar name={m.name} size={40} />
+            <div className="rst-main">
+              <div className="rst-top"><span className="rst-name plain">{m.name}</span>{m.mid === crewList.me && <span className="tag ok">You</span>}</div>
+              <div className="rst-details"><span>Has access to the trip, but isn't on the roster yet.</span></div>
+            </div>
+            <span />
+            <div className="rst-role">{roleCell(m.role, m)}</div>
+          </li>
+        ))}
+      </ul>
       {leader && (crewList.members || []).some((m) => m.role === 'observer') && (
         <p className="muted small roles-note observers-note">
           Following as observers (view only, not on the crew): {(crewList.members || []).filter((m) => m.role === 'observer').map((m, i) => (

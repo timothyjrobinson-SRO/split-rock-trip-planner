@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.182.0',
+    date: '2026-12-30',
+    notes: [
+      'Roster page, tidied (especially on phones): one line per paddler with their photo (tap for contact details), their name (tap for their profile), any important details under it, the same status icon as the home page roster card (\u2713 confirmed, ? not decided, \u2709 invited, \u2715 declined) and their role. Tap the icon to change your own answer or, as a trip leader, anyone\u2019s; that window also has Remove from the trip. "Confirmed for the trip", See profile and the Remove button are gone, and a plain Member role only shows to leaders.',
+    ],
+  },
+  {
     version: '0.181.1',
     date: '2026-12-30',
     notes: ['"From Google Drive" buttons are hidden for now, until Google sign-in for the app is out of testing. Cropping stays.'],
