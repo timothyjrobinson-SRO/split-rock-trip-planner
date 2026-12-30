@@ -1,4 +1,5 @@
 import { Linkify } from '../components/ui';
+import { LIB_URL, fmtDay, liveLibLoans } from '../lib/library';
 import { QuarterDateTime, timeLabel } from '../components/TimePick';
 import { Field, PlaceField, Q, YesNo } from '../components/itin';
 import { EditIcon, PersonSelect, dayLabel, money } from '../components/ui';
@@ -173,6 +174,7 @@ export function DebriefPage() {
   const { setup, setSetup, by } = useItin();
   const loans = store.list<{ gearId: string; personId: string; status: string; lenderId?: string; returned?: boolean }>('gearStatus').filter((s) => s.status === 'borrow' && s.lenderId);
   const gear = store.list<{ name: string }>('gear');
+  const libLoans = liveLibLoans(store).filter((l) => l.status !== 'Pending');
   const ids = people.map((p) => p.id);
   const receipts = [...store.list<Receipt>('receipt'), ...bookedCosts(store, ids, (meta as { plannerId?: string }).plannerId)];
   const { transfers } = computeBalances(receipts, store.list<any>('payment'), ids);
@@ -203,8 +205,14 @@ export function DebriefPage() {
 
       <section className="card">
         <h2><span className="h-ic" aria-hidden="true">📦</span>Gear to return</h2>
-        {loans.length ? (
+        {loans.length || libLoans.length ? (
           <ul className="checklist">
+            {/* v0.184: SRO Gear Lending Library loans: returned when the owner checks them in, in the library. */}
+            {libLoans.map((l) => (
+              <li key={l.id} className={l.status === 'Returned' ? 'done' : ''}>
+                <span className="check"><span className={'lib-tick' + (l.status === 'Returned' ? ' on' : '')} aria-hidden="true">{l.status === 'Returned' ? '✓' : ''}</span> {nameOf(l.personId)} returns {l.qty > 1 ? `${l.qty} × ` : ''}{l.item} to {l.owner || 'its owner'} by {fmtDay(l.end)} <span className="tag lib-tag">SRO library</span>{l.status === 'Return pending' && <span className="muted small"> · being checked in</span>}</span>
+              </li>
+            ))}
             {loans.map((l) => (
               <li key={l.id} className={l.returned ? 'done' : ''}>
                 <label className="check"><input type="checkbox" checked={!!l.returned} onChange={(e) => store.patch('gearStatus', l.id, { returned: e.target.checked })} /> {nameOf(l.personId)} returns {gear.find((g) => g.id === l.gearId)?.name || 'gear'} to {nameOf(l.lenderId)}</label>
@@ -212,6 +220,7 @@ export function DebriefPage() {
             ))}
           </ul>
         ) : <p className="muted small">No borrowed gear recorded.</p>}
+        {libLoans.some((l) => l.status !== 'Returned') && <p className="muted small">Library gear is ticked off once its owner checks it back in, in the <a href={LIB_URL} target="_blank" rel="noreferrer">SRO Gear Lending Library</a>.</p>}
         <Comments thread="post:gearReturn" label="Gear to return" />
       </section>
 

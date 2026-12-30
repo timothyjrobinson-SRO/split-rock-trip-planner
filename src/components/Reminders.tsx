@@ -3,6 +3,7 @@ import { myProfileId, profileStore, type Profile } from '../lib/profile';
 import { useTrip } from '../lib/store';
 import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
+import { LIB_URL, fmtDay, liveLibLoans } from '../lib/library';
 
 const localDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -61,6 +62,32 @@ export function FleetReminder({ where }: { where: 'home' | 'trip' }) {
       🛶 <strong>Finish your profile:</strong> you skipped <em>My fleet</em> (the boats you own). It helps your trips plan boats.{' '}
       <button className="small primary" onClick={() => go('profile')}>Do it now</button>{' '}
       {where === 'trip' && <button className="ghost small" onClick={() => { sessionStorage.setItem('srtp:fleetNudge', '1'); setHidden(true); }}>Later</button>}
+    </div>
+  );
+}
+
+/**
+ * v0.184: SRO Gear Lending Library reminders for me: pick up approved gear in the last few days before
+ * it's booked from, and return it as the return date gets close (or once it's late).
+ */
+export function LibraryReminder() {
+  const { store, me } = useTripCtx();
+  const [hidden, setHidden] = useState(() => sessionStorage.getItem('srtp:libNudge') === '1');
+  if (!me || hidden) return null;
+  const today = localDate();
+  const soon = (d: string, days: number) => !!d && (new Date(d + 'T12:00').getTime() - Date.now()) < days * 86400000;
+  const mine = liveLibLoans(store).filter((l) => l.personId === me);
+  const pick = mine.filter((l) => l.status === 'Approved' && soon(l.start, 3));
+  const ret = mine.filter((l) => l.status === 'Checked out' && soon(l.end, 2));
+  if (!pick.length && !ret.length) return null;
+  return (
+    <div className="banner">
+      {ret.map((l) => <div key={l.id}>📦 <strong>{l.end < today ? 'Overdue: return' : 'Return'} {l.item}</strong> to {l.owner || 'its owner'} {l.end < today ? `(it was due ${fmtDay(l.end)})` : `by ${fmtDay(l.end)}`}. SRO Gear Lending Library.</div>)}
+      {pick.map((l) => <div key={l.id}>📚 <strong>Pick up {l.item}</strong> from {l.owner || 'its owner'}: booked from {fmtDay(l.start)}.</div>)}
+      <div className="row wrap">
+        <a className="button small" href={LIB_URL} target="_blank" rel="noreferrer">Open the library</a>
+        <button className="ghost small" onClick={() => { sessionStorage.setItem('srtp:libNudge', '1'); setHidden(true); }}>Hide for now</button>
+      </div>
     </div>
   );
 }

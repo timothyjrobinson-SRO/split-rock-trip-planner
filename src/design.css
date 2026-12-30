@@ -4026,3 +4026,48 @@ button.rsvp-icon:hover .tp-st { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #EA2088; }
 .ip-col.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0F1253; }
 .ip-col.def { width: auto; padding: 0 12px; border-radius: 999px; color: #fff; font: 600 12px var(--font-body); }
 .ip-col.def span { text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+/* ---------- v0.184: SRO Gear Lending Library card ---------- */
+.lib-card { display: grid; gap: 12px; }
+.lib-card > p, .lib-card > h2 { margin: 0; }
+.lib-h { margin: 4px 0 6px; font: 600 11px/1.3 var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: #5d6275; }
+.lib-loans ul { list-style: none; margin: 0; padding: 0; border: 1px solid #e4e6ee; border-radius: 12px; overflow: hidden; }
+.lib-loan { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 14px; }
+.lib-loan + .lib-loan { border-top: 1px solid #eef0f4; }
+.lib-loan-name { min-width: 0; }
+.lib-loan-when { font: 400 12px 'JetBrains Mono', monospace; color: #5d6275; white-space: nowrap; }
+.lib-st { grid-column: 1 / -1; font-size: 12.5px; color: #2F4AB8; font-weight: 600; }
+.lib-loan.s-pending .lib-st { color: #8a6d00; }
+.lib-loan.s-returned .lib-st { color: #18794e; }
+.lib-loan.s-checked-out .lib-st { color: #c91a73; }
+.lib-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.lib-search { flex: 1; min-width: 180px; max-width: 360px; border: 1.5px solid #e4e6ee; border-radius: 10px; padding: 8px 12px; font: inherit; }
+.lib-search:focus { outline: none; border-color: #EA2088; box-shadow: 0 0 0 3px #fdf0f6; }
+.lib-free { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: #5d6275; }
+.lib-list { list-style: none; margin: 0; padding: 0; border: 1px solid #e4e6ee; border-radius: 12px; overflow: hidden; }
+.lib-list li + li { border-top: 1px solid #eef0f4; }
+.lib-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 0; padding: 8px 14px; border: 0; border-radius: 0; background: #fff; text-align: left; cursor: pointer; box-shadow: none; font: inherit; color: inherit; }
+.lib-row:hover { background: #f7f8fa; }
+.lib-row.booked .lib-name { color: #5d6275; }
+.lib-ph { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; display: block; border: 1px solid #e4e6ee; }
+.lib-ph.none { display: grid; place-items: center; background: #eef1fb; color: #2F4AB8; font: 700 18px Lexend, sans-serif; }
+.lib-main { display: grid; min-width: 0; }
+.lib-name { font-weight: 600; color: #1d1f2b; overflow: hidden; text-overflow: ellipsis; }
+.lib-sub { font-size: 13px; color: #5d6275; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-av { font: 600 12px var(--font-body); color: #18794e; background: #e6f6ed; border-radius: 999px; padding: 3px 10px; white-space: nowrap; justify-self: start; }
+.lib-av.no { color: #8a4b00; background: #fff3e0; }
+.lib-detail { display: grid; gap: 10px; }
+.lib-detail .lib-ph { width: 100%; height: auto; max-height: 300px; aspect-ratio: 4 / 3; }
+.lib-detail .lib-ph.none { display: none; }
+.lib-detail p { margin: 0; }
+.lib-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; font-size: 14px; }
+.lib-dl dt { color: #5d6275; }
+.lib-dl dd { margin: 0; }
+.lib-tick { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 2px solid #c3c7d6; border-radius: 6px; font: 700 12px var(--font-body); color: #fff; vertical-align: -4px; }
+.lib-tick.on { background: #18794e; border-color: #18794e; }
+.tag.lib-tag { background: #eef1fb; color: #2F4AB8; }
+@media (max-width: 600px) {
+  .lib-row { grid-template-columns: 44px minmax(0, 1fr); }
+  .lib-row .lib-av { grid-column: 2; }
+  .lib-ph { width: 44px; height: 44px; }
+}
+.lib-card h3.lib-h { font: 600 11px/1.3 var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: #5d6275; margin: 0 0 6px; }

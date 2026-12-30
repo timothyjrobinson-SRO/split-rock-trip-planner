@@ -1,4 +1,5 @@
 import { ScrollTabs } from '../components/ScrollTabs';
+import { LibraryCard } from '../components/LibraryCard';
 import { PersonalPackList } from '../components/PackList';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { GEAR_SECTIONS, PERSONAL_CATEGORIES, migrateGear, migrateGear17 } from '../data/template';
@@ -529,6 +530,7 @@ export default function Gear() {
           </section>
         );
       })()}
+      {view === 'borrow' && <LibraryCard />}
     </div>
   );
 }

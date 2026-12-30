@@ -23,7 +23,8 @@ import FeedbackBoard from './pages/FeedbackBoard';
 import { FeedbackButton } from './components/Feedback';
 import RoutePage from './pages/Route';
 import Boats, { RepairNudge } from './pages/Boats';
-import { FleetReminder, MedsPrompt } from './components/Reminders';
+import { FleetReminder, LibraryReminder, MedsPrompt } from './components/Reminders';
+import { LibrarySync } from './components/LibraryCard';
 import { VERSION_LABEL } from './version';
 import logoUrl from './assets/logo.png';
 import { CREDIT_TEXT, Credit, Loader } from './components/ui';
@@ -243,7 +244,7 @@ function TripShell({ tab }: { tab: string }) {
       <main className={'page' + (WIDE_PAGES.includes(T.id) ? ' wide' : '')}>
         {/* Reminders and the join prompt live on My Deckplate (and Crew), not on every page. */}
         <JoinBanner visible={T.id === 'deckplate' || T.id === 'roster'} />
-        {T.id === 'deckplate' && <><RepairNudge /><MedsPrompt /><FleetReminder where="trip" /></>}
+        <LibrarySync />{T.id === 'deckplate' && <><RepairNudge /><LibraryReminder /><MedsPrompt /><FleetReminder where="trip" /></>}
         {!isShared && T.id === 'deckplate' && (
           <div className="banner">
             Demo mode: this trip is saved on this device only. Shared, live editing turns on once the database is connected.

@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.184.0',
+    date: '2026-12-30',
+    notes: [
+      'Gear \u203a Borrow / lend has an SRO Gear Lending Library card. Library members see the gear the library would show them, with what\u2019s free over the trip\u2019s dates, a search, categories and each item\u2019s details, plus a link to browse and request in the library. Read straight from the library\u2019s own Sheet; nothing is changed there.',
+      'Library bookings that touch a trip come into it: the card lists the crew\u2019s bookings, the borrower gets Pick up \u2026 and Return \u2026 by \u2026 on their to-do lists (ticked off by the library as it\u2019s picked up and checked back in), Gear to return includes them, and My details reminds you to pick up and return library gear as the dates get close.',
+    ],
+  },
+  {
     version: '0.183.0',
     date: '2026-12-30',
     notes: [

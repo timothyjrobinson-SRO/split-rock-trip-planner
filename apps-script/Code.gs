@@ -196,7 +196,7 @@ function doPost(e) {
     if (body.action === 'push') return json_(push_(String(body.trip || ''), body.rows || [], body.keys || {}, body));
     if (body.action === 'upload') return json_(upload_(body));
     if (body.action === 'pull') return json_(pull_(String(body.trip || ''), String(body.since || ''), String(body.ids || ''), body.own || '', body));
-    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_, fbList: fbList_, fbAdd: fbAdd_, fbVote: fbVote_, fbComment: fbComment_, fbImage: fbImage_, fbUpdate: fbUpdate_, fbBulk: fbBulk_, fbDelete: fbDelete_, fbSetDigest: fbSetDigest_, leaveTrip: leaveTrip_, boatShare: boatShare_, boatShares: boatShares_, fileData: fileData_, floatPlan: floatPlan_ };
+    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_, fbList: fbList_, fbAdd: fbAdd_, fbVote: fbVote_, fbComment: fbComment_, fbImage: fbImage_, fbUpdate: fbUpdate_, fbBulk: fbBulk_, fbDelete: fbDelete_, fbSetDigest: fbSetDigest_, leaveTrip: leaveTrip_, boatShare: boatShare_, boatShares: boatShares_, fileData: fileData_, floatPlan: floatPlan_, library: library_, libraryPhoto: libraryPhoto_ };
     if (acts[body.action]) return json_(acts[body.action](body));
     if (body.action === 'emailStatus') return json_(emailStatus_(body));
     if (body.action === 'emailCode') return json_(emailCode_(body));
@@ -1533,4 +1533,117 @@ function floatRead_(token) {
   var plan = null;
   try { plan = JSON.parse(row.data); } catch (e) {}
   return { ok: true, plan: plan, updated_at: row.updated_at, updated_by: row.updated_by };
+}
+
+
+// ---------- v0.184: the SRO Gear Lending Library ("borrow"), read only ----------
+// The planner reads Bill's library Sheet (this script's owner has view access) and shows a signed-in
+// paddler what the library would show them: only if their Google email is a library member, only the
+// gear that member may see (All, or Core for Core members and admins), with availability for the trip's
+// dates, plus their own bookings. Nothing is written to the library: requests, pick-ups and returns
+// stay in the library app. Owners are shown by first name and town only; no phone numbers or emails.
+var LIB_SHEET_ID = '11nen_Ap4XjztIZcrZvVu41gPw7admi9a8xdDz9CcYsU';
+var LIB_BLOCKING = ['Approved', 'Checked out', 'Return pending'];
+
+function libTab_(ss, name) {
+  var sh = ss.getSheetByName(name);
+  if (!sh || sh.getLastRow() < 6) return [];
+  var w = sh.getLastColumn() - 1;
+  var head = sh.getRange(5, 2, 1, w).getValues()[0];
+  return sh.getRange(6, 2, sh.getLastRow() - 5, w).getValues().map(function (row) {
+    var o = {};
+    head.forEach(function (h, i) { if (h) o[h] = row[i]; });
+    return o;
+  }).filter(function (o) { return o.id; });
+}
+function libDay_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, 'America/Toronto', 'yyyy-MM-dd');
+  return String(v || '').slice(0, 10);
+}
+function libBool_(v) { return v === true || String(v).toUpperCase() === 'TRUE'; }
+function libQty_(v, d) { var n = parseInt(v, 10); return isNaN(n) ? d : n; }
+
+/** The library member for this signed-in planner account, or null. */
+function libMember_(ss, acct) {
+  var email = String(acct.email || '').trim().toLowerCase();
+  if (!email) return null;
+  var m = libTab_(ss, 'Members').filter(function (x) { return String(x.email || '').trim().toLowerCase() === email; })[0];
+  if (!m) return null;
+  var st = String(m.status || '');
+  var lifted = st === 'Suspended' && m.suspendedUntil && libDay_(m.suspendedUntil) < libDay_(new Date());
+  if (st !== 'Active' && !lifted) return { id: m.id, active: false };
+  return { id: m.id, active: true, core: ['Admin', 'Core'].indexOf(String(m.role)) >= 0, name: String(m.name || '').split(' ')[0] };
+}
+function libVisible_(m, g) {
+  return !libBool_(g.archived) && (g.ownerId === m.id || g.access === 'All' || (g.access === 'Core' && m.core));
+}
+
+function library_(b) {
+  var acct = needAccount_(b);
+  var ss = SpreadsheetApp.openById(LIB_SHEET_ID);
+  var m = libMember_(ss, acct);
+  if (!m) return { ok: true, member: false };
+  if (!m.active) return { ok: true, member: true, active: false };
+  var start = /^\d{4}-\d{2}-\d{2}$/.test(String(b.start || '')) ? String(b.start) : '';
+  var end = /^\d{4}-\d{2}-\d{2}$/.test(String(b.end || '')) ? String(b.end) : start;
+  var members = {};
+  libTab_(ss, 'Members').forEach(function (x) { members[x.id] = { first: String(x.name || '').split(' ')[0], city: String(x.city || '') }; });
+  var rs = libTab_(ss, 'Reservations');
+  var items = libTab_(ss, 'Inventory').filter(function (g) { return libVisible_(m, g); }).map(function (g) {
+    var qty = libQty_(g.quantity, 1);
+    var maint = libQty_(g.maintenanceQuantity, g.status === 'Maintenance' ? qty : 0);
+    var lendable = g.status === 'Unavailable' ? 0 : Math.max(0, qty - maint);
+    var booked = 0;
+    if (start) rs.forEach(function (r) {
+      if (r.gearId !== g.id || LIB_BLOCKING.indexOf(String(r.status)) < 0) return;
+      var rEnd = libDay_(r.extensionStatus === 'Approved' && r.extensionEnd ? r.extensionEnd : r.end);
+      if (libDay_(r.start) <= end && rEnd >= start) booked += libQty_(r.quantity, 1);
+    });
+    var o = members[g.ownerId] || { first: '', city: '' };
+    return {
+      id: g.id, maker: String(g.manufacturer || ''), product: String(g.product || ''), category: String(g.category || 'Other'),
+      size: String(g.size || ''), description: String(g.description || ''), condition: String(g.condition || ''),
+      access: String(g.access || ''), components: String(g.components || ''), instructions: String(g.instructions || ''),
+      where: String(g.storage || o.city || ''), owner: o.first, mine: g.ownerId === m.id,
+      qty: qty, lendable: lendable, free: start ? Math.max(0, lendable - booked) : lendable,
+      photo: !!(g.photoId || g.photoId2 || g.photoId3)
+    };
+  });
+  var gear = {};
+  libTab_(ss, 'Inventory').forEach(function (g) { gear[g.id] = g; });
+  var loans = rs.filter(function (r) { return r.borrowerId === m.id && ['Cancelled', 'Declined'].indexOf(String(r.status)) < 0; }).map(function (r) {
+    var g = gear[r.gearId] || {};
+    var rEnd = libDay_(r.extensionStatus === 'Approved' && r.extensionEnd ? r.extensionEnd : r.end);
+    return {
+      id: r.id, gearId: r.gearId, item: [g.manufacturer, g.product].filter(String).join(' '), owner: (members[g.ownerId] || {}).first || '',
+      start: libDay_(r.start), end: rEnd, status: String(r.status), qty: libQty_(r.quantity, 1)
+    };
+  }).filter(function (l) { return l.status !== 'Returned' || l.end >= libDay_(new Date(Date.now() - 60 * 86400000)); });
+  return { ok: true, member: true, active: true, name: m.name, core: m.core, items: items, loans: loans };
+}
+
+/** A small picture of a library item, if this script can open it (cached for six hours). */
+function libraryPhoto_(b) {
+  var acct = needAccount_(b);
+  var id = String(b.id || '');
+  var cache = CacheService.getScriptCache();
+  var key = 'LP' + id;
+  var hit = cache.get(key);
+  if (hit !== null) return { ok: true, data: hit };
+  var ss = SpreadsheetApp.openById(LIB_SHEET_ID);
+  var m = libMember_(ss, acct);
+  if (!m || !m.active) return { ok: true, data: '' };
+  var g = libTab_(ss, 'Inventory').filter(function (x) { return x.id === id; })[0];
+  if (!g || !libVisible_(m, g)) return { ok: true, data: '' };
+  var data = '';
+  [g.photoId, g.photoId2, g.photoId3].some(function (fid) {
+    if (!fid) return false;
+    try {
+      var blob = DriveApp.getFileById(String(fid)).getThumbnail();
+      if (blob) data = 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(blob.getBytes());
+    } catch (e) { data = ''; }
+    return !!data;
+  });
+  if (data.length < 95000) cache.put(key, data, 21600);
+  return { ok: true, data: data };
 }

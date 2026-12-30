@@ -4,6 +4,7 @@
  * (one tick). Some tasks are made by the app from the trip itself (emergency contacts, trailer
  * pick-ups, shuttle keys), so they appear and go away on their own.
  */
+import { fmtDay, liveLibLoans } from './library';
 import type { TripStore } from './store';
 import type { Setup, Travel } from './itinerary';
 import { CONDITIONAL_SECTIONS } from '../data/template';
@@ -64,6 +65,15 @@ export function tripTasks(store: TripStore, people: { id: string; name: string }
     const placed = new Set(store.list<{ occupants?: string[] }>('tent').flatMap((t) => t.occupants || []));
     const homeless = (people as { id: string; rsvp?: string }[]).filter((p) => p.rsvp !== 'no' && !placed.has(p.id)).map((p) => p.id);
     if (homeless.length) auto.push({ id: 'auto:tent', text: 'Find a spot in a tent', detail: 'Pick a tent in Trip details › Tents, or add your own.', stage: 'pre', who: homeless, auto: true, personal: true, order: -8 });
+  }
+  // v0.184: SRO Gear Lending Library bookings for this trip: pick it up (once approved), then return it.
+  // Ticked off by the library itself (checked out, then checked back in by the owner).
+  for (const l of liveLibLoans(store)) {
+    if (l.status === 'Pending') continue;
+    if (!people.some((p: { id: string }) => p.id === l.personId)) continue;
+    const what = `${l.qty > 1 ? `${l.qty} × ` : ''}${l.item}`;
+    if (l.status === 'Approved') auto.push({ id: `auto:libpick:${l.id}`, text: `Pick up ${what} from ${l.owner || 'its owner'} (SRO library)`, detail: `Booked from ${fmtDay(l.start)}. Arrange the pick-up in the library.`, stage: 'pre', who: [l.personId], auto: true, locked: true, personal: true, order: -4 });
+    auto.push({ id: `auto:libret:${l.id}`, text: `Return ${what} to ${l.owner || 'its owner'} by ${fmtDay(l.end)} (SRO library)`, detail: 'Ticked off when the owner checks it back in, in the library.', stage: 'post', who: [l.personId], auto: true, locked: true, personal: true, order: -4 });
   }
   // v0.164/0.165: the SRO Whitewater safety quiz. It stays on everyone's list (like the emergency
   // contact task) so the crew can see who still needs it; a pass or a leader's waiver ticks each person.
@@ -131,6 +141,8 @@ const repairOf = (store: TripStore, t: GroupTask) => {
 };
 
 export function isDone(store: TripStore, t: GroupTask, personId?: string) {
+  if (t.id.startsWith('auto:libpick:')) return ['Checked out', 'Return pending', 'Returned'].includes(store.get<{ status: string }>('libLoan', t.id.slice(13))?.status || '');
+  if (t.id.startsWith('auto:libret:')) return store.get<{ status: string }>('libLoan', t.id.slice(12))?.status === 'Returned';
   if (t.id === 'auto:quiz') return !!personId && ['passed', 'waived'].includes(quizStatus(store, personId, quizProfileOf(store, personId)).state);
   const rep = repairOf(store, t);
   if (rep) return !!rep.a.repairs?.find((r) => r.id === rep.rid)?.done;
