@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.185.0',
+    date: '2026-12-30',
+    notes: [
+      'Borrow and lend: each item fits on one line: the item, who needs one (with smaller Borrow from \u2026 and I can lend it buttons) and who can lend it.',
+      'Maps: Undo while editing the map (the \u21b6 Undo button in the edit bar, or Ctrl/\u2318+Z). It takes back adding, moving, editing, recolouring, removing or hiding a pin, and moving a pin to the river map, newest first.',
+    ],
+  },
+  {
     version: '0.184.0',
     date: '2026-12-30',
     notes: [

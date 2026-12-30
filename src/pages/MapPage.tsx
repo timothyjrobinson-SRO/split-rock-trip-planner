@@ -127,6 +127,7 @@ export default function MapPage() {
   const [selected, setSelected] = useState<Sel | null>(null);
   // v0.176: the map card's three views: the map, a list of everything on it, and the distance planner.
   const [mview, setMview] = useState<'map' | 'list' | 'dist'>('map');
+  const lastUndo = useUndo();
   const canRiver = useCanEditRiver();
   const [showRiver, setShowRiver] = useState(true);
   const [showTrip, setShowTrip] = useState(true);
@@ -173,6 +174,7 @@ export default function MapPage() {
   const createMark = (scope: Scope, type: 'rapid' | 'campsite' | 'poi' | 'portage', p: LatLng) => {
     const id = uid();
     const st = storeOf(scope);
+    recordUndo(`Add a ${type === 'poi' ? 'point' : type}`, [[st, type === 'portage' ? 'poi' : type, id]]);
     if (type === 'portage') {
       st.put('poi', id, { name: 'New portage', type: 'portage', icon: 'portage', description: '', pos: p, verified: true });
       setSelected({ kind: 'poi', id, scope });
@@ -335,6 +337,7 @@ export default function MapPage() {
       mk.on('click', () => { mk.closeTooltip(); setPop({ kind, id, scope }); });
       mk.on('dragend', () => {
         const ll = mk.getLatLng();
+        recordUndo('Move a pin', [[storeOf(scope), kind, id]]);
         storeOf(scope).patch(kind, id, { pos: [+ll.lat.toFixed(6), +ll.lng.toFixed(6)], verified: true });
       });
     };
@@ -417,9 +420,11 @@ export default function MapPage() {
   useEffect(() => {
     if (!editMode) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Delete' && e.key !== 'Backspace') return;
       const t = e.target as HTMLElement | null;
-      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const typing = !!t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); undoLast(); return; }
+      if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+      if (typing) return;
       if (document.querySelector('.dlg')) return;
       const f = findFeature(pop || selected);
       if (!f) return;
@@ -431,6 +436,7 @@ export default function MapPage() {
   }); // eslint-disable-line react-hooks/exhaustive-deps
   const doDelete = (forAll: boolean) => {
     if (!askDelete) return;
+    recordUndo(`Remove ${askDelete.f.name}`, askDelete.scope === 'river' && !forAll ? [[store, 'hiddenPin', askDelete.f.id]] : [[storeOf(askDelete.scope), askDelete.kind, askDelete.f.id]]);
     if (askDelete.scope === 'river' && !forAll) store.put('hiddenPin', askDelete.f.id, { kind: askDelete.kind, name: askDelete.f.name });
     else storeOf(askDelete.scope).remove(askDelete.kind, askDelete.f.id);
     if (pop?.id === askDelete.f.id) { popup.current?.close(); setPop(null); }
@@ -502,6 +508,7 @@ export default function MapPage() {
               ))}
             </span>
             <span className="spacer" />
+            <button type="button" className="meb-undo" disabled={!lastUndo} title={lastUndo ? `Undo: ${lastUndo.label} (Ctrl+Z)` : 'Nothing to undo'} aria-label={lastUndo ? `Undo: ${lastUndo.label}` : 'Nothing to undo'} onClick={undoLast}>↶ Undo</button>
             <button className="meb-done" onClick={() => { setEditMode(false); setAdding(null); }}>Done editing</button>
           </div>
           <p className="meb-hint">{adding && adding !== 'me' ? `Tap the map to place the new ${adding === 'poi' ? 'point' : adding}.` : 'Drag pins to move them. Tap a pin to edit it, or select it and press Delete. Pins with an amber dot were placed by hand and still need checking.'}</p>
@@ -780,7 +787,7 @@ function FeatureSheet({ feature, edit: editMode, canRiver, riverName, km, distFr
   const own = isTrip ? tripStore : riverStore;
   const note = tripStore.get<MapNote>('mapnote', feature.f.id);
   const f = feature.f as any;
-  const set = (p: any) => own.patch(feature.kind, f.id, p);
+  const set = (p: any) => { recordUndo(`Edit ${f.name}`, [[own, feature.kind, f.id]]); own.patch(feature.kind, f.id, p); };
   const [coord, setCoord] = useState('');
   const comments = riverStore.list<{ targetId: string; text: string; by: string; created: string }>('comment').filter((c) => c.targetId === f.id).sort((a, b) => a.created.localeCompare(b.created));
   // v0.175: shown as label-over-text rows (SRO style); in edit mode, a plain field with no example text.
@@ -874,7 +881,7 @@ function FeatureSheet({ feature, edit: editMode, canRiver, riverName, km, distFr
             <label className="check">
               <input type="checkbox" checked={!!f.verified} onChange={(e) => set({ verified: e.target.checked })} /> Position checked
             </label>
-            <button className="danger small fs-remove" onClick={() => { if (confirm(isTrip ? `Remove ${f.name} from this trip's map?` : `Remove ${f.name} from the ${riverName} map for every trip?`)) { own.remove(feature.kind, f.id); onClose(); } }}>Remove from map</button>
+            <button className="danger small fs-remove" onClick={() => { if (confirm(isTrip ? `Remove ${f.name} from this trip's map?` : `Remove ${f.name} from the ${riverName} map for every trip?`)) { recordUndo(`Remove ${f.name}`, [[own, feature.kind, f.id]]); own.remove(feature.kind, f.id); onClose(); } }}>Remove from map</button>
           </>
         )}
       </div>
@@ -890,6 +897,7 @@ function FeatureSheet({ feature, edit: editMode, canRiver, riverName, km, distFr
         <button className="tonal small promote" onClick={() => {
           if (!confirm(`Add ${f.name} to the ${riverName} map, so every trip sees it?`)) return;
           const { id: _id, _rec, ...data } = f as any;
+          recordUndo(`Move ${f.name} to the river map`, [[riverStore, feature.kind, f.id], [tripStore, feature.kind, f.id]]);
           riverStore.put(feature.kind, f.id, { ...data, ...(feature.kind === 'rapid' ? { order: riverStore.list('rapid').length + 1 } : {}) });
           tripStore.remove(feature.kind, f.id);
           onClose();
@@ -973,6 +981,40 @@ function LinkAdder({ onAdd }: { onAdd: (l: { label: string; url: string }) => vo
  * "Take a photo" opens the camera straight away; "Add from photos" picks from the library.
  * Campsites keep their categories (campsite, fire pit, landing...); other pins have one list.
  */
+/**
+ * Undo for map editing (v0.185). Every change made while editing (adding, moving, renaming, editing
+ * fields, icon and colour, removing or hiding a pin, moving it to the river map) first saves how the
+ * pins looked, and Undo puts them back, newest first. Kept for this visit to the page.
+ */
+type UndoOp = { st: { get: (k: string, id: string) => unknown; put: (k: string, id: string, d: any) => void; remove: (k: string, id: string) => void }; kind: string; id: string; before: unknown };
+const undoStack: { label: string; ops: UndoOp[] }[] = [];
+const undoListeners = new Set<() => void>();
+function recordUndo(label: string, targets: [UndoOp['st'], string, string][]) {
+  const ops = targets.map(([st, kind, id]) => {
+    const cur = st.get(kind, id) as Record<string, unknown> | undefined;
+    const before = cur ? JSON.parse(JSON.stringify(cur)) : undefined;
+    if (before) { delete before.id; delete before._rec; }
+    return { st, kind, id, before };
+  });
+  // Typing in one field saves several times in a row: keep only the first "before" for it.
+  const last = undoStack[undoStack.length - 1];
+  if (last && last.label === label && label.startsWith('Edit ') && last.ops.length === 1 && ops.length === 1 && last.ops[0].id === ops[0].id) return;
+  undoStack.push({ label, ops });
+  if (undoStack.length > 50) undoStack.shift();
+  undoListeners.forEach((f) => f());
+}
+function undoLast() {
+  const e = undoStack.pop();
+  if (!e) return;
+  [...e.ops].reverse().forEach((o) => { if (o.before === undefined) o.st.remove(o.kind, o.id); else o.st.put(o.kind, o.id, o.before); });
+  undoListeners.forEach((f) => f());
+}
+function useUndo() {
+  const [, setN] = useState(0);
+  useEffect(() => { const f = () => setN((x) => x + 1); undoListeners.add(f); return () => { undoListeners.delete(f); }; }, []);
+  return undoStack[undoStack.length - 1];
+}
+
 const PHONE = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
 /** A pin photo with where it is kept (v0.175): the river map (every trip) or just this trip. */
 export type PinPhoto = Photo & { id: string; where: 'river' | 'trip' };
