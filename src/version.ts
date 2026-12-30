@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.181.1',
+    date: '2026-12-30',
+    notes: ['"From Google Drive" buttons are hidden for now, until Google sign-in for the app is out of testing. Cropping stays.'],
+  },
+  {
     version: '0.181.0',
     date: '2026-12-30',
     notes: ['Personal gear list: an "Open my gear library" button beside + Add from my gear.'],
