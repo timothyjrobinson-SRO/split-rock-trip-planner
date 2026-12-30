@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.173.0',
+    date: '2026-12-29',
+    notes: [
+      'Repairs before the trip: the countdown ("155 days left") now follows the repair text in line instead of taking its own column, so rows aren\u2019t squeezed on phones. SRO boats no longer read "Tim Robinson\u2019s SRO\u2019s \u2026".',
+    ],
+  },
+  {
     version: '0.172.0',
     date: '2026-12-29',
     notes: [

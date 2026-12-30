@@ -378,8 +378,11 @@ function RepairRow({ rec, repair }: { rec: BoatRec; repair: Repair & { who: stri
   return (
     <label className="check repair">
       <input type="checkbox" checked={!!repair.done} onChange={toggle} />
-      <span className={repair.done ? 'done' : ''}><strong>{nameOf(who)}'s {rec.a.model || 'boat'}:</strong> {repair.text || 'Repair'} · {repair.doer && repair.doer !== who ? `${nameOf(repair.doer)} is doing it` : `${nameOf(who).split(' ')[0]} is doing it`}{repair.by ? ` · finish by ${repair.by}` : ''}</span>
-      {!repair.done && due != null && <span className={'tag' + (due < 0 ? ' bad' : due <= 14 ? ' warn' : '')}>{due < 0 ? `${-due} day(s) overdue` : `${due} day(s) left`}</span>}
+      {/* v0.173: the countdown sits in line after the text, so the row isn't squeezed on phones. A boat
+          already named for its owner (e.g. "SRO's Blue Dagger Legend") isn't prefixed with a person's name. */}
+      <span className={repair.done ? 'done' : ''}><strong>{/’s |'s /.test(rec.a.model || '') ? rec.a.model : `${nameOf(who)}'s ${rec.a.model || 'boat'}`}:</strong> {repair.text || 'Repair'} · {repair.doer && repair.doer !== who ? `${nameOf(repair.doer)} is doing it` : `${nameOf(who).split(' ')[0]} is doing it`}{repair.by ? ` · finish by ${repair.by}` : ''}
+        {!repair.done && due != null && <> <span className={'tag repair-due' + (due < 0 ? ' bad' : due <= 14 ? ' warn' : '')}>{due < 0 ? `${-due} ${due === -1 ? 'day' : 'days'} overdue` : `${due} ${due === 1 ? 'day' : 'days'} left`}</span></>}
+      </span>
     </label>
   );
 }

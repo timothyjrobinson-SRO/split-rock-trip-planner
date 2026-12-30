@@ -3615,3 +3615,6 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .gl-page-head { padding: 28px 4px 24px; }
 .gl-page-head h1 { margin-bottom: 10px; }
 @media (max-width: 600px) { .gl-page-head { padding: 24px 4px 20px; } }
+/* v0.173: repair countdown in line */
+.check.repair > span { flex: 1 1 auto; min-width: 0; }
+.tag.repair-due { display: inline-block; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
