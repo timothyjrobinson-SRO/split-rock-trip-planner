@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.179.0',
+    date: '2026-12-30',
+    notes: [
+      'Borrow / lend lists each item once: who needs one (with Borrow from \u2026 or I can lend it, then who they\u2019re borrowing from and a handed-over tick), and everyone who can lend it. Items with spares but nobody asking follow under Spares on offer.',
+    ],
+  },
+  {
     version: '0.178.0',
     date: '2026-12-30',
     notes: [

@@ -469,54 +469,66 @@ export default function Gear() {
         </div>
       )}
 
-      {view === 'borrow' && (
-        <section className="card">
-          <h2>Borrow and lend</h2>
-          <p className="muted">Anyone who marks “Need to borrow” shows up here, matched with people who marked “Can lend” on the same item.</p>
-          {borrowReqs.length === 0 && <p>No borrow requests yet.</p>}
-          <ul className="gearlist">
-            {borrowReqs.map((b) => {
-              const g = gear.find((x) => x.id === b.gearId);
-              if (!g) return null;
-              const lenders = statuses.filter((s) => s.gearId === b.gearId && s.status === 'lend');
-              return (
-                <li key={b.id} className={b.lenderId ? 's-have' : 's-borrow'}>
-                  <div className="gname">
-                    <strong>{nameOf(b.personId)}</strong> needs <strong>{g.name}</strong>
-                    {b.lenderId ? (
-                      <div>
-                        Lent by <strong>{nameOf(b.lenderId)}</strong>{' '}
-                        <label className="check small"><input type="checkbox" checked={!!b.handed} onChange={(e) => setStatus(b.gearId, b.personId, 'borrow', { handed: e.target.checked })} /> handed over</label>
+      {view === 'borrow' && (() => {
+        // v0.179: grouped by item. Each item once, with who needs one (and who they're borrowing from)
+        // and everyone who can lend one. Items with spares but no one asking follow, under Spares on offer.
+        const first = (id: string) => nameOf(id).split(' ')[0];
+        const ids = [...new Set(statuses.filter((s) => s.status === 'borrow' || s.status === 'lend').map((s) => s.gearId))]
+          .filter((id) => gear.some((g) => g.id === id))
+          .sort((a, b) => (gear.find((g) => g.id === a)?.name || '').localeCompare(gear.find((g) => g.id === b)?.name || ''));
+        const needs = ids.filter((id) => borrowReqs.some((b) => b.gearId === id));
+        const spares = ids.filter((id) => !borrowReqs.some((b) => b.gearId === id));
+        const row = (gid: string) => {
+          const g = gear.find((x) => x.id === gid)!;
+          const reqs = borrowReqs.filter((b) => b.gearId === gid);
+          const lenders = statuses.filter((s) => s.gearId === gid && s.status === 'lend').map((s) => s.personId);
+          return (
+            <li key={gid} className={'brl-item' + (reqs.length && reqs.every((r) => r.lenderId) ? ' covered' : '')}>
+              <div className="brl-name">{g.name}</div>
+              {reqs.length > 0 && (
+                <div className="brl-line">
+                  <span className="mg-lbl">Needs one</span>
+                  <div className="brl-needs">
+                    {reqs.map((b) => (
+                      <div key={b.id} className={'brl-need' + (b.lenderId ? ' matched' : '')}>
+                        <span className="gg-name mg-lender">{first(b.personId)}</span>
+                        {b.lenderId ? <>
+                          <span className="brl-from">borrowing from <strong>{first(b.lenderId)}</strong></span>
+                          <label className="check small"><input type="checkbox" checked={!!b.handed} onChange={(e) => setStatus(b.gearId, b.personId, 'borrow', { handed: e.target.checked })} /> handed over</label>
+                          <button type="button" className="text-btn small" onClick={() => setStatus(b.gearId, b.personId, 'borrow', { lenderId: undefined, handed: false })}>Undo</button>
+                        </> : <>
+                          {lenders.filter((l) => l !== b.personId).map((l) => <button key={l} type="button" className="outlined small" onClick={() => setStatus(b.gearId, b.personId, 'borrow', { lenderId: l })}>Borrow from {first(l)}</button>)}
+                          {me && me !== b.personId && !lenders.includes(me) && <button type="button" className="filled small" onClick={() => { setStatus(b.gearId, me, 'lend'); setStatus(b.gearId, b.personId, 'borrow', { lenderId: me }); }}>I can lend it</button>}
+                          {!lenders.filter((l) => l !== b.personId).length && <span className="mg-none">No offers yet</span>}
+                        </>}
                       </div>
-                    ) : lenders.length ? (
-                      <div className="muted small">Available from: {lenders.map((l) => nameOf(l.personId)).join(', ')}</div>
-                    ) : (
-                      <div className="warn small">Nobody has offered one yet.</div>
-                    )}
-                  </div>
-                  <div className="row wrap">
-                    {!b.lenderId && lenders.map((l) => (
-                      <button key={l.id} className="small" onClick={() => setStatus(b.gearId, b.personId, 'borrow', { lenderId: l.personId })}>Borrow from {nameOf(l.personId)}</button>
                     ))}
-                    {!b.lenderId && me && me !== b.personId && !lenders.some((l) => l.personId === me) && (
-                      <button className="small primary" onClick={() => { setStatus(b.gearId, me, 'lend'); setStatus(b.gearId, b.personId, 'borrow', { lenderId: me }); }}>I can lend it</button>
-                    )}
-                    {b.lenderId && <button className="ghost small" onClick={() => setStatus(b.gearId, b.personId, 'borrow', { lenderId: undefined, handed: false })}>Undo match</button>}
                   </div>
-                </li>
-              );
-            })}
-          </ul>
-          <h3>Spares on offer</h3>
-          <ul>
-            {statuses.filter((s) => s.status === 'lend').map((s) => {
-              const g = gear.find((x) => x.id === s.gearId);
-              const lentTo = borrowReqs.filter((b) => b.gearId === s.gearId && b.lenderId === s.personId).map((b) => nameOf(b.personId));
-              return g ? <li key={s.id}>{nameOf(s.personId)}: {g.name}{lentTo.length ? <span className="muted"> (lent to {lentTo.join(', ')})</span> : ''}</li> : null;
-            })}
-          </ul>
-        </section>
-      )}
+                </div>
+              )}
+              <div className="brl-line">
+                <span className="mg-lbl">Can lend</span>
+                {lenders.length ? lenders.map((l) => {
+                  const to = borrowReqs.filter((b) => b.gearId === gid && b.lenderId === l).map((b) => first(b.personId));
+                  return <span key={l} className="gg-name" title={to.length ? `Lent to ${to.join(', ')}` : undefined}>{first(l)}{to.length ? ` → ${to.join(', ')}` : ''}</span>;
+                }) : <span className="mg-none">No one yet</span>}
+              </div>
+            </li>
+          );
+        };
+        return (
+          <section className="card brl-card">
+            <h2><span className="h-ic" aria-hidden="true">🤝</span>Borrow and lend</h2>
+            <p className="muted">Each item once: who needs one, and everyone who said they can lend it. Pick who's lending, then tick it off when it's handed over.</p>
+            {!ids.length && <p className="muted">Nothing to borrow or lend yet. Mark "Need to borrow" or "Can lend" on Personal gear.</p>}
+            {needs.length > 0 && <ul className="brl-list">{needs.map(row)}</ul>}
+            {spares.length > 0 && <>
+              <h3 className="brl-h">Spares on offer</h3>
+              <ul className="brl-list">{spares.map(row)}</ul>
+            </>}
+          </section>
+        );
+      })()}
     </div>
   );
 }

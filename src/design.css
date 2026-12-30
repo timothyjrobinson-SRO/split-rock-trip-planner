@@ -3926,3 +3926,17 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
   .mg-seg { justify-self: start; }
   .mg-seg button { padding: 6px 10px; font-size: 12px; }
 }
+/* ---------- v0.179: Borrow and lend, by item ---------- */
+.brl-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.brl-item { display: grid; gap: 6px; padding: 12px 4px; border-bottom: 1px solid #eef0f4; }
+.brl-item:last-child { border-bottom: 0; }
+.brl-name { font-weight: 600; color: #1d1f2b; }
+.brl-item.covered .brl-name::after { content: '  ✓ sorted'; font: 600 12px var(--font-body); color: #18794e; }
+.brl-line { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 6px; }
+.brl-line > .mg-lbl { width: 76px; flex: none; padding-top: 3px; }
+.brl-needs { display: grid; gap: 6px; flex: 1; min-width: 0; }
+.brl-need { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.brl-from { font-size: 13px; color: #5d6275; }
+.brl-need .check { margin: 0; }
+.brl-h { margin: 18px 0 0; padding-bottom: 6px; border-bottom: 1px solid #e4e6ee; font: 600 11px/1.3 var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: #5d6275; }
+.brl-card h3.brl-h { font: 600 11px/1.3 var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: #5d6275; }
