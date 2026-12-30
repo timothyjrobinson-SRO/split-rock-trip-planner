@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.181.0',
+    date: '2026-12-30',
+    notes: ['Personal gear list: an "Open my gear library" button beside + Add from my gear.'],
+  },
+  {
     version: '0.180.2',
     date: '2026-12-30',
     notes: [

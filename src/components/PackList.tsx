@@ -64,6 +64,8 @@ export function PersonalPackList() {
       ) : <p className="ask-help">Nothing on your list yet.</p>}
       <div className="row wrap card-actions">
         <button type="button" className="filled small" onClick={openPicker}>+ Add from my gear</button>
+        {/* v0.181: straight to your own gear library. */}
+        <button type="button" className="outlined small" onClick={() => go('gear-library')}>Open my gear library</button>
       </div>
       <Dialog open={open} onClose={() => setOpen(false)} title="Add from my gear" wide closeX
         supporting="Tick everything you're bringing on this trip."
