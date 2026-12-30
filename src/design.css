@@ -4085,3 +4085,23 @@ button.rsvp-icon:hover .tp-st { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #EA2088; }
 /* v0.187: version number in the top bar, low contrast */
 .topver { font: 500 11px/1 'JetBrains Mono', ui-monospace, monospace; color: rgba(255, 255, 255, .38); white-space: nowrap; margin-left: -4px; user-select: text; }
 @media (max-width: 760px) { .topver { display: none; } }
+/* ---------- v0.189: measuring tool ---------- */
+.mz-dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid #0F1253; box-sizing: border-box; cursor: grab; }
+.mz-dot.last { background: #EA2088; border-color: #fff; box-shadow: 0 0 0 2px #0F1253; }
+.leaflet-tooltip.mz-tip { background: #0F1253; color: #fff; border: 0; border-radius: 999px; padding: 2px 9px; font: 600 12px 'Open Sans', sans-serif; box-shadow: 0 2px 6px rgba(15,18,83,.3); }
+.leaflet-tooltip.mz-tip::before { display: none; }
+.leaflet-tooltip.mz-tip.total { background: #EA2088; }
+.mz-panel { position: absolute; left: 12px; bottom: 28px; z-index: 900; width: min(270px, calc(100% - 24px)); background: #fff; border-radius: 14px; box-shadow: 0 8px 24px rgba(15,18,83,.22); padding: 12px 14px; display: grid; gap: 4px; }
+.mz-head { display: flex; align-items: center; justify-content: space-between; }
+.mz-title { font: 600 13px var(--font-body); color: #0F1253; }
+.mz-x { width: 28px; height: 28px; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; font-size: 20px; line-height: 1; color: #5d6275; cursor: pointer; }
+.mz-x:hover { background: #f7f8fa; }
+.mz-total { font: 700 22px/1.2 Lexend, sans-serif; color: #0F1253; }
+.mz-sub { font-size: 12px; color: #5d6275; }
+.mz-along { font-size: 13px; color: #c91a73; margin-top: 2px; }
+.mz-legs { margin: 4px 0 0; padding-left: 20px; font: 400 12px 'JetBrains Mono', monospace; color: #5d6275; max-height: 110px; overflow: auto; }
+.mz-help { margin: 0; font-size: 13px; color: #5d6275; }
+.mz-help.small { font-size: 11.5px; margin-top: 4px; }
+.mz-acts { display: flex; gap: 6px; margin-top: 6px; }
+.mz-acts button { min-height: 0; padding: 4px 12px; border: 1.5px solid #e4e6ee; border-radius: 999px; background: #fff; color: #0F1253; font: 600 12px var(--font-body); cursor: pointer; }
+.mz-acts button:hover { border-color: #0F1253; }

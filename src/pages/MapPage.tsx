@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CampsiteSeed, LatLng, PoiSeed, RapidSeed } from '../data/rivers';
 import { Editable } from '../components/ui';
-import { chainage, fmtKm, haversine, locate, parseLatLng } from '../lib/geo';
+import { chainage, fmtKm, geodesicKm, haversine, locate, parseLatLng } from '../lib/geo';
 import { uploadPhoto, uploadFile, uid } from '../lib/store';
 import { isFlat, useTripCtx } from '../lib/trip';
 import { saveTilesForOffline } from '../lib/offlineTiles';
@@ -151,6 +151,11 @@ export default function MapPage() {
   const popup = useRef<L.Popup | null>(null);
   // Full screen: the map fills the window (and uses the browser's full screen where it can).
   const [full, setFull] = useState(false);
+  // v0.189: the measuring tool: tap points on the map; straight-line distances on the earth's ellipsoid.
+  const [measure, setMeasure] = useState(false);
+  const [mpts, setMpts] = useState<LatLng[]>([]);
+  const measureRef = useRef(false);
+  measureRef.current = measure;
   const fullRef = useRef(false);
   fullRef.current = full;
   const bodyEl = useRef<HTMLDivElement>(null);
@@ -308,6 +313,45 @@ export default function MapPage() {
     bodyEl.current?.requestFullscreen?.().catch(() => {});
   };
 
+  // ---- measuring: taps add points; the line, dots and labels are redrawn from mpts
+  const measureLayer = useRef<L.LayerGroup | null>(null);
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !measure) return;
+    popup.current?.close();
+    const onClick = (e: L.LeafletMouseEvent) => { if (!addingRef.current) setMpts((a) => [...a, [+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]]); };
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      if (e.key === 'Escape') setMeasure(false);
+      else if (e.key === 'Backspace' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z')) { e.preventDefault(); e.stopPropagation(); setMpts((a) => a.slice(0, -1)); }
+    };
+    m.on('click', onClick);
+    window.addEventListener('keydown', onKey, true);
+    mapEl.current?.classList.add('crosshair');
+    return () => { m.off('click', onClick); window.removeEventListener('keydown', onKey, true); mapEl.current?.classList.remove('crosshair'); };
+  }, [measure]);
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    if (!measureLayer.current) measureLayer.current = L.layerGroup().addTo(m);
+    const g = measureLayer.current;
+    g.clearLayers();
+    if (!measure || !mpts.length) return;
+    L.polyline(mpts, { color: '#fff', weight: 7, opacity: 0.9, interactive: false }).addTo(g);
+    L.polyline(mpts, { color: '#0F1253', weight: 3.5, opacity: 1, interactive: false }).addTo(g);
+    let run = 0;
+    mpts.forEach((p, i) => {
+      if (i) run += geodesicKm(mpts[i - 1], p);
+      const dot = L.marker(p, { draggable: true, keyboard: false, icon: L.divIcon({ className: 'mz-dot' + (i === mpts.length - 1 ? ' last' : ''), iconSize: [14, 14], iconAnchor: [7, 7] }) }).addTo(g);
+      if (i) dot.bindTooltip(fmtDist(run), { permanent: true, direction: 'right', offset: [8, 0], className: 'mz-tip' + (i === mpts.length - 1 ? ' total' : '') });
+      dot.on('dragend', () => { const ll = dot.getLatLng(); setMpts((a) => a.map((x, j) => (j === i ? [+ll.lat.toFixed(6), +ll.lng.toFixed(6)] as LatLng : x))); });
+      dot.on('click', (e) => { L.DomEvent.stopPropagation(e); if (i === mpts.length - 1) setMpts((a) => a.slice(0, -1)); });
+    });
+  }, [mpts, measure]);
+  const addingRef = useRef(adding);
+  addingRef.current = adding;
+
   // ---- tap-to-add / tap-to-set-position
   useEffect(() => {
     const m = map.current;
@@ -341,7 +385,12 @@ export default function MapPage() {
       const mk = L.marker(p, { icon, draggable: movable, title, riseOnHover: true }).addTo(g);
       if (!L.Browser.mobile) mk.bindTooltip(escapeHtml(title), { direction: 'top', offset: [0, -14], className: 'sro-tip' });
       // v0.188: a click also opens the pin's details beside the map (in full screen the pop-up does the job).
-      mk.on('click', () => { mk.closeTooltip(); setPop({ kind, id, scope }); if (!fullRef.current) setSelected({ kind, id, scope }); });
+      mk.on('click', () => {
+        mk.closeTooltip();
+        // Measuring: a pin is just a point to measure to.
+        if (measureRef.current) { const ll = mk.getLatLng(); setMpts((a) => [...a, [+ll.lat.toFixed(6), +ll.lng.toFixed(6)]]); return; }
+        setPop({ kind, id, scope }); if (!fullRef.current) setSelected({ kind, id, scope });
+      });
       mk.on('dragend', () => {
         const ll = mk.getLatLng();
         recordUndo('Move a pin', [[storeOf(scope), kind, id]]);
@@ -489,6 +538,7 @@ export default function MapPage() {
         {!editMode && <button className="outlined small edit-enter" onClick={() => setEditMode(true)}>✎ Edit the map</button>}
         {/* v0.175: full screen from the toolbar too (also the square button under the zoom). */}
         <button type="button" className="outlined small map-fs-btn" onClick={toggleFull}>⛶ Full screen</button>
+        <button type="button" className={'small map-measure-btn ' + (measure ? 'filled' : 'outlined')} aria-pressed={measure} onClick={() => { setMeasure(!measure); setMpts([]); setAdding(null); }}>📏 {measure ? 'Stop measuring' : 'Measure'}</button>
         <span className="spacer" />
         <div className="layer-chips" role="group" aria-label="Show on the map">
           <button className={'chip-toggle' + (showRiver ? ' on' : '')} aria-pressed={showRiver} onClick={() => setShowRiver(!showRiver)}>{river.name} map</button>
@@ -529,6 +579,7 @@ export default function MapPage() {
       <div className="map-frame">
         <div ref={mapEl} className="map" />
         {editMode && <span className="map-editflag" aria-hidden="true">✎ Editing</span>}
+        {measure && <MeasurePanel pts={mpts} line={route.line} onUndo={() => setMpts((a) => a.slice(0, -1))} onClear={() => setMpts([])} onDone={() => { setMeasure(false); setMpts([]); }} />}
         {/* Map style and full screen, floating on the map (v0.93). */}
         <div className="map-style" role="radiogroup" aria-label="Map style">
           {(['SRO', 'Satellite'] as Base[]).map((b) => (
@@ -988,6 +1039,44 @@ function LinkAdder({ onAdd }: { onAdd: (l: { label: string; url: string }) => vo
  * "Take a photo" opens the camera straight away; "Add from photos" picks from the library.
  * Campsites keep their categories (campsite, fire pit, landing...); other pins have one list.
  */
+/** Distances in km (and m under 1 km), with miles alongside. */
+function fmtDist(km: number) {
+  const mi = km * 0.621371;
+  return km < 1 ? `${Math.round(km * 1000)} m` : `${km < 10 ? km.toFixed(2) : km.toFixed(1)} km · ${mi < 10 ? mi.toFixed(2) : mi.toFixed(1)} mi`;
+}
+
+/**
+ * The measuring panel on the map (v0.189). Straight-line distance through every point tapped, worked
+ * out on the WGS84 ellipsoid (accurate to well under a metre), and, when every point sits on the
+ * route line, the distance along the river between them too.
+ */
+function MeasurePanel({ pts, line, onUndo, onClear, onDone }: { pts: LatLng[]; line: LatLng[]; onUndo: () => void; onClear: () => void; onDone: () => void }) {
+  const segs = pts.slice(1).map((p, i) => geodesicKm(pts[i], p));
+  const total = segs.reduce((a, b) => a + b, 0);
+  const onRoute = line.length > 1 && pts.length > 1 && pts.every((p) => locate(line, p).offKm <= 0.3);
+  const along = onRoute ? pts.slice(1).reduce((a, p, i) => a + Math.abs(locate(line, p).km - locate(line, pts[i]).km), 0) : 0;
+  return (
+    <div className="mz-panel" role="status" aria-live="polite">
+      <div className="mz-head"><span className="mz-title">📏 Measure</span><button type="button" className="mz-x" aria-label="Stop measuring" onClick={onDone}>×</button></div>
+      {pts.length < 2
+        ? <p className="mz-help">{pts.length ? 'Now tap the next point.' : 'Tap the map (or a pin) to start. Keep tapping to measure a path.'}</p>
+        : <>
+          <div className="mz-total">{fmtDist(total)}</div>
+          <div className="mz-sub">Straight line{segs.length > 1 ? `, ${segs.length} legs` : ''}</div>
+          {onRoute && <div className="mz-along"><strong>{fmtDist(along)}</strong> along the route</div>}
+          {segs.length > 1 && <ol className="mz-legs">{segs.map((d, i) => <li key={i}>{fmtDist(d)}</li>)}</ol>}
+        </>}
+      {pts.length > 0 && (
+        <div className="mz-acts">
+          <button type="button" onClick={onUndo}>Undo point</button>
+          <button type="button" onClick={onClear}>Clear</button>
+        </div>
+      )}
+      <p className="mz-help small">Drag a point to adjust it. Tap the last point to remove it.</p>
+    </div>
+  );
+}
+
 /**
  * Undo for map editing (v0.185). Every change made while editing (adding, moving, renaming, editing
  * fields, icon and colour, removing or hiding a pin, moving it to the river map) first saves how the

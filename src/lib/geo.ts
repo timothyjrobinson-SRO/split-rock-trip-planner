@@ -64,3 +64,41 @@ export function parseLatLng(text: string): LatLng | null {
   }
   return null;
 }
+
+/**
+ * Distance between two points on the WGS84 ellipsoid, in kilometres (v0.189): Vincenty's inverse
+ * formula, good to well under a metre. Falls back to the great-circle (haversine) distance on the
+ * rare nearly-opposite points where Vincenty doesn't settle.
+ */
+export function geodesicKm(p1: LatLng, p2: LatLng): number {
+  const a = 6378137, f = 1 / 298.257223563, b = (1 - f) * a;
+  const rad = Math.PI / 180;
+  const L = (p2[1] - p1[1]) * rad;
+  const U1 = Math.atan((1 - f) * Math.tan(p1[0] * rad)), U2 = Math.atan((1 - f) * Math.tan(p2[0] * rad));
+  const sinU1 = Math.sin(U1), cosU1 = Math.cos(U1), sinU2 = Math.sin(U2), cosU2 = Math.cos(U2);
+  let lambda = L, prev, iter = 0;
+  let sinSigma = 0, cosSigma = 0, sigma = 0, cosSqAlpha = 0, cos2SigmaM = 0;
+  do {
+    const sinL = Math.sin(lambda), cosL = Math.cos(lambda);
+    sinSigma = Math.sqrt((cosU2 * sinL) ** 2 + (cosU1 * sinU2 - sinU1 * cosU2 * cosL) ** 2);
+    if (sinSigma === 0) return 0;
+    cosSigma = sinU1 * sinU2 + cosU1 * cosU2 * cosL;
+    sigma = Math.atan2(sinSigma, cosSigma);
+    const sinAlpha = (cosU1 * cosU2 * sinL) / sinSigma;
+    cosSqAlpha = 1 - sinAlpha * sinAlpha;
+    cos2SigmaM = cosSqAlpha ? cosSigma - (2 * sinU1 * sinU2) / cosSqAlpha : 0;
+    const C = (f / 16) * cosSqAlpha * (4 + f * (4 - 3 * cosSqAlpha));
+    prev = lambda;
+    lambda = L + (1 - C) * f * sinAlpha * (sigma + C * sinSigma * (cos2SigmaM + C * cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM)));
+  } while (Math.abs(lambda - prev) > 1e-12 && ++iter < 200);
+  if (iter >= 200) {
+    const dLat = (p2[0] - p1[0]) * rad, dLng = (p2[1] - p1[1]) * rad;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(p1[0] * rad) * Math.cos(p2[0] * rad) * Math.sin(dLng / 2) ** 2;
+    return 2 * 6371.0088 * Math.asin(Math.sqrt(h));
+  }
+  const uSq = (cosSqAlpha * (a * a - b * b)) / (b * b);
+  const A = 1 + (uSq / 16384) * (4096 + uSq * (-768 + uSq * (320 - 175 * uSq)));
+  const B = (uSq / 1024) * (256 + uSq * (-128 + uSq * (74 - 47 * uSq)));
+  const dSigma = B * sinSigma * (cos2SigmaM + (B / 4) * (cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM) - (B / 6) * cos2SigmaM * (-3 + 4 * sinSigma * sinSigma) * (-3 + 4 * cos2SigmaM * cos2SigmaM)));
+  return (b * A * (sigma - dSigma)) / 1000;
+}
