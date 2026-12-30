@@ -371,7 +371,7 @@ export const TOPICS: Topic[] = [
     Form: HealthForm,
   },
   {
-    id: 'gearlib', title: 'My gear library', icon: '🧰', group: 'gear',
+    id: 'gearlib', title: 'My gear shed', icon: '🧰', group: 'gear',
     intro: 'Build your own personal gear list. Draw from this list within any trip.',
     summary: (p) => (p.gearLibDrive ? 'In Google Drive' : p.gearLib?.items?.length ? n(p.gearLib.items.length, 'item') : 'Empty'),
     Form: ({ p, set }) => <GearLibrary p={p} set={set} />,

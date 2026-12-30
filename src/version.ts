@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.190.0',
+    date: '2026-12-30',
+    notes: [
+      'Your personal gear library is now your Gear shed everywhere ("Tim\u2019s gear shed", "Open my gear shed"), so it isn\u2019t mixed up with the SRO Gear Lending Library.',
+      'The \u22ee menu at the top right has My gear shed, under My profile.',
+    ],
+  },
+  {
     version: '0.189.0',
     date: '2026-12-30',
     notes: ['Maps: a \U0001F4CF Measure tool. Tap the map or any pin to add points; it shows the straight-line distance for each leg and in total (km and miles), and, when the points are on the route, the distance along the river too. Drag points to adjust, Undo point or Backspace to take the last one off, Clear, or Escape to stop. Distances are worked out on the earth\u2019s true shape (WGS84), accurate to well under a metre.'],

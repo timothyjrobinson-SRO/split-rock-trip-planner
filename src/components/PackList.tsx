@@ -40,7 +40,7 @@ export function PersonalPackList() {
   const canWriteLib = !!pid && pid === myProfileId() && !!prof;
   return (
     <Section collapsible defaultOpen icon="🧳" title="Personal gear list" summary={pack.items.length ? `${packed} of ${pack.items.length} packed` : 'Nothing added'}>
-      <p className="muted small">What you're bringing on this trip, picked from your own gear library. Tick things off as you pack.</p>
+      <p className="muted small">What you're bringing on this trip, picked from your own gear shed. Tick things off as you pack.</p>
       {pack.items.length ? (
         <div className="pl-groups">
           {byCat(pack.items).map(([cat, list]) => (
@@ -64,8 +64,8 @@ export function PersonalPackList() {
       ) : <p className="ask-help">Nothing on your list yet.</p>}
       <div className="row wrap card-actions">
         <button type="button" className="filled small" onClick={openPicker}>+ Add from my gear</button>
-        {/* v0.181: straight to your own gear library. */}
-        <button type="button" className="outlined small" onClick={() => go('gear-library')}>Open my gear library</button>
+        {/* v0.181: straight to your own gear shed. */}
+        <button type="button" className="outlined small" onClick={() => go('gear-library')}>Open my gear shed</button>
       </div>
       <Dialog open={open} onClose={() => setOpen(false)} title="Add from my gear" wide closeX
         supporting="Tick everything you're bringing on this trip."
@@ -108,8 +108,8 @@ export function PersonalPackList() {
           </div>
         ) : (
           <div className="ask-help">
-            <p>{hasCopy ? 'Your gear library is empty. It lives on your profile, outside any trip, so you only fill it in once.' : 'Your gear library is kept in your Google Drive. Open it once on this device to bring a copy here.'}</p>
-            <button type="button" className="outlined small" onClick={() => { setOpen(false); go('gear-library'); }}>Open my gear library</button>
+            <p>{hasCopy ? 'Your gear shed is empty. It lives on your profile, outside any trip, so you only fill it in once.' : 'Your gear shed is kept in your Google Drive. Open it once on this device to bring a copy here.'}</p>
+            <button type="button" className="outlined small" onClick={() => { setOpen(false); go('gear-library'); }}>Open my gear shed</button>
           </div>
         )}
       </Dialog>

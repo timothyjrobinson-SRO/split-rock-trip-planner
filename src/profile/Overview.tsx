@@ -181,7 +181,7 @@ function TopicBody({ t, id, p, owner, onEdit }: { t: Topic; id: string; p: Profi
       return yes.length ? <div className="chips">{yes.map((g) => <span key={g.id} className="chip static">{g.id === 'pfd' && p.rescuePfd === 'yes' ? 'Rescue PFD' : g.label.replace(/ \(.*\)/, '')}</span>)}</div> : empty;
     }
     case 'fleet':
-      // v0.154: like the gear library, a summary and a button to the boats page (others still see the list).
+      // v0.154: like the gear shed, a summary and a button to the boats page (others still see the list).
       if (!owner) return (p.fleet || []).length ? (
         <div className="gl-summary">
           <FleetList p={p} owner={owner} onEdit={onEdit} />
@@ -227,13 +227,13 @@ function TopicBody({ t, id, p, owner, onEdit }: { t: Topic; id: string; p: Profi
       return prefs.length ? <dl className="ps-dl">{prefs.map((x) => <Fragment key={x.id}><dt>{x.label}</dt><dd>{p.prefs![x.id]}</dd></Fragment>)}</dl> : empty;
     }
     case 'gearlib': {
-      // v0.138: the gear library has its own page, with room to work.
+      // v0.138: the gear shed has its own page, with room to work.
       const n = p.gearLib?.items?.length || 0;
       return (
         <div className="gl-summary">
           {p.gearLibDrive ? <p>Kept in {owner ? 'your' : 'their'} Google Drive</p> : <p className={n ? '' : 'muted'}>{n ? `${n} item${n === 1 ? '' : 's'} in ${new Set(p.gearLib!.items.map((i) => i.cat)).size} categor${new Set(p.gearLib!.items.map((i) => i.cat)).size === 1 ? 'y' : 'ies'}` : 'Empty'}</p>}
-          {owner && <button type="button" className="tonal small" onClick={() => go('gear-library')}>Open my gear library</button>}
-          {!owner && (p.gearLib?.items?.length || 0) > 0 && !p.gearLibDrive && <button type="button" className="tonal small" onClick={() => go(`gear-library/${id}`)}>Browse {(p.name || '').split(' ')[0] || 'their'}’s gear library</button>}
+          {owner && <button type="button" className="tonal small" onClick={() => go('gear-library')}>Open my gear shed</button>}
+          {!owner && (p.gearLib?.items?.length || 0) > 0 && !p.gearLibDrive && <button type="button" className="tonal small" onClick={() => go(`gear-library/${id}`)}>Browse {(p.name || '').split(' ')[0] || 'their'}’s gear shed</button>}
         </div>
       );
     }

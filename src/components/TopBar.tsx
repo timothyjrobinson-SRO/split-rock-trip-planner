@@ -71,6 +71,7 @@ export function TopBar() {
       <Menu label="Trip actions" className="icon-btn more-btn" icon={<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor" /><circle cx="12" cy="12" r="2" fill="currentColor" /><circle cx="12" cy="19" r="2" fill="currentColor" /></svg>} items={[
         { icon: '🔗', label: 'Share the trip link', onSelect: share },
         { icon: '👤', label: 'My profile', onSelect: openProfile },
+        { icon: '🧰', label: 'My gear shed', onSelect: () => go('gear-library') },
         { icon: '⬇', label: 'Get ready for offline', onSelect: openOffline },
         { icon: '🖨', label: 'Print the trip book', onSelect: () => go(`trip/${tripId}/book`) },
         { icon: '💡', label: 'Show the tour again', onSelect: () => { go(`trip/${tripId}/home`); setTimeout(replayTour, 500); } },

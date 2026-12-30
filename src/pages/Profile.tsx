@@ -130,9 +130,9 @@ function ImportMine({ onDone }: { onDone: (id: string) => void }) {
   );
 }
 
-/** #/gear-library (v0.138): My gear library on its own full page. */
+/** #/gear-library (v0.138): My gear shed on its own full page. */
 /**
- * Decorative band across the top of the gear library page (v0.149): gear icons scattered like
+ * Decorative band across the top of the gear shed page (v0.149): gear icons scattered like
  * wallpaper, in one row that never wraps; it repeats to fill wide screens and is cut off on narrow
  * ones. White icons sit in a straight, evenly spaced row on a pink-to-navy gradient band; the order is shuffled afresh on each visit. Purely decoration: hidden from screen readers.
  */
@@ -149,7 +149,7 @@ function GearWallpaper() {
   );
 }
 
-/** #/boats (v0.153): My boats on its own page, in the gear library's style. */
+/** #/boats (v0.153): My boats on its own page, in the gear shed's style. */
 export function BoatListPage({ pid }: { pid?: string }) {
   const ps = useTrip(profileStore());
   const me = myProfileId();
@@ -191,11 +191,11 @@ export function GearLibraryPage({ pid }: { pid?: string }) {
   const other = !!pid && pid !== me;
   const id = other ? pid : me;
   const p = id ? ps.get<Profile>('profile', id) : undefined;
-  if (other && !p) return <Shell title="Gear library"><section className="card"><p className="ask-help">This paddler's profile isn't on this device yet.</p></section></Shell>;
+  if (other && !p) return <Shell title="Gear shed"><section className="card"><p className="ask-help">This paddler's profile isn't on this device yet.</p></section></Shell>;
   if (!id || !p) {
     return (
-      <Shell title="My gear library">
-        <section className="card"><h2>Make your profile first</h2><p className="ask-help">Your gear library lives on your paddler profile.</p><button type="button" className="filled" onClick={() => go('profile')}>Go to my profile</button></section>
+      <Shell title="My gear shed">
+        <section className="card"><h2>Make your profile first</h2><p className="ask-help">Your gear shed lives on your paddler profile.</p><button type="button" className="filled" onClick={() => go('profile')}>Go to my profile</button></section>
       </Shell>
     );
   }
@@ -203,9 +203,9 @@ export function GearLibraryPage({ pid }: { pid?: string }) {
     const next = { ...profileStore().get<Profile>('profile', id), ...part, updated: new Date().toISOString() } as Profile;
     profileStore().put('profile', id, next);
   };
-  // The title uses the person's first name ("Bill's gear library"), falling back to "My" without one.
+  // The title uses the person's first name ("Bill's gear shed"), falling back to "My" without one.
   const first = (p.name || '').trim().split(/\s+/)[0];
-  const libTitle = first ? `${first}${/s$/i.test(first) ? '’' : '’s'} gear library` : 'My gear library';
+  const libTitle = first ? `${first}${/s$/i.test(first) ? '’' : '’s'} gear shed` : 'My gear shed';
   return (
     <Shell title={libTitle}>
       <section className="card gl-page">

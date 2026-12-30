@@ -459,7 +459,7 @@ export default function Gear() {
           your own Have it / Need to borrow / Can lend ticks, and who has each item. */}
       {view === 'mine' && me && (
         <div className="stack">
-          {/* v0.137: the trip's suggested list, then your own list picked from your gear library. */}
+          {/* v0.137: the trip's suggested list, then your own list picked from your gear shed. */}
           <Section collapsible defaultOpen thread={['gear:personal', 'Gear · Personal gear']} icon="🎒" title="Suggested gear" summary={countLabel(gear.filter((g) => g.group === 'personal').length)}>
             <p className="muted small">Everyone brings their own. Tick what you have, what you need to borrow and what you can lend.</p>
             {myGearTable(personalCats)}

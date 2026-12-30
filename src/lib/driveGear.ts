@@ -220,7 +220,7 @@ export async function loadDrive(pid: string, link: DriveLink, interactive: boole
   const c = readCache(pid);
   if (c?.pending) return saveDrive(pid, link, c.lib);
   if (!interactive && !hasToken()) { if (!c) setStatus({ state: 'needsLoad' }); return; }
-  setStatus({ state: 'busy', msg: 'Getting your gear library from Google Drive…' });
+  setStatus({ state: 'busy', msg: 'Getting your gear shed from Google Drive…' });
   try {
     const m = await gfetch(`${API}/${link.fileId}?fields=id,trashed`, {}, interactive);
     if (m.status === 404 || (m.ok && (await m.json()).trashed)) { setStatus({ state: 'missing' }); return; }

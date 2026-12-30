@@ -25,7 +25,7 @@ function TrashIcon() {
 }
 
 /**
- * My gear library (v0.137): an optional list of the gear someone owns, kept on their profile and
+ * My gear shed (v0.137): an optional list of the gear someone owns, kept on their profile and
  * not tied to any trip. Items have a name, an optional brand, a category, a description and a
  * photo. Categories start with a suggested set; people can add, rename and remove their own, and
  * drag items between them. Trips pick from this list for the "Personal gear list" card.
@@ -368,7 +368,7 @@ export function GearItemDialog({ open, item, preset, cats, subs = {}, places = [
             <textarea rows={2} value={d.lendHow || ''} maxLength={600} placeholder="e.g. Dry it out before returning. Pick up from my garage." onChange={(e) => setD({ ...d, lendHow: e.target.value })} />
           </label>
         )}
-        <label className="check gl-hidecheck"><input type="checkbox" checked={!!d.hidden} onChange={(e) => setD({ ...d, hidden: e.target.checked || undefined, ...(e.target.checked ? { lendTo: undefined } : {}) })} /> Hide from others <span className="muted small">(only you see it in your library)</span></label>
+        <label className="check gl-hidecheck"><input type="checkbox" checked={!!d.hidden} onChange={(e) => setD({ ...d, hidden: e.target.checked || undefined, ...(e.target.checked ? { lendTo: undefined } : {}) })} /> Hide from others <span className="muted small">(only you see it in your gear shed)</span></label>
         <label className="field"><span className="field-label">Storage location (optional)</span>
           <input value={d.where || ''} maxLength={80} placeholder="e.g. Garage, blue bin 3" list="gl-where" onChange={(e) => setD({ ...d, where: e.target.value })} />
         </label>
@@ -445,7 +445,7 @@ export function GearLibrary({ p, set, page, readOnly }: { p: Profile; set: (x: P
   const saveSets = (next: GearSet[]) => save({ sets: next });
   const createSet = () => { const n = newSetName.trim(); if (!n) return; const st = { id: uid(), name: n, items: [] }; saveSets([...sets, st]); setNewSetName(''); setAddSet(false); setChoose(st); };
   const renameSet = (id: string, name: string) => { const n = name.trim(); if (n) saveSets(sets.map((x) => (x.id === id ? { ...x, name: n } : x))); setSetName(null); };
-  const deleteSet = (st: GearSet) => { if (confirm(`Remove the "${st.name}" set? The gear in it stays in your library.`)) saveSets(sets.filter((x) => x.id !== st.id)); };
+  const deleteSet = (st: GearSet) => { if (confirm(`Remove the "${st.name}" set? The gear in it stays in your gear shed.`)) saveSets(sets.filter((x) => x.id !== st.id)); };
   const addToSet = (setId: string, itemId: string) => saveSets(sets.map((x) => (x.id === setId ? { ...x, items: [...new Set([...x.items, itemId])] } : x)));
   const dropFromSet = (setId: string, itemId: string) => saveSets(sets.map((x) => (x.id === setId ? { ...x, items: x.items.filter((y) => y !== itemId) } : x)));
   const pickView = (v: 'list' | 'cards') => { setView(v); try { localStorage.setItem('srtp:glView', v); } catch { /* */ } };
@@ -563,7 +563,7 @@ export function GearLibrary({ p, set, page, readOnly }: { p: Profile; set: (x: P
   );
 
   // Kept in Google Drive but this device has no copy yet: only the load button, not an empty library.
-  if (readOnly && link) return <div className="gearlib"><p className="ask-help">{(p.name || 'This paddler').split(' ')[0]} keeps their gear library in their own Google Drive, so it can't be browsed here.</p></div>;
+  if (readOnly && link) return <div className="gearlib"><p className="ask-help">{(p.name || 'This paddler').split(' ')[0]} keeps their gear shed in their own Google Drive, so it can't be browsed here.</p></div>;
   if (link && !hasCopy) return <div className="gearlib"><DriveBar p={p} pid={pid} set={set} lib={lib} /></div>;
   return (
     <div className={'gearlib' + (readOnly ? ' gl-ro' : '')}>
@@ -579,7 +579,7 @@ export function GearLibrary({ p, set, page, readOnly }: { p: Profile; set: (x: P
       </div>
       {!lib.items.length && <p className="ask-help">Nothing here yet. Add your first item, or start with a category below.</p>}
       {p.gearLib && (() => { const fresh = seedFromProfile(p).filter((x) => !lib.items.some((i) => i.id === x.id || i.name.toLowerCase() === x.name.toLowerCase())); return fresh.length ? (
-        <p className="gl-import small">{fresh.length} item{fresh.length === 1 ? '' : 's'} from your other profile answers (camping gear, tents, whitewater gear) {fresh.length === 1 ? "isn't" : "aren't"} in your library yet.{' '}
+        <p className="gl-import small">{fresh.length} item{fresh.length === 1 ? '' : 's'} from your other profile answers (camping gear, tents, whitewater gear) {fresh.length === 1 ? "isn't" : "aren't"} in your gear shed yet.{' '}
           <button type="button" className="text-btn small" onClick={() => save({ items: [...lib.items, ...fresh] })}>Add {fresh.length === 1 ? 'it' : 'them'}</button></p>
       ) : null; })()}
       {sort === 'set' && (
@@ -820,7 +820,7 @@ function SetItemsDialog({ set: st, lib, onSave, onClose }: { set: GearSet | null
             </fieldset>
           ) : null; })}
         </div>
-      ) : <p className="ask-help">Add some gear to your library first.</p>}
+      ) : <p className="ask-help">Add some gear to your gear shed first.</p>}
     </Dialog>
   );
 }
@@ -852,7 +852,7 @@ function DriveBar({ p, pid, set, lib }: { p: Profile; pid: string | null; set: (
     <div className="gl-drive">
       {link && st.state === 'missing' && (
         <div className="gl-drivewarn" role="alert">
-          <p><strong>Your gear library file is missing from Google Drive.</strong> It was deleted, moved to the trash or moved out of the app’s reach. You can restore it from Drive’s trash, then Sync now, or save the copy on this device as a new file.</p>
+          <p><strong>Your gear shed file is missing from Google Drive.</strong> It was deleted, moved to the trash or moved out of the app’s reach. You can restore it from Drive’s trash, then Sync now, or save the copy on this device as a new file.</p>
           <div className="row wrap">
             <button type="button" className="outlined small" disabled={busy} onClick={() => run(async () => { await loadDrive(pid, link, true); })}>Sync now</button>
             <button type="button" className="filled small" disabled={busy} onClick={() => run(async () => { const l = await recreateDrive(pid, link); set({ gearLibDrive: l }); })}>Save this copy as a new file</button>
@@ -861,7 +861,7 @@ function DriveBar({ p, pid, set, lib }: { p: Profile; pid: string | null; set: (
       )}
       {link && !dc && st.state !== 'missing' && (
         <div className="gl-drivewarn">
-          <p>Your gear library is kept in your Google Drive. This device doesn’t have a copy yet.</p>
+          <p>Your gear shed is kept in your Google Drive. This device doesn’t have a copy yet.</p>
           <button type="button" className="filled small" disabled={busy} onClick={() => run(() => loadDrive(pid, link, true))}>Load it from Google Drive</button>
         </div>
       )}
@@ -888,19 +888,19 @@ function DriveBar({ p, pid, set, lib }: { p: Profile; pid: string | null; set: (
           </>
         )}
       </p>
-      <Dialog open={ask === 'on'} onClose={() => setAsk(null)} title="Keep your gear library in your Google Drive?" closeX
+      <Dialog open={ask === 'on'} onClose={() => setAsk(null)} title="Keep your gear shed in your Google Drive?" closeX
         footer={<><span className="spacer" /><button type="button" className="text-btn" onClick={() => setAsk(null)}>Cancel</button><button type="button" className="filled" disabled={busy} onClick={turnOn}>{busy ? 'Connecting…' : 'Continue to Google'}</button></>}>
         <div className="gl-driveask">
-          <p>Your library will be saved as a file called “SRO gear library.json” in a folder called “SRO Trip Planner” in your own Google Drive. Photos you add from now on go in that folder too. It will no longer be saved on your paddler profile.</p>
+          <p>Your gear shed will be saved as a file called “SRO gear library.json” in a folder called “SRO Trip Planner” in your own Google Drive. Photos you add from now on go in that folder too. It will no longer be saved on your paddler profile.</p>
           <p>Google will ask you to let this app use Google Drive. The app can only see the files it makes itself, never the rest of your Drive.</p>
           <p className="muted small">Every so often, saving opens a quick Google window to confirm again. If you delete or move the file in Drive, the app will tell you and can save its own copy again.</p>
           {err && <p className="gl-driveerr small" role="alert">{err}</p>}
         </div>
       </Dialog>
-      <Dialog open={ask === 'off'} onClose={() => setAsk(null)} title="Keep your gear library on your profile?" closeX
+      <Dialog open={ask === 'off'} onClose={() => setAsk(null)} title="Keep your gear shed on your profile?" closeX
         footer={<><span className="spacer" /><button type="button" className="text-btn" onClick={() => setAsk(null)}>Cancel</button><button type="button" className="filled" disabled={busy} onClick={turnOff}>{busy ? 'Moving…' : 'Move it back'}</button></>}>
         <div className="gl-driveask">
-          <p>Your library will be saved on your paddler profile again, with copies of its photos. The file in your Google Drive stays there; you can delete it yourself.</p>
+          <p>Your gear shed will be saved on your paddler profile again, with copies of its photos. The file in your Google Drive stays there; you can delete it yourself.</p>
           {dc?.pending && !hasToken() && <p className="muted small">This device has changes that aren’t in Drive yet. They come with it.</p>}
           {err && <p className="gl-driveerr small" role="alert">{err}</p>}
         </div>
