@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.183.0',
+    date: '2026-12-30',
+    notes: [
+      'Maps: pins can have their own colour. In Edit the map, open a pin\u2019s Icon and colour and pick one of 12 colours, or Default. The map, its pop-up, the List view and the details pane all use it.',
+      'Maps: a description (or any other field) no longer turns to capital letters while you edit it.',
+    ],
+  },
+  {
     version: '0.182.2',
     date: '2026-12-30',
     notes: ['"From Google Drive" is back, now that the app\u2019s Google sign-in is published.'],

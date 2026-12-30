@@ -81,8 +81,12 @@ const RAPID_COLOR = '#74C3EC';
 const CAMP_COLOR = '#2E9B5F';
 const WARN_COLOR = '#F08A24';
 const POI_COLOR: Record<string, string> = { access: '#EA2088', parking: '#0F1253', outfitter: '#0F1253', viewpoint: '#3442BE', hazard: WARN_COLOR };
-const darkText = (c: string) => c === RAPID_COLOR;
-const colorOf = (kind: string, f: { type?: string }) => (kind === 'rapid' ? RAPID_COLOR : kind === 'campsite' ? CAMP_COLOR : POI_COLOR[f.type || ''] || '#0F1253');
+/** v0.183: colours a pin can be given (light ones get dark text). */
+const PIN_COLORS: [string, string][] = [['#74C3EC', 'Sky'], ['#2F4AB8', 'Blue'], ['#0F1253', 'Navy'], ['#2E9B5F', 'Green'], ['#8BC34A', 'Lime'], ['#F5B700', 'Yellow'], ['#F08A24', 'Orange'], ['#D32F2F', 'Red'], ['#EA2088', 'Pink'], ['#7E4BB5', 'Purple'], ['#8A6A4E', 'Brown'], ['#5d6275', 'Grey']];
+const LIGHT = new Set(['#74C3EC', '#8BC34A', '#F5B700']);
+const darkText = (c: string) => LIGHT.has(c);
+/** A pin's colour: the one picked for it (v0.183), else its kind's. */
+const colorOf = (kind: string, f: object) => (f as { color?: string }).color || (kind === 'rapid' ? RAPID_COLOR : kind === 'campsite' ? CAMP_COLOR : POI_COLOR[(f as { type?: string }).type || ''] || '#0F1253');
 /** The icon on a marker: the one picked in the editor, else a sensible default (rapids show their number). */
 function iconOf(kind: string, f: { icon?: string; type?: string; name?: string }): string | undefined {
   if (f.icon && ICONS[f.icon]) return f.icon;
@@ -342,8 +346,8 @@ export default function MapPage() {
     for (const [scope, rs, cs, ps] of sets) {
       const trip = scope === 'trip';
       const noted = (id: string) => !trip && showTrip && !!noteOf(id);
-      rs.forEach((r) => add(scope, 'rapid', r.id, r.pos, marker({ color: RAPID_COLOR, icon: iconOf('rapid', r), num: trip ? (r.difficulty || 'R').replace(/^C/i, '') : String(rapids.findIndex((x) => x.id === r.id) + 1), unverified: unv(r.verified), selected: isSel(r.id), trip, noted: noted(r.id) }), `${r.name} (${classLabel(r.difficulty)})${trip ? ' · this trip' : ''}`));
-      cs.forEach((c) => add(scope, 'campsite', c.id, c.pos, marker({ color: CAMP_COLOR, icon: iconOf('campsite', c), unverified: unv(c.verified), selected: isSel(c.id), trip, noted: noted(c.id) }), c.name + (trip ? ' · this trip' : '')));
+      rs.forEach((r) => add(scope, 'rapid', r.id, r.pos, marker({ color: colorOf('rapid', r), icon: iconOf('rapid', r), num: trip ? (r.difficulty || 'R').replace(/^C/i, '') : String(rapids.findIndex((x) => x.id === r.id) + 1), unverified: unv(r.verified), selected: isSel(r.id), trip, noted: noted(r.id) }), `${r.name} (${classLabel(r.difficulty)})${trip ? ' · this trip' : ''}`));
+      cs.forEach((c) => add(scope, 'campsite', c.id, c.pos, marker({ color: colorOf('campsite', c), icon: iconOf('campsite', c), unverified: unv(c.verified), selected: isSel(c.id), trip, noted: noted(c.id) }), c.name + (trip ? ' · this trip' : '')));
       ps.forEach((p) => add(scope, 'poi', p.id, p.pos, marker({ color: colorOf('poi', p), icon: iconOf('poi', p), unverified: unv(p.verified), selected: isSel(p.id), size: 28, trip, noted: noted(p.id) }), p.name + (trip ? ' · this trip' : '')));
     }
   }, [rapids, camps, pois, tRapids, tCamps, tPois, notes, showRiver, showTrip, editMode, canRiver, riverStore, store, pop?.id]);
@@ -808,7 +812,7 @@ function FeatureSheet({ feature, edit: editMode, canRiver, riverName, km, distFr
       <p className={'fs-scope' + (isTrip ? ' trip' : '')}>
         {isTrip ? <>Just this trip. Only people on this trip see it.</> : <>On the {riverName} map, shared by every trip.{editMode && !canRiver ? ' Only trip leaders and SRO members can change it, but you can add a note for this trip below.' : ''}</>}
       </p>
-      {edit && <IconPicker kind={feature.kind} f={f} onPick={(icon) => set({ icon })} />}
+      {edit && <IconPicker kind={feature.kind} f={f} onPick={(icon) => set({ icon })} onColor={(color) => set({ color: color || undefined })} />}
       <div className={edit ? 'form fs-form' : 'fs-rows-wrap'}>
         {(() => { const body = (
           <>
@@ -912,7 +916,7 @@ function FeatureSheet({ feature, edit: editMode, canRiver, riverName, km, distFr
  * Icon picker (v0.96): the pin's current icon with a "Change" button; the grid of choices opens only
  * when asked for. "Default" goes back to the usual icon (or the rapid's number).
  */
-function IconPicker({ kind, f, onPick }: { kind: Feature['kind']; f: any; onPick: (icon: string) => void }) {
+function IconPicker({ kind, f, onPick, onColor }: { kind: Feature['kind']; f: any; onPick: (icon: string) => void; onColor: (color: string) => void }) {
   const [open, setOpen] = useState(false);
   const color = colorOf(kind, f);
   const cur = iconOf(kind, f);
@@ -923,10 +927,19 @@ function IconPicker({ kind, f, onPick }: { kind: Feature['kind']; f: any; onPick
   );
   return (
     <div className="iconpick">
-      <span className="field-label">Icon</span>
+      <span className="field-label">Icon and colour</span>
       <button type="button" className="ip-cur" onClick={() => setOpen(!open)} aria-expanded={open}>
         {swatch(cur, '#')}<span>{open ? 'Done' : 'Change'}</span>
       </button>
+      {open && (
+        <div className="ip-colors" role="radiogroup" aria-label="Colour">
+          <span className="field-label">Colour</span>
+          <div className="ip-colrow">
+            <button type="button" role="radio" aria-checked={!f.color} className={'ip-col def' + (!f.color ? ' on' : '')} style={{ background: colorOf(kind, { ...f, color: '' }) }} title="Default" aria-label="Default colour" onClick={() => onColor('')}><span>Default</span></button>
+            {PIN_COLORS.map(([c, l]) => <button key={c} type="button" role="radio" aria-checked={f.color === c} className={'ip-col' + (f.color === c ? ' on' : '')} style={{ background: c }} title={l} aria-label={l} onClick={() => onColor(c)} />)}
+          </div>
+        </div>
+      )}
       {open && (
         <div className="ip-grid" role="radiogroup" aria-label="Choose an icon">
           <button type="button" role="radio" aria-checked={!f.icon} className={'ip-opt' + (!f.icon ? ' on' : '')} onClick={() => { onPick(''); setOpen(false); }} title="Default">
