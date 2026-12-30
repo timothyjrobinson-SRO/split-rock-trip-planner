@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.174.0',
+    date: '2026-12-30',
+    notes: [
+      'Ideas & bugs board: uses the whole window and takes the look of the Catch that eddy board: white page, underlined tabs, grey columns with pinned headings and counts, cards with coloured ID chips, a two-line preview and severity, a pink + to add a card, and each card\u2019s details in a side drawer (Escape closes it). The list and Copy for Claude views match.',
+      'Plan your trip: more room above the Start over and Save and finish later buttons.',
+    ],
+  },
+  {
     version: '0.173.0',
     date: '2026-12-29',
     notes: [
