@@ -53,7 +53,7 @@ export default function Report() {
       L.push(`- **${r.name}** (${r.difficulty})${cs.length ? ': ' + cs.map((c) => `${c.text} (${c.by})`).join(' ') : ': ran / lined / portaged?'}`);
     });
     L.push('');
-    const photos = riverStore.list<Photo>('photo').filter((p) => p.tripId === tripId);
+    const photos = [...riverStore.list<Photo>('photo'), ...store.list<Photo>('photo')].filter((p) => p.tripId === tripId);
     if (photos.length) {
       L.push('## Campsite photos');
       const camps = riverStore.list<any>('campsite');

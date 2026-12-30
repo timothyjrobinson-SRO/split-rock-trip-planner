@@ -5,6 +5,18 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.175.0',
+    date: '2026-12-30',
+    notes: [
+      'Map details (campsites, rapids, portages and other points) restyled: a coloured kind label over the name, the km and position on one line, details as label-over-text rows (hazards marked in pink), and clear sections for the trip note and photos. Example text removed from the note, link and position fields.',
+      'Photos on map pins open large in a viewer, from the details or straight from the map pop-up, with arrows to step through them. Whoever added a photo, and trip leaders and SRO members, can delete it there.',
+      'Trip leaders and SRO members choose where a new pin photo goes: the river map (every trip) or this trip only. Everyone else\u2019s photos stay with their trip.',
+      'Maps: a Full screen button in the map toolbar (beside Edit the map), as well as the square button under the zoom.',
+      'The comments bar at the bottom of the map details now sits straight inside the pane.',
+      'Route info: comments at the bottom of the Water level card.',
+    ],
+  },
+  {
     version: '0.174.0',
     date: '2026-12-30',
     notes: [

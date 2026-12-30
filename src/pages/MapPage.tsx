@@ -461,6 +461,8 @@ export default function MapPage() {
           </label>
         )}
         {!editMode && <button className="outlined small edit-enter" onClick={() => setEditMode(true)}>✎ Edit the map</button>}
+        {/* v0.175: full screen from the toolbar too (also the square button under the zoom). */}
+        <button type="button" className="outlined small map-fs-btn" onClick={toggleFull}>⛶ Full screen</button>
         <span className="spacer" />
         <div className="layer-chips" role="group" aria-label="Show on the map">
           <button className={'chip-toggle' + (showRiver ? ' on' : '')} aria-pressed={showRiver} onClick={() => setShowRiver(!showRiver)}>{river.name} map</button>
@@ -705,7 +707,9 @@ function FeaturePopup({ feature, num, km, distFromMe, note, riverName, onClose, 
   const f = feature.f as any;
   const color = colorOf(feature.kind, f);
   const kind = feature.kind === 'rapid' ? 'Rapid' : feature.kind === 'campsite' ? 'Campsite' : POI_LABEL[f.type] || 'Point';
-  const photos = riverStore.list<Photo>('photo').filter((p) => p.campsiteId === f.id);
+  void riverStore;
+  const photos = usePinPhotoList(f.id);
+  const [view, setView] = useState<number | null>(null);
   const rows: [string, string | undefined, string?][] = feature.kind === 'rapid'
     ? [['Portage', f.portage], ['Scouting', f.scout], ['How to run it', f.line], ['Water levels', f.levels], ['Length', f.length], ['About', f.description], ['Hazards', f.hazards, 'warn']]
     : feature.kind === 'campsite' ? [['Side of the river', f.side], ['About', f.description]] : [['About', f.description]];
@@ -732,8 +736,9 @@ function FeaturePopup({ feature, num, km, distFromMe, note, riverName, onClose, 
       )}
       {photos.length > 0 && (
         <div className="fp-photos">
-          {photos.slice(0, 3).map((p) => <img key={p.url} src={imgUrl(p.url)} alt={p.caption || 'Campsite photo'} loading="lazy" />)}
-          {photos.length > 3 && <span>+{photos.length - 3}</span>}
+          {photos.slice(0, 3).map((p, i) => <button type="button" key={p.id} className="fp-ph" onClick={() => setView(i)} aria-label="Open the photo"><img src={imgUrl(p.url)} alt={p.caption || 'Photo'} loading="lazy" /></button>)}
+          {photos.length > 3 && <button type="button" className="fp-more" onClick={() => setView(3)}>+{photos.length - 3}</button>}
+          {view != null && <PhotoViewer photos={photos} start={view} onClose={() => setView(null)} />}
         </div>
       )}
       {f.links?.length > 0 && (
@@ -765,101 +770,108 @@ function FeatureSheet({ feature, edit: editMode, canRiver, riverName, km, distFr
   const set = (p: any) => own.patch(feature.kind, f.id, p);
   const [coord, setCoord] = useState('');
   const comments = riverStore.list<{ targetId: string; text: string; by: string; created: string }>('comment').filter((c) => c.targetId === f.id).sort((a, b) => a.created.localeCompare(b.created));
-  const field = (label: string, key: string, multiline = false) =>
+  // v0.175: shown as label-over-text rows (SRO style); in edit mode, a plain field with no example text.
+  const field = (label: string, key: string, multiline = false, cls = '') =>
     edit ? (
-      <label>
-        {label}
+      <label className="fs-field">
+        <span>{label}</span>
         <Editable value={f[key] || ''} onSave={(v) => set({ [key]: v })} multiline={multiline} />
       </label>
-    ) : f[key] ? (
-      <p><strong>{label}:</strong> {f[key]}</p>
+    ) : f[key]?.trim() ? (
+      <div className={'fs-row ' + cls}><dt>{label}</dt><dd className="prewrap"><Linkify text={f[key]} /></dd></div>
     ) : null;
+  const kindLabel = feature.kind === 'rapid' ? 'Rapid' : feature.kind === 'campsite' ? 'Campsite' : POI_LABEL[f.type] || 'Point';
+  const color = colorOf(feature.kind, f);
 
   return (
-    <section className="card sheet">
-      <div className="row spread">
+    <section className="card sheet fsheet">
+      <header className="fs-head">
+        <div className="fs-kicker"><span className="fs-dot" style={{ background: color }} />{kindLabel}{feature.kind === 'rapid' && f.difficulty ? ` · ${classLabel(f.difficulty)}` : ''}{isTrip ? ' · this trip' : ''}</div>
         <h2>{edit ? <Editable value={f.name} onSave={(name) => set({ name })} /> : f.name}</h2>
-        <button className="ghost" onClick={onClose}>{'✕'}</button>
-      </div>
-      <p className="muted">
-        km {km.toFixed(1)}
-        {distFromMe != null && ` · ${distFromMe >= 0 ? fmtKm(distFromMe) + ' downstream of you' : fmtKm(-distFromMe) + ' behind you'}`}
-        {' · '}
+        <button type="button" className="fs-x" aria-label="Close" onClick={onClose}>×</button>
+      </header>
+      <p className="fs-meta">
+        <span>km {km.toFixed(1)}</span>
+        {distFromMe != null && <span>{distFromMe >= 0 ? fmtKm(distFromMe) + ' downstream of you' : fmtKm(-distFromMe) + ' behind you'}</span>}
         <a href={`https://www.google.com/maps/search/?api=1&query=${f.pos[0]},${f.pos[1]}`} target="_blank" rel="noreferrer">{f.pos[0].toFixed(5)}, {f.pos[1].toFixed(5)}</a>
-        {!f.verified && <span className="tag">approx. position</span>}
+        {!f.verified && <span className="fs-approx">approx. position</span>}
       </p>
-      <p className={'scope-banner' + (isTrip ? ' trip' : '')}>
+      <p className={'fs-scope' + (isTrip ? ' trip' : '')}>
         {isTrip ? <>Just this trip. Only people on this trip see it.</> : <>On the {riverName} map, shared by every trip.{editMode && !canRiver ? ' Only trip leaders and SRO members can change it, but you can add a note for this trip below.' : ''}</>}
       </p>
       {edit && <IconPicker kind={feature.kind} f={f} onPick={(icon) => set({ icon })} />}
-      <div className="form">
+      <div className={edit ? 'form fs-form' : 'fs-rows-wrap'}>
+        {(() => { const body = (
+          <>
         {feature.kind === 'rapid' && (
           <>
-            {field('Difficulty', 'difficulty')}
+            {!edit ? null : field('Difficulty', 'difficulty')}
             {field('Portage', 'portage')}
             {field('Scouting', 'scout')}
             {field('How to run it', 'line', true)}
             {field('Water levels', 'levels')}
             {field('Length', 'length')}
             {field('Description', 'description', true)}
-            {field('Hazards', 'hazards', true)}
+            {field('Hazards', 'hazards', true, 'warn')}
             {edit && (
-              <label>
-                Order (downstream)
+              <label className="fs-field">
+                <span>Order (downstream)</span>
                 <input type="number" value={f.order} onChange={(e) => set({ order: +e.target.value })} />
               </label>
             )}
-            {f.links?.length > 0 && (
-              <div>
-                <strong>Maps and guides</strong>
-                <ul>{f.links.map((l: any) => <li key={l.url + l.label}><a href={safeUrl(l.url)} target="_blank" rel="noreferrer">{l.label}</a></li>)}</ul>
-              </div>
-            )}
-            {edit && <LinkAdder onAdd={(l) => set({ links: [...(f.links || []), l] })} />}
           </>
         )}
         {feature.kind === 'campsite' && (
           <>
-            {field('Side', 'side')}
+            {field('Side of the river', 'side')}
             {field('Description', 'description', true)}
           </>
         )}
         {feature.kind === 'poi' && (
           <>
             {edit && (
-              <label>
-                Type
+              <label className="fs-field">
+                <span>Type</span>
                 <select value={f.type} onChange={(e) => set({ type: e.target.value })}>
-                  {['access', 'parking', 'outfitter', 'viewpoint', 'hazard', 'portage'].map((t) => <option key={t}>{t}</option>)}
+                  {['access', 'parking', 'outfitter', 'viewpoint', 'hazard', 'portage'].map((t) => <option key={t} value={t}>{POI_LABEL[t] || t}</option>)}
                 </select>
               </label>
             )}
             {field('Description', 'description', true)}
           </>
         )}
+          </>
+        ); return edit ? body : <dl className="fs-rows">{body}</dl>; })()}
+        {feature.kind === 'rapid' && f.links?.length > 0 && (
+          <div className="fs-links">
+            <h3 className="fs-h">Maps and guides</h3>
+            <ul>{f.links.map((l: any) => <li key={l.url + l.label}><a href={safeUrl(l.url)} target="_blank" rel="noreferrer">{l.label} ↗</a></li>)}</ul>
+          </div>
+        )}
+        {edit && feature.kind === 'rapid' && <LinkAdder onAdd={(l) => set({ links: [...(f.links || []), l] })} />}
         {edit && (
           <>
-            <label>
-              Paste coordinates or a Google Maps link to move it
+            <label className="fs-field">
+              <span>Move it: paste coordinates or a Google Maps link</span>
               <div className="row">
-                <input value={coord} placeholder="45.9842, -77.9930" onChange={(e) => setCoord(e.target.value)} />
-                <button onClick={() => { const p = parseLatLng(coord); if (p) { set({ pos: p, verified: true }); setCoord(''); } else alert('Could not read those coordinates.'); }}>Move</button>
+                <input value={coord} aria-label="Coordinates or a Google Maps link" onChange={(e) => setCoord(e.target.value)} />
+                <button className="outlined small" onClick={() => { const p = parseLatLng(coord); if (p) { set({ pos: p, verified: true }); setCoord(''); } else alert('Could not read those coordinates.'); }}>Move</button>
               </div>
             </label>
             <label className="check">
               <input type="checkbox" checked={!!f.verified} onChange={(e) => set({ verified: e.target.checked })} /> Position checked
             </label>
-            <button className="danger small" onClick={() => { if (confirm(isTrip ? `Remove ${f.name} from this trip's map?` : `Remove ${f.name} from the ${riverName} map for every trip?`)) { own.remove(feature.kind, f.id); onClose(); } }}>Remove from map</button>
+            <button className="danger small fs-remove" onClick={() => { if (confirm(isTrip ? `Remove ${f.name} from this trip's map?` : `Remove ${f.name} from the ${riverName} map for every trip?`)) { own.remove(feature.kind, f.id); onClose(); } }}>Remove from map</button>
           </>
         )}
       </div>
 
       {!isTrip && (
-        <div className="trip-note">
-          <h3>Note for this trip</h3>
-          <Editable value={note?.text || ''} multiline placeholder="e.g. We scout from river left. Camp here night 3." onSave={(text) => tripStore.put('mapnote', f.id, { text, by: nameOf(me) || 'Guest', updated: new Date().toISOString() })} />
-          <p className="muted small">Only this trip sees it, in pink under the river's own notes.</p>
-        </div>
+        <section className="fs-sec fs-note">
+          <h3 className="fs-h">Note for this trip</h3>
+          <p className="fs-help">Only people on this trip see it.</p>
+          <Editable value={note?.text || ''} multiline placeholder="Add a note" onSave={(text) => tripStore.put('mapnote', f.id, { text, by: nameOf(me) || 'Guest', updated: new Date().toISOString() })} />
+        </section>
       )}
       {isTrip && canRiver && (
         <button className="tonal small promote" onClick={() => {
@@ -870,11 +882,11 @@ function FeatureSheet({ feature, edit: editMode, canRiver, riverName, km, distFr
           onClose();
         }}>Add to the {riverName} map</button>
       )}
-      <PinPhotos kind={feature.kind} pinId={f.id} />
+      <PinPhotos kind={feature.kind} pinId={f.id} riverName={riverName} />
 
       {comments.length > 0 && (
         <>
-          <h3>Notes from earlier trips</h3>
+          <h3 className="fs-h">Notes from earlier trips</h3>
           <ul className="comments-old">
             {comments.map((c) => (
               <li key={c.id}><strong>{c.by}</strong> <span className="muted">{new Date(c.created).toLocaleDateString()}</span><div>{c.text}</div></li>
@@ -927,8 +939,8 @@ function LinkAdder({ onAdd }: { onAdd: (l: { label: string; url: string }) => vo
   const [url, setUrl] = useState('');
   return (
     <div className="row wrap">
-      <input placeholder="Link name (e.g. Open guide, video)" value={label} onChange={(e) => setLabel(e.target.value)} />
-      <input placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} />
+      <input placeholder="Link name" aria-label="Link name" value={label} onChange={(e) => setLabel(e.target.value)} />
+      <input placeholder="Web address" aria-label="Web address" value={url} onChange={(e) => setUrl(e.target.value)} />
       <button disabled={!/^https?:\/\//.test(url)} onClick={() => { onAdd({ label: label || url, url }); setLabel(''); setUrl(''); }}>Add link</button>
     </div>
   );
@@ -940,23 +952,85 @@ function LinkAdder({ onAdd }: { onAdd: (l: { label: string; url: string }) => vo
  * Campsites keep their categories (campsite, fire pit, landing...); other pins have one list.
  */
 const PHONE = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+/** A pin photo with where it is kept (v0.175): the river map (every trip) or just this trip. */
+export type PinPhoto = Photo & { id: string; where: 'river' | 'trip' };
+/** Every photo on a pin: the river map's and this trip's own. */
+function usePinPhotoList(pinId: string): PinPhoto[] {
+  const { riverStore, store } = useTripCtx();
+  const mine = (list: (Photo & { id: string })[], where: PinPhoto['where']) => list.filter((p) => p.campsiteId === pinId).map((p) => ({ ...p, where }));
+  return [...mine(riverStore.list<Photo & { id: string }>('photo'), 'river'), ...mine(store.list<Photo & { id: string }>('photo'), 'trip')]
+    .sort((a, b) => (a.created || '').localeCompare(b.created || ''));
+}
 function usePinUpload(kind: Feature['kind'], pinId: string) {
-  const { riverStore, nameOf, me, meta, tripId } = useTripCtx();
+  const { riverStore, store: tripStore, nameOf, me, meta, tripId } = useTripCtx();
+  const canRiver = useCanEditRiver();
   const [busy, setBusy] = useState(false);
-  const upload = async (files: FileList | null, cat: string) => {
+  // v0.175: trip leaders and SRO members choose where a photo goes; everyone else's stay with this trip.
+  const upload = async (files: FileList | null, cat: string, where: PinPhoto['where'] = 'river') => {
     if (!files?.length) return;
+    const toRiver = canRiver && where === 'river';
     setBusy(true);
     try {
       for (const file of Array.from(files)) {
-        const url = await uploadPhoto('river-' + riverStore.tripId.replace('river:', ''), file, `${kind === 'campsite' ? 'campsites' : kind === 'rapid' ? 'rapids' : 'points'}/${pinId}/${cat}`);
-        riverStore.add('photo', { campsiteId: pinId, category: cat, url, by: nameOf(me) || 'Guest', trip: meta.name, tripId, created: new Date().toISOString() });
+        const folder = `${kind === 'campsite' ? 'campsites' : kind === 'rapid' ? 'rapids' : 'points'}/${pinId}/${cat}`;
+        const url = await uploadPhoto(toRiver ? 'river-' + riverStore.tripId.replace('river:', '') : tripId, file, folder);
+        (toRiver ? riverStore : tripStore).add('photo', { campsiteId: pinId, category: cat, url, by: nameOf(me) || 'Guest', trip: meta.name, tripId, created: new Date().toISOString() });
       }
     } catch (e: any) {
       alert('Upload failed: ' + e.message);
     }
     setBusy(false);
   };
-  return { busy, upload };
+  return { busy, upload, canRiver };
+}
+
+/**
+ * The large view of a pin photo (v0.175): over everything, also from the map pop-up and in full screen.
+ * Arrows (or the arrow keys) step through the pin's photos; Escape or a tap outside closes it. The person
+ * who added a photo, and trip leaders and SRO members, can delete it.
+ */
+function PhotoViewer({ photos, start, onClose }: { photos: PinPhoto[]; start: number; onClose: () => void }) {
+  const { riverStore, store, me, nameOf } = useTripCtx();
+  const canRiver = useCanEditRiver();
+  const [i, setI] = useState(start);
+  const n = photos.length;
+  const p = photos[Math.min(i, n - 1)];
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.stopPropagation(); onClose(); }
+      else if (e.key === 'ArrowRight') setI((x) => (x + 1) % n);
+      else if (e.key === 'ArrowLeft') setI((x) => (x - 1 + n) % n);
+    };
+    window.addEventListener('keydown', k, true);
+    return () => window.removeEventListener('keydown', k, true);
+  }, [n, onClose]);
+  useEffect(() => { if (!p) onClose(); }, [p, onClose]);
+  if (!p) return null;
+  const cat = PHOTO_CATS.find((c) => c.id === p.category)?.label;
+  const canDel = canRiver || (!!p.by && p.by === nameOf(me));
+  const del = () => {
+    if (!confirm(p.where === 'river' ? 'Delete this photo from the river map? Every trip loses it.' : 'Delete this photo?')) return;
+    (p.where === 'river' ? riverStore : store).remove('photo', p.id);
+    if (n <= 1) onClose(); else setI((x) => Math.min(x, n - 2));
+  };
+  return createPortal(
+    <div className="pv" role="dialog" aria-modal="true" aria-label="Photo" onClick={onClose}>
+      <figure className="pv-fig" onClick={(e) => e.stopPropagation()}>
+        <img src={imgUrl(p.url)} alt={p.caption || cat || 'Photo'} />
+        <figcaption>
+          <span>{[cat && cat !== 'Photos' ? cat : '', p.by, p.created ? new Date(p.created).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : '', p.where === 'trip' ? 'this trip only' : ''].filter(Boolean).join(' · ')}</span>
+          {n > 1 && <span className="pv-n">{i + 1} of {n}</span>}
+          {canDel && <button type="button" className="pv-del" onClick={del}>Delete</button>}
+        </figcaption>
+      </figure>
+      <button type="button" className="pv-x" aria-label="Close" onClick={onClose}>×</button>
+      {n > 1 && <>
+        <button type="button" className="pv-nav prev" aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); setI((i - 1 + n) % n); }}>‹</button>
+        <button type="button" className="pv-nav next" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); setI((i + 1) % n); }}>›</button>
+      </>}
+    </div>,
+    document.fullscreenElement || document.body,
+  );
 }
 
 /** A camera button for the map pop-up (v0.99): one tap to photograph where you're standing. */
@@ -966,60 +1040,67 @@ function PopupCamera({ kind, pinId }: { kind: Feature['kind']; pinId: string }) 
     <label className="text-btn small fp-cam" title="Add a photo">
       {busy ? 'Uploading…' : '📷 Photo'}
       <input type="file" accept="image/*" {...(PHONE ? { capture: 'environment' as const } : { multiple: true })} hidden disabled={busy}
-        onChange={(e) => { upload(e.target.files, kind === 'campsite' ? 'campsite' : 'photo'); e.target.value = ''; }} />
+        onChange={(e) => { upload(e.target.files, kind === 'campsite' ? 'campsite' : 'photo', 'river'); e.target.value = ''; }} />
     </label>
   );
 }
 
-function PinPhotos({ kind, pinId }: { kind: Feature['kind']; pinId: string }) {
-  const { riverStore } = useTripCtx();
+function PinPhotos({ kind, pinId, riverName: river }: { kind: Feature['kind']; pinId: string; riverName: string }) {
   const cats = kind === 'campsite' ? PHOTO_CATS : [{ id: 'photo', label: 'Photos' }];
   const [cat, setCat] = useState(cats[0].id);
-  const { busy, upload: up } = usePinUpload(kind, pinId);
-  const upload = (files: FileList | null) => up(files, cat);
-  const [view, setView] = useState<string | null>(null);
-  const photos = riverStore.list<Photo>('photo').filter((p) => p.campsiteId === pinId);
+  const { busy, upload: up, canRiver } = usePinUpload(kind, pinId);
+  const [where, setWhere] = useState<PinPhoto['where']>('river');
+  const upload = (files: FileList | null) => up(files, cat, where);
+  const photos = usePinPhotoList(pinId);
+  const [view, setView] = useState<number | null>(null);
+  // Grouped by what they show (campsites), in one list for other pins; the viewer steps through them in this order.
+  const groups = cats.map((c) => ({ c, ps: photos.filter((p) => (cats.length > 1 ? p.category === c.id : true)) })).filter((g) => g.ps.length);
+  const order = groups.flatMap((g) => g.ps);
   return (
-    <div className="pinphotos">
-      <h3>Photos</h3>
-      {cats.map((c) => {
-        const ps = photos.filter((p) => (cats.length > 1 ? p.category === c.id : true));
-        if (cats.length > 1 && !ps.length) return null;
-        return (
-          <div key={c.id} className="photocat">
-            {cats.length > 1 && <><strong>{c.label}</strong> <span className="muted">({ps.length})</span></>}
-            {ps.length > 0 && (
-              <div className="thumbs">
-                {ps.map((p) => (
-                  <figure key={p.id} onClick={() => setView(p.url)}>
-                    <img src={imgUrl(p.url)} alt={c.label} loading="lazy" />
-                    <figcaption>{p.by}</figcaption>
-                  </figure>
-                ))}
-              </div>
-            )}
+    <section className="fs-sec pinphotos">
+      <h3 className="fs-h">Photos{photos.length ? <span className="fs-n">{photos.length}</span> : null}</h3>
+      {groups.map(({ c, ps }) => (
+        <div key={c.id} className="photocat">
+          {cats.length > 1 && <h4 className="fs-sub">{c.label} <span className="fs-n">{ps.length}</span></h4>}
+          <div className="fs-thumbs">
+            {ps.map((p) => (
+              <button type="button" key={p.id} className="fs-thumb" onClick={() => setView(order.indexOf(p))} aria-label={`Open the photo by ${p.by}`}>
+                <img src={imgUrl(p.url)} alt="" loading="lazy" />
+                <span className="fs-by">{p.by}{p.where === 'trip' ? ' · this trip' : ''}</span>
+              </button>
+            ))}
           </div>
-        );
-      })}
-      <div className="row wrap photo-add">
-        {cats.length > 1 && <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="What the photo shows">{cats.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>}
-        {PHONE && (
-          <label className="button filled">
-            {busy ? 'Uploading…' : '📷 Take a photo'}
-            <input type="file" accept="image/*" capture="environment" hidden disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
+        </div>
+      ))}
+      <div className="fs-add">
+        {cats.length > 1 && (
+          <label className="fs-field"><span>Shows</span>
+            <select value={cat} onChange={(e) => setCat(e.target.value)}>{cats.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
           </label>
         )}
-        <label className={'button' + (PHONE ? '' : ' filled')}>
-          {busy && !PHONE ? 'Uploading…' : PHONE ? 'Add from photos' : '📷 Add photos'}
-          <input type="file" accept="image/*" multiple hidden disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
-        </label>
-      </div>
-      {view && (
-        <div className="lightbox" onClick={() => setView(null)}>
-          <img src={imgUrl(view)} alt="" />
+        {canRiver && (
+          <label className="fs-field"><span>Save to</span>
+            <select value={where} onChange={(e) => setWhere(e.target.value as PinPhoto['where'])}>
+              <option value="river">The {river} map (every trip)</option>
+              <option value="trip">This trip only</option>
+            </select>
+          </label>
+        )}
+        <div className="fs-addbtns">
+          {PHONE && (
+            <label className="button filled small">
+              {busy ? 'Uploading…' : '📷 Take a photo'}
+              <input type="file" accept="image/*" capture="environment" hidden disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
+            </label>
+          )}
+          <label className={'button small ' + (PHONE ? 'outlined' : 'filled')}>
+            {busy && !PHONE ? 'Uploading…' : PHONE ? 'Add from photos' : '📷 Add photos'}
+            <input type="file" accept="image/*" multiple hidden disabled={busy} onChange={(e) => { upload(e.target.files); e.target.value = ''; }} />
+          </label>
         </div>
-      )}
-    </div>
+      </div>
+      {view != null && <PhotoViewer photos={order} start={view} onClose={() => setView(null)} />}
+    </section>
   );
 }
 

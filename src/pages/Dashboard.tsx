@@ -1,3 +1,4 @@
+import { Comments } from '../components/Comments';
 import { readState, updateReadState } from '../lib/readState';
 import { PostPhotos } from '../components/PhotoZoom';
 import { gearShown } from '../data/template';
@@ -904,6 +905,8 @@ export function WaterCard({ here, onEdit }: { here?: boolean; onEdit?: () => voi
       {here && info.goodLevel?.trim() && <div className="water-good"><strong className="small">Good levels</strong><RichText text={info.goodLevel} /></div>}
       {here && info.gaugeUrl?.trim() && <p className="small"><a href={info.gaugeUrl} target="_blank" rel="noreferrer">Open the gauge</a></p>}
       {here && FLOW_CHARTS[st] && <FlowChart station={st} now={flow} />}
+      {/* v0.175: comments at the foot of the water level card (on Route info). */}
+      {here && <Comments thread="waterlevel" label="Water level" />}
     </SideCard>
   );
 }
