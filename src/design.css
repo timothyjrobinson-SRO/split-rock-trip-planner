@@ -3896,3 +3896,33 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .gg-main .gg-item { flex: 0 1 auto; min-width: 0; }
 .gg-main .gg-who { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 4px; max-width: none; margin: 2px 0 0; grid-column: auto; }
 @media (max-width: 600px) { .gg-row { grid-template-columns: 64px minmax(0, 1fr); } .gg-main .gg-who { flex-basis: 100%; margin-top: 0; } }
+/* ---------- v0.178: Suggested gear (personal) in the SRO list style ---------- */
+.mg { display: grid; gap: 14px; margin-top: 4px; }
+.mg-cat { margin: 0 0 2px; padding: 0 4px 6px; border-bottom: 1px solid #e4e6ee; font: 600 11px/1.3 var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: #5d6275; }
+.mg-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 16px; padding: 8px 4px; border-bottom: 1px solid #eef0f4; }
+.mg-row:last-child { border-bottom: 0; }
+.mg-row.dragging { opacity: .45; }
+.mg-row.drop-over { box-shadow: inset 0 3px 0 #EA2088; }
+.mg-item { min-width: 0; }
+.mg-item .itemtop { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 28px; }
+.mg-item .gitem { font-weight: 600; color: #1d1f2b; }
+.mg-item .muted.small { line-height: 1.35; }
+.mg-people { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
+.mg-lbl { font-size: 12px; color: #5d6275; margin-right: 2px; }
+.mg-lbl.mg-lend { margin-left: 8px; color: #c91a73; font-weight: 600; }
+.gg-name.mg-lender { background: #fdf0f6; color: #c91a73; }
+.gg-name.mg-lender::before { background: #EA2088; }
+.mg-none { font-size: 12px; color: #8a939b; font-style: italic; }
+/* the three-way answer: a flat pill switch */
+.mg-seg { display: inline-flex; border: 1.5px solid #e4e6ee; border-radius: 999px; overflow: hidden; background: #fff; flex: none; }
+.mg-seg button { min-height: 0; border: 0; border-radius: 0; background: none; padding: 6px 12px; font: 600 12.5px/1.2 var(--font-body); color: #5d6275; cursor: pointer; white-space: nowrap; box-shadow: none; }
+.mg-seg button + button { border-left: 1.5px solid #e4e6ee; }
+.mg-seg button:hover { color: #0F1253; background: #f7f8fa; }
+.mg-seg button.on { background: #EA2088; color: #fff; }
+.mg-seg button.mg-borrow.on { background: #0F1253; }
+.mg-seg button.on + button { border-left-color: transparent; }
+@media (max-width: 640px) {
+  .mg-row { grid-template-columns: minmax(0, 1fr); }
+  .mg-seg { justify-self: start; }
+  .mg-seg button { padding: 6px 10px; font-size: 12px; }
+}

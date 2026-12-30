@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.178.0',
+    date: '2026-12-30',
+    notes: [
+      'Personal gear \u203a Suggested gear, restyled like Group gear: one row per item with a flat three-way switch (Have it, Need to borrow, Can lend) on the right, and in line under the item who else has one and, when you need to borrow, who can lend it to you. The old table and its columns are gone.',
+    ],
+  },
+  {
     version: '0.177.0',
     date: '2026-12-30',
     notes: [

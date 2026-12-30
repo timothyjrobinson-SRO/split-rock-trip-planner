@@ -327,38 +327,52 @@ export default function Gear() {
     const first = (id: string) => nameOf(id).split(' ')[0];
     const crewIds = new Set(people.map((p) => p.id));
     const mineOf = (gid: string) => (me ? of(gid).find((x) => x.personId === me)?.status : undefined);
-    const anyBorrow = groups.some((g) => g.items.some((i) => mineOf(i.id) === 'borrow'));
-    const heads = (sub?: boolean) => <>
-      <th className={'mg-c' + (sub ? ' subcol' : '')}>Have it</th><th className={'mg-c' + (sub ? ' subcol' : '')}>Need to borrow</th><th className={'mg-c' + (sub ? ' subcol' : '')}>Can lend</th>
-      <th className={sub ? 'subcol' : ''}>Who has one</th>{anyBorrow && <th className={sub ? 'subcol' : ''}>Can lend to you</th>}
-    </>;
+    // v0.178: SRO-style list, like Group gear: the item, a three-way switch (Have it, Need to borrow,
+    // Can lend) and, in line, who else has one and who can lend it to you.
+    const opts: [Status, string][] = [['have', 'Have it'], ['borrow', 'Need to borrow'], ['lend', 'Can lend']];
+    const pick = (gid: string, st: Status | undefined, v: Status) => {
+      if (!me) return;
+      if (st === v) setStatus(gid, me, v === 'lend' ? 'have' : null);
+      else setStatus(gid, me, v);
+    };
     return (
-      <div className="tblwrap">
-        <table className={'tbl geartable mygear' + (anyBorrow ? ' with-lenders' : '')}>
-          <colgroup><col /><col className="mg-ck" /><col className="mg-ck" /><col className="mg-ck" /><col className="mg-who" />{anyBorrow && <col className="mg-who" />}</colgroup>
-          <thead><tr><th>Item</th>{heads()}</tr></thead>
-          <tbody>
-            {groups.map((grp, gi) => [
-              groups.length > 1 && gi > 0 ? <tr key={'h' + grp.cat} className="subhead"><th>{grp.cat}</th>{heads(true)}</tr> : groups.length > 1 ? <tr key={'h' + grp.cat} className="subhead"><th colSpan={anyBorrow ? 6 : 5}>{grp.cat}</th></tr> : null,
-              ...grp.items.map((g) => {
+      <div className="mg">
+        {groups.map((grp) => (
+          <div key={grp.cat} className="mg-group">
+            {groups.length > 1 && <h4 className="mg-cat">{grp.cat}</h4>}
+            <ul className="gg-list mg-list">
+              {grp.items.map((g) => {
                 const st = mineOf(g.id);
                 const have = holders(g.id).map((x) => x.personId).filter((id) => crewIds.has(id) && id !== me);
                 const lenders = of(g.id).filter((x) => x.status === 'lend' && x.personId !== me && crewIds.has(x.personId)).map((x) => x.personId);
-                const set = (v: Status | null) => me && setStatus(g.id, me, v);
+                const rp = rowProps(g.id);
                 return (
-                  <tr key={g.id} {...rowProps(g.id)} className={[st === 'have' || st === 'lend' ? 'covered' : st === 'borrow' ? 'borrow' : '', rowProps(g.id).className].filter(Boolean).join(' ') || undefined}>
-                    {itemCell(g, grp.items.map((x) => x.id))}
-                    <td className="cell mg-c"><input type="checkbox" aria-label={`I have ${g.name}`} checked={st === 'have' || st === 'lend'} onChange={(e) => set(e.target.checked ? 'have' : null)} /></td>
-                    <td className="cell mg-c"><input type="checkbox" aria-label={`I need to borrow ${g.name}`} checked={st === 'borrow'} onChange={(e) => set(e.target.checked ? 'borrow' : null)} /></td>
-                    <td className="cell mg-c"><input type="checkbox" aria-label={`I can lend ${g.name}`} checked={st === 'lend'} onChange={(e) => set(e.target.checked ? 'lend' : 'have')} /></td>
-                    <td className="mg-names">{have.length ? have.map(first).join(', ') : <span className="muted">No one else yet</span>}</td>
-                    {anyBorrow && <td className="mg-names">{st === 'borrow' ? (lenders.length ? lenders.map(first).join(', ') : <span className="muted">No offers yet</span>) : null}</td>}
-                  </tr>
+                  <li key={g.id} {...rp} className={['mg-row', st === 'have' || st === 'lend' ? 'covered' : st === 'borrow' ? 'borrow' : '', rp.className || ''].filter(Boolean).join(' ')}>
+                    <div className="mg-item">
+                      {itemBody(g, grp.items.map((x) => x.id))}
+                      {(have.length > 0 || (st === 'borrow')) && (
+                        <div className="mg-people">
+                          {have.length > 0 && <span className="mg-lbl">Also has one</span>}
+                          {have.map((id) => <span key={id} className="gg-name">{first(id)}</span>)}
+                          {st === 'borrow' && <>
+                            <span className="mg-lbl mg-lend">Can lend to you</span>
+                            {lenders.length ? lenders.map((id) => <span key={id} className="gg-name mg-lender">{first(id)}</span>) : <span className="mg-none">No offers yet</span>}
+                          </>}
+                        </div>
+                      )}
+                    </div>
+                    <div className="mg-seg" role="group" aria-label={`${g.name}: your answer`}>
+                      {opts.map(([v, l]) => {
+                        const on = v === 'have' ? st === 'have' || st === 'lend' : st === v;
+                        return <button key={v} type="button" aria-pressed={on} className={(on ? 'on ' : '') + 'mg-' + v} onClick={() => pick(g.id, st, v)}>{l}</button>;
+                      })}
+                    </div>
+                  </li>
                 );
-              }),
-            ])}
-          </tbody>
-        </table>
+              })}
+            </ul>
+          </div>
+        ))}
       </div>
     );
   };
