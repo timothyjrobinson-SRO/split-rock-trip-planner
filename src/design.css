@@ -3890,3 +3890,9 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .maptools[hidden] { display: none !important; }
 .gg-headrow .gg-ckcell { white-space: nowrap; }
 @media (max-width: 600px) { .gg-headrow { grid-template-columns: 64px 1fr; font-size: 10px; } .gg-row { grid-template-columns: 64px minmax(0, 1fr); } }
+/* v0.177: names in line right after the item, never stacked */
+.gg-row { grid-template-columns: 76px minmax(0, 1fr); }
+.gg-main { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 4px 12px; min-width: 0; }
+.gg-main .gg-item { flex: 0 1 auto; min-width: 0; }
+.gg-main .gg-who { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 4px; max-width: none; margin: 2px 0 0; grid-column: auto; }
+@media (max-width: 600px) { .gg-row { grid-template-columns: 64px minmax(0, 1fr); } .gg-main .gg-who { flex-basis: 100%; margin-top: 0; } }

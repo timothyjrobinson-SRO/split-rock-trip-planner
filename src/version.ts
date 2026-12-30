@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.177.0',
+    date: '2026-12-30',
+    notes: [
+      'Group gear: the names of the people bringing an item now sit right after the item name on the same line, side by side, instead of stacking at uneven spots on the far right.',
+    ],
+  },
+  {
     version: '0.176.0',
     date: '2026-12-30',
     notes: [

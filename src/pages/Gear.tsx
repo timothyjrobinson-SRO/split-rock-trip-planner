@@ -268,10 +268,13 @@ export default function Gear() {
         <span className="gg-ckcell">
           {canTick && me ? <input type="checkbox" className="gg-ck" aria-label={`I can bring ${label}`} checked={mine} onChange={(e) => toggle(gid, me, e.target.checked)} /> : <span className="gg-ck-none" aria-hidden="true" />}
         </span>
-        <div className="gg-item">
-          {body}
+        {/* v0.177: the names follow the item on its first line, always left-aligned. */}
+        <div className="gg-main">
+          <div className="gg-item">
+            {body}
+          </div>
+          {names.length > 0 && <span className="gg-who" title={`Bringing: ${names.join(', ')}`}>{names.map((n, i) => <span key={i} className="gg-name">{n}</span>)}</span>}
         </div>
-        {names.length > 0 && <span className="gg-who" title={`Bringing: ${names.join(', ')}`}>{names.map((n, i) => <span key={i} className="gg-name">{n}</span>)}</span>}
       </li>
     );
   };
