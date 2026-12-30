@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.182.1',
+    date: '2026-12-30',
+    notes: ['A Privacy page (planner.splitrockoutdoors.ca/privacy/), linked at the foot of every page, explaining what the planner keeps, where, and the Google permissions it uses.'],
+  },
+  {
     version: '0.182.0',
     date: '2026-12-30',
     notes: [

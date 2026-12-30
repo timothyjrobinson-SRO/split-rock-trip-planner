@@ -250,7 +250,7 @@ function TripShell({ tab }: { tab: string }) {
           </div>
         )}
         <Page />
-        <footer className="muted small foot">Split Rock Outdoors Trip planner {VERSION_LABEL}<Credit text={CREDIT_TEXT} /></footer>
+        <footer className="muted small foot">Split Rock Outdoors Trip planner {VERSION_LABEL} · <a className="foot-privacy" href="privacy/">Privacy</a><Credit text={CREDIT_TEXT} /></footer>
       </main>
       <TripTour ready={T.id === 'home' && !!ctx.me} />
     </div>
