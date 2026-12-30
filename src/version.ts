@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.176.0',
+    date: '2026-12-30',
+    notes: [
+      'Group gear, remade: compact rows with one "Can bring" box each (a new rounded checkbox that fills pink with a white tick), the item, and the first names of everyone bringing it as small blue chips on the same row. No recommended column and no limit on how many people tick an item.',
+      'Maps: the map card has three tabs: Map, List and Distance planner. List puts rapids, portages, campsites and other points in one list in route order, with filter chips; picking one opens the same details pane beside it. The separate Rapids, Portages, Campsites and Distance planner cards are gone.',
+    ],
+  },
+  {
     version: '0.175.0',
     date: '2026-12-30',
     notes: [

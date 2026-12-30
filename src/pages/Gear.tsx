@@ -196,7 +196,7 @@ export default function Gear() {
     let over: string | null = id;
     setDrag({ id, over });
     const move = (ev: PointerEvent) => {
-      const row = (document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null)?.closest('tr[data-gid]') as HTMLElement | null;
+      const row = (document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null)?.closest('[data-gid]') as HTMLElement | null;
       const gid = row?.dataset.gid || null;
       if (gid && ids.includes(gid) && gid !== over) { over = gid; setDrag({ id, over }); }
       // Scroll the page when the finger or mouse nears the top or bottom edge.
@@ -217,11 +217,12 @@ export default function Gear() {
     window.addEventListener('pointercancel', up);
   };
   const rowProps = (id: string) => ({ 'data-gid': id, className: drag?.id === id ? 'dragging' : drag?.over === id ? 'drop-over' : undefined });
-  const itemCell = (g: GearItem & { id: string }, ids: string[] = []) => {
+  const itemCell = (g: GearItem & { id: string }, ids: string[] = []) => <td className="itemcell">{itemBody(g, ids)}</td>;
+  const itemBody = (g: GearItem & { id: string }, ids: string[] = []) => {
     const w = whyOf(g);
     const notes = [w?.note, g.notes && g.notes !== w?.note ? g.notes : ''].filter(Boolean);
     return (
-      <td className="itemcell">
+      <>
         <div className="itemtop">
           {ids.length > 1 && <button className="draghandle" aria-label={`Drag to move ${g.name}`} title="Drag to reorder" onPointerDown={(e) => startDrag(e, g.id, ids)}>⠿</button>}
           <span className="gitem">{g.name}</span>
@@ -231,7 +232,7 @@ export default function Gear() {
         </div>
         {notes.map((n) => <div key={n} className="muted small">{n}</div>)}
         {g.name === 'PFD' && rescuePfds.length > 0 && <div className="muted small">Rescue PFDs: {rescuePfds.join(', ')}</div>}
-      </td>
+      </>
     );
   };
   /** The table frame: Item, Recommended, then one equal column per person (or dog). */
@@ -254,18 +255,37 @@ export default function Gear() {
       </td>
     );
   };
-  /** A shared list: only the recommended number of ticks are allowed. */
+  /**
+   * A shared list (v0.176, remade): one compact row per item. Your own "Can bring" box on the left, the
+   * item, and in line after it the names of everyone bringing one. No recommended numbers or caps.
+   */
+  const bringRow = (key: string, gid: string, body: ReactNode, label: string, canTick: boolean, extra: Record<string, unknown> = {}) => {
+    const h = holders(gid).filter((x) => people.some((p) => p.id === x.personId));
+    const mine = !!me && h.some((x) => x.personId === me);
+    const names = h.map((x) => nameOf(x.personId).split(' ')[0]);
+    return (
+      <li key={key} {...extra} className={['gg-row', h.length ? 'covered' : '', (extra.className as string) || ''].filter(Boolean).join(' ')}>
+        <span className="gg-ckcell">
+          {canTick && me ? <input type="checkbox" className="gg-ck" aria-label={`I can bring ${label}`} checked={mine} onChange={(e) => toggle(gid, me, e.target.checked)} /> : <span className="gg-ck-none" aria-hidden="true" />}
+        </span>
+        <div className="gg-item">
+          {body}
+        </div>
+        {names.length > 0 && <span className="gg-who" title={`Bringing: ${names.join(', ')}`}>{names.map((n, i) => <span key={i} className="gg-name">{n}</span>)}</span>}
+      </li>
+    );
+  };
   const sharedTable = (cat: string, items: (GearItem & { id: string })[]) => {
     const tents = cat === 'Camp Gear' ? store.list<Tent>('tent') : [];
-    return frame(cols, <>
-      {tents.map((t) => {
-        const gid = `tent:${t.id}`;
-        const h = holders(gid);
-        const crew = [t.ownerId, ...t.occupants];
-        const label = t.name || `${nameOf(t.ownerId)}'s tent`;
-        return (
-          <tr key={gid} className={h.length ? 'covered' : ''}>
-            <td className="itemcell">
+    return (
+      <div className="gg">
+        <div className="gg-headrow" aria-hidden="true"><span className="gg-ckcell">Can bring</span><span>Item</span></div>
+        <ul className="gg-list">
+          {tents.map((t) => {
+            const gid = `tent:${t.id}`;
+            const crew = [t.ownerId, ...t.occupants];
+            const label = t.name || `${nameOf(t.ownerId)}'s tent`;
+            return bringRow(gid, gid, <>
               <div className="itemtop">
                 <span className="gitem">⛺ {label}</span><span className="tag auto">from Tents</span>
                 {leader && (
@@ -275,29 +295,13 @@ export default function Gear() {
                   </span>
                 )}
               </div>
-              <div className="muted small">Sleeps {t.capacity}. {leader ? 'One of the people in it ticks who brings it.' : 'Change or remove it on Tents; one of the people in it ticks who brings it.'}</div>
-            </td>
-            <td className="recnum"><span className="recfixed">1</span><div className="small muted">{h.length} of 1</div></td>
-            {cols.map((c) => tickCell(gid, c, label, { show: crew.includes(c.id), full: h.length >= 1 }))}
-          </tr>
-        );
-      })}
-      {items.map((g) => {
-        const h = holders(g.id);
-        const rec = recommended(g);
-        const full = h.length >= rec;
-        return (
-          <tr key={g.id} {...rowProps(g.id)} className={[full ? 'covered' : '', rowProps(g.id).className].filter(Boolean).join(' ') || undefined}>
-            {itemCell(g, items.map((x) => x.id))}
-            <td className="recnum">
-              <input className="tiny" type="number" min={0} aria-label={`Recommended number of ${g.name}`} value={rec} onChange={(e) => store.patch('gear', g.id, { need: e.target.value === '' ? undefined : Math.max(0, +e.target.value) })} />
-              <div className={'small ' + (h.length > rec ? 'warn' : 'muted')}>{h.length} of {rec}{h.length > rec ? ' (more than needed)' : ''}</div>
-            </td>
-            {cols.map((c) => tickCell(g.id, c, g.name, { full }))}
-          </tr>
-        );
-      })}
-    </>);
+              <div className="muted small">Sleeps {t.capacity}. Someone sleeping in it ticks it.</div>
+            </>, label, !!me && crew.includes(me));
+          })}
+          {items.map((g) => bringRow(g.id, g.id, itemBody(g, items.map((x) => x.id)), g.name, true, rowProps(g.id)))}
+        </ul>
+      </div>
+    );
   };
   /** One each: every paddler (child, or dog) ticks that they have their own. */
   const eachTable = (groups: { label?: string; items: (GearItem & { id: string })[] }[], c: Col[], each: string) => frame(c, groups.filter((x) => x.items.length).map((grp) => [
@@ -406,8 +410,7 @@ export default function Gear() {
             <h2 className="grouphead">Group gear</h2>
             <button className={'small' + (editing ? ' primary' : '')} onClick={() => setEditing(!editing)}>{editing ? '✓ Done editing' : '✏ Edit lists'}</button>
           </div>
-          <p className="lead">Tick what you're bringing. Once an item has enough ticks, it's covered.</p>
-          <More label="How the numbers work"><p className="muted small">Each item takes only as many ticks as its recommended number, so once it's covered nobody else needs to bring one. Kitchen, emergency and packing numbers follow the group size ({groupSize}); camp gear is set by hand.</p></More>
+          <p className="lead">Tick Can bring for anything you're bringing. Everyone bringing an item is listed beside it.</p>
           {sections.filter((c) => c !== 'Dog Gear').map((cat) => (<Fragment key={cat}>
             <Section collapsible thread={[`gear:${cat}`, `Gear · ${cat}`]} icon={GEAR_ICONS[cat] || '📦'} title={catTitle(cat)} summary={countLabel(gear.filter((g) => g.group === 'communal' && g.category === cat).length)}>
               {cat === 'Emergency Gear' && <p className="muted small">Bring more than one first aid kit on a group trip.</p>}

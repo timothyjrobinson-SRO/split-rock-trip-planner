@@ -119,6 +119,8 @@ export default function MapPage() {
   const layer = useRef<L.LayerGroup | null>(null);
   const meLayer = useRef<L.LayerGroup | null>(null);
   const [selected, setSelected] = useState<Sel | null>(null);
+  // v0.176: the map card's three views: the map, a list of everything on it, and the distance planner.
+  const [mview, setMview] = useState<'map' | 'list' | 'dist'>('map');
   const canRiver = useCanEditRiver();
   const [showRiver, setShowRiver] = useState(true);
   const [showTrip, setShowTrip] = useState(true);
@@ -393,7 +395,7 @@ export default function MapPage() {
 
   // The side panel changes the map's width: let Leaflet re-measure.
   const sideOpen = !!pos || !!selected;
-  useEffect(() => { const t = setTimeout(() => map.current?.invalidateSize(), 60); return () => clearTimeout(t); }, [sideOpen]);
+  useEffect(() => { const t = setTimeout(() => map.current?.invalidateSize(), 60); return () => clearTimeout(t); }, [sideOpen, mview]);
 
   // ---- where am I on the river?
   const here = pos ? locate(line, pos.p) : null;
@@ -450,7 +452,12 @@ export default function MapPage() {
     <div className="mapwrap">
       <section className="card sromaps">
       <h2><span className="h-ic" aria-hidden="true">🗺</span>Trip map</h2>
-      <div className="maptools">
+      <div className="mv-tabs" role="tablist" aria-label="Map views">
+        {([['map', 'Map'], ['list', 'List'], ['dist', 'Distance planner']] as const).map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={mview === k} className={mview === k ? 'on' : ''} onClick={() => { setMview(k); if (k !== 'map') setFull(false); }}>{l}</button>
+        ))}
+      </div>
+      <div className="maptools" hidden={mview !== 'map'}>
         <button className={tracking ? 'filled' : 'tonal'} onClick={() => { setTracking(!tracking); setFollow(true); }}>
           {tracking ? '◉ Tracking my location' : '◎ Track my location'}
         </button>
@@ -496,7 +503,9 @@ export default function MapPage() {
       )}
       {offline && <div className="hint">{offline}</div>}
 
-      <div ref={bodyEl} className={'map-body' + (here || sel ? ' has-side' : '') + (full ? ' map-full' : '') + (editMode ? ' editing' : '') + (adding && adding !== 'me' ? ' placing' : '')}>
+      <div ref={bodyEl} className={'map-body mv-' + mview + (here || sel ? ' has-side' : '') + (full ? ' map-full' : '') + (editMode ? ' editing' : '') + (adding && adding !== 'me' ? ' placing' : '')}>
+      {mview === 'list' && <MapList rapids={rapids} camps={camps} pois={pois} trip={{ rapids: tRapids, camps: tCamps, pois: tPois }} kmOf={kmOf} flat={flat} selId={sel?.f.id} onPick={(kind, id, scope) => setSelected({ kind, id, scope })} />}
+      {mview === 'dist' && <div className="mv-pane"><DistancePlanner rapids={rapids} camps={camps} pois={pois} kmOf={kmOf} total={total} /></div>}
       <div className="map-frame">
         <div ref={mapEl} className="map" />
         {editMode && <span className="map-editflag" aria-hidden="true">✎ Editing</span>}
@@ -601,64 +610,6 @@ export default function MapPage() {
         </Dialog>
       )}
 
-      {(flat || portages.length > 0) && (
-        <details className="card foldcard">
-          <summary><h2><span className="h-ic" aria-hidden="true">🥾</span>Portages, in route order</h2><span className="chev" aria-hidden="true" /></summary>
-          {portages.length ? (
-            <table className="tbl">
-              <thead><tr><th>Portage</th><th>km</th><th>About</th></tr></thead>
-              <tbody>
-                {portages.map((p) => (
-                  <tr key={p.id} onClick={() => flyTo(p.pos, 'poi', p.id)} className="clickable">
-                    <td>{p.name}{!p.verified && <span className="tag">approx.</span>}</td>
-                    <td>{kmOf(p.pos).toFixed(1)}</td>
-                    <td className="muted">{p.description || ''}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : <p className="muted">No portages on the map yet. Turn on Edit mode and use + Portage to add them.</p>}
-        </details>
-      )}
-
-      {(!flat || rapids.length > 0) && <details className="card foldcard">
-        <summary><h2><span className="h-ic" aria-hidden="true">🌊</span>Rapids, downstream order</h2><span className="chev" aria-hidden="true" /></summary>
-        <table className="tbl">
-          <thead>
-            <tr><th>#</th><th>Rapid</th><th>Class</th><th>km</th><th>Portage</th></tr>
-          </thead>
-          <tbody>
-            {rapids.map((r, i) => (
-              <tr key={r.id} onClick={() => flyTo(r.pos, 'rapid', r.id)} className="clickable">
-                <td><span className="dot" style={{ background: RAPID_COLOR, color: '#0F1253' }}>{i + 1}</span></td>
-                <td>{r.name}{!r.verified && <span className="tag">approx.</span>}</td>
-                <td>{r.difficulty}</td>
-                <td>{kmOf(r.pos).toFixed(1)}</td>
-                <td className="muted">{r.portage || ''}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>}
-
-      <DistancePlanner rapids={rapids} camps={camps} pois={pois} kmOf={kmOf} total={total} />
-
-      <details className="card foldcard" open={flat || undefined}>
-        <summary><h2><span className="h-ic" aria-hidden="true">🏕</span>Campsites</h2><span className="chev" aria-hidden="true" /></summary>
-        <ul className="info">
-          {camps.sort((a, b) => kmOf(a.pos) - kmOf(b.pos)).map((c) => {
-            const n = riverStore.list<Photo>('photo').filter((p) => p.campsiteId === c.id).length;
-            return (
-              <li key={c.id}>
-                <button className="linkish" onClick={() => flyTo(c.pos, 'campsite', c.id)}><strong>{c.name}</strong></button>{' '}
-                <span className="muted">km {kmOf(c.pos).toFixed(1)}{c.side ? ` · ${c.side}` : ''} {'·'} {n} photo{n === 1 ? '' : 's'}</span>
-                <div className="muted"><Linkify text={c.description} /></div>
-              </li>
-            );
-          })}
-        </ul>
-      </details>
-
       {/* v0.137: uploaded maps sit at the bottom of the Maps page. */}
       <MapImages />
       <p className="muted small">
@@ -666,6 +617,63 @@ export default function MapPage() {
         {me ? '' : ' Pick your name at the top so your edits and photos are credited.'} Trip: {meta.name}. Signed in as {nameOf(me) || 'guest'}.
       </p>
       <span hidden>{store.version}</span>
+    </div>
+  );
+}
+
+/**
+ * The map card's List view (v0.176): rapids, portages, campsites and other points in one list in
+ * route order, with filter chips. Picking one opens the same details pane as on the map.
+ */
+function MapList({ rapids, camps, pois, trip, kmOf, flat, selId, onPick }: {
+  rapids: Rapid[]; camps: Camp[]; pois: Poi[]; trip: { rapids: Rapid[]; camps: Camp[]; pois: Poi[] };
+  kmOf: (p: LatLng) => number; flat: boolean; selId?: string; onPick: (kind: Feature['kind'], id: string, scope: Scope) => void;
+}) {
+  const { riverStore, store } = useTripCtx();
+  type Row = { kind: Feature['kind']; scope: Scope; f: any; km: number; group: 'rapid' | 'portage' | 'camp' | 'other'; num?: number };
+  const photoN = (id: string) => riverStore.list<Photo>('photo').filter((p) => p.campsiteId === id).length + store.list<Photo>('photo').filter((p) => p.campsiteId === id).length;
+  const rows: Row[] = [
+    ...rapids.map((r, i) => ({ kind: 'rapid' as const, scope: 'river' as Scope, f: r, km: kmOf(r.pos), group: 'rapid' as const, num: i + 1 })),
+    ...trip.rapids.map((r) => ({ kind: 'rapid' as const, scope: 'trip' as Scope, f: r, km: kmOf(r.pos), group: 'rapid' as const })),
+    ...camps.map((c) => ({ kind: 'campsite' as const, scope: 'river' as Scope, f: c, km: kmOf(c.pos), group: 'camp' as const })),
+    ...trip.camps.map((c) => ({ kind: 'campsite' as const, scope: 'trip' as Scope, f: c, km: kmOf(c.pos), group: 'camp' as const })),
+    ...pois.map((p) => ({ kind: 'poi' as const, scope: 'river' as Scope, f: p, km: kmOf(p.pos), group: isPortage(p) ? 'portage' as const : 'other' as const })),
+    ...trip.pois.map((p) => ({ kind: 'poi' as const, scope: 'trip' as Scope, f: p, km: kmOf(p.pos), group: isPortage(p) ? 'portage' as const : 'other' as const })),
+  ].sort((a, b) => a.km - b.km);
+  const groups = ([['all', 'All'], ['rapid', 'Rapids'], ['portage', 'Portages'], ['camp', 'Campsites'], ['other', 'Other points']] as const)
+    .filter(([k]) => k === 'all' || rows.some((r) => r.group === k));
+  const [g, setG] = useState<string>('all');
+  const shown = rows.filter((r) => g === 'all' || r.group === g);
+  const kindName = (r: Row) => r.group === 'rapid' ? (r.f.difficulty ? classLabel(r.f.difficulty) : 'Rapid') : r.group === 'portage' ? 'Portage' : r.group === 'camp' ? 'Campsite' : POI_LABEL[r.f.type] || 'Point';
+  const extra = (r: Row) => r.group === 'rapid' ? r.f.portage : r.group === 'camp' ? r.f.side : '';
+  void flat;
+  return (
+    <div className="mv-pane mv-list">
+      <div className="mv-chips" role="radiogroup" aria-label="Show">
+        {groups.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={g === k} className={g === k ? 'on' : ''} onClick={() => setG(k)}>{l}{k !== 'all' && <span>{rows.filter((r) => r.group === k).length}</span>}</button>)}
+      </div>
+      {!shown.length && <p className="muted">Nothing on the map yet.</p>}
+      <ul className="ml-list">
+        {shown.map((r) => {
+          const c = colorOf(r.kind, r.f);
+          const ic = iconOf(r.kind, r.f);
+          const n = photoN(r.f.id);
+          return (
+            <li key={r.scope + r.f.id}>
+              <button type="button" className={'ml-row' + (selId === r.f.id ? ' on' : '')} onClick={() => onPick(r.kind, r.f.id, r.scope)}>
+                <span className="ml-pin" style={{ background: c, color: darkText(c) ? '#0F1253' : '#fff' }} aria-hidden="true">
+                  {ic ? <svg viewBox="0 0 24 24" width="16" height="16" dangerouslySetInnerHTML={{ __html: ICONS[ic] }} /> : <b>{r.num ?? ''}</b>}
+                </span>
+                <span className="ml-main">
+                  <span className="ml-name">{r.f.name}{r.scope === 'trip' && <span className="ml-trip">this trip</span>}</span>
+                  <span className="ml-sub">{kindName(r)}{extra(r) ? ` · ${extra(r)}` : ''}{n ? ` · ${n} photo${n === 1 ? '' : 's'}` : ''}{!r.f.verified ? ' · approx.' : ''}</span>
+                </span>
+                <span className="ml-km">km {r.km.toFixed(1)}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -685,8 +693,7 @@ function DistancePlanner({ rapids, camps, pois, kmOf, total }: { rapids: Rapid[]
   const B = opts.find((o) => o.id === b);
   const d = A && B ? Math.abs(B.km - A.km) : 0;
   return (
-    <details className="card foldcard">
-      <summary><h2><span className="h-ic" aria-hidden="true">📏</span>Distance planner</h2><span className="chev" aria-hidden="true" /></summary>
+    <div className="dp-box">
       <p className="muted">{water === 'route' ? 'Route' : 'River'} distance between any two points. The map's {water} line is still simplified ({total.toFixed(1)} km vs about {route.paddleKm} km actually paddled), so distances read short until the line is traced properly.</p>
       <div className="row wrap">
         <select value={a} onChange={(e) => setA(e.target.value)}>{opts.map((o) => <option key={o.id} value={o.id}>{o.label} (km {o.km.toFixed(1)})</option>)}</select>
@@ -697,7 +704,7 @@ function DistancePlanner({ rapids, camps, pois, kmOf, total }: { rapids: Rapid[]
         <strong>{d.toFixed(1)} km</strong> {'·'} about {(d / speed).toFixed(1)} hours of paddling at{' '}
         <input className="tiny" type="number" min={1} max={10} step={0.5} value={speed} onChange={(e) => setSpeed(+e.target.value || 4)} /> km/h (not counting {water === 'route' ? 'portages' : 'scouting and portages'})
       </p>
-    </details>
+    </div>
   );
 }
 
