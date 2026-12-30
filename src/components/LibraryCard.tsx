@@ -41,12 +41,12 @@ export function LibraryCard() {
 
   const items = lib.data?.items || [];
   const cats = useMemo(() => [...new Set(items.map((i) => i.category))].sort(), [items]);
-  const shown = items.filter((i) => !i.mine && (cat === 'all' || i.category === cat) && (!freeOnly || i.free > 0)
+  const shown = items.filter((i) => (cat === 'all' || i.category === cat) && (!freeOnly || i.free > 0)
     && (!q.trim() || `${itemName(i)} ${i.category} ${i.description} ${i.owner}`.toLowerCase().includes(q.trim().toLowerCase())))
     .sort((a, b) => a.category.localeCompare(b.category) || itemName(a).localeCompare(itemName(b)));
   // Everyone's bookings for this trip (copied into the trip by each borrower's planner).
   const loans = liveLibLoans(store).sort((a, b) => a.start.localeCompare(b.start));
-  const avail = (i: LibItem) => !start ? `${i.lendable} of ${i.qty}`
+  const avail = (i: LibItem) => i.mine ? (i.free <= 0 && start ? 'Lent out for these dates' : 'In the library') : !start ? `${i.lendable} of ${i.qty}`
     : i.free <= 0 ? 'Booked for your dates' : i.qty > 1 ? `${i.free} of ${i.qty} free for your dates` : 'Free for your dates';
 
   let body;
@@ -85,7 +85,7 @@ export function LibraryCard() {
               <button type="button" className={'lib-row' + (i.free <= 0 ? ' booked' : '')} onClick={() => setOpen(i)}>
                 <Thumb item={i} />
                 <span className="lib-main">
-                  <span className="lib-name">{itemName(i)}{i.size ? <span className="muted"> · {i.size}</span> : null}</span>
+                  <span className="lib-name">{itemName(i)}{i.size ? <span className="muted"> · {i.size}</span> : null}{i.mine && <span className="tag lib-mine">Yours</span>}</span>
                   <span className="lib-sub">{i.category}{i.owner ? ` · ${i.owner}` : ''}{i.where ? ` · ${i.where}` : ''}</span>
                 </span>
                 <span className={'lib-av' + (i.free <= 0 ? ' no' : '')}>{avail(i)}</span>
@@ -109,7 +109,7 @@ export function LibraryCard() {
       <Dialog open={!!open} onClose={() => setOpen(null)} title={open ? itemName(open) : ''} closeX footer={<>
         <span className="spacer" />
         <button type="button" className="text-btn" onClick={() => setOpen(null)}>Close</button>
-        <a className="button filled" href={LIB_URL} target="_blank" rel="noreferrer">Request it in the library ↗</a>
+        <a className="button filled" href={LIB_URL} target="_blank" rel="noreferrer">{open?.mine ? 'Manage it in the library ↗' : 'Request it in the library ↗'}</a>
       </>}>
         {open && (
           <div className="lib-detail">
@@ -125,7 +125,7 @@ export function LibraryCard() {
               {open.instructions && <><dt>Instructions</dt><dd>{open.instructions}</dd></>}
               <dt>Who can borrow</dt><dd>{open.access === 'Core' ? 'Core members' : 'All members'}</dd>
             </dl>
-            <p className="muted small">Search for it in the library to request it for your dates.</p>
+            <p className="muted small">{open.mine ? 'This is your own gear in the library.' : 'Search for it in the library to request it for your dates.'}</p>
           </div>
         )}
       </Dialog>

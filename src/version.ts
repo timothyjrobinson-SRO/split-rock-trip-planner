@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.185.1',
+    date: '2026-12-30',
+    notes: ['SRO Gear Lending Library card: your own gear in the library now shows too, tagged Yours (it was left out before).'],
+  },
+  {
     version: '0.185.0',
     date: '2026-12-30',
     notes: [
