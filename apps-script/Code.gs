@@ -196,7 +196,7 @@ function doPost(e) {
     if (body.action === 'push') return json_(push_(String(body.trip || ''), body.rows || [], body.keys || {}, body));
     if (body.action === 'upload') return json_(upload_(body));
     if (body.action === 'pull') return json_(pull_(String(body.trip || ''), String(body.since || ''), String(body.ids || ''), body.own || '', body));
-    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_, fbList: fbList_, fbAdd: fbAdd_, fbVote: fbVote_, fbComment: fbComment_, fbImage: fbImage_, fbUpdate: fbUpdate_, fbBulk: fbBulk_, fbDelete: fbDelete_, fbSetDigest: fbSetDigest_, leaveTrip: leaveTrip_, boatShare: boatShare_, boatShares: boatShares_, fileData: fileData_, floatPlan: floatPlan_, library: library_, libraryPhoto: libraryPhoto_ };
+    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_, fbList: fbList_, fbAdd: fbAdd_, fbVote: fbVote_, fbComment: fbComment_, fbImage: fbImage_, fbUpdate: fbUpdate_, fbBulk: fbBulk_, fbDelete: fbDelete_, fbSetDigest: fbSetDigest_, leaveTrip: leaveTrip_, boatShare: boatShare_, boatShares: boatShares_, fileData: fileData_, floatPlan: floatPlan_, library: library_, libraryPhoto: libraryPhoto_, libLink: libLink_ };
     if (acts[body.action]) return json_(acts[body.action](body));
     if (body.action === 'emailStatus') return json_(emailStatus_(body));
     if (body.action === 'emailCode') return json_(emailCode_(body));
@@ -1606,7 +1606,9 @@ function library_(b) {
       access: String(g.access || ''), components: String(g.components || ''), instructions: String(g.instructions || ''),
       where: String(g.storage || o.city || ''), owner: o.first, mine: g.ownerId === m.id,
       qty: qty, lendable: lendable, free: start ? Math.max(0, lendable - booked) : lendable,
-      photo: !!(g.photoId || g.photoId2 || g.photoId3)
+      photo: !!(g.photoId || g.photoId2 || g.photoId3),
+      // v0.193: the owner's own items carry everything the gear shed keeps in step with (see libLink_).
+      raw: g.ownerId === m.id ? libRaw_(g) : undefined
     };
   });
   var gear = {};
@@ -1622,13 +1624,60 @@ function library_(b) {
   return { ok: true, member: true, active: true, name: m.name, core: m.core, items: items, loans: loans };
 }
 
+// ---------- Gear shed <-> lending library (v0.193) ----------
+// A paddler can list items from their planner gear shed in the library, and the two copies stay in step.
+// Reading goes through library_ above (this script can view the library Sheet). Writing never touches
+// that Sheet: this script asks the library's own script to make the change ('plannerSync' there), so
+// the library's rules, photos and checks all apply. The request names the signed-in person's Google
+// email; the library only changes items that member owns and that carry the same link. Each request is
+// signed with a secret both scripts know (Script Properties: BORROW_SECRET here, PLANNER_SECRET there)
+// and the library's address is BORROW_URL (its Apps Script address, ending in /exec).
+var LIB_FIELDS = ['manufacturer', 'product', 'category', 'size', 'description', 'condition', 'access', 'replacementCAD',
+  'storage', 'components', 'instructions', 'notes', 'quantity'];
+function libRaw_(g) {
+  var o = { link: String(g.plannerLink || '') };
+  LIB_FIELDS.forEach(function (k) { o[k] = g[k] === null || g[k] === undefined ? '' : String(g[k]); });
+  o.photoKey = [g.photoId, g.photoId2, g.photoId3].map(function (x) { return String(x || ''); }).join(',');
+  return o;
+}
+function libLink_(b) {
+  var acct = needAccount_(b);
+  var props = PropertiesService.getScriptProperties();
+  var url = props.getProperty('BORROW_URL'), secret = props.getProperty('BORROW_SECRET');
+  if (!url || !secret) throw new Error('The link to the lending library is not set up yet.');
+  var op = String(b.op || '');
+  if (['create', 'update', 'unlink'].indexOf(op) < 0) throw new Error('Unknown request.');
+  var link = String(b.link || '');
+  if (!/^[\w-]{4,40}\/[\w-]{1,60}$/.test(link)) throw new Error('Bad link.');
+  var fields = {};
+  if (op !== 'unlink') {
+    var f = b.fields || {};
+    LIB_FIELDS.forEach(function (k) { if (f[k] !== undefined && f[k] !== null) fields[k] = String(f[k]).slice(0, 3000); });
+  }
+  var photos = Array.isArray(b.photos) ? b.photos.slice(0, 3).map(String) : undefined;
+  var body = JSON.stringify({
+    op: op, email: String(acct.email || '').trim().toLowerCase(), link: link, gearId: String(b.gearId || ''),
+    fields: fields, photos: photos
+  });
+  var ts = String(Date.now());
+  var sig = Utilities.base64Encode(Utilities.computeHmacSha256Signature(ts + '.' + body, secret));
+  var r = UrlFetchApp.fetch(url, {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true, followRedirects: true,
+    payload: JSON.stringify({ call: 'plannerSync', args: [{ ts: ts, body: body, sig: sig }] })
+  });
+  var j;
+  try { j = JSON.parse(r.getContentText()); } catch (e) { throw new Error('The lending library did not answer (' + r.getResponseCode() + ').'); }
+  if (!j.ok) throw new Error(String(j.error || 'The lending library said no.'));
+  return { ok: true, result: j.result };
+}
+
 /** A small picture of a library item, if this script can open it (cached for six hours). */
 function libraryPhoto_(b) {
   var acct = needAccount_(b);
   var id = String(b.id || '');
   var cache = CacheService.getScriptCache();
   var key = 'LP' + id;
-  var hit = cache.get(key);
+  var hit = b.full ? null : cache.get(key);
   if (hit !== null) return { ok: true, data: hit };
   var ss = SpreadsheetApp.openById(LIB_SHEET_ID);
   var m = libMember_(ss, acct);
@@ -1636,6 +1685,13 @@ function libraryPhoto_(b) {
   var g = libTab_(ss, 'Inventory').filter(function (x) { return x.id === id; })[0];
   if (!g || !libVisible_(m, g)) return { ok: true, data: '' };
   var data = '';
+  // v0.193: the owner can fetch a whole photo (one of three slots) to copy into their gear shed.
+  if (b.full && g.ownerId === m.id) {
+    var fid = [g.photoId, g.photoId2, g.photoId3][Number(b.slot) || 0];
+    if (!fid) return { ok: true, data: '' };
+    var fb = DriveApp.getFileById(String(fid)).getBlob();
+    return { ok: true, data: 'data:' + fb.getContentType() + ';base64,' + Utilities.base64Encode(fb.getBytes()) };
+  }
   [g.photoId, g.photoId2, g.photoId3].some(function (fid) {
     if (!fid) return false;
     try {

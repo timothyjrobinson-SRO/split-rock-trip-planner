@@ -213,6 +213,16 @@ export async function saveDrive(pid: string, link: DriveLink, lib: GearLib): Pro
 }
 
 /**
+ * Saves without ever opening a Google window (v0.193, for changes made in the background, such as
+ * ones coming from the lending library): with no permission in hand the change waits as "pending"
+ * and goes to Drive on the next ordinary save or Sync now.
+ */
+export async function saveDriveQuiet(pid: string, link: DriveLink, lib: GearLib): Promise<void> {
+  if (hasToken()) return saveDrive(pid, link, lib);
+  writeCache(pid, { ...(readCache(pid) || {}), lib, at: new Date().toISOString(), pending: true });
+}
+
+/**
  * Gets the latest from Drive. interactive=false only works with a permission already in hand.
  * If this device has changes waiting, they are sent instead (this device's copy wins).
  */
@@ -271,7 +281,7 @@ export async function uploadDrivePhoto(link: DriveLink, file: Blob): Promise<str
   urls.set(id, URL.createObjectURL(file));
   return 'drive:' + id;
 }
-async function photoBlob(id: string, interactive: boolean): Promise<Blob | null> {
+export async function photoBlob(id: string, interactive: boolean): Promise<Blob | null> {
   try {
     if ('caches' in window) {
       const hit = await (await caches.open(PHOTO_CACHE)).match(photoKey(id));

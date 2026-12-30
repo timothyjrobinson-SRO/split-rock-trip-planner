@@ -25,6 +25,8 @@ import RoutePage from './pages/Route';
 import Boats, { RepairNudge } from './pages/Boats';
 import { FleetReminder, LibraryReminder, MedsPrompt } from './components/Reminders';
 import { LibrarySync } from './components/LibraryCard';
+import ShedPick from './pages/ShedPick';
+import { ShedLinkSync } from './lib/shedLink';
 import { VERSION_LABEL } from './version';
 import logoUrl from './assets/logo.png';
 import { CREDIT_TEXT, Credit, Loader } from './components/ui';
@@ -48,7 +50,7 @@ const REVIEW_ON = reviewEnabled();
 
 /** The Split Rock Outdoors logo when the app starts (once per visit). */
 function Splash() {
-  const [show] = useState(() => !sessionStorage.getItem('srtp:splash') && !navigator.webdriver);
+  const [show] = useState(() => !sessionStorage.getItem('srtp:splash') && !navigator.webdriver && !location.hash.startsWith('#/shed-pick'));
   useEffect(() => { sessionStorage.setItem('srtp:splash', '1'); }, []);
   if (!show) return null;
   return <div className="splash" aria-hidden="true"><div className="splash-in"><img src={logoUrl} alt="" /><p className="splashtitle">SRO Planner</p><Loader /></div></div>;
@@ -162,7 +164,9 @@ function Gated() {
   if (parts[0]?.startsWith('move')) return <Routes />;
   // v0.127: the float plan page is for people at home, so it never asks anyone to sign in.
   if (parts[0] === 'float' && parts[1]) return <FloatPlanPage token={parts[1].split('?')[0]} />;
-  return <NeedsSignIn><Routes /></NeedsSignIn>;
+  // v0.193: the gear shed picker opened by the lending library, on its own with nothing around it.
+  if (parts[0] === 'shed-pick') return <NeedsSignIn><ShedPick /><ShedLinkSync /></NeedsSignIn>;
+  return <NeedsSignIn><Routes /><ShedLinkSync /></NeedsSignIn>;
 }
 
 function Routes() {

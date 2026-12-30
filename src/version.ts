@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.193.0',
+    date: '2026-12-30',
+    notes: [
+      'Gear shed and the SRO Gear Lending Library work together: from the library\'s Add equipment, open your gear shed, tick what you\'d like to lend and list it in one go.',
+      'Listed items stay in step both ways: change the name, maker, description, condition, quantity, lending choice or photos in either place and the other follows.',
+      'Listed items show a "Library" tag in your gear shed. Deleting one from the gear shed keeps it in the library.',
+    ],
+  },
+  {
     version: '0.192.0',
     date: '2026-12-30',
     notes: [

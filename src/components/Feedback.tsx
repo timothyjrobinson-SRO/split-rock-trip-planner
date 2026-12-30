@@ -60,7 +60,7 @@ export function FeedbackButton() {
   const [shot, setShot] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{ id: string } | null>(null);
-  const onBoard = parts[0] === 'feedback';
+  const onBoard = parts[0] === 'feedback' || parts[0] === 'shed-pick';
   const start = async () => {
     if (busy) return;
     setBusy(true);

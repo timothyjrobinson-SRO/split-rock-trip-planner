@@ -9,6 +9,8 @@ import { EditIcon, Linkify } from '../components/ui';
 import { BoatDetails, boatTitle, kindOf, makeModel } from '../components/Fleet';
 import { BoatGlyph } from '../components/VehicleLoad';
 import { go } from '../lib/useHash';
+import { unlinkFromLibrary } from '../lib/shedLink';
+import { LIB_URL } from '../lib/library';
 import type { FleetBoat } from '../lib/profile';
 
 /** Plain plus, the same weight as the pen icon beside it. */
@@ -52,7 +54,11 @@ export type GearLibItem = { id: string; name: string; brand?: string; cat: strin
   /** Who may borrow it: core members only, or core members and guests. Blank means not for lending. */
   lendTo?: 'core' | 'guests';
   /** v0.166: kept out of view when others browse this library. */
-  hidden?: boolean };
+  hidden?: boolean;
+  /** v0.193: listed in the SRO Gear Lending Library and kept in step with it (lib/shedLink.ts). */
+  lib?: ShedLibLink };
+/** gearId: the library's id. base: the item as last agreed, in the library's terms. seen: the library's copy as last read. */
+export type ShedLibLink = { id: string; base: Record<string, string>; seen: Record<string, string>; err?: string; errKey?: string; at?: string };
 export type GearCondition = 'new' | 'excellent' | 'good' | 'fair' | 'poor' | 'repair';
 export const CONDITIONS: [GearCondition, string][] = [['new', 'New'], ['excellent', 'Excellent'], ['good', 'Good'], ['fair', 'Fair'], ['poor', 'Poor'], ['repair', 'Requires repair']];
 export const LEND_TO: ['core' | 'guests', string][] = [['core', 'Core SRO members'], ['guests', 'Core SRO members and guests']];
@@ -241,7 +247,7 @@ export function GearImg({ src, className, alt = '' }: { src?: string; className?
   return u ? <img className={className} src={u} alt={alt} loading="lazy" /> : null;
 }
 /** Picture of an item, or a plain placeholder with the first letter (also while a Drive photo is out of reach). */
-function GearPic({ item, className }: { item: GearLibItem; className?: string }) {
+export function GearPic({ item, className }: { item: GearLibItem; className?: string }) {
   const u = useGearImg(item.photo);
   return u
     ? <img className={className} src={u} alt="" loading="lazy" />
@@ -304,6 +310,7 @@ export function GearItemDialog({ open, item, preset, cats, subs = {}, places = [
         <button type="button" className="filled" onClick={save} disabled={busy}>{item ? 'Save' : 'Add'}</button>
       </>}>
       <div className="gl-form">
+        {item?.lib && <p className="gl-libnote small">📚 Also listed in the lending library. Saving here updates it there too.</p>}
         <datalist id="gl-where">{places.map((w) => <option key={w} value={w} />)}</datalist>
         <label className="field"><span className="field-label">Name</span>
           <input value={d.name} maxLength={80} autoFocus placeholder="e.g. Throw bag" onChange={(e) => setD({ ...d, name: e.target.value })} />
@@ -486,7 +493,7 @@ export function GearLibrary({ p, set, page, readOnly }: { p: Profile; set: (x: P
   };
   // v0.166: change one item straight from its details (lending, hide from others), keeping it open.
   const quick = (it: GearLibItem) => { save({ items: lib.items.map((x) => (x.id === it.id ? it : x)) }); setShow(it); };
-  const remove = (id: string) => { save({ items: lib.items.filter((x) => x.id !== id), sets: sets.map((x) => ({ ...x, items: x.items.filter((y) => y !== id) })) }); setEdit(null); setShow(null); };
+  const remove = (id: string) => { const gone = lib.items.find((x) => x.id === id); if (gone?.lib && pid) unlinkFromLibrary(pid, gone); save({ items: lib.items.filter((x) => x.id !== id), sets: sets.map((x) => ({ ...x, items: x.items.filter((y) => y !== id) })) }); setEdit(null); setShow(null); };
   const moveTo = (id: string, cat: string, sub?: string) => save({ items: lib.items.map((x) => (x.id === id ? { ...x, cat, sub } : x)) });
   const [subEdit, setSubEdit] = useState<{ cat: string; old: string; name: string } | null>(null);
   const [subAdd, setSubAdd] = useState<string | null>(null);
@@ -541,6 +548,7 @@ export function GearLibrary({ p, set, page, readOnly }: { p: Profile; set: (x: P
             <span className="gl-cardtext">
               <strong>{i.qty && i.qty > 1 ? <span className="gl-qtytag">×{i.qty}</span> : null}{i.name}</strong>
               {i.hidden && !readOnly && <span className="gl-hiddentag muted small">Hidden from others</span>}
+              {i.lib && !readOnly && <span className="gl-libtag">📚 In the lending library</span>}
               {i.brand && <span className="muted small">{i.brand}</span>}
               {i.where && <span className="gl-where muted small">📦 {i.where}</span>}
               {sort !== 'cat' && <span className="tag">{i.sub ? `${i.cat} › ${i.sub}` : i.cat}</span>}
@@ -552,6 +560,7 @@ export function GearLibrary({ p, set, page, readOnly }: { p: Profile; set: (x: P
             <GearPic item={i} className="gl-thumb" />
             <span className="gl-name"><strong>{i.qty && i.qty > 1 ? <span className="gl-qtytag">×{i.qty}</span> : null}{i.name}</strong>{i.brand && <span className="muted"> · {i.brand}</span>}</span>
             {i.hidden && !readOnly && <span className="gl-hiddentag muted small">Hidden</span>}
+            {i.lib && !readOnly && <span className="gl-libtag" title="Listed in the SRO Gear Lending Library">📚 Library</span>}
             {i.condition === 'repair' && <span className="tag gl-repairtag">Needs repair</span>}
             {i.where && sort !== 'where' && <span className="gl-where muted small" title="Storage location">📦 {i.where}</span>}
             {sort !== 'cat' && <span className="tag">{i.cat}</span>}
@@ -753,6 +762,13 @@ export function GearLibrary({ p, set, page, readOnly }: { p: Profile; set: (x: P
             {show.photo && <GearCarousel photos={photosOf(show)} name={show.name} />}
             {show.qty && show.qty > 1 && <p><strong>Quantity:</strong> {show.qty}</p>}
             {sets.some((st) => st.items.includes(show.id)) && <p className="gl-insets"><strong>Sets:</strong> {sets.filter((st) => st.items.includes(show.id)).map((st) => <span key={st.id} className="tag">{st.name}</span>)}</p>}
+            {show.lib && !readOnly && (
+              <div className="gl-libnote">
+                <p><strong>📚 Listed in the SRO Gear Lending Library.</strong> Changes you make here show there, and changes made there show here.</p>
+                {show.lib.err && <p className="gl-liberr">Couldn't update the library: {show.lib.err}</p>}
+                <a href={LIB_URL} target="_blank" rel="noopener">Open the library</a>
+              </div>
+            )}
             {show.where && <p><strong>Storage location:</strong> {show.where}</p>}
             {show.desc ? <p className="prewrap"><Linkify text={show.desc} /></p> : !MORE_KEYS.some((k) => show[k]) && !show.where && !show.photo ? <p className="muted">No description.</p> : null}
             {(show.size || show.condition || show.value) && (
@@ -790,7 +806,7 @@ export function GearLibrary({ p, set, page, readOnly }: { p: Profile; set: (x: P
       </Dialog>
       {!readOnly && <DriveBar p={p} pid={pid} set={set} lib={lib} />}
       <GearItemDialog open={!!edit} item={edit === 'new' ? null : edit} preset={edit === 'new' ? preset : undefined} cats={cats.filter((c) => c !== boatCat)} subs={Object.fromEntries(cats.map((c) => [c, subsOf(c)]))} sets={sets} drive={link} places={[...new Set(lib.items.map((i) => i.where).filter(Boolean) as string[])]} onSave={upsert}
-        onDelete={edit && edit !== 'new' ? () => { if (confirm(`Delete "${edit.name}" from your gear?`)) remove(edit.id); } : undefined} onClose={() => setEdit(null)} />
+        onDelete={edit && edit !== 'new' ? () => { if (confirm(`Delete "${edit.name}" from your gear?` + (edit.lib ? '\n\nIt stays listed in the lending library. Remove it there if you want it gone from there too.' : ''))) remove(edit.id); } : undefined} onClose={() => setEdit(null)} />
     </div>
   );
 }
