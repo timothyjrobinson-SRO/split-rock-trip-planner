@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { fmtSpeed } from '../lib/units';
 import { CWFIS, FIRE_CLASSES, FIRE_COLORS, ago, clock, fetchFire, useLive, type Fire } from '../lib/live';
 import { InfoList, Loader } from '../components/ui';
 import { useOnline } from '../lib/store';
@@ -60,7 +61,7 @@ export default function Critical() {
             <>
               <div className="bignum">{Math.round(today.max)}° <small>/ {Math.round(today.min)}°</small></div>
               <div>{WMO[today.code] || ''}</div>
-              <div className="muted small">Rain {today.rain.toFixed(0)} mm ({today.pop}%) · wind up to {Math.round(today.wind)} km/h</div>
+              <div className="muted small">Rain {today.rain.toFixed(0)} mm ({today.pop}%) · wind up to {fmtSpeed(today.wind)}</div>
               {today.sunrise && <div className="small">🌅 Sunrise {clock(today.sunrise)} · 🌇 Sunset {clock(today.sunset)}</div>}
               {today.wind >= 30 && <div className="pill band-high">Windy: watch the big lakes</div>}
               {[95, 96, 99].includes(today.code) && <div className="pill band-high">Thunderstorms forecast</div>}

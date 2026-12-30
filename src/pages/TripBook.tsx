@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { fmtDist } from '../lib/units';
 import { useItin } from '../lib/useItin';
 import { isFlat, useTripCtx } from '../lib/trip';
 import { dayLabel } from '../components/ui';
@@ -133,7 +134,7 @@ export default function TripBook() {
                 return (
                   <li key={d.i}>
                     <strong>{dayLabel(meta.startDate, d.i)}{r.dayTitle ? `: ${r.dayTitle}` : ''}</strong>
-                    <div>{d.layover ? (d.spare ? `Spare day at ${d.from?.name || 'camp'} if wind-bound.` : `Rest day at ${d.from?.name || 'camp'}.`) : `${d.from?.name || '?'} to ${d.open ? 'as far as we get' : d.to?.name || '?'}${d.dist ? ` · ${d.dist.toFixed(1)} km` : ''}${d.hours ? ` · about ${d.hours.toFixed(1)} h` : ''}`}</div>
+                    <div>{d.layover ? (d.spare ? `Spare day at ${d.from?.name || 'camp'} if wind-bound.` : `Rest day at ${d.from?.name || 'camp'}.`) : `${d.from?.name || '?'} to ${d.open ? 'as far as we get' : d.to?.name || '?'}${d.dist ? ` · ${fmtDist(d.dist)}` : ''}${d.hours ? ` · about ${d.hours.toFixed(1)} h` : ''}`}</div>
                     {d.rapids?.length > 0 && <div className="tb-small">Rapids: {d.rapids.map((x: Rapid) => `${x.name}${x.difficulty ? ` (${x.difficulty})` : ''}`).join(', ')}</div>}
                     {(r.dayText || r.notes) && !d.spare && <div className="tb-small prewrap">{r.dayText || r.notes}</div>}
                   </li>

@@ -1,4 +1,5 @@
 import { SafetyQuizCard } from '../components/SafetyQuiz';
+import { fmtDistRound } from '../lib/units';
 import { useEffect, useState } from 'react';
 import { Choice, Field, PlaceField, Q, YesNo } from '../components/itin';
 import { PersonSelect } from '../components/ui';
@@ -420,7 +421,7 @@ function RideSuggestions({ plan }: { plan: Plan }) {
             <li key={r} className="ride-sug">
               <div className="ride-sug-main">
                 <strong>{first(r)} rides with {first(d)}</strong>
-                <span className="muted small">{[pick, extraKm != null ? `about ${extraKm} km out of ${first(d)}'s way` : ''].filter(Boolean).join(' · ')}</span>
+                <span className="muted small">{[pick, extraKm != null ? `about ${fmtDistRound(extraKm)} out of ${first(d)}'s way` : ''].filter(Boolean).join(' · ')}</span>
                 <span className="ride-sug-st small">
                   <span className={o.driverOk ? 'ok' : 'wait'}>{o.driverOk ? '✓' : '…'} {first(d)} {o.driverOk ? 'accepted' : 'hasn\'t answered'}</span>
                   <span className={o.riderOk ? 'ok' : 'wait'}>{o.riderOk ? '✓' : '…'} {first(r)} {o.riderOk ? 'accepted' : 'hasn\'t answered'}</span>

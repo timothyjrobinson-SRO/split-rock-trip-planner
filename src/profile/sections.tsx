@@ -428,6 +428,21 @@ export const TOPICS: Topic[] = [
     Form: NotifyForm,
   },
   {
+    // v0.192: kilometres by default; miles and feet if you'd rather. Only changes what you see.
+    id: 'units', title: 'Measurements', icon: '📏', group: 'people',
+    intro: 'How distances and wind speeds show for you. Only changes what you see.',
+    summary: (p) => (p.units === 'imperial' ? 'Miles and feet' : 'Kilometres and metres'),
+    Form: ({ p, set }) => (
+      <div className="form-stack">
+        <Ask label="Show distances in">
+          <Radios options={['Kilometres and metres', 'Miles and feet']} value={p.units === 'imperial' ? 'Miles and feet' : 'Kilometres and metres'}
+            onChange={(v) => set({ units: v.startsWith('Miles') ? 'imperial' : 'metric' })} />
+        </Ask>
+        <p className="ask-help">Wind speeds follow: km/h with kilometres, mph with miles.</p>
+      </div>
+    ),
+  },
+  {
     id: 'connections', title: 'Connections', icon: '👥', group: 'people',
     intro: 'Paddling partners and friends. Only they and your trip crews see your contact details.',
     summary: (p) => n((p.connections || []).length, 'connection'),

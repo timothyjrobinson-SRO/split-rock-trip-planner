@@ -1,3 +1,4 @@
+import { fmtDist } from './units';
 import type { LatLng } from '../data/rivers';
 
 const R = 6371; // km
@@ -45,7 +46,8 @@ export function locate(line: LatLng[], p: LatLng) {
   return best;
 }
 
-export const fmtKm = (km: number) => (km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`);
+/** A distance in the paddler's own units (v0.192: lib/units.ts). */
+export const fmtKm = (km: number) => fmtDist(km);
 
 /** Accepts "45.98, -77.99", Google Maps URLs (@lat,lng or ?q=lat,lng) or "45°58'N 77°59'W" style. */
 export function parseLatLng(text: string): LatLng | null {

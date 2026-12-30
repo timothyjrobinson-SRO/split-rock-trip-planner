@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { fmtDist } from '../lib/units';
 import { cropImage } from '../components/Cropper';
 import { useRecipes } from './Menu';
 import { computeBalances, type Receipt } from './Costs';
@@ -28,7 +29,7 @@ export default function Report() {
   const draft = () => {
     const L: string[] = [];
     const dates = meta.startDate ? `${dayLabel(meta.startDate, 0).split(' · ')[1]} to ${dayLabel(meta.startDate, meta.days - 1).split(' · ')[1]}` : `${meta.days} days`;
-    L.push(`# ${meta.name}`, '', `**${river.name}: ${route.name}** · ${dates} · ${route.paddleKm} km`, '');
+    L.push(`# ${meta.name}`, '', `**${river.name}: ${route.name}** · ${dates} · ${fmtDist(route.paddleKm)}`, '');
     L.push(`## Crew`, people.map((p) => p.name).join(', ') || '(no roster)', '');
     const logs = store.list<any>('levelLog').sort((a, b) => a.at.localeCompare(b.at));
     L.push('## Water and weather');

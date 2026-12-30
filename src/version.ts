@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.192.0',
+    date: '2026-12-30',
+    notes: [
+      'Distances show in kilometres and metres everywhere, with no miles alongside (the measuring tool included).',
+      'New Measurements setting in your profile: choose Miles and feet and every distance, river marker ("mi 40.8"), paddling speed and wind speed (mph) shows that way for you. Only changes what you see.',
+    ],
+  },
+  {
     version: '0.191.0',
     date: '2026-12-30',
     notes: [

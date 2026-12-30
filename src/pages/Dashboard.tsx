@@ -1,4 +1,5 @@
 import { Comments } from '../components/Comments';
+import { fmtSpeed, speedUnit, toDisplaySpeed } from '../lib/units';
 import { drivePickAvailable, pickFromDrive } from '../components/DrivePick';
 import { readState, updateReadState } from '../lib/readState';
 import { PostPhotos } from '../components/PhotoZoom';
@@ -223,10 +224,10 @@ function WindTile() {
   const w = day ? Math.round(day.wind) : 0;
   const word = !day ? '' : w < 15 ? 'Light' : w < 25 ? 'Breezy' : w < 35 ? 'Windy' : 'Very windy';
   const when = day ? new Date(day.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '';
-  const ctx = !cal.length ? 'Set the trip dates to see the wind forecast' : day ? `${word} on ${when}${gust ? ` · gusts to ${Math.round(gust)} km/h` : ''}` : 'The forecast shows about two weeks before the trip';
+  const ctx = !cal.length ? 'Set the trip dates to see the wind forecast' : day ? `${word} on ${when}${gust ? ` · gusts to ${fmtSpeed(gust)}` : ''}` : 'The forecast shows about two weeks before the trip';
   return (
     <Tile sec="details" over="Wind" to={page(tripId, 'overview')} anchor="card-weather" foot="Route info"
-      big={day ? <>{w}<small> km/h</small></> : '—'} bigTone={day ? (w < 25 ? 'ok' : w < 35 ? 'warn' : 'bad') : ''} ctx={ctx} />
+      big={day ? <>{Math.round(toDisplaySpeed(w))}<small> {speedUnit()}</small></> : '—'} bigTone={day ? (w < 25 ? 'ok' : w < 35 ? 'warn' : 'bad') : ''} ctx={ctx} />
   );
 }
 
@@ -736,7 +737,7 @@ export function WeatherCard({ here }: { here?: boolean } = {}) {
                 <li key={d.date}>
                   <span className="wx-tday"><strong>{d.date === todayIso ? 'Today' : fmtDay(d.date)}</strong><span className="tiny muted">{kindOf(d.date) === 'river' ? 'On the water' : 'Travel'}</span></span>
                   <span className="wx-ic" aria-hidden="true">{(WMO[d.code] || '').split(' ')[0]}</span>
-                  <span className="wx-tdesc small">{(WMO[d.code] || '').split(' ').slice(1).join(' ')}<span className="tiny muted">{d.pop}% rain · wind {Math.round(d.wind)} km/h</span></span>
+                  <span className="wx-tdesc small">{(WMO[d.code] || '').split(' ').slice(1).join(' ')}<span className="tiny muted">{d.pop}% rain · wind {fmtSpeed(d.wind)}</span></span>
                   <span className="wx-ttemp"><strong>{Math.round(d.max)}°</strong> <span className="muted">{Math.round(d.min)}°</span></span>
                 </li>
               ))}

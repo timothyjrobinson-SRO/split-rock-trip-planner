@@ -74,6 +74,8 @@ export type Profile = {
   tourSeen?: string;
   name: string;
   notify?: NotifySettings;
+  /** Distances and speeds in kilometres (default) or miles and feet (v0.192). */
+  units?: 'metric' | 'imperial';
   /** Small square JPEG (data URL), shown for this person around the app. */
   photo?: string;
   email?: string;

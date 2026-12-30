@@ -5,6 +5,7 @@
  * text with a pencil on each, which reopens the form at that question. The answers fill the
  * pre-trip and post-trip timelines (Timeline.tsx reads the same set-up record).
  */
+import { fmtDistRound } from '../lib/units';
 import { Linkify } from '../components/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Choice, Field, PlaceField, YesNo } from '../components/itin';
@@ -254,8 +255,8 @@ function useRoadKm(a?: Place, b?: Place): string {
     return () => { off = true; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!ok) return '';
-  if (km) return `${km} km by road`;
-  return `about ${Math.round(driveEstimate([[a!.lat!, a!.lng!], [b!.lat!, b!.lng!]]).km)} km`;
+  if (km) return `${fmtDistRound(km)} by road`;
+  return `about ${fmtDistRound(driveEstimate([[a!.lat!, a!.lng!], [b!.lat!, b!.lng!]]).km)}`;
 }
 
 export function ShuttleCard() {

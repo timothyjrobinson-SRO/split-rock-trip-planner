@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { fmtDist } from '../lib/units';
 import { dayLabel } from '../components/ui';
 import { buildReturn, fmtTime, type PostTravel, type Travel, type TravelDayPlan } from '../lib/itinerary';
 import { directionsUrl, hasCoords, placeUrl, type Place } from '../lib/places';
@@ -46,7 +47,7 @@ export function useFullItinerary(): { title: string; key: string; sections: Sec[
       if (!d) return { label, text: c.label };
       if (d.layover) return { label, text: `Rest Day at ${d.from?.name || 'camp'}` };
       const extra = [d.i === 0 && d.startMode === 'shuttle' && d.shuttleWhere ? `shuttle from ${d.shuttleWhere}${d.shuttleTime ? ` at ${d.shuttleTime}` : ''}` : '', d.i === 0 && d.meetTime ? `on the water ${d.meetTime}` : '', d.last && d.offRiverTime ? `off the river around ${d.offRiverTime}` : ''].filter(Boolean).join(', ');
-      return { label, text: `${d.from?.name || '?'} to ${d.open ? 'no set campsite' : d.to?.name || 'camp not chosen'}${d.dist ? ` (${d.dist.toFixed(1)} km)` : ''}${extra ? `; ${extra}` : ''}`, warn: !d.to && !d.open };
+      return { label, text: `${d.from?.name || '?'} to ${d.open ? 'no set campsite' : d.to?.name || 'camp not chosen'}${d.dist ? ` (${fmtDist(d.dist)})` : ''}${extra ? `; ${extra}` : ''}`, warn: !d.to && !d.open };
     }
     const id = c.kind === 'to' ? `before-${k}` : `after-${k - tb - meta.days}`;
     const t = store.get<TravelDayPlan>('travelDay', id) || {};

@@ -1,4 +1,5 @@
 import { IconPicker } from '../components/Timeline';
+import { fmtAt, fmtDist } from '../lib/units';
 import { Dialog, TextField } from '../components/m3';
 import { QuarterTime, timeLabel } from '../components/TimePick';
 import { useEffect, useMemo, useState } from 'react';
@@ -105,14 +106,14 @@ export function DayPlaces({ d, places, setDay, planner, reserved }: { d: Planned
         </select>
       </div>
       {d.openInfo && !d.actual && (
-        <p className="small openday">🏕 No specific campsite: paddle as far or as little as you like. {d.openInfo.remaining.toFixed(1)} km left to the take-out over {d.openInfo.daysLeft} paddling day{d.openInfo.daysLeft === 1 ? '' : 's'} (about {d.openInfo.perDay.toFixed(1)} km a day). {planner ? '' : 'Pick where you camp below and the next days recalculate.'}</p>
+        <p className="small openday">🏕 No specific campsite: paddle as far or as little as you like. {fmtDist(d.openInfo.remaining)} left to the take-out over {d.openInfo.daysLeft} paddling day{d.openInfo.daysLeft === 1 ? '' : 's'} (about {d.openInfo.perDay.toFixed(1)} km a day). {planner ? '' : 'Pick where you camp below and the next days recalculate.'}</p>
       )}
       {!d.last && !planner && (
         <label className="row wrap small actualcamp">
           <span>{d.open ? 'Where did you camp?' : 'Didn\'t make it, or went further? Where you actually camped:'}</span>
           <select value={d.actual || ''} onChange={(e) => setDay(d.i, { actual: e.target.value || undefined })}>
             <option value="">{d.open ? 'Not yet' : 'As planned'}</option>
-            {camps.map((p) => <option key={p.id} value={p.id}>{p.name} (km {p.km.toFixed(1)})</option>)}
+            {camps.map((p) => <option key={p.id} value={p.id}>{p.name} ({fmtAt(p.km)})</option>)}
           </select>
         </label>
       )}
@@ -190,7 +191,7 @@ function useRouteEditing() {
       const to = places.find((x) => x.id === (p.to ?? d.toId));
       const from = places.find((x) => x.id === (p.from ?? d.fromId));
       const dist = to && from ? Math.max(0, to.km - from.km) : 0;
-      if (dist > d.dist + 0.5) addedTime(`${dayLabel(meta.startDate, i)} is now ${dist.toFixed(1)} km (was ${d.dist.toFixed(1)} km), so it's a longer day.`, undo);
+      if (dist > d.dist + 0.5) addedTime(`${dayLabel(meta.startDate, i)} is now ${fmtDist(dist)} (was ${fmtDist(d.dist)}), so it's a longer day.`, undo);
     }
   };
   /** Day 1 shuttle details also feed the Pre-trip driving plan (the shuttle meeting point and time). */
@@ -294,7 +295,7 @@ export function RouteTop() {
   const spare = days.some((d) => d.spare);
   return (
     <div className="route-top">
-      <p className="small route-sum"><strong>{river.name}</strong> · {meta.days} day{meta.days === 1 ? '' : 's'} on the water{km ? ` · ${km.toFixed(1)} km` : ''}{rest ? ` · ${rest} rest day${rest === 1 ? '' : 's'}` : ''}{spare ? ' · 1 spare day for wind' : ''}</p>
+      <p className="small route-sum"><strong>{river.name}</strong> · {meta.days} day{meta.days === 1 ? '' : 's'} on the water{km ? ` · ${fmtDist(km)}` : ''}{rest ? ` · ${rest} rest day${rest === 1 ? '' : 's'}` : ''}{spare ? ' · 1 spare day for wind' : ''}</p>
       {change?.pending && !prompt && <RouteChangeBanner />}
       {change && !change.pending && change.by && <p className="muted small">Last route change confirmed by {nameOf(change.by)}.</p>}
     </div>
@@ -449,7 +450,7 @@ export function DayObstacles({ stretch, fromKm, toKm }: { stretch: Stretch | nul
   const km = Math.abs(toKm - fromKm);
   return (
     <details className="dayobs">
-      <summary className="small"><strong>{km.toFixed(1)} km</strong> · {rapids.length} rapid{rapids.length === 1 ? '' : 's'} · {portages.length} portage{portages.length === 1 ? '' : 's'}</summary>
+      <summary className="small"><strong>{fmtDist(km)}</strong> · {rapids.length} rapid{rapids.length === 1 ? '' : 's'} · {portages.length} portage{portages.length === 1 ? '' : 's'}</summary>
       {rapids.length > 0 && <><div className="small"><strong>Rapids</strong></div><ul className="small">{rapids.map((r) => <li key={r.id}>{r.name} <span className="muted">({r.difficulty && r.difficulty !== 'Unrated' ? r.difficulty : 'not yet rated'}{r.lengthM ? `, portage ${r.lengthM} m` : ''})</span></li>)}</ul></>}
       {portages.length > 0 && <><div className="small"><strong>Portages</strong></div><ul className="small">{portages.map((r) => <li key={r.id}>{r.name} <span className="muted">({[r.reason, r.lengthM ? `${r.lengthM} m` : 'length not known'].filter(Boolean).join(', ')})</span></li>)}</ul></>}
       {!rapids.length && !portages.length && <p className="muted small">No rapids or portages mapped on this stretch.</p>}

@@ -1,4 +1,5 @@
 import { QuarterTime } from './TimePick';
+import { fmtDist, fmtDistRound } from '../lib/units';
 import { Fragment, useRef, useState, type ReactNode } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { useItin } from '../lib/useItin';
@@ -160,7 +161,7 @@ export function useTimeline(): TEvent[] {
       who: [c.driverId, ...c.passengers.map((p) => p.id)],
       phase: 'pre', date: c.leaveAt ? isoDay(c.leaveAt) : start, time: c.leaveAt ? fmtTime(c.leaveAt) : undefined, sort: c.leaveAt ? hhmm(c.leaveAt) : '05:00', icon: '🚗',
       title: `${nameOf(c.driverId)} leaves${c.start?.text ? ` from ${c.start.text}` : ''}`,
-      text: [pick.length ? `Picking up ${pick.join(', ')}` : 'No passengers', c.km ? `${Math.round(c.km)} km` : ''].filter(Boolean).join(' · '), tab: 'pretrip',
+      text: [pick.length ? `Picking up ${pick.join(', ')}` : 'No passengers', c.km ? fmtDistRound(c.km) : ''].filter(Boolean).join(' · '), tab: 'pretrip',
     });
   }
   for (const id of people.map((p) => p.id)) {
@@ -187,7 +188,7 @@ export function useTimeline(): TEvent[] {
   riverDates.forEach((c, i) => {
     const r = store.get<RiverDay & { dayTitle?: string; dayText?: string }>('riverDay', String(i)) || {};
     const d = days[i];
-    const auto = d ? (d.layover ? `Rest day at ${d.from?.name || 'camp'}` : d.from?.name || d.to?.name ? `${d.from?.name ? d.from.name + ' ' : ''}to ${d.open ? 'an open campsite' : d.to?.name || 'camp not chosen'}${d.dist ? ` (${d.dist.toFixed(1)} km)` : ''}` : '') : '';
+    const auto = d ? (d.layover ? `Rest day at ${d.from?.name || 'camp'}` : d.from?.name || d.to?.name ? `${d.from?.name ? d.from.name + ' ' : ''}to ${d.open ? 'an open campsite' : d.to?.name || 'camp not chosen'}${d.dist ? ` (${fmtDist(d.dist)})` : ''}` : '') : '';
     push({ key: `river:${i}`, phase: 'river', date: c.iso, sort: '08:00', icon: d?.layover ? 'hammock' : '🛶', title: r.dayTitle || `Day ${i + 1}${auto ? `: ${auto}` : ''}`, text: r.dayText || r.notes, riverDay: i, tab: 'itinerary' });
   });
 

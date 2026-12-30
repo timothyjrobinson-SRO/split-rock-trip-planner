@@ -1,4 +1,5 @@
 import { Linkify } from './ui';
+import { fmtDistRound } from '../lib/units';
 import { useEffect, useState } from 'react';
 import { useItin } from '../lib/useItin';
 import { isFlat, useTripCtx } from '../lib/trip';
@@ -66,7 +67,7 @@ export function useFloatPlanData(): FloatPlan {
       label: dayLabel(meta.startDate, d.i),
       text: d.layover
         ? d.spare ? `Spare day at ${d.from?.name || 'camp'} if the wind keeps us off the water. If we don't need it, we come out a day early.` : `Rest day at ${d.from?.name || 'camp'}.`
-        : `${d.from?.name || '?'} to ${d.open ? 'no set campsite (as far as we get)' : d.to?.name || '?'}${d.dist ? `, about ${d.dist.toFixed(0)} km` : ''}.`,
+        : `${d.from?.name || '?'} to ${d.open ? 'no set campsite (as far as we get)' : d.to?.name || '?'}${d.dist ? `, about ${fmtDistRound(d.dist)}` : ''}.`,
     })),
     crew: going.map((p) => p.name),
     sat: setup.satDevice ? nameOf(setup.satDevice) : undefined,

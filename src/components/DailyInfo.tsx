@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { fmtSpeed } from '../lib/units';
 import { useTripCtx } from '../lib/trip';
 import { FIRE_CLASSES, FIRE_COLORS, ago, clock, fetchFire, useLive, type Fire } from '../lib/live';
 import { HourlyTable, WMO, daylight, fetchGauge, fetchWeather, type Day } from '../pages/Conditions';
@@ -79,7 +80,7 @@ export function DailyInfo() {
                 <strong>{dayIdx === 0 ? 'Today' : new Date(day.date + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</strong>
                 <button className="small ghost" disabled={dayIdx >= days.length - 1} onClick={() => setDayIdx(dayIdx + 1)} aria-label="Next day">›</button>
               </div>
-              <div>{WMO[day.code] || ''} · {Math.round(day.max)}° / {Math.round(day.min)}° · 💧 {day.pop}% · 🌬 {Math.round(day.wind)} km/h</div>
+              <div>{WMO[day.code] || ''} · {Math.round(day.max)}° / {Math.round(day.min)}° · 💧 {day.pop}% · 🌬 {fmtSpeed(day.wind)}</div>
               {day.sunrise && <div className="small">🌅 {clock(day.sunrise)} · 🌇 {clock(day.sunset)} · {daylight(day)}</div>}
               <HourlyTable day={dayIdx === 0 ? { ...day, hours: [...(day.hours || []), ...(days[1]?.hours || [])].slice(0, 48) } : day} fromNow={dayIdx === 0} />
               {dayIdx === 0 && <p className="muted small">Next 24 hours. Use › for later days.</p>}

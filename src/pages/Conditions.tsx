@@ -1,4 +1,5 @@
 import { Linkify } from '../components/ui';
+import { fmtSpeed } from '../lib/units';
 import { useEffect, useState } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { ago, clock, useLive } from '../lib/live';
@@ -187,7 +188,7 @@ export default function Conditions() {
                 <div>{WMO[d.code] || ''}</div>
                 <div>{Math.round(d.max)}{'°'} / {Math.round(d.min)}{'°'}</div>
                 <div className="muted">{'💧'} {d.rain.toFixed(0)} mm {'·'} {d.pop}%</div>
-                <div className="muted">{'🌬'} {Math.round(d.wind)} km/h</div>
+                <div className="muted">{'🌬'} {fmtSpeed(d.wind)}</div>
                 {d.sunrise && <div className="muted sun">🌅 {clock(d.sunrise)}<br />🌇 {clock(d.sunset)}</div>}
               </button>
             ))}

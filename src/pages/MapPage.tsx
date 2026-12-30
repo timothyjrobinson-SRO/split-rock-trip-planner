@@ -1,4 +1,5 @@
 import { Linkify } from '../components/ui';
+import { fmtAt, fmtDist, fromDisplaySpeed, speedUnit, toDisplayDist, toDisplaySpeed } from '../lib/units';
 import { DriveButton } from '../components/DrivePick';
 import { cropImages } from '../components/Cropper';
 import L from 'leaflet';
@@ -344,7 +345,7 @@ export default function MapPage() {
     mpts.forEach((p, i) => {
       if (i) run += geodesicKm(mpts[i - 1], p);
       const dot = L.marker(p, { draggable: true, keyboard: false, icon: L.divIcon({ className: 'mz-dot' + (i === mpts.length - 1 ? ' last' : ''), iconSize: [14, 14], iconAnchor: [7, 7] }) }).addTo(g);
-      if (i) dot.bindTooltip(fmtDist(run), { permanent: true, direction: 'right', offset: [8, 0], className: 'mz-tip' + (i === mpts.length - 1 ? ' total' : '') });
+      if (i) dot.bindTooltip(mfmt(run), { permanent: true, direction: 'right', offset: [8, 0], className: 'mz-tip' + (i === mpts.length - 1 ? ' total' : '') });
       dot.on('dragend', () => { const ll = dot.getLatLng(); setMpts((a) => a.map((x, j) => (j === i ? [+ll.lat.toFixed(6), +ll.lng.toFixed(6)] as LatLng : x))); });
       dot.on('click', (e) => { L.DomEvent.stopPropagation(e); if (i === mpts.length - 1) setMpts((a) => a.slice(0, -1)); });
     });
@@ -617,7 +618,7 @@ export default function MapPage() {
       {here && (
         <section className="card here">
           <div className="row spread">
-            <strong>{pos?.manual ? 'Planning from' : 'You are'} at km {here.km.toFixed(1)} of {total.toFixed(1)}</strong>
+            <strong>{pos?.manual ? 'Planning from' : 'You are'} at {fmtAt(here.km)} of {toDisplayDist(total).toFixed(1)}</strong>
             {here.offKm > 0.3 && <span className="tag warn">{fmtKm(here.offKm)} from the {water} line</span>}
           </div>
           <div className="muted">{fmtKm(Math.max(0, total - here.km))} to the take-out {pos?.acc ? `· GPS ±${Math.round(pos.acc)} m` : ''}</div>
@@ -739,7 +740,7 @@ function MapList({ rapids, camps, pois, trip, kmOf, flat, selId, onPick }: {
                   <span className="ml-name">{r.f.name}{r.scope === 'trip' && <span className="ml-trip">this trip</span>}</span>
                   <span className="ml-sub">{kindName(r)}{extra(r) ? ` · ${extra(r)}` : ''}{n ? ` · ${n} photo${n === 1 ? '' : 's'}` : ''}{!r.f.verified ? ' · approx.' : ''}</span>
                 </span>
-                <span className="ml-km">km {r.km.toFixed(1)}</span>
+                <span className="ml-km">{fmtAt(r.km)}</span>
               </button>
             </li>
           );
@@ -765,15 +766,15 @@ function DistancePlanner({ rapids, camps, pois, kmOf, total }: { rapids: Rapid[]
   const d = A && B ? Math.abs(B.km - A.km) : 0;
   return (
     <div className="dp-box">
-      <p className="muted">{water === 'route' ? 'Route' : 'River'} distance between any two points. The map's {water} line is still simplified ({total.toFixed(1)} km vs about {route.paddleKm} km actually paddled), so distances read short until the line is traced properly.</p>
+      <p className="muted">{water === 'route' ? 'Route' : 'River'} distance between any two points. The map's {water} line is still simplified ({fmtDist(total)} vs about {fmtDist(route.paddleKm, 0)} actually paddled), so distances read short until the line is traced properly.</p>
       <div className="row wrap">
-        <select value={a} onChange={(e) => setA(e.target.value)}>{opts.map((o) => <option key={o.id} value={o.id}>{o.label} (km {o.km.toFixed(1)})</option>)}</select>
+        <select value={a} onChange={(e) => setA(e.target.value)}>{opts.map((o) => <option key={o.id} value={o.id}>{o.label} ({fmtAt(o.km)})</option>)}</select>
         <span>to</span>
-        <select value={b} onChange={(e) => setB(e.target.value)}>{opts.map((o) => <option key={o.id} value={o.id}>{o.label} (km {o.km.toFixed(1)})</option>)}</select>
+        <select value={b} onChange={(e) => setB(e.target.value)}>{opts.map((o) => <option key={o.id} value={o.id}>{o.label} ({fmtAt(o.km)})</option>)}</select>
       </div>
       <p>
-        <strong>{d.toFixed(1)} km</strong> {'·'} about {(d / speed).toFixed(1)} hours of paddling at{' '}
-        <input className="tiny" type="number" min={1} max={10} step={0.5} value={speed} onChange={(e) => setSpeed(+e.target.value || 4)} /> km/h (not counting {water === 'route' ? 'portages' : 'scouting and portages'})
+        <strong>{fmtDist(d)}</strong> {'·'} about {(d / speed).toFixed(1)} hours of paddling at{' '}
+        <input className="tiny" type="number" min={1} max={10} step={0.5} value={+toDisplaySpeed(speed).toFixed(1)} onChange={(e) => setSpeed(fromDisplaySpeed(+e.target.value) || 4)} /> {speedUnit()} (not counting {water === 'route' ? 'portages' : 'scouting and portages'})
       </p>
     </div>
   );
@@ -801,7 +802,7 @@ function FeaturePopup({ feature, num, km, distFromMe, note, riverName, onClose, 
       </div>
       <div className="fp-meta">
         {feature.kind === 'rapid' && f.difficulty && <span className="fp-chip" style={{ borderColor: color }}>{classLabel(f.difficulty)}</span>}
-        <span>km {km.toFixed(1)}</span>
+        <span>{fmtAt(km)}</span>
         {distFromMe != null && <span>{distFromMe >= 0 ? `${fmtKm(distFromMe)} ahead` : `${fmtKm(-distFromMe)} behind`}</span>}
         {!f.verified && <span className="fp-approx" title="Placed by hand; still to be checked">approx. position</span>}
       </div>
@@ -869,7 +870,7 @@ function FeatureSheet({ feature, edit: editMode, canRiver, riverName, km, distFr
         <button type="button" className="fs-x" aria-label="Close" onClick={onClose}>×</button>
       </header>
       <p className="fs-meta">
-        <span>km {km.toFixed(1)}</span>
+        <span>{fmtAt(km)}</span>
         {distFromMe != null && <span>{distFromMe >= 0 ? fmtKm(distFromMe) + ' downstream of you' : fmtKm(-distFromMe) + ' behind you'}</span>}
         <a href={`https://www.google.com/maps/search/?api=1&query=${f.pos[0]},${f.pos[1]}`} target="_blank" rel="noreferrer">{f.pos[0].toFixed(5)}, {f.pos[1].toFixed(5)}</a>
         {!f.verified && <span className="fs-approx">approx. position</span>}
@@ -1039,11 +1040,8 @@ function LinkAdder({ onAdd }: { onAdd: (l: { label: string; url: string }) => vo
  * "Take a photo" opens the camera straight away; "Add from photos" picks from the library.
  * Campsites keep their categories (campsite, fire pit, landing...); other pins have one list.
  */
-/** Distances in km (and m under 1 km), with miles alongside. */
-function fmtDist(km: number) {
-  const mi = km * 0.621371;
-  return km < 1 ? `${Math.round(km * 1000)} m` : `${km < 10 ? km.toFixed(2) : km.toFixed(1)} km · ${mi < 10 ? mi.toFixed(2) : mi.toFixed(1)} mi`;
-}
+/** Measurements: two decimals under 10 (km or mi), in the paddler's own units. */
+const mfmt = (km: number) => fmtDist(km, km < 10 ? 2 : 1);
 
 /**
  * The measuring panel on the map (v0.189). Straight-line distance through every point tapped, worked
@@ -1061,10 +1059,10 @@ function MeasurePanel({ pts, line, onUndo, onClear, onDone }: { pts: LatLng[]; l
       {pts.length < 2
         ? <p className="mz-help">{pts.length ? 'Now tap the next point.' : 'Tap the map (or a pin) to start. Keep tapping to measure a path.'}</p>
         : <>
-          <div className="mz-total">{fmtDist(total)}</div>
+          <div className="mz-total">{mfmt(total)}</div>
           <div className="mz-sub">Straight line{segs.length > 1 ? `, ${segs.length} legs` : ''}</div>
-          {onRoute && <div className="mz-along"><strong>{fmtDist(along)}</strong> along the route</div>}
-          {segs.length > 1 && <ol className="mz-legs">{segs.map((d, i) => <li key={i}>{fmtDist(d)}</li>)}</ol>}
+          {onRoute && <div className="mz-along"><strong>{mfmt(along)}</strong> along the route</div>}
+          {segs.length > 1 && <ol className="mz-legs">{segs.map((d, i) => <li key={i}>{mfmt(d)}</li>)}</ol>}
         </>}
       {pts.length > 0 && (
         <div className="mz-acts">
