@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AppBarActions } from '../components/TopBar';
 import { useTrip } from '../lib/store';
 import { decodeProfile, missingCore, myProfileId, newProfileId, profileStore, setMyProfileId, setProfileKey, syncProfileToTrips, type Profile } from '../lib/profile';
 import { go } from '../lib/useHash';
@@ -85,7 +86,8 @@ function Shell({ children, title, wizard }: { children: React.ReactNode; title: 
       <header className="topbar app-bar">
         <button type="button" className="icon-btn" onClick={() => (history.length > 1 ? history.back() : go(''))} aria-label="Back">←</button>
         <div className="title"><strong>{title}</strong></div>
-        <button type="button" className="text-btn" onClick={() => go('')}>All trips</button>
+        {/* v0.191: sync, version, your photo and the ⋮ menu, as in a trip. */}
+        <AppBarActions />
       </header>
       <main className={wizard ? "page narrow" : "page wide"}>
         {back && myProfileId() && (

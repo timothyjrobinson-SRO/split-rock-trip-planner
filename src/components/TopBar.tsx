@@ -6,11 +6,11 @@ import logoUrl from '../assets/app-mark.png';
 import { useState } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
-import { useOnline } from '../lib/store';
+import { useOnline, useTrip } from '../lib/store';
 import { Menu } from './m3';
 import { replayTour } from './Tour';
 import { NotificationBell } from './Comments';
-import { myProfileId } from '../lib/profile';
+import { myProfileId, profileStore } from '../lib/profile';
 import { OfflineDialog, openOffline } from './Offline';
 
 export function shareLink(tripId: string) {
@@ -81,5 +81,36 @@ export function TopBar() {
       {toast && <div className="snackbar" role="status">{toast}</div>}
       <OfflineDialog />
     </header>
+  );
+}
+
+/**
+ * The right-hand end of the top bar on pages outside a trip (v0.191): profile, gear shed, boats.
+ * The same pieces as in a trip: sync status (of your profile), the version, your photo (opens your
+ * profile) and the ⋮ menu.
+ */
+export function AppBarActions() {
+  const ps = useTrip(profileStore());
+  const online = useOnline();
+  const st = profileStore().status;
+  const pid = myProfileId();
+  const me = pid ? ps.get<{ name?: string; photo?: string }>('profile', pid) : undefined;
+  const status = st === 'local' ? 'Saved on this device' : !online ? 'Offline: will sync' : st === 'online' ? 'Data synced' : st === 'syncing' ? 'Data syncing…' : 'Offline: will sync';
+  const openProfile = () => go(pid ? `profile/${pid}` : 'profile');
+  return (
+    <>
+      <span className={'syncstate ' + (online ? st : 'offline')} role="status" aria-live="polite"><span className="syncdot" aria-hidden="true" />{status}</span>
+      <span className="topver" title="App version">v{APP_VERSION}</span>
+      <button type="button" className="icon-btn me-btn" aria-label="My profile" title="My profile" onClick={openProfile}>
+        <Avatar name={me?.name || 'Me'} photo={me?.photo} size={32} />
+      </button>
+      <Menu label="Menu" className="icon-btn more-btn" icon={<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor" /><circle cx="12" cy="12" r="2" fill="currentColor" /><circle cx="12" cy="19" r="2" fill="currentColor" /></svg>} items={[
+        { icon: '👤', label: 'My profile', onSelect: openProfile },
+        { icon: '🧰', label: 'My gear shed', onSelect: () => go('gear-library') },
+        { icon: '🛶', label: 'My boats', onSelect: () => go('boats') },
+        ...(isFbStaff() ? [{ icon: '💬', label: 'Ideas & bugs', onSelect: () => window.open(location.href.split('#')[0] + '#/feedback', '_blank', 'noopener') }] : []),
+        { icon: '🏠', label: 'All trips', onSelect: () => go('') },
+      ]} />
+    </>
   );
 }

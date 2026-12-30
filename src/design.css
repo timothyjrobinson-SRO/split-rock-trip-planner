@@ -4084,7 +4084,6 @@ button.rsvp-icon:hover .tp-st { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #EA2088; }
 .tag.lib-mine { margin-left: 8px; background: #fdf0f6; color: #c91a73; font-size: 11px; vertical-align: 1px; }
 /* v0.187: version number in the top bar, low contrast */
 .topver { font: 500 11px/1 'JetBrains Mono', ui-monospace, monospace; color: rgba(255, 255, 255, .38); white-space: nowrap; margin-left: -4px; user-select: text; }
-@media (max-width: 760px) { .topver { display: none; } }
 /* ---------- v0.189: measuring tool ---------- */
 .mz-dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid #0F1253; box-sizing: border-box; cursor: grab; }
 .mz-dot.last { background: #EA2088; border-color: #fff; box-shadow: 0 0 0 2px #0F1253; }
@@ -4105,3 +4104,12 @@ button.rsvp-icon:hover .tp-st { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #EA2088; }
 .mz-acts { display: flex; gap: 6px; margin-top: 6px; }
 .mz-acts button { min-height: 0; padding: 4px 12px; border: 1.5px solid #e4e6ee; border-radius: 999px; background: #fff; color: #0F1253; font: 600 12px var(--font-body); cursor: pointer; }
 .mz-acts button:hover { border-color: #0F1253; }
+/* v0.191: sync and version always in the top bar; on phones the trip name gives way (ellipsis), the
+   sync status shrinks to its dot and the version sits small beside it */
+.topbar .title-link { display: block; min-width: 0; max-width: 100%; overflow: hidden; }
+.topbar .title-link strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) {
+  .topver { display: inline; font-size: 10px; margin-left: -6px; margin-right: 2px; }
+  .topbar .syncstate { font-size: 0; gap: 0; }
+  .topbar .syncstate .syncdot { margin: 0; }
+}

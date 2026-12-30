@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.191.0',
+    date: '2026-12-30',
+    notes: [
+      'The profile, gear shed and boats pages now have the same top bar ends as a trip: sync status, the version, your photo (opens your profile) and the \u22ee menu (My profile, My gear shed, My boats, All trips).',
+      'Sync status and version show in the top bar on phones too: the sync status as its coloured dot with the version small beside it, and a long trip name shortens to make room.',
+    ],
+  },
+  {
     version: '0.190.0',
     date: '2026-12-30',
     notes: [
