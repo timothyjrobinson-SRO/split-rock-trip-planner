@@ -3611,3 +3611,7 @@ body.gl-onpage .prof-shell, body.gl-onpage main { padding-bottom: 96px; }
 .seg button.on { box-shadow: none; }
 .gearlib .seg { padding: 0; background: #fff; box-shadow: none; }
 .gearlib .seg button, .gearlib .seg button.on { box-shadow: none; background-image: none; }
+/* v0.172: more room around the gear library title, below the icon band and above the tools. */
+.gl-page-head { padding: 28px 4px 24px; }
+.gl-page-head h1 { margin-bottom: 10px; }
+@media (max-width: 600px) { .gl-page-head { padding: 24px 4px 20px; } }

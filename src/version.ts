@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.172.0',
+    date: '2026-12-29',
+    notes: [
+      'Gear library: more space around the page title, below the icon band and above the search and sort tools.',
+    ],
+  },
+  {
     version: '0.171.0',
     date: '2026-12-29',
     notes: [
