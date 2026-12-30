@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.180.1',
+    date: '2026-12-30',
+    notes: [
+      '"From Google Drive" is switched on.',
+      'My boats: notes no longer show on the boat cards; they\u2019re in the boat\u2019s details with everything else.',
+    ],
+  },
+  {
     version: '0.180.0',
     date: '2026-12-30',
     notes: [

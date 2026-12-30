@@ -5,5 +5,7 @@
 // sign in with their Google accounts. Leave blank to run without sign-in.
 window.SRTP_CONFIG = {
   googleClientId: '346690665760-i4nij7u8dn8tjvegkcj1l9sbseu09rjs.apps.googleusercontent.com',
+  // googleApiKey: only for Google's file picker ("From Google Drive"); restricted to this site and the Picker API.
+  googleApiKey: 'AIzaSyD27I3KJjR7coYQYWxg8BVtSqqN9cv83Yk',
   sheetUrl: 'https://script.google.com/macros/s/AKfycbynmsEt8MaPZBNDvsQuzekwaaNg3_ReHaIYuC6kuQjlQ6W43pqIpvHNzL5Y0Z-t1m8/exec',
 };

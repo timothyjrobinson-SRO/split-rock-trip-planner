@@ -74,8 +74,6 @@ export function BoatList({ p, set, page, readOnly }: { p: Profile; set: (x: Part
                       {b.hidden && !readOnly && <span className="tag">Hidden from others</span>}
                       {!b.club && others.length > 0 && <span className="tag">With {others.map((o) => o.name.split(' ')[0]).join(', ')}</span>}
                     </span>
-                    {/* v0.168: the boat's notes on its card. */}
-                    {b.notes?.trim() && <span className="bl-notes"><span className="bl-notes-h">Notes</span><span className="bl-notes-t">{b.notes.trim()}</span></span>}
                   </span>
                 </button>
               </li>
