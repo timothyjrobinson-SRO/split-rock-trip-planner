@@ -4404,3 +4404,8 @@ html[data-mode="dark"] .dash-hero .hero-name, html[data-mode="dark"] .te-pname {
 html[data-mode="dark"], html[data-mode="dark"] body { background: var(--surface) !important; }
 .te-preview.movable { user-select: none; -webkit-user-select: none; }
 html[data-mode="dark"] main.page, html[data-mode="dark"] .app { background: transparent !important; }
+/* v0.202.2: one dot per colour choice */
+.te-dot { flex: none; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.te-swname { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.te-sugg { font-style: normal; font: 600 11px/16px var(--font-body); padding: 1px 8px; border-radius: 999px; background: var(--surface-variant); color: var(--on-surface-variant); }
+.te-sub { margin: 0 0 4px; }

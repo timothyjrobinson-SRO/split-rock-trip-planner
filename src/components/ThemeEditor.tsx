@@ -262,25 +262,24 @@ export function ThemeEditor({ open, onClose, cover, mapLine, defaultBanner, phot
 
         <section className="te-sec">
           <h3>Colours</h3>
-          <p className="muted small">The main colour takes the place of the SRO pink: buttons, highlights and the countdown. The second colour takes the place of the navy and blue: the top bar, headings and small labels. Text colours are adjusted so everything stays easy to read.</p>
+          <p className="muted small">Text colours are adjusted automatically so everything stays easy to read. The preview at the top shows the two together.</p>
           <h4 className="te-h4">Main colour</h4>
+          <p className="muted small te-sub">Buttons, highlights and the big numbers (where the SRO pink is now).</p>
           <div className="te-swatches" role="radiogroup" aria-label="Main colour">
-            {PRIMARIES.map((x) => {
-              const pv = themeVars({ primary: x.id });
-              return (
-                <button key={x.id} type="button" role="radio" aria-checked={p.id === x.id} className={'te-swatch' + (p.id === x.id ? ' on' : '')} onClick={() => save({ primary: x.id, secondary: undefined })}>
-                  <span className="te-dots"><span style={{ background: x.hex }} /><span style={{ background: pv['--t2'] }} /><span style={{ background: pv['--t2-mid'] }} /></span>
-                  <span>{x.name}</span>
-                </button>
-              );
-            })}
+            {PRIMARIES.map((x) => (
+              <button key={x.id} type="button" role="radio" aria-checked={p.id === x.id} className={'te-swatch' + (p.id === x.id ? ' on' : '')} onClick={() => save({ primary: x.id, secondary: undefined })}>
+                <span className="te-dot" style={{ background: x.hex }} />
+                <span>{x.name}</span>
+              </button>
+            ))}
           </div>
           <h4 className="te-h4">Second colour</h4>
+          <p className="muted small te-sub">The top bar, headings and small labels (where the SRO navy is now). A lighter shade of it is used for links. The suggested one goes best with your main colour.</p>
           <div className="te-swatches" role="radiogroup" aria-label="Second colour">
             {SECONDARIES.map((x) => (
               <button key={x.id} type="button" role="radio" aria-checked={sec === x.id} className={'te-swatch' + (sec === x.id ? ' on' : '')} onClick={() => save({ secondary: x.id === p.partner ? undefined : x.id })}>
-                <span className="te-dots"><span style={{ background: x.dark }} /><span style={{ background: x.mid }} /></span>
-                <span>{x.name}{x.id === p.partner && <em className="te-sugg"> · goes with {p.name}</em>}</span>
+                <span className="te-dot" style={{ background: x.dark }} />
+                <span className="te-swname">{x.name}{x.id === p.partner && <em className="te-sugg">Suggested</em>}</span>
               </button>
             ))}
           </div>
