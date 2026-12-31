@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.202.4',
+    date: '2026-12-31',
+    notes: ['Edit theme: changes are a draft until you press Save theme, then confirm ("Everyone on the trip will see the new look. Save it?"). The page shows the draft colours while the window is open; ✕, Cancel, Escape or a click outside leave without saving and put the trip\'s look back. This includes a new trip photo chosen in the window.'],
+  },
+  {
     version: '0.202.3',
     date: '2026-12-31',
     notes: ['Home page Map tile: always shows the distance to paddle, never a pin count. It adds up the days when they have distances; otherwise it measures the river from the put-in to the take-out.'],

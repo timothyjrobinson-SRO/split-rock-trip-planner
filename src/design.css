@@ -4409,3 +4409,6 @@ html[data-mode="dark"] main.page, html[data-mode="dark"] .app { background: tran
 .te-swname { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .te-sugg { font-style: normal; font: 600 11px/16px var(--font-body); padding: 1px 8px; border-radius: 999px; background: var(--surface-variant); color: var(--on-surface-variant); }
 .te-sub { margin: 0 0 4px; }
+/* v0.202.4: Save / Cancel for the theme editor, with a confirm step */
+.te-confirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-3); width: 100%; }
+.te-confirm span { margin-right: auto; font-weight: 600; }

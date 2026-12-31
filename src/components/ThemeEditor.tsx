@@ -12,6 +12,7 @@
  * Changes save as they're made, like the rest of the planner.
  */
 import { useEffect, useRef, useState } from 'react';
+import { useImageUpload } from './ImagePicker';
 import { Dialog } from './m3';
 import { DriveButton } from './DrivePick';
 import { cropImages } from './Cropper';
@@ -19,7 +20,7 @@ import { Loader } from './ui';
 import { useParallax, savedTopo } from './HeroTopo';
 import { blobToDataUrl, isShared, uid, uploadPhoto, uploadToDrive, useTrip } from '../lib/store';
 import { imgUrl } from '../lib/safe';
-import { FONTS, PRIMARIES, SECONDARIES, autoWash, loadFont, themeVars } from '../lib/theme';
+import { FONTS, PRIMARIES, SECONDARIES, applyTheme, autoWash, loadFont, themeVars } from '../lib/theme';
 import { myProfileId, profileStore, type Profile, type SavedTheme } from '../lib/profile';
 import { useTripCtx, type Meta, type TripTheme } from '../lib/trip';
 import type { LatLng } from '../data/rivers';
@@ -79,15 +80,39 @@ type Props = {
   open: boolean; onClose: () => void;
   /** The trip photo's address (or '' for none), and the river line for the map banner. */
   cover: string; mapLine: LatLng[]; defaultBanner: 'map' | 'photo';
-  photo: { choose: () => void; fileInput: React.ReactNode; drive: React.ReactNode; busy: number; error: string; remove: () => void };
 };
 
-export function ThemeEditor({ open, onClose, cover, mapLine, defaultBanner, photo }: Props) {
+/**
+ * v0.202.4: changes are a draft until Save. The page shows them while the window is open (colours and
+ * font); ✕, Cancel, Escape or a click outside leave without saving and put the trip's look back.
+ * Save asks once ("everyone on the trip will see this") before it changes the trip.
+ */
+export function ThemeEditor(props: Props) {
+  if (!props.open) return null;
+  return <ThemeEditorOpen {...props} />;
+}
+
+function ThemeEditorOpen({ open, onClose, cover: savedCover, mapLine, defaultBanner }: Props) {
   const { meta, store, tripId } = useTripCtx();
-  const theme: TripTheme = meta.theme || {};
-  const save = (t: Partial<TripTheme>) => {
+  const [theme, setTheme] = useState<TripTheme>(() => ({ ...(meta.theme || {}) }));
+  // The trip photo: null while unchanged.
+  const [newCover, setNewCover] = useState<string | null>(null);
+  const cover = newCover ?? savedCover;
+  const photoUp = useImageUpload(tripId, 'covers', (url) => setNewCover(url));
+  const photo = { ...photoUp, remove: () => setNewCover('') };
+  const save = (t: Partial<TripTheme>) => setTheme((d) => ({ ...d, ...t }));
+  const changed = newCover !== null || JSON.stringify(theme) !== JSON.stringify(meta.theme || {});
+  const [confirming, setConfirming] = useState(false);
+  // Show the draft colours and font on the page behind, and put the saved ones back when leaving.
+  useEffect(() => { applyTheme(theme); }, [theme.primary, theme.secondary, theme.font]); // eslint-disable-line react-hooks/exhaustive-deps
+  const leave = () => { applyTheme(meta.theme); onClose(); };
+  const commit = () => {
     const m = store.get<Meta>('meta', 'trip') || meta;
-    store.put('meta', 'trip', { ...m, theme: { ...(m.theme || {}), ...t } });
+    // Drop settings left unset so the saved theme stays tidy.
+    const clean = Object.fromEntries(Object.entries(theme).filter(([, v]) => v !== undefined)) as TripTheme;
+    store.put('meta', 'trip', { ...m, theme: clean, ...(newCover !== null ? { cover: newCover } : {}) });
+    applyTheme(clean);
+    onClose();
   };
   const mapOk = mapLine.length > 1;
   const coverSrc = (cover && imgUrl(cover)) || '';
@@ -180,7 +205,7 @@ export function ThemeEditor({ open, onClose, cover, mapLine, defaultBanner, phot
     saveProf({ themes: same ? saved.map((x) => (x.id === same.id ? t : x)) : [...saved, t] });
     setLookName('');
   };
-  const useLook = (t: SavedTheme) => { const m = store.get<Meta>('meta', 'trip') || meta; store.put('meta', 'trip', { ...m, theme: { ...t.theme } }); };
+  const useLook = (t: SavedTheme) => setTheme({ ...t.theme });
 
   // What the preview shows behind the sample header.
   const previewBg = banner === 'image' && theme.bannerImg ? imgUrl(theme.bannerImg)
@@ -196,7 +221,19 @@ export function ThemeEditor({ open, onClose, cover, mapLine, defaultBanner, phot
   );
 
   return (
-    <Dialog open={open} onClose={onClose} wide title="Edit theme" supporting="The trip photo, the banner behind the header and the trip's colours. Everyone on the trip sees them; only leaders can change them.">
+    <Dialog open={open} onClose={leave} wide closeX title="Edit theme" supporting="The trip photo, the banner behind the header and the trip's colours. Nothing changes for the trip until you save."
+      footer={confirming ? (
+        <div className="te-confirm" role="alertdialog" aria-label="Save the new look?">
+          <span>Everyone on the trip will see the new look. Save it?</span>
+          <button type="button" className="text-btn" onClick={() => setConfirming(false)}>Go back</button>
+          <button type="button" className="filled" onClick={commit}>Yes, save it</button>
+        </div>
+      ) : (
+        <>
+          <button type="button" className="text-btn" onClick={leave}>Cancel</button>
+          <button type="button" className="filled" disabled={!changed} onClick={() => setConfirming(true)}>Save theme</button>
+        </>
+      )}>
       <div className="te">
         {/* Live preview of the header */}
         <div className={'te-preview te-bg-' + banner + (canMove && previewBg ? ' movable' : '')} style={{ ['--wash' as string]: String(wash), ...(v as React.CSSProperties) }}
@@ -341,7 +378,7 @@ export function ThemeEditor({ open, onClose, cover, mapLine, defaultBanner, phot
         </section>
 
         {(theme.primary || theme.secondary || theme.banner || theme.font || theme.logo) && (
-          <p className="te-reset"><button type="button" className="text-btn" onClick={() => { const m = store.get<Meta>('meta', 'trip') || meta; store.put('meta', 'trip', { ...m, theme: { bannerImg: m.theme?.bannerImg, autoWash: m.theme?.autoWash } }); }}>Back to the SRO look</button></p>
+          <p className="te-reset"><button type="button" className="text-btn" onClick={() => setTheme({ bannerImg: theme.bannerImg, autoWash: theme.autoWash })}>Back to the SRO look</button></p>
         )}
       </div>
     </Dialog>

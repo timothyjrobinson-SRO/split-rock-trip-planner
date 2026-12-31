@@ -103,9 +103,6 @@ export default function Dashboard() {
   const [theming, setTheming] = useState(false);
   const leader = useIsLeader();
   const look = useHeroLook();
-  const { store: tstore, tripId: tid } = useTripCtx();
-  const setCover = (url: string) => tstore.put('meta', 'trip', { ...(tstore.get<Meta>('meta', 'trip') || {}), cover: url });
-  const photoUp = useImageUpload(tid, 'covers', setCover);
   const save = (l: TileLayout) => { setLayout(l); try { localStorage.setItem(TILE_KEY, JSON.stringify(l)); } catch { /* storage full */ } };
   const byId = Object.fromEntries(TILES.map((t) => [t.id, t]));
   const { meta } = useTripCtx();
@@ -121,8 +118,7 @@ export default function Dashboard() {
         {leader && <button className="text-btn" onClick={() => setTheming(true)}><PaletteIcon /> Edit theme</button>}
       </div>
       {leader && (
-        <ThemeEditor open={theming} onClose={() => setTheming(false)} cover={look.cover} mapLine={look.riverLine} defaultBanner={look.defaultBanner}
-          photo={{ choose: photoUp.choose, fileInput: photoUp.fileInput, drive: photoUp.drive, busy: photoUp.busy, error: photoUp.error, remove: () => setCover('') }} />
+        <ThemeEditor open={theming} onClose={() => setTheming(false)} cover={look.cover} mapLine={look.riverLine} defaultBanner={look.defaultBanner} />
       )}
       <Dialog open={editing} onClose={() => setEditing(false)} title="Arrange the home page" supporting="Change the order of the tiles or hide the ones you don't need. This is just for you, on this device.">
         <ol className="tile-arrange">
