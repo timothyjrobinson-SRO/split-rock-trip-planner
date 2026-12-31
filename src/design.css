@@ -4194,3 +4194,18 @@ button.rsvp-icon:hover .tp-st { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #EA2088; }
 /* v0.194: Reply is a solid SRO navy button with white text */
 .cm-actions .cm-reply-btn, .cm-actions .cm-reply-btn.outlined { background: #0F1253; border-color: #0F1253; color: #fff; }
 .cm-actions .cm-reply-btn:hover, .cm-actions .cm-reply-btn:focus-visible { background: #1b1f7a; border-color: #1b1f7a; color: #fff; }
+
+/* v0.195: scheduled reminders (leaders, in Announcements) */
+.rmd { margin: 0 0 20px; padding: 0 0 16px; border-bottom: 1px solid #e4e6ee; }
+.rmd-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rmd-h { flex: 1; margin: 0; font: 600 1rem/1.3 Lexend, sans-serif; color: #0F1253; }
+.rmd-empty { margin: 8px 0 0; }
+.rmd-list { list-style: none; margin: 10px 0 0; padding: 0; border: 1px solid #e4e6ee; border-radius: 12px; }
+.rmd-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px 10px 14px; }
+.rmd-row + .rmd-row { border-top: 1px solid #e4e6ee; }
+.rmd-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rmd-when { font-size: .82rem; font-weight: 600; color: #EA2088; }
+.rmd-body { color: #5d6275; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rmd-sent { margin: 8px 0 0; }
+.rmd-form label { display: flex; flex-direction: column; gap: 4px; }
+.rmd-form .qdatetime { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }

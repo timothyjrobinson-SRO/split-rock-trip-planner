@@ -1,4 +1,5 @@
 import { Comments } from '../components/Comments';
+import { ScheduledReminders } from '../components/ScheduledReminders';
 import { fmtSpeed, speedUnit, toDisplaySpeed } from '../lib/units';
 import { drivePickAvailable, pickFromDrive } from '../components/DrivePick';
 import { readState, updateReadState } from '../lib/readState';
@@ -576,6 +577,7 @@ export function Announcements({ focus }: { focus?: string } = {}) {
         {posts.length > 0 && <span className="tag">{posts.length}</span>}
       </div>
       {leader && <Composer key="new" onDone={() => undefined} />}
+      {leader && <ScheduledReminders />}
       {!posts.length && <p className="muted empty-note">{leader ? 'Post news, plans and reminders for the crew. Paste a picture straight into the box.' : 'No announcements yet. Trip leaders post news and reminders here.'}</p>}
       <ol className="posts">
         {shown.map((p) => {

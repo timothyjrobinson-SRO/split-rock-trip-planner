@@ -69,6 +69,7 @@ function setup() {
   // Email summaries: one hourly trigger runs sendDigests (it sends hourly or daily, per person).
   var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'sendDigests'; });
   if (!has) ScriptApp.newTrigger('sendDigests').timeBased().everyHours(1).create();
+  ensureReminderTrigger_(); // scheduled reminders, every 15 minutes (v0.195)
   Logger.log('Emails left today: ' + MailApp.getRemainingDailyQuota());
   Logger.log('Ready. Sheet "' + sheet.getName() + '" has ' + Math.max(0, sheet.getLastRow() - 1) + ' items.');
 }
@@ -595,8 +596,74 @@ function wrapEmail_(inner, footer) {
     + inner + '</div>' + (footer ? '<div style="max-width:560px;margin:12px auto 0;color:#5f5f6e;font-size:12px;line-height:1.5">' + footer + '</div>' : '') + '</div>';
 }
 
+// ---------- Scheduled reminders (v0.195) ----------
+// A trip leader schedules a reminder in Announcements (kind 'reminder', see src/components/ScheduledReminders.tsx).
+// Every 15 minutes this sends the ones that are due: an email to the trip's leaders, and the same message
+// posted as an announcement. Sent reminders get sentAt and postId, so nothing goes out twice.
+// The 15-minute trigger sets itself up from the hourly email trigger, so setup() needn't be run again.
+function ensureReminderTrigger_() {
+  var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'sendReminders'; });
+  if (!has) ScriptApp.newTrigger('sendReminders').timeBased().everyMinutes(15).create();
+}
+function sendReminders() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    var sheet = getSheet_();
+    var last = sheet.getLastRow();
+    if (last < 2) return;
+    var v = sheet.getRange(2, 1, last - 1, HEADERS.length).getValues();
+    var nowD = new Date(), now = nowD.toISOString();
+    var due = [], names = {}, people = {};
+    for (var i = 0; i < v.length; i++) {
+      var trip = String(v[i][0]), kind = String(v[i][1]);
+      var deleted = v[i][6] === true || String(v[i][6]).toUpperCase() === 'TRUE';
+      if (deleted) continue;
+      if (kind === 'meta' && String(v[i][2]) === 'trip') { var m = readData_(String(v[i][3])); names[trip] = (m && m.name) || ''; }
+      else if (kind === 'person') { var p = readData_(String(v[i][3])); if (p) (people[trip] = people[trip] || {})[String(v[i][2])] = p; }
+      else if (kind === 'reminder') {
+        var r = readData_(String(v[i][3]));
+        if (r && !r.sentAt && r.at && String(r.at) <= now) due.push({ row: i + 2, trip: trip, id: String(v[i][2]), r: r });
+      }
+    }
+    due.forEach(function (d) {
+      var r = d.r, trip = d.trip, tripName = names[trip] || 'your trip';
+      var title = String(r.title || '').trim(), body = String(r.body || '').trim();
+      // The announcement, written the way the app writes one.
+      var postId = Utilities.getUuid();
+      var post = { title: title ? '⏰ ' + title : '⏰ Reminder', body: body, images: [], author: String(r.by || ''), authorName: String(r.byName || 'Trip leader'), created: now, reminder: d.id };
+      // Written as plain text, like every other row, so the times stay text and aren't turned into dates.
+      sheet.getRange(sheet.getLastRow() + 1, 1, 1, HEADERS.length).setNumberFormat('@').setValues([[trip, 'post', postId, writeData_(post, trip, 'post/' + postId), now, 'reminder', 'FALSE', now]]);
+      // Who hears about it: the trip's leaders, or the person who set it if the trip has none.
+      var to = members_(trip).filter(function (m) { return m.role === 'leader' && EMAIL_RE.test(String(m.email || '')); }).map(function (m) { return String(m.email).trim(); });
+      var setter = (people[trip] || {})[String(r.by || '')];
+      if (!to.length && setter && EMAIL_RE.test(String(setter.email || ''))) to.push(String(setter.email).trim());
+      var err = '';
+      if (to.length) {
+        if (MailApp.getRemainingDailyQuota() < to.length) err = 'the email limit for today was reached; it is posted as an announcement';
+        else {
+          var link = APP_URL + '#/trip/' + encodeURIComponent(trip) + '/discussions?t=announcements&p=' + encodeURIComponent(postId);
+          var html = '<p style="margin:0 0 6px;color:#EA2088;font-weight:600">⏰ Reminder for ' + esc_(tripName) + '</p>'
+            + (title ? '<p style="font-size:18px;margin:0 0 10px"><strong>' + esc_(title) + '</strong></p>' : '')
+            + '<p style="margin:0 0 16px;white-space:pre-wrap">' + esc_(body) + '</p>'
+            + '<p style="margin:0 0 16px"><a href="' + link + '" style="display:inline-block;background:#0F1253;color:#fff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600">Open the trip</a></p>'
+            + '<p style="margin:0;color:#5f5f6e;font-size:13px">Scheduled by ' + esc_(r.byName || 'a trip leader') + '. It is also posted on the trip as an announcement.</p>';
+          try {
+            MailApp.sendEmail({ to: to.join(','), subject: 'Reminder: ' + (title || body.split('\n')[0]).slice(0, 80) + ' (' + tripName + ')', htmlBody: wrapEmail_(html, 'You get this because you are a leader of this trip on the Split Rock Trip Planner.'), name: 'Split Rock Trip Planner' });
+          } catch (e) { err = String(e && e.message || e).slice(0, 200); }
+        }
+      }
+      r.sentAt = now; r.postId = postId; if (err) r.error = err; else delete r.error;
+      sheet.getRange(d.row, 4, 1, 5).setNumberFormat('@').setValues([[writeData_(r, trip, 'reminder/' + d.id), now, 'reminder', 'FALSE', now]]);
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 /** Runs every hour from the trigger. Safe to run by hand from the editor to test. */
 function sendDigests() {
+  try { ensureReminderTrigger_(); } catch (e) { /* the reminders trigger is set up next time */ }
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(1000)) return;
   try {

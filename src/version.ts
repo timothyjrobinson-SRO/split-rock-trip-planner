@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.195.0',
+    date: '2026-12-31',
+    notes: [
+      'Scheduled reminders: trip leaders can schedule a reminder in Announcements with a date and time. At that time the planner emails the trip leaders and posts the reminder as an announcement (for example, when campsite bookings open two weeks ahead).',
+    ],
+  },
+  {
     version: '0.194.1',
     date: '2026-12-31',
     notes: [
