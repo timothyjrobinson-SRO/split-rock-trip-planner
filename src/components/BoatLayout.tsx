@@ -54,7 +54,7 @@ export function BoatLayout({ L, W, layout, colour, paddlers, load }: { L: number
                   <g key={p.i}>
                     {it.shape === 'circle' && <circle cx={cx} cy={cy} r={p.len / 2 - 1} fill="#2f6fb3" fillOpacity={0.85} stroke="#0a0f5c" />}
                     {it.shape === 'rect' && <rect x={p.x + 1} y={cy - p.wid / 2 + 1} width={p.len - 2} height={p.wid - 2} rx={6} fill={p.kind === 'foodpack' ? '#3f8f4a' : '#e8792b'} fillOpacity={0.85} stroke="#5a3d1a" />}
-                    {it.shape === 'oval' && <ellipse cx={cx} cy={cy} rx={p.len / 2 - 1} ry={p.wid / 2 - 1} fill={p.kind === 'dog' ? '#9b7b4a' : '#ea2088'} fillOpacity={0.8} stroke="#3d2a12" />}
+                    {it.shape === 'oval' && <ellipse cx={cx} cy={cy} rx={p.len / 2 - 1} ry={p.wid / 2 - 1} style={{ fill: p.kind === 'dog' ? '#9b7b4a' : 'var(--t1)' }} fillOpacity={0.8} stroke="#3d2a12" />}
                     <text x={cx} y={cy + (p.label ? 12 : 6)} fontSize={16} textAnchor="middle">{it.icon}</text>
                     {p.label && <text x={cx} y={cy - 3} fontSize={9.5} textAnchor="middle" fill="#fff" fontWeight={700}>{p.label}</text>}
                   </g>
@@ -89,7 +89,7 @@ export function BoatLayout({ L, W, layout, colour, paddlers, load }: { L: number
             <line x1={sx} y1={CY + 17} x2={low.x} y2={low.y} stroke="#0a0f5c" strokeWidth={4} strokeLinecap="round" />
             <line x1={grip.x} y1={grip.y} x2={blade.x} y2={blade.y} stroke="#5a3d1a" strokeWidth={3.5} strokeLinecap="round" />
             <ellipse cx={blade.x} cy={blade.y} rx={15} ry={5.5} fill="#e9c53a" stroke="#5a3d1a" />
-            <ellipse cx={sx} cy={CY} rx={10} ry={21} fill="#ea2088" stroke="#0a0f5c" strokeWidth={1.5} />
+            <ellipse cx={sx} cy={CY} rx={10} ry={21} style={{ fill: 'var(--t1)' }} stroke="#0a0f5c" strokeWidth={1.5} />
             <circle cx={sx + 4} cy={CY} r={9} fill="#f2c9a0" stroke="#0a0f5c" strokeWidth={1.5} />
             <text x={sx} y={sd === 1 ? CY - hw - 10 : CY + hw + 20} fontSize={13} textAnchor="middle" fill="#0a0f5c" fontWeight={700}>{p.name}</text>
             <text x={sx} y={sd === 1 ? CY - hw - 24 : CY + hw + 33} fontSize={9.5} textAnchor="middle" fill="#5a4a32">{st.seat === 'solo' ? 'solo' : st.seat}{p.side === 'Left' || p.side === 'Right' ? `, paddles ${p.side.toLowerCase()}` : ''}</text>

@@ -33,6 +33,8 @@ import { useOwnTents, type Tent } from './Tents';
 import { OfflineCardBody } from '../components/Offline';
 import { useBoats } from './Boats';
 import { HeroTopo, TOPO_HERO_TRIPS } from '../components/HeroTopo';
+import { HeroBlur, HeroImage, ThemeEditor } from '../components/ThemeEditor';
+import { PaletteIcon } from '../components/ui';
 import { BOAT_TYPES, seatsOf } from '../data/boats';
 import type { Receipt } from './Costs';
 
@@ -97,6 +99,12 @@ function loadTiles(): TileLayout {
 export default function Dashboard() {
   const [layout, setLayout] = useState<TileLayout>(loadTiles);
   const [editing, setEditing] = useState(false);
+  const [theming, setTheming] = useState(false);
+  const leader = useIsLeader();
+  const look = useHeroLook();
+  const { store: tstore, tripId: tid } = useTripCtx();
+  const setCover = (url: string) => tstore.put('meta', 'trip', { ...(tstore.get<Meta>('meta', 'trip') || {}), cover: url });
+  const photoUp = useImageUpload(tid, 'covers', setCover);
   const save = (l: TileLayout) => { setLayout(l); try { localStorage.setItem(TILE_KEY, JSON.stringify(l)); } catch { /* storage full */ } };
   const byId = Object.fromEntries(TILES.map((t) => [t.id, t]));
   const { meta } = useTripCtx();
@@ -107,7 +115,14 @@ export default function Dashboard() {
       <div className="tiles">
         {layout.order.filter((id) => !layout.hidden.includes(id)).map((id) => { const T = byId[id].El; return <T key={id} />; })}
       </div>
-      <div className="home-edit"><button className="text-btn" onClick={() => setEditing(true)}><EditIcon /> Arrange the home page</button></div>
+      <div className="home-edit">
+        <button className="text-btn" onClick={() => setEditing(true)}><EditIcon /> Arrange the home page</button>
+        {leader && <button className="text-btn" onClick={() => setTheming(true)}><PaletteIcon /> Edit theme</button>}
+      </div>
+      {leader && (
+        <ThemeEditor open={theming} onClose={() => setTheming(false)} cover={look.cover} mapLine={look.riverLine} defaultBanner={look.defaultBanner}
+          photo={{ choose: photoUp.choose, fileInput: photoUp.fileInput, drive: photoUp.drive, busy: photoUp.busy, error: photoUp.error, remove: () => setCover('') }} />
+      )}
       <Dialog open={editing} onClose={() => setEditing(false)} title="Arrange the home page" supporting="Change the order of the tiles or hide the ones you don't need. This is just for you, on this device.">
         <ol className="tile-arrange">
           {layout.order.map((id, i) => {
@@ -394,23 +409,39 @@ function longRange(cal: ReturnType<typeof tripCalendar>) {
   return `${f(a, a.getFullYear() !== b.getFullYear())} to ${f(b, true)}`;
 }
 
-function Hero() {
-  const { meta, store, tripId, people, river } = useTripCtx();
+/**
+ * What goes behind the home page header (v0.201): the trip's chosen banner, or the standard one
+ * (the river map on trips in the v0.157 trial, otherwise the blurred trip photo).
+ */
+function useHeroLook() {
+  const { meta, tripId, river } = useTripCtx();
   const { setup } = useItin();
-  // v0.157 trial: the trip's river as a topo map behind the header (the route's line, or put-in to take-out).
-  const topoLine = (() => {
-    let all = false;
-    try { all = localStorage.getItem('srtp:topoHeroAll') === '1'; } catch { /* private mode */ }
-    if (!TOPO_HERO_TRIPS.has(tripId) && !all) return [];
+  // The trip's river, from put-in to take-out: the route's own line, or a straight line between the two.
+  const riverLine = (() => {
     const route = river.routes.find((r) => r.id === meta.routeId) || river.routes[0];
     if (route?.line && route.line.length > 1) return route.line;
     const pi = (setup.putIn && hasCoords(setup.putIn) ? setup.putIn : undefined) || route?.putInPlace || river.accessPoints.putIn;
     const to = (setup.takeOut && hasCoords(setup.takeOut) ? setup.takeOut : undefined) || route?.takeOutPlace || river.accessPoints.takeOut;
     return pi && to && hasCoords(pi) && hasCoords(to) ? [[pi.lat, pi.lng], [to.lat, to.lng]] as [number, number][] : [];
   })();
+  let all = false;
+  try { all = localStorage.getItem('srtp:topoHeroAll') === '1'; } catch { /* private mode */ }
+  const defaultBanner: 'map' | 'photo' = TOPO_HERO_TRIPS.has(tripId) || all ? 'map' : 'photo';
+  const th = meta.theme || {};
+  let banner = th.banner || defaultBanner;
+  if (banner === 'map' && riverLine.length < 2) banner = 'photo';
+  if (banner === 'image' && !th.bannerImg) banner = 'photo';
+  const cover = coverFor(meta.cover, meta.name) || '';
+  return { riverLine, defaultBanner, banner, cover, bannerImg: (th.bannerImg && imgUrl(th.bannerImg)) || '', wash: th.wash ?? th.autoWash ?? 0.6 };
+}
+
+function Hero() {
+  const { meta, store, tripId, people, river } = useTripCtx();
+  const { setup } = useItin();
+  const look = useHeroLook();
   const { info } = useTripInfo();
   const leader = useIsLeader();
-  const cover = coverFor(meta.cover, meta.name);
+  const cover = look.cover;
   const setCover = (url: string) => store.put('meta', 'trip', { ...(store.get<Meta>('meta', 'trip') || meta), cover: url });
   const up = useImageUpload(tripId, 'covers', setCover);
   const cal = tripCalendar(meta);
@@ -433,10 +464,11 @@ function Hero() {
     return () => document.removeEventListener('paste', onPaste);
   }, [leader, src]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <section className={'dash-hero' + (src ? ' has-cover' : '') + (topoLine.length > 1 ? ' has-topo' : '') + (up.over ? ' dragover' : '')} {...(leader ? up.handlers : {})} tabIndex={leader ? 0 : undefined} aria-label="Trip summary">
+    <section className={'dash-hero' + (src ? ' has-cover' : '') + (look.banner === 'map' ? ' has-topo' : '') + (look.banner === 'image' ? ' has-banner' : '') + (up.over ? ' dragover' : '')} {...(leader ? up.handlers : {})} tabIndex={leader ? 0 : undefined} aria-label="Trip summary">
       {/* Wide screens (v0.52): a soft, blurred copy of the trip photo behind the whole header. */}
-      {topoLine.length > 1 ? <HeroTopo tripId={tripId} line={topoLine} />
-        : src && <div className="hero-bg" aria-hidden="true"><div style={{ backgroundImage: `url("${src}")` }} /></div>}
+      {look.banner === 'map' ? <HeroTopo tripId={tripId} line={look.riverLine} />
+        : look.banner === 'image' ? <HeroImage src={look.bannerImg} wash={look.wash} />
+        : look.banner === 'photo' && src ? <HeroBlur src={src} /> : null}
       <div className="hero-cover">
         {src ? <img src={src} alt="" onError={() => setBroken(cover || '')} /> : (
           <div className="cover-empty">

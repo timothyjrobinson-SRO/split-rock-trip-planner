@@ -3,6 +3,7 @@ import { registerPhoto } from '../components/Avatar';
 import { createContext, useContext, useEffect, useMemo } from 'react';
 import { customRiver, riverById, type River, type Route } from '../data/rivers';
 import { getStore, useTrip, type TripStore } from './store';
+import { applyTheme, type ThemeChoice } from './theme';
 
 export type Meta = {
   name: string; riverId: string; routeId: string; startDate: string; days: number; slots: string[];
@@ -24,6 +25,16 @@ export type Meta = {
   /** The trip photo (v0.23), shown on the trip home page and the landing page. */
   cover?: string;
   tents?: "shared" | "individual";
+  /** The trip's look (v0.201): its two colours and the picture behind the home page header. */
+  theme?: TripTheme;
+};
+export type TripTheme = ThemeChoice & {
+  /** Behind the header: the trip photo blurred, the river map, a picture of its own, or nothing. */
+  banner?: 'photo' | 'map' | 'image' | 'none';
+  bannerImg?: string;
+  /** How much white to wash over a banner picture, 0 to 1. Unset: worked out from the picture. */
+  wash?: number;
+  autoWash?: number;
 };
 export type Person = { id: string; name: string; phone?: string; role?: string };
 
@@ -49,6 +60,9 @@ export function TripProvider({ tripId, children }: { tripId: string; children: R
   const river = meta.riverId === 'custom' ? customRiver(meta.customRiver, meta.customPutIn, meta.customTakeOut) : riverById(meta.riverId);
   const riverStore = useTrip(getStore('river:' + river.id));
   const route = river.routes.find((r) => r.id === meta.routeId) || river.routes[0];
+  // The trip's colours (v0.201) for as long as it's open; SRO's again on the way out.
+  const themeKey = `${meta.theme?.primary || ''}/${meta.theme?.secondary || ''}`;
+  useEffect(() => { applyTheme(meta.theme); return () => applyTheme(null); }, [themeKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The Missinaibi train is the VIA train, not the Budd car (that's the Spanish): fix older trips (v0.44).
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { themeColor } from '../lib/theme';
 import { Linkify } from '../components/ui';
 import { fmtAt, fmtDist, fromDisplaySpeed, speedUnit, toDisplayDist, toDisplaySpeed } from '../lib/units';
 import { DriveButton } from '../components/DrivePick';
@@ -262,7 +263,7 @@ export default function MapPage() {
     if (line.length) {
       // The route: pink, with a white edge so it shows on both map styles.
       L.polyline(line, { color: '#fff', weight: 8, opacity: 0.9, interactive: false }).addTo(m);
-      L.polyline(line, { color: '#EA2088', weight: 4, opacity: 1, interactive: false }).addTo(m);
+      L.polyline(line, { color: themeColor('--t1', '#EA2088'), weight: 4, opacity: 1, interactive: false }).addTo(m);
       m.fitBounds(L.latLngBounds(line).pad(0.05));
     } else m.setView(river.weatherPoint, 10);
     popup.current = L.popup({ className: 'sro-popup', maxWidth: 320, minWidth: 260, closeButton: false, autoPanPadding: [20, 20], offset: [0, -12] });
@@ -340,7 +341,7 @@ export default function MapPage() {
     g.clearLayers();
     if (!measure || !mpts.length) return;
     L.polyline(mpts, { color: '#fff', weight: 7, opacity: 0.9, interactive: false }).addTo(g);
-    L.polyline(mpts, { color: '#0F1253', weight: 3.5, opacity: 1, interactive: false }).addTo(g);
+    L.polyline(mpts, { color: themeColor('--t2', '#0F1253'), weight: 3.5, opacity: 1, interactive: false }).addTo(g);
     let run = 0;
     mpts.forEach((p, i) => {
       if (i) run += geodesicKm(mpts[i - 1], p);

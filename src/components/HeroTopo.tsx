@@ -11,9 +11,45 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LatLng } from '../data/rivers';
 
+/**
+ * Parallax for every picture behind the header (v0.158; sooner and stronger in v0.201): as the page
+ * scrolls, the picture drifts at half the speed of the page, starting from the first pixel of
+ * scrolling (it used to wait until the header reached the top of the window). Skipped when the
+ * device asks for less motion. Sets --topo-shift on the element; the CSS moves the picture by it.
+ */
+export function useParallax(ref: React.RefObject<HTMLElement | null>, dep?: unknown) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let raf = 0;
+    let rest: number | null = null; // where the header sits with the page scrolled to the top
+    const move = () => {
+      raf = 0;
+      const top = el.getBoundingClientRect().top;
+      if (rest === null || top > rest) rest = top;
+      el.style.setProperty('--topo-shift', `${Math.round((rest - top) * 0.5)}px`);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(move); };
+    move();
+    document.addEventListener('scroll', on, { capture: true, passive: true });
+    window.addEventListener('resize', on);
+    return () => { document.removeEventListener('scroll', on, { capture: true }); window.removeEventListener('resize', on); cancelAnimationFrame(raf); };
+  }, [dep]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 export const TOPO_HERO_TRIPS = new Set(['fe0dd0a70e5f44359647']);
 const CACHE = 'srtp-hero-topo';
 const hash = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+
+/** The saved map picture for this river line, if it has been drawn on this device (for previews). */
+export async function savedTopo(tripId: string, line: LatLng[]): Promise<string | null> {
+  const pts = line.filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]));
+  try {
+    if (!('caches' in window)) return null;
+    const hit = await (await caches.open(CACHE)).match(`${location.origin}/__hero-topo/${tripId}/v2-${hash(JSON.stringify(pts))}`);
+    return hit ? URL.createObjectURL(await hit.blob()) : null;
+  } catch { return null; }
+}
 
 export function HeroTopo({ tripId, line }: { tripId: string; line: LatLng[] }) {
   const pts = line.filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]));
@@ -21,19 +57,7 @@ export function HeroTopo({ tripId, line }: { tripId: string; line: LatLng[] }) {
   const [img, setImg] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
-  // Parallax (v0.158): as the page scrolls, the map drifts at a third of the speed. Skipped when the
-  // device asks for less motion.
-  useEffect(() => {
-    const el = wrap.current;
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let raf = 0;
-    const move = () => { raf = 0; const top = el.getBoundingClientRect().top; el.style.setProperty("--topo-shift", `${Math.round(-Math.min(top, 0) * 0.35)}px`); };
-    const on = () => { if (!raf) raf = requestAnimationFrame(move); };
-    move();
-    document.addEventListener('scroll', on, { capture: true, passive: true });
-    window.addEventListener('resize', on);
-    return () => { document.removeEventListener('scroll', on, { capture: true }); window.removeEventListener('resize', on); cancelAnimationFrame(raf); };
-  }, [img]);
+  useParallax(wrap, img);
   useEffect(() => {
     if (pts.length < 2) return;
     let off = false;

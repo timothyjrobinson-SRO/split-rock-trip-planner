@@ -12,8 +12,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-export type CropShape = 'free' | 'square' | '4:3' | '16:9';
-const RATIO: Record<CropShape, number | null> = { free: null, square: 1, '4:3': 4 / 3, '16:9': 16 / 9 };
+export type CropShape = 'free' | 'square' | '4:3' | '16:9' | 'banner';
+const RATIO: Record<CropShape, number | null> = { free: null, square: 1, '4:3': 4 / 3, '16:9': 16 / 9, banner: 2.5 };
 const SHAPES: [CropShape, string][] = [['free', 'Free'], ['square', 'Square'], ['4:3', '4:3'], ['16:9', '16:9']];
 
 type Req = { file: File; shape: CropShape; index: number; total: number; resolve: (out: File | null | 'skip-all') => void };
@@ -194,7 +194,7 @@ function CropWindow({ req }: { req: Req }) {
         </div>
         <div className="crop-tools">
           <div className="crop-shapes" role="radiogroup" aria-label="Shape">
-            {SHAPES.map(([s, l]) => <button key={s} type="button" role="radio" aria-checked={shape === s} className={shape === s ? 'on' : ''} onClick={() => pickShape(s)}>{l}</button>)}
+            {(req.shape === 'banner' ? [['banner', 'Banner'] as [CropShape, string], ...SHAPES] : SHAPES).map(([s, l]) => <button key={s} type="button" role="radio" aria-checked={shape === s} className={shape === s ? 'on' : ''} onClick={() => pickShape(s)}>{l}</button>)}
           </div>
           <button type="button" className="crop-rot" onClick={rotate} aria-label="Rotate a quarter turn" title="Rotate">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 11a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>

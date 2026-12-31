@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.201.0',
+    date: '2026-12-31',
+    notes: [
+      'Edit theme (leaders, beside "Arrange the home page"): the trip photo, the banner behind the header and the trip\'s two colours, with a live preview.',
+      'Banner choices: the blurred trip photo, the river map, a picture of its own, or none. An uploaded banner is cropped to a wide 5:2 strip, shrunk to 2000 px across, and washed with white so the header text stays readable; leaders can make the wash lighter or stronger.',
+      'Six colour themes (SRO pink, orange, blue, green, red, purple), each paired with a deep partner colour; any main colour can go with any partner. The whole planner repaints, and text colours adjust so they stay readable (dark text on the orange and green buttons).',
+      'SRO pink text and buttons are a touch deeper (#DC1E80) so small pink text on white reaches the 4.5:1 reading standard. Big numbers, borders and highlights keep the original pink.',
+      'The picture behind the header now starts drifting as soon as the page scrolls, and drifts further (half the scroll speed).',
+    ],
+  },
+  {
     version: '0.200.2',
     date: '2026-12-31',
     notes: [
