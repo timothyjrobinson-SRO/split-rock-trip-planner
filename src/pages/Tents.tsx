@@ -215,7 +215,7 @@ export default function Tents() {
       <section className="card">
         <h2><span className="h-ic" aria-hidden="true">⛺</span>Tents</h2>
         {hammocks.length > 0 && <p className="small">🪢 Hammocking: {hammocks.map((h) => h.name).join(', ')}. They don't need a tent spot.</p>}
-        <p className="muted">{meta.tents === 'individual' ? 'This trip is set up for individual tents: everyone brings their own. You can still share below.' : 'Add your tent and how many it sleeps, or ask to stay in someone else's: the tent's owner (or a trip leader) accepts. Anyone who needs their own tent (from their profile) gets one automatically.'}</p>
+        <p className="muted">{meta.tents === 'individual' ? 'This trip is set up for individual tents: everyone brings their own. You can still share below.' : 'Add your tent and how many it sleeps, or ask to stay in someone else\'s: the tent\'s owner (or a trip leader) accepts. Anyone who needs their own tent (from their profile) gets one automatically.'}</p>
         {unplaced.length > 0 && (
           <div className="needspot">
             <h3>Still need a spot</h3>
