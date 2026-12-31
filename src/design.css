@@ -4563,3 +4563,9 @@ button.tb-face { padding: 0; min-height: 0; border: 0; background: none; cursor:
   .tb-list td:nth-child(4) { white-space: nowrap; }
 }
 .tb-lwho { white-space: normal; } .tb-lwho .tb-cwho { display: block; max-width: 96px; line-height: 16px; }
+/* v0.203.8: faces sit side by side (no overlap) and the tick is drawn, not a font character */
+.tb-face { margin-left: 3px; }
+.tb-face:first-child { margin-left: 0; }
+.tb-face.done::after { content: ''; right: -2px; bottom: -2px; width: 12px; height: 12px; z-index: 1; box-shadow: 0 0 0 1.5px var(--surface-card);
+  background: #15803d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2l2 2 4-4.4' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat; }
+.tb-lwho .tb-faces { gap: 4px; }

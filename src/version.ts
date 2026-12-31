@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.203.8',
+    date: '2026-12-31',
+    notes: [
+      'To do: boat repair jobs always carry a new Repairs label (it can be filtered like the others).',
+      'Profile pictures on tasks sit side by side instead of overlapping, and the done tick is drawn cleanly on top.',
+      'Opening a task\'s comments from Discussions (or the bell) goes to the to-do board, opens that task\'s window and its comments, and flashes the comment.',
+    ],
+  },
+  {
     version: '0.203.7',
     date: '2026-12-31',
     notes: ['To do list: profile pictures in the Who column stack three to a row (and the "0 of 6 answered" text wraps), so the task names get more room, especially on phones.'],

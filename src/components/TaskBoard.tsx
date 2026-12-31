@@ -132,7 +132,7 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
   useEffect(() => { try { localStorage.setItem(WIDE_KEY, wide ? '1' : ''); localStorage.setItem(VIEW_KEY, view); } catch { /* private mode */ } }, [wide, view]);
 
   const infoOf = (t: GroupTask) => store.get<TaskInfo>('taskInfo', t.id) || {};
-  const base = tasks.filter((t) => (stage === 'all' || t.stage === stage) && (!mine || assignees(t, people).includes(me)) && (!labelF || infoOf(t).labels?.includes(labelF)));
+  const base = tasks.filter((t) => (stage === 'all' || t.stage === stage) && (!mine || assignees(t, people).includes(me)) && (!labelF || labelsOf(t, infoOf(t)).includes(labelF)));
   // Not started yet (a start date still ahead, and still waiting), and archived: both hidden until asked for.
   const isLater = (t: GroupTask) => { const st = infoOf(t).start; return !!st && st > today() && boardStatus(store, t, people) === 'waiting'; };
   const isArch = (t: GroupTask) => !!infoOf(t).archived;
@@ -140,6 +140,23 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
   const archN = base.filter(isArch).length;
   const shown = base.filter((t) => (showArch ? isArch(t) : !isArch(t) && (showLater || !isLater(t))));
   const col = (s: BoardStatus) => shown.filter((t) => boardStatus(store, t, people) === s);
+  // v0.203.8: opened from Discussions, the bell or an email: open the task's window; its comments then
+  // open and flash the comment (Comments does that part).
+  const opening = useRef('');
+  useEffect(() => {
+    const check = () => {
+      const th = sessionStorage.getItem('srtp:openThread');
+      if (!th?.startsWith('task:') || opening.current === th) return;
+      const t = tasks.find((x) => x.id === th.slice(5));
+      if (!t) return;
+      opening.current = th;
+      setOpen(t);
+      setTimeout(() => { window.dispatchEvent(new Event('srtp:openThread')); opening.current = ''; }, 350);
+    };
+    check();
+    window.addEventListener('srtp:openThread', check);
+    return () => window.removeEventListener('srtp:openThread', check);
+  }, [tasks.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const leader = useIsLeader();
   const allSteps = useTripSteps();
   const steps = stepMatch && !labelF && !showArch && (stage === 'all' || stage === 'pre') ? stepCards(allSteps, stepMatch).filter((x) => !mine || x.who === 'Everyone' || (x.who === 'Trip leader' && leader)) : [];
@@ -191,7 +208,7 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
       const st = boardStatus(store, t, people);
       const who = t.who === 'group' ? 'The group' : assignees(t, people).map((id) => nameOf(id)).join(', ');
       const inf = infoOf(t);
-      return { key: t.id, title: t.text, labels: inf.labels, start: inf.start, auto: !!t.auto, who, due: inf.due || '', stage: t.stage, stageLabel: stageName(t.stage), status: st, open: () => setOpen(t),
+      return { key: t.id, title: t.text, labels: labelsOf(t, inf), start: inf.start, auto: !!t.auto, who, due: inf.due || '', stage: t.stage, stageLabel: stageName(t.stage), status: st, open: () => setOpen(t),
         whoEl: <Faces t={t} max={9} size={22} />, statusEl: <StatusSelect t={t} value={st} onMove={move} /> };
     }),
   ].sort((a, b) => {
@@ -364,7 +381,7 @@ function BoardCard({ t, onOpen }: { t: GroupTask; onOpen: () => void }) {
     <div role="button" tabIndex={0} className={'tb-card' + (dragging ? ' dragging' : '')} draggable onClick={onOpen}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}
       onDragStart={(e) => { e.dataTransfer.setData('text/task', t.id); e.dataTransfer.effectAllowed = 'move'; setDragging(true); }} onDragEnd={() => setDragging(false)}>
-      {!!info?.labels?.length && <span className="tb-labels">{info.labels.map((id) => { const l = labels.find((x) => x.id === id); return l ? <LabelPill key={id} l={l} /> : null; })}</span>}
+      {labelsOf(t, info).length > 0 && <span className="tb-labels">{labelsOf(t, info).map((id) => { const l = labels.find((x) => x.id === id); return l ? <LabelPill key={id} l={l} /> : null; })}</span>}
       <span className="tb-ct">{t.text}</span>
       {t.detail && <span className="tb-cd">{t.detail}</span>}
       <span className="tb-cf">
@@ -394,7 +411,9 @@ const PALETTE = [
   ['#0f766e', '#e0f5f2', '#a7ddd5'], ['#6d28d9', '#f1eafe', '#d4c2fb'], ['#0369a1', '#e3f2fb', '#b5dcf2'], ['#be123c', '#fde8ec', '#f6c2cc'],
   ['#4d7c0f', '#eef6e0', '#cfe3ad'], ['#a21caf', '#fbe9fd', '#efc3f4'], ['#c2410c', '#fff0e6', '#f8cfb3'], ['#475569', '#eef1f5', '#cfd6df'],
 ];
-const BASE_LABELS = ['Food', 'Gear', 'Permits', 'Travel', 'Safety', 'Boats'];
+const BASE_LABELS = ['Food', 'Gear', 'Permits', 'Travel', 'Safety', 'Boats', 'Repairs'];
+/** A task's labels: its own, plus Repairs on every boat-repair job (v0.203.8). */
+export const labelsOf = (t: GroupTask, info?: TaskInfo) => [...new Set([...(info?.labels || []), ...(t.id.startsWith('auto:repair:') ? ['repairs'] : [])])];
 export function useLabels(): Label[] {
   const { store } = useTripCtx();
   const own = store.list<{ id: string; name: string }>('taskLabel');
@@ -507,7 +526,8 @@ function TaskDetail({ t, onClose, onMove }: { t: GroupTask; onClose: () => void;
           <span className="field-label">Labels</span>
           <div className="tbd-labelrow">
             {labels.map((l) => {
-              const on = !!info.labels?.includes(l.id);
+              const on = labelsOf(t, info).includes(l.id);
+              if (l.id === 'repairs' && t.id.startsWith('auto:repair:')) return <span key={l.id} className="tb-label tbd-lab on" style={{ color: l.fg, background: l.bg, borderColor: l.fg }} title="Every boat repair gets this label">✓ {l.name}</span>;
               return <button key={l.id} type="button" aria-pressed={on} className={'tb-label tbd-lab' + (on ? ' on' : '')} style={on ? { color: l.fg, background: l.bg, borderColor: l.fg } : undefined}
                 onClick={() => put({ labels: on ? (info.labels || []).filter((x) => x !== l.id) : [...(info.labels || []), l.id] })}>{on ? '✓ ' : ''}{l.name}</button>;
             })}

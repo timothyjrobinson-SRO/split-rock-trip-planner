@@ -107,7 +107,9 @@ export function useMentions() {
 export function jumpTo(c: C) {
   sessionStorage.setItem('srtp:openThread', c.thread);
   sessionStorage.setItem('srtp:openComment', c.id);
-  go(c.link.replace(/^#\/?/, ''));
+  // v0.203.8: a task's comments live in its window on the to-do board, wherever they were written.
+  const trip = /^#?\/?trip\/([^/?]+)/.exec(c.link)?.[1];
+  go(c.thread.startsWith('task:') && trip ? `trip/${trip}/todo` : c.link.replace(/^#\/?/, ''));
   // Already on that page: the thread is mounted, so tell it to open.
   setTimeout(() => window.dispatchEvent(new Event('srtp:openThread')), 60);
 }
