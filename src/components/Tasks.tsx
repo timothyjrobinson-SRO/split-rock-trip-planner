@@ -119,7 +119,7 @@ function WhoPicker({ value, onChange }: { value: Who; onChange: (w: Who) => void
   );
 }
 
-function TaskEdit({ t, onClose }: { t: GroupTask; onClose: () => void }) {
+export function TaskEdit({ t, onClose }: { t: GroupTask; onClose: () => void }) {
   const { store, people } = useTripCtx();
   const [text, setText] = useState(t.text);
   const [who, setWho] = useState<Who>(t.who);

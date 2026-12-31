@@ -4486,3 +4486,55 @@ html[data-mode="dark"] main.page, html[data-mode="dark"] .app { background: tran
 .whopick legend { margin-bottom: 4px; }
 .whopick-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; padding: 6px 0 0 26px; }
 .tb-showdone { margin: 4px 0 0; text-align: center; }
+/* v0.203.5: roomier board, sortable list, faces in the list, the bigger task window */
+.tboard { padding: var(--sp-6); gap: var(--sp-4); }
+.tb-bar { gap: var(--sp-3) var(--sp-4); padding: var(--sp-1) 0; }
+.tb-seg button { min-height: 38px; padding: 0 var(--sp-5); }
+.tb-sel { min-height: 38px; }
+.tb-board { gap: var(--sp-4); }
+.tb-col { padding: var(--sp-3); gap: var(--sp-3); }
+.tb-card { padding: 12px 14px; gap: 6px; }
+@media (max-width: 600px) { .tboard { padding: var(--sp-4); } }
+.tb-sort { display: inline-flex; align-items: center; gap: 4px; min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.tb-sort:hover, .tb-sort.on { color: var(--on-surface); text-decoration: underline; text-underline-offset: 3px; }
+.tb-arrow { font-size: 9px; min-width: 9px; }
+.tb-list td { padding: 10px 14px; }
+.tb-list th { padding: 10px 14px; }
+.tb-ldue { white-space: nowrap; color: var(--on-surface-variant); }
+.tb-ldue.late, .tb-badge.late { color: var(--error); font-weight: 600; }
+button.tb-face { padding: 0; min-height: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+.tb-faces[title] { cursor: help; }
+.tb-badge { display: inline-flex; align-items: center; gap: 3px; font: 500 11.5px/16px var(--font-body); padding: 1px 7px; border-radius: 999px; background: var(--surface-variant); color: var(--on-surface-variant); }
+.tb-badge.ok { background: var(--ok-container); color: var(--ok); }
+.tbd-title { display: inline-flex; align-items: flex-start; gap: 12px; }
+.tbd-title .tbd-tick { width: 22px; height: 22px; margin-top: 5px; flex: none; accent-color: var(--t1); }
+.tbd-ring { margin-top: 5px; flex: none; }
+.tbd { display: grid; gap: var(--sp-5); }
+.tbd-meta { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3) var(--sp-5); }
+.tbd-status { width: 200px; } .tbd-due { width: 180px; }
+.tbd-who { display: grid; gap: 6px; }
+.tbd-who .tb-face { margin-left: 2px; }
+.tbd-edit { margin-left: auto; }
+.tbd-detail { margin: 0; color: var(--on-surface-variant); }
+.tbd-sec { display: grid; gap: var(--sp-2); }
+.tbd-sec h3 { margin: 0; font: 600 15px/20px var(--font-head); display: flex; align-items: center; gap: 8px; }
+.tbd-count { font: 500 12px/16px var(--font-mono); color: var(--on-surface-variant); }
+.tbd-notes { width: 100%; min-height: 72px; border-radius: 8px; padding: 10px 12px; }
+.tbd-bar { height: 6px; border-radius: 3px; background: var(--surface-variant); overflow: hidden; }
+.tbd-bar span { display: block; height: 100%; background: #15803d; transition: width .2s; }
+.tbd-check { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.tbd-check li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.tbd-check li .check { flex: 1; }
+.tbd-check li.done span { text-decoration: line-through; color: var(--on-surface-variant); }
+.tbd-addsub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.tbd-addsub input { flex: 1 1 220px; width: auto; min-height: 38px; }
+.tbd-pics { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.tbd-pic { position: relative; }
+.tbd-pic > button:first-child { padding: 0; border: 0; min-height: 0; border-radius: 10px; overflow: hidden; }
+.tbd-pic img { display: block; width: 120px; height: 90px; object-fit: cover; }
+.tbd-x { position: absolute; top: 4px; right: 4px; background: var(--surface-card); }
+.tbd-file { margin: 0; display: flex; align-items: center; gap: 8px; }
+.tbd-comments { border-top: 1px solid var(--outline-variant); padding-top: var(--sp-4); }
+.dlg.wide:has(.tbd) { width: min(920px, calc(100vw - 32px)); max-width: none; }
+.tb-face { opacity: 1 !important; }
+.tbd-count { font: 500 12px/16px var(--font-body); letter-spacing: 0; }

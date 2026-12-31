@@ -5,6 +5,16 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.203.5',
+    date: '2026-12-31',
+    notes: [
+      'To do: List is the first and standard view. Click any column heading (Task, Who, Due, Stage, Status) to sort by it; click again to reverse. Done tasks stay at the bottom.',
+      'The Who column shows profile pictures with a tick on each person who has done their part; hover to see everyone\'s names.',
+      'A bigger task window: a tick box beside the task name, status, due date, who (tap a face to tick their part), notes, a checklist of smaller steps with a progress bar, files and pictures, and the comments at the bottom.',
+      'Cards show the due date (red once it\'s late), checklist progress, files and notes at a glance. More room around the board and its toggles.',
+    ],
+  },
+  {
     version: '0.203.4',
     date: '2026-12-31',
     notes: ['Task lists (the board\'s List view and the Post-trip checklist): done tasks move to the bottom and are hidden until you press "Show done".'],

@@ -19,14 +19,19 @@
  * Waiting, Started and Needs review are kept per task ('taskState' records). A task that some people
  * have ticked and others haven't counts as Started until someone sets it otherwise.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { STAGES, assignees, complete, isDone, setDone, type GroupTask, type Stage } from '../lib/tasks';
 import { goTo } from '../lib/useHash';
 import { Dialog } from './m3';
 import { Avatar } from './Avatar';
-import { TaskRow, useTasks, AddTaskDialog } from './Tasks';
-import { useThreadCount } from './Comments';
+import { TaskEdit, useTasks, AddTaskDialog } from './Tasks';
+import { Comments, useThreadCount } from './Comments';
+import { PhotoZoom } from './PhotoZoom';
+import { DriveButton } from './DrivePick';
+import { cropImages } from './Cropper';
+import { uid, uploadFile } from '../lib/store';
+import { imgUrl, safeUrl } from '../lib/safe';
 import { tripCalendar } from '../lib/calendar';
 import { useTripSteps, type Step } from './TripPrompts';
 import { useIsLeader } from '../pages/Dashboard';
@@ -93,12 +98,13 @@ function autoSource(t: GroupTask) {
   return 'the trip itself';
 }
 
+type SortKey = 'title' | 'who' | 'due' | 'stage' | 'status';
 const WIDE_KEY = 'srtp:taskBoardWide';
-const VIEW_KEY = 'srtp:taskBoardView';
+const VIEW_KEY = 'srtp:taskBoardView2';
 
 export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
   const { tasks, store, people, me, nameOf, meta, tripId } = useTasks();
-  const [view, setView] = useState<'cards' | 'list'>(() => { try { return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'cards'; } catch { return 'cards'; } });
+  const [view, setView] = useState<'cards' | 'list'>(() => { try { return localStorage.getItem(VIEW_KEY) === 'cards' ? 'cards' : 'list'; } catch { return 'list'; } });
   const [wide, setWide] = useState(() => { try { return localStorage.getItem(WIDE_KEY) === '1'; } catch { return false; } });
   const [mine, setMine] = useState(false);
   // The stage the trip is at: pre-trip until it starts, on the river during it, post-trip after.
@@ -160,6 +166,30 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
     setState();
   };
 
+  // List view rows (v0.203.5): sortable by any column; done ones always last.
+  const [sort, setSort] = useState<{ k: SortKey; up: boolean }>({ k: 'status', up: true });
+  const stageName = (x: Stage) => (x === 'pre' ? 'Pre-trip' : x === 'river' ? 'On the river' : 'Post-trip');
+  const rank = (x: BoardStatus) => COLUMNS.findIndex((c) => c.id === x);
+  type Row = { key: string; title: string; auto: boolean; who: string; whoEl: React.ReactNode; due: string; stage: Stage; stageLabel: string; status: BoardStatus; statusEl: React.ReactNode; open: () => void };
+  const rows: Row[] = [
+    ...steps.map((x): Row => ({ key: x.key, title: x.title, auto: true, who: x.who, due: '', stage: 'pre', stageLabel: 'Pre-trip', status: x.status, open: () => setOpenStep(x),
+      whoEl: <span className="tb-cwho">{x.detail && /^\d+ of \d+/.test(x.detail) ? x.detail.split(' answered')[0] + ' answered' : x.who || 'Trip leader'}</span>,
+      statusEl: <span className="tb-fixed">{COLUMNS[rank(x.status)].label}</span> })),
+    ...shown.map((t): Row => {
+      const st = boardStatus(store, t, people);
+      const who = t.who === 'group' ? 'The group' : assignees(t, people).map((id) => nameOf(id)).join(', ');
+      return { key: t.id, title: t.text, auto: !!t.auto, who, due: store.get<TaskInfo>('taskInfo', t.id)?.due || '', stage: t.stage, stageLabel: stageName(t.stage), status: st, open: () => setOpen(t),
+        whoEl: <Faces t={t} />, statusEl: <StatusSelect t={t} value={st} onMove={move} /> };
+    }),
+  ].sort((a, b) => {
+    const dn = Number(a.status === 'done') - Number(b.status === 'done');
+    if (dn) return dn;
+    const v = sort.k === 'title' ? a.title.localeCompare(b.title) : sort.k === 'who' ? a.who.localeCompare(b.who)
+      : sort.k === 'due' ? (a.due || '9999').localeCompare(b.due || '9999') : sort.k === 'stage' ? STAGES.findIndex((x) => x.id === a.stage) - STAGES.findIndex((x) => x.id === b.stage)
+      : rank(a.status) - rank(b.status);
+    return sort.up ? v : -v;
+  });
+
   const total = shown.length + steps.length;
   const doneN = col('done').length + stepCol('done').length;
   return (
@@ -171,7 +201,7 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
       </div>
       <div className="tb-bar">
         <div className="tb-seg" role="radiogroup" aria-label="View">
-          {(['cards', 'list'] as const).map((v) => <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{v === 'cards' ? 'Cards' : 'List'}</button>)}
+          {(['list', 'cards'] as const).map((v) => <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{v === 'cards' ? 'Cards' : 'List'}</button>)}
         </div>
         <div className="tb-seg" role="radiogroup" aria-label="Whose tasks">
           <button type="button" role="radio" aria-checked={!mine} className={!mine ? 'on' : ''} onClick={() => setMine(false)}>Show all</button>
@@ -215,50 +245,25 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
       ) : (
         <div className="tb-scroll">
           <table className="tb-list">
-            <thead><tr><th>Task</th><th>Who</th><th>Stage</th><th>Status</th></tr></thead>
+            <thead><tr>
+              {([['title', 'Task'], ['who', 'Who'], ['due', 'Due'], ['stage', 'Stage'], ['status', 'Status']] as [SortKey, string][]).map(([k, label]) => (
+                <th key={k} aria-sort={sort.k === k ? (sort.up ? 'ascending' : 'descending') : 'none'}>
+                  <button type="button" className={'tb-sort' + (sort.k === k ? ' on' : '')} onClick={() => setSort({ k, up: sort.k === k ? !sort.up : true })}>
+                    {label}<span className="tb-arrow" aria-hidden="true">{sort.k === k ? (sort.up ? '▲' : '▼') : ''}</span>
+                  </button>
+                </th>
+              ))}
+            </tr></thead>
             <tbody>
-              {COLUMNS.filter((c) => c.id !== 'done').flatMap((c) => stepCol(c.id)).map((x) => (
-                <tr key={x.key} className={x.status === 'done' ? 'done' : ''}>
-                  <td><button type="button" className="linkish tb-ltitle" onClick={() => setOpenStep(x)}>{x.title}</button><span className="tb-auto">Automatic</span></td>
-                  <td className="tb-lwho">{x.detail && /^\d+ of \d+/.test(x.detail) ? x.detail.split(' answered')[0] + ' answered' : x.who || 'Trip leader'}</td>
-                  <td>Pre-trip</td>
-                  <td><span className="tb-fixed">{COLUMNS.find((c) => c.id === x.status)!.label}</span></td>
+              {rows.filter((r) => showDone || r.status !== 'done').map((r) => (
+                <tr key={r.key} className={r.status === 'done' ? 'done' : ''}>
+                  <td><button type="button" className="linkish tb-ltitle" onClick={r.open}>{r.title}</button>{r.auto && <span className="tb-auto">Automatic</span>}</td>
+                  <td className="tb-lwho">{r.whoEl}</td>
+                  <td className={'tb-ldue' + (r.due && r.status !== 'done' && r.due < today() ? ' late' : '')}>{r.due ? fmtDue(r.due) : ''}</td>
+                  <td>{r.stageLabel}</td>
+                  <td>{r.statusEl}</td>
                 </tr>
               ))}
-              {COLUMNS.filter((c) => c.id !== 'done').flatMap((c) => col(c.id)).map((t) => {
-                const who = assignees(t, people);
-                const st = boardStatus(store, t, people);
-                return (
-                  <tr key={t.id} className={st === 'done' ? 'done' : ''}>
-                    <td><button type="button" className="linkish tb-ltitle" onClick={() => setOpen(t)}>{t.text}</button>{t.auto && <span className="tb-auto" title="Made by the planner from the trip">Automatic</span>}</td>
-                    <td className="tb-lwho">{t.who === 'group' ? 'The group' : who.length > 1 ? `${who.filter((id) => isDone(store, t, id)).length} of ${who.length} done` : who.map((id) => nameOf(id).split(' ')[0]).join(', ') || 'Nobody yet'}</td>
-                    <td>{t.stage === 'pre' ? 'Pre-trip' : t.stage === 'river' ? 'On the river' : 'Post-trip'}</td>
-                    <td><StatusSelect t={t} value={st} onMove={move} /></td>
-                  </tr>
-                );
-              })}
-              {showDone && <>
-              {COLUMNS.filter((c) => c.id === 'done').flatMap((c) => stepCol(c.id)).map((x) => (
-                <tr key={x.key} className={x.status === 'done' ? 'done' : ''}>
-                  <td><button type="button" className="linkish tb-ltitle" onClick={() => setOpenStep(x)}>{x.title}</button><span className="tb-auto">Automatic</span></td>
-                  <td className="tb-lwho">{x.detail && /^\d+ of \d+/.test(x.detail) ? x.detail.split(' answered')[0] + ' answered' : x.who || 'Trip leader'}</td>
-                  <td>Pre-trip</td>
-                  <td><span className="tb-fixed">{COLUMNS.find((c) => c.id === x.status)!.label}</span></td>
-                </tr>
-              ))}
-              {COLUMNS.filter((c) => c.id === 'done').flatMap((c) => col(c.id)).map((t) => {
-                const who = assignees(t, people);
-                const st = boardStatus(store, t, people);
-                return (
-                  <tr key={t.id} className={st === 'done' ? 'done' : ''}>
-                    <td><button type="button" className="linkish tb-ltitle" onClick={() => setOpen(t)}>{t.text}</button>{t.auto && <span className="tb-auto" title="Made by the planner from the trip">Automatic</span>}</td>
-                    <td className="tb-lwho">{t.who === 'group' ? 'The group' : who.length > 1 ? `${who.filter((id) => isDone(store, t, id)).length} of ${who.length} done` : who.map((id) => nameOf(id).split(' ')[0]).join(', ') || 'Nobody yet'}</td>
-                    <td>{t.stage === 'pre' ? 'Pre-trip' : t.stage === 'river' ? 'On the river' : 'Post-trip'}</td>
-                    <td><StatusSelect t={t} value={st} onMove={move} /></td>
-                  </tr>
-                );
-              })}
-              </>}
             </tbody>
           </table>
           {!total && <p className="tb-empty">{mine ? 'Nothing on your list here.' : 'No tasks here yet.'}</p>}
@@ -314,7 +319,7 @@ function StepBoardCard({ x, onOpen }: { x: StepCard; onOpen: () => void }) {
 
 function BoardCard({ t, onOpen }: { t: GroupTask; onOpen: () => void }) {
   const { store, people } = useTripCtx();
-  const who = assignees(t, people);
+  const info = store.get<TaskInfo>('taskInfo', t.id);
   const { count, unread } = useThreadCount('task:' + t.id);
   const [dragging, setDragging] = useState(false);
   return (
@@ -325,15 +330,11 @@ function BoardCard({ t, onOpen }: { t: GroupTask; onOpen: () => void }) {
       <span className="tb-ct">{t.text}</span>
       {t.detail && <span className="tb-cd">{t.detail}</span>}
       <span className="tb-cf">
-        {t.who === 'group' ? <span className="tb-cwho">The group</span> : (
-          <span className="tb-faces">
-            {who.slice(0, 6).map((id) => {
-              const p = people.find((x) => x.id === id) as { name: string; photo?: string } | undefined;
-              return <span key={id} className={'tb-face' + (isDone(store, t, id) ? ' done' : '')} title={p?.name}><Avatar name={p?.name} photo={p?.photo} size={22} /></span>;
-            })}
-            {who.length > 6 && <span className="tb-more">+{who.length - 6}</span>}
-          </span>
-        )}
+        <Faces t={t} />
+        {info?.due && <span className={'tb-badge' + (info.due < today() && !complete(store, t, people) ? ' late' : '')} title="Due date">{fmtDue(info.due)}</span>}
+        {!!info?.checklist?.length && <span className={'tb-badge' + (info.checklist.every((x) => x.done) ? ' ok' : '')} title="Checklist">☑&#xFE0E; {info.checklist.filter((x) => x.done).length}/{info.checklist.length}</span>}
+        {!!info?.files?.length && <span className="tb-badge" title="Files and pictures">📎&#xFE0E; {info.files.length}</span>}
+        {!!info?.notes && <span className="tb-badge" title="Has notes">≡</span>}
         {t.auto && <span className="tb-auto" title="Made by the planner from the trip">Automatic</span>}
         {count > 0 && <span className={'tb-cc' + (unread ? ' unread' : '')} aria-label={`${count} comment${count === 1 ? '' : 's'}`}><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" /></svg>{count}</span>}
       </span>
@@ -341,14 +342,89 @@ function BoardCard({ t, onOpen }: { t: GroupTask; onOpen: () => void }) {
   );
 }
 
-/** A task opened from the board: its status, the usual task row (ticks, people, comments, edit), and what's automatic about it. */
-function TaskDetail({ t, onClose, onMove }: { t: GroupTask; onClose: () => void; onMove: (t: GroupTask, to: BoardStatus) => void }) {
-  const { store, people, tripId } = useTripCtx();
-  const st = boardStatus(store, t, people);
+/** Extra details on any task (v0.203.5), kept in 'taskInfo' records by task id. */
+export type TaskInfo = { notes?: string; due?: string; files?: { url: string; name: string; type: string }[]; checklist?: { id: string; text: string; done?: boolean }[] };
+const today = () => new Date().toISOString().slice(0, 10);
+const fmtDue = (d: string) => new Date(d + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+/** How my tick works on a task: the group's one tick, my own part, or (someone else's task) just shown. */
+function tickFor(store: ReturnType<typeof useTripCtx>['store'], t: GroupTask, me: string, people: { id: string }[]) {
+  if (t.who === 'group') return { checked: isDone(store, t), can: !t.locked, set: (v: boolean) => setDone(store, t, undefined, v) };
+  const mine = assignees(t, people).includes(me);
+  if (mine && !t.locked) return { checked: isDone(store, t, me), can: true, set: (v: boolean) => setDone(store, t, me, v) };
+  return { checked: complete(store, t, people), can: false, set: () => { /* not mine to tick */ } };
+}
+
+/** Profile pictures of the people on a task, each with a tick once their part is done. Hover shows every name. */
+export function Faces({ t, max = 6, size = 22, onToggle }: { t: GroupTask; max?: number; size?: number; onToggle?: (id: string) => void }) {
+  const { store, people, nameOf } = useTripCtx();
+  const who = assignees(t, people);
+  if (t.who === 'group') return <span className="tb-cwho">The group</span>;
+  if (!who.length) return <span className="tb-cwho">Nobody yet</span>;
+  const names = who.map((id) => `${nameOf(id)}${isDone(store, t, id) ? ' ✓' : ''}`).join('\n');
   return (
-    <Dialog open onClose={onClose} title={t.text} xOnly>
-      <div className="tb-detail">
-        <label className="field"><span className="field-label">Status</span><StatusSelect t={t} value={st} onMove={onMove} /></label>
+    <span className="tb-faces" title={names} aria-label={names.replace(/\n/g, ', ')}>
+      {who.slice(0, max).map((id) => {
+        const p = people.find((x) => x.id === id) as { name: string; photo?: string } | undefined;
+        const d = isDone(store, t, id);
+        const face = <Avatar name={p?.name} photo={p?.photo} size={size} />;
+        return onToggle && !t.locked
+          ? <button key={id} type="button" className={'tb-face' + (d ? ' done' : '')} aria-pressed={d} aria-label={`${nameOf(id)}: ${d ? 'done. Tap to untick' : 'not done yet. Tap to tick'}`} onClick={() => onToggle(id)}>{face}</button>
+          : <span key={id} className={'tb-face' + (d ? ' done' : '')}>{face}</span>;
+      })}
+      {who.length > max && <span className="tb-more">+{who.length - max}</span>}
+    </span>
+  );
+}
+
+/** A task opened from the board: tick and title, status, people, due date, notes, a checklist, files, then comments. */
+function TaskDetail({ t, onClose, onMove }: { t: GroupTask; onClose: () => void; onMove: (t: GroupTask, to: BoardStatus) => void }) {
+  const { store, people, tripId, me } = useTripCtx();
+  const st = boardStatus(store, t, people);
+  const info = store.get<TaskInfo>('taskInfo', t.id) || {};
+  const put = (x: Partial<TaskInfo>) => store.put('taskInfo', t.id, { ...(store.get<TaskInfo>('taskInfo', t.id) || {}), ...x });
+  const tick = tickFor(store, t, me, people);
+  const [notes, setNotes] = useState(info.notes || '');
+  const [sub, setSub] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [zoom, setZoom] = useState<number | null>(null);
+  const [edit, setEdit] = useState(false);
+  const fileIn = useRef<HTMLInputElement>(null);
+  const editable = !t.auto;
+  const list = info.checklist || [];
+  const files = info.files || [];
+  const pics = files.filter((f) => f.type.startsWith('image/'));
+  const addFiles = async (picked: File[]) => {
+    if (!picked.length) return;
+    setErr(''); setBusy(true);
+    try {
+      const imgs = await cropImages(picked.filter((f) => f.type.startsWith('image/')));
+      const out = [...files];
+      for (const f of [...imgs, ...picked.filter((f) => !f.type.startsWith('image/'))]) out.push(await uploadFile(tripId, f, 'tasks'));
+      put({ files: out });
+    } catch (e) { setErr((e as Error).message || 'That file could not be added.'); }
+    finally { setBusy(false); }
+  };
+  const addSub = () => { const x = sub.trim(); if (!x) return; put({ checklist: [...list, { id: uid(), text: x }] }); setSub(''); };
+  const title = (
+    <span className="tbd-title">
+      {tick.can
+        ? <input type="checkbox" className="tbd-tick" checked={tick.checked} aria-label={`Done: ${t.text}`} onChange={(e) => (t.who !== 'group' || !t.locked) && tick.set(e.target.checked)} />
+        : <span className={'t2-ring tbd-ring' + (tick.checked ? ' done' : '')} aria-hidden="true">{tick.checked ? '✓' : ''}</span>}
+      <span>{t.text}</span>
+    </span>
+  );
+  return (
+    <Dialog open onClose={onClose} title={title} xOnly wide>
+      <div className="tbd">
+        <div className="tbd-meta">
+          <label className="field tbd-status"><span className="field-label">Status</span><StatusSelect t={t} value={st} onMove={onMove} /></label>
+          <label className="field tbd-due"><span className="field-label">Due date</span><input type="date" value={info.due || ''} onChange={(e) => put({ due: e.target.value || undefined })} /></label>
+          <div className="tbd-who"><span className="field-label">Who</span><Faces t={t} size={30} max={12} onToggle={(id) => setDone(store, t, id, !isDone(store, t, id))} /></div>
+          {editable && <button type="button" className="text-btn small tbd-edit" onClick={() => setEdit(true)}>Edit the task and who does it</button>}
+        </div>
+        {t.detail && <p className="tbd-detail">{t.detail}</p>}
         {t.auto && (
           <p className="tb-autonote">
             <strong>Automatic.</strong> The planner made this task from {autoSource(t)}, so its wording and who does it follow the trip and can't be changed here.
@@ -356,8 +432,63 @@ function TaskDetail({ t, onClose, onMove }: { t: GroupTask; onClose: () => void;
             {t.link && <> <button type="button" className="linkish" onClick={() => { onClose(); goTo(`trip/${tripId}/${t.link!.path}`, t.link!.anchor); }}>{t.link.label} ›</button></>}
           </p>
         )}
-        <ul className="t2-list"><TaskRow t={t} /></ul>
+
+        <section className="tbd-sec">
+          <h3>Notes</h3>
+          <textarea className="tbd-notes" rows={3} value={notes} placeholder="Anything that helps: what to bring, who to call, links…" onChange={(e) => setNotes(e.target.value)} onBlur={() => { if (notes !== (info.notes || '')) put({ notes: notes.trim() ? notes : undefined }); }} />
+        </section>
+
+        <section className="tbd-sec">
+          <h3>Checklist {list.length > 0 && <span className="tbd-count">{list.filter((x) => x.done).length} of {list.length}</span>}</h3>
+          {list.length > 0 && (
+            <>
+              <div className="tbd-bar" aria-hidden="true"><span style={{ width: `${(100 * list.filter((x) => x.done).length) / list.length}%` }} /></div>
+              <ul className="tbd-check">
+                {list.map((x) => (
+                  <li key={x.id} className={x.done ? 'done' : ''}>
+                    <label className="check"><input type="checkbox" checked={!!x.done} onChange={(e) => put({ checklist: list.map((y) => (y.id === x.id ? { ...y, done: e.target.checked } : y)) })} /> <span>{x.text}</span></label>
+                    <button type="button" className="icon-btn sm" aria-label={`Remove: ${x.text}`} title="Remove" onClick={() => put({ checklist: list.filter((y) => y.id !== x.id) })}>✕</button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <div className="tbd-addsub">
+            <input value={sub} placeholder="Add an item" aria-label="Add a checklist item" onChange={(e) => setSub(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addSub(); }} />
+            <button type="button" className="outlined small" disabled={!sub.trim()} onClick={addSub}>Add</button>
+          </div>
+        </section>
+
+        <section className="tbd-sec">
+          <h3>Files and pictures</h3>
+          {pics.length > 0 && (
+            <div className="tbd-pics">
+              {pics.map((f, i) => (
+                <span key={f.url} className="tbd-pic">
+                  <button type="button" onClick={() => setZoom(i)} aria-label={`Open ${f.name}`}><img src={imgUrl(f.url)} alt={f.name} /></button>
+                  <button type="button" className="icon-btn sm tbd-x" aria-label={`Remove ${f.name}`} onClick={() => put({ files: files.filter((y) => y.url !== f.url) })}>✕</button>
+                </span>
+              ))}
+            </div>
+          )}
+          {files.filter((f) => !f.type.startsWith('image/')).map((f) => (
+            <p key={f.url} className="tbd-file"><a href={safeUrl(f.url)} target="_blank" rel="noopener">📄&#xFE0E; {f.name}</a><button type="button" className="icon-btn sm" aria-label={`Remove ${f.name}`} onClick={() => put({ files: files.filter((y) => y.url !== f.url) })}>✕</button></p>
+          ))}
+          <div className="tbd-addsub">
+            <button type="button" className="outlined small" disabled={busy} onClick={() => fileIn.current?.click()}>{busy ? 'Adding…' : 'Add a file or picture'}</button>
+            <DriveButton multiple pdf onFiles={addFiles} className="text-btn small" />
+            <input ref={fileIn} type="file" multiple hidden accept="image/*,application/pdf" onChange={(e) => { addFiles(Array.from(e.target.files || [])); e.target.value = ''; }} />
+          </div>
+          {err && <p className="warn small">{err}</p>}
+        </section>
+
+        <section className="tbd-sec tbd-comments">
+          <h3>Comments</h3>
+          <Comments thread={'task:' + t.id} label={`Task: ${t.text}`} inline />
+        </section>
       </div>
+      {zoom != null && <PhotoZoom images={pics.map((f) => imgUrl(f.url) || f.url)} start={zoom} onClose={() => setZoom(null)} />}
+      {edit && <TaskEdit t={t} onClose={() => setEdit(false)} />}
     </Dialog>
   );
 }
