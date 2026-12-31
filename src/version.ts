@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.199.0',
+    date: '2026-12-31',
+    notes: [
+      'Boats in a trip show the boat\'s photo (from its owner\'s boat list). On laptops the photo sits on the left with the diagram beside it; on phones it sits above.',
+      'A boat with no photo (for example a guest\'s boat brought just for this trip) keeps the centred diagram with a small "Add a photo of this boat" link. That photo is kept with the trip, and can be changed or removed.',
+    ],
+  },
+  {
     version: '0.198.0',
     date: '2026-12-31',
     notes: [

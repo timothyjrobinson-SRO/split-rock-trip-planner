@@ -22,6 +22,9 @@ import { CarriedOn } from '../components/VehicleLoad';
 import { go } from '../lib/useHash';
 import { More } from '../components/ui';
 import { Comments } from '../components/Comments';
+import { useImageUpload } from '../components/ImagePicker';
+import { GearImg, photosOf } from '../profile/GearLibrary';
+import { imgUrl } from '../lib/safe';
 
 /** A repair before the trip. `doer` is who will do it (v0.32); it goes on their personal to-do list. Defaults to the owner. */
 export type Repair = { id: string; text: string; by?: string; done?: boolean; doer?: string };
@@ -296,6 +299,11 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
   const openRepairs = rec?.a.needRepairs === 'yes' ? (rec.a.repairs || []).filter((r) => !r.done) : [];
   const title = boatName(nameOf, boat);
   const photoOf = (id?: string) => (people.find((x) => x.id === id) as { photo?: string } | undefined)?.photo;
+  const { tripId } = useTripCtx();
+  const fleetPhoto = fb ? photosOf(fb)[0] : undefined;
+  const tripPhoto = (rec?.a as { photo?: string } | undefined)?.photo;
+  const boatPhoto = fleetPhoto || tripPhoto;
+  const up = useImageUpload(tripId, 'boats', (url) => { if (rec) putBoat(rec, { photo: url } as any); });
   return (
     <section className="card boatcard">
       <div className="boatcard-head">
@@ -330,9 +338,25 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
           <CarriedOn boatKey={boat.key} />
         </div>
       </div>
-      {canoe
-        ? <PackSpaces ownerId={boat.key} solo={seats.length === 1} hull={hull} />
-        : <BoatLayout L={shape.L} W={shape.W} layout={shape.layout} colour={tint} paddlers={[]} load={loadNow} />}
+      {/* v0.199: the boat's photo beside the diagram on wide screens (from its owner's boat list, or added on
+          this trip for a boat that isn't in anyone's boat list, such as a guest's). No photo: the diagram is
+          centred, with a small link to add one. */}
+      <div className={'boatcard-body' + (boatPhoto ? ' has-photo' : '')}>
+        {boatPhoto && (
+          <div className="boatcard-photo">
+            {fleetPhoto ? <GearImg src={fleetPhoto} alt={title} /> : <img src={imgUrl(tripPhoto) || ''} alt={title} loading="lazy" />}
+            {!fleetPhoto && rec && <span className="boatcard-photo-acts"><button type="button" className="text-btn small" onClick={up.choose}>Change</button><button type="button" className="text-btn small" onClick={() => putBoat(rec, { photo: undefined } as any)}>Remove</button></span>}
+          </div>
+        )}
+        <div className="boatcard-diagram">
+          {canoe
+            ? <PackSpaces ownerId={boat.key} solo={seats.length === 1} hull={hull} />
+            : <BoatLayout L={shape.L} W={shape.W} layout={shape.layout} colour={tint} paddlers={[]} load={loadNow} />}
+          {!boatPhoto && rec && <p className="boatcard-addphoto"><button type="button" className="text-btn small" onClick={up.choose} disabled={up.busy > 0}>{up.busy ? 'Adding the photo…' : '📷 Add a photo of this boat'}</button></p>}
+          {up.error && <p className="warn small">{up.error}</p>}
+        </div>
+        {up.fileInput}
+      </div>
       <div className="seatlines">
         {[...seats].reverse().map((s) => {
           const who = boat.seats[s];
