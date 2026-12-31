@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { RepairDialog, type RepairDraft } from './RepairEdit';
+import { EditIcon } from './ui';
 import { Choice, Field, Q, YesNo } from './itin';
 import { interiorLitres, type Outfit } from './BoatSchematic';
 import { CANOES } from '../data/canoes';
@@ -273,24 +275,36 @@ export function ShareError() {
 
 /* ---------- Boat details (v0.77) ---------- */
 
-type TripUse = { trip: string; tripId: string; bringing: boolean; repairs: { text: string; done?: boolean; by?: string; doer?: string }[]; inspected?: string };
+/** v0.198: each repair keeps where it's stored (kind and record on that trip), so it can be changed from here. */
+type TripRepair = { id: string; text: string; done?: boolean; by?: string; doer?: string; doerId?: string; kind: string; rec: string };
+type TripUse = { trip: string; tripId: string; bringing: boolean; repairs: TripRepair[]; inspected?: string; recs: { kind: string; id: string }[]; people: { value: string; label: string }[] };
 /** Where this boat is planned on trips this device knows, with any repairs listed there. */
 export function boatOnTrips(b: FleetBoat): TripUse[] {
   const out: TripUse[] = [];
   for (const t of knownTrips()) {
     try {
       const st = getStore(t.id);
-      const recs = [...st.list<Record<string, any>>('boatAns'), ...st.list<Record<string, any>>('boat')].filter((r) => r.fleetBoatId === b.id);
+      const recs = [...st.list<Record<string, any>>('boatAns').map((r): Record<string, any> => ({ ...r, _kind: 'boatAns' })), ...st.list<Record<string, any>>('boat').map((r): Record<string, any> => ({ ...r, _kind: 'boat' }))].filter((r) => r.fleetBoatId === b.id);
       const lent = b.lend === 'yes' && st.list<Record<string, any>>('boatAns').some((r) => (r.lend || []).includes(b.id));
       if (!recs.length && !lent) continue;
       const nameOf = (id?: string) => (id ? st.get<{ name?: string }>('person', id)?.name || '' : '');
       out.push({
         trip: t.name || 'A trip', tripId: t.id, bringing: recs.some((r) => r.bringing === 'yes'), inspected: recs.find((r) => r.inspected)?.inspected,
-        repairs: recs.flatMap((r) => (r.needRepairs === 'yes' ? r.repairs || [] : [])).map((x: any) => ({ text: x.text, done: x.done, by: x.by, doer: nameOf(x.doer) })),
+        repairs: recs.flatMap((r) => (r.needRepairs === 'yes' ? (r.repairs || []).map((x: any) => ({ ...x, kind: r._kind, rec: r.id })) : [])).map((x: any) => ({ id: x.id, text: x.text, done: x.done, by: x.by, doer: nameOf(x.doer), doerId: x.doer, kind: x.kind, rec: x.rec })),
+        recs: recs.map((r) => ({ kind: r._kind, id: r.id })),
+        people: st.list<{ name?: string }>('person').map((x) => ({ value: x.id, label: x.name || '' })),
       });
     } catch { /* trip not on this device */ }
   }
   return out;
+}
+
+/** Changes a boat's repairs on one trip (v0.198). `fn` gets the current list and returns the new one. */
+export function editTripRepairs(tripId: string, kind: string, recId: string, fn: (list: any[]) => any[]) {
+  const st = getStore(tripId);
+  const cur = st.get<Record<string, any>>(kind, recId) || {};
+  const next = fn(cur.repairs || []);
+  st.put(kind, recId, { ...cur, repairs: next, needRepairs: next.length ? 'yes' : 'no' });
 }
 
 export const yn = (v?: string) => (v === 'yes' ? 'Yes' : v === 'no' ? 'No' : '—');
@@ -302,9 +316,31 @@ export function BoatDetails({ owner, b, onClose, onEdit }: { owner: string; b: F
   const cat = catalogOf(b);
   const hull = hullFor(b.catalogId, makeModel(b));
   const water = boatWater(b);
-  const uses = boatOnTrips(b);
-  const open = uses.flatMap((u) => u.repairs.filter((r) => !r.done).map((r) => ({ ...r, trip: u.trip })));
-  const done = uses.flatMap((u) => u.repairs.filter((r) => r.done).map((r) => ({ ...r, trip: u.trip })));
+  const [ver, setVer] = useState(0); // re-read the trips after a change here
+  const uses = useMemo(() => boatOnTrips(b), [b, ver]); // eslint-disable-line react-hooks/exhaustive-deps
+  const open = uses.flatMap((u) => u.repairs.filter((r) => !r.done).map((r) => ({ ...r, trip: u.trip, tripId: u.tripId })));
+  const done = uses.flatMap((u) => u.repairs.filter((r) => r.done).map((r) => ({ ...r, trip: u.trip, tripId: u.tripId })));
+  // v0.198: the owner can add, change, tick off and delete repairs from here (they're kept on each trip).
+  const canFix = !!onEdit;
+  const [rep, setRep] = useState<(RepairDraft & { place?: string; tripId?: string; kind?: string; rec?: string }) | null>(null);
+  const homes = uses.filter((u) => u.recs.length);
+  const saveRep = (d: RepairDraft, place?: string) => {
+    if (rep?.id && rep.tripId && rep.kind && rep.rec) {
+      editTripRepairs(rep.tripId, rep.kind, rep.rec, (l) => l.map((x) => (x.id === rep.id ? { ...x, ...d, id: x.id } : x)));
+    } else {
+      const u = homes.find((x) => x.tripId === place);
+      if (!u) return;
+      const where = u.recs[0];
+      editTripRepairs(u.tripId, where.kind, where.id, (l) => [...l, { ...d, id: uid() }]);
+    }
+    setRep(null); setVer((v) => v + 1);
+  };
+  const delRep = () => {
+    if (rep?.id && rep.tripId && rep.kind && rep.rec) editTripRepairs(rep.tripId, rep.kind, rep.rec, (l) => l.filter((x) => x.id !== rep.id));
+    setRep(null); setVer((v) => v + 1);
+  };
+  const tick = (r: TripRepair & { tripId: string }) => { editTripRepairs(r.tripId, r.kind, r.rec, (l) => l.map((x) => (x.id === r.id ? { ...x, done: !x.done } : x))); setVer((v) => v + 1); };
+  const editOf = (r: TripRepair & { tripId: string }) => setRep({ id: r.id, text: r.text, doer: r.doerId, by: r.by, done: r.done, tripId: r.tripId, kind: r.kind, rec: r.rec, place: r.tripId });
   const others = (b.owners || []).filter((o) => o.pid !== myProfileId());
   const lab = (l: string[]) => l.map((x) => OUTFIT_LABEL[x] || x).join(', ');
   const outfit = b.outfitted === 'yes' ? [generalOf(b).length ? lab(generalOf(b)) : '', tandemOf(b).length ? `Tandem: ${lab(tandemOf(b))}` : '', soloOf(b).length ? `Solo: ${lab(soloOf(b))}` : ''].filter(Boolean) : [];
@@ -336,14 +372,31 @@ export function BoatDetails({ owner, b, onClose, onEdit }: { owner: string; b: F
         </dl>
         <h3 className="bd-h">Notes</h3>
         {b.notes?.trim() ? <p className="prewrap bd-notes">{b.notes.trim()}</p> : <p className="muted small">No notes.</p>}
-        <h3 className="bd-h">Repairs</h3>
-        {open.length || done.length || b.planOutfit === 'yes' ? (
+        <div className="bd-h-row"><h3 className="bd-h">Repairs</h3>{canFix && homes.length > 0 && <button type="button" className="outlined small" onClick={() => setRep({ text: '', place: homes.length === 1 ? homes[0].tripId : '' })}>+ Add a repair</button>}</div>
+        {canFix && (open.length || done.length) ? (
+          <ul className="bd-repairs bd-repairs-edit">
+            {b.outfitted === 'no' && b.planOutfit === 'yes' && <li className="warn">Outfit the canoe <span className="muted small">(planned)</span></li>}
+            {[...open, ...done].map((r) => (
+              <li key={r.tripId + r.id} className="bd-rep">
+                <label className="check"><input type="checkbox" checked={!!r.done} onChange={() => tick(r)} />
+                  <span className={r.done ? 'done' : ''}>{r.text || 'A repair'}<span className="muted small">{[r.doer && ` · ${r.doer}`, r.by && ` · by ${r.by}`, ` · ${r.trip}`].filter(Boolean).join('')}</span></span>
+                </label>
+                <button type="button" className="icon-btn sm" aria-label="Edit this repair" title="Edit" onClick={() => editOf(r)}><EditIcon /></button>
+              </li>
+            ))}
+          </ul>
+        ) : open.length || done.length || b.planOutfit === 'yes' ? (
           <ul className="bd-repairs">
             {b.outfitted === 'no' && b.planOutfit === 'yes' && <li className="warn">Outfit the canoe <span className="muted small">(planned)</span></li>}
             {open.map((r, i) => <li key={'o' + i}><span className="tag warn">To do</span> {r.text || 'A repair'}<span className="muted small">{[r.doer && ` · ${r.doer}`, r.by && ` · by ${r.by}`, ` · ${r.trip}`].filter(Boolean).join('')}</span></li>)}
             {done.map((r, i) => <li key={'d' + i}><span className="tag ok">Done</span> {r.text || 'A repair'}<span className="muted small"> · {r.trip}</span></li>)}
           </ul>
-        ) : <p className="muted small">No repairs listed on any of your trips.</p>}
+        ) : <p className="muted small">{canFix && !homes.length ? 'No repairs listed. Repairs are kept per trip: once this boat is on a trip, you can add them here.' : 'No repairs listed on any of your trips.'}</p>}
+        {canFix && (
+          <RepairDialog open={!!rep} initial={rep || { text: '' }} onClose={() => setRep(null)} onSave={saveRep} onDelete={delRep}
+            places={rep?.id ? undefined : homes.map((u) => ({ value: u.tripId, label: u.trip }))} placeLabel="For which trip"
+            people={(place) => homes.find((u) => u.tripId === place)?.people || []} />
+        )}
         <h3 className="bd-h">Trips</h3>
         {uses.length ? (
           <ul className="bd-trips">{uses.map((u) => <li key={u.tripId}><a href={`#/trip/${u.tripId}/boats`} onClick={onClose}>{u.trip}</a> <span className="muted small">· {u.bringing ? 'coming on this trip' : 'offered to borrow'}{u.inspected ? ` · ${u.inspected === 'yes' ? 'inspected' : 'not inspected yet'}` : ''}</span></li>)}</ul>

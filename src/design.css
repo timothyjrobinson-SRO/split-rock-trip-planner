@@ -4242,3 +4242,14 @@ button.rsvp-icon:hover .tp-st { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #EA2088; }
 /* v0.197.1: in My to do, a task that ticks itself (quiz, Welcome questions) sits on one line like the rest */
 .mytodo span.check { display: flex; align-items: center; gap: 10px; }
 .mytodo span.check .t2-ring { display: inline-block; flex: none; width: 16px; height: 16px; border-width: 1.5px; }
+
+/* v0.198: editing boat repairs */
+.repair-row { display: flex; align-items: flex-start; gap: 6px; }
+.repair-row > .check { flex: 1; min-width: 0; }
+.bd-h-row { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.bd-repairs-edit { list-style: none; padding: 0; }
+.bd-rep { display: flex; align-items: flex-start; gap: 6px; padding: 4px 0; }
+.bd-rep > .check { flex: 1; min-width: 0; }
+.bd-rep .done { text-decoration: line-through; color: #5d6275; }
+.rp-form .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.rp-form .form-row .grow { flex: 1; min-width: 160px; }

@@ -16,6 +16,7 @@ import { BOAT_TYPES, FULLY_OUTFITTED, OUTFIT_ITEMS, OUTFIT_SHORT, isCanoe, seats
 import type { YN } from '../lib/itinerary';
 import { positionPrefs, profileStore, type Profile } from '../lib/profile';
 import { uid, useTrip } from '../lib/store';
+import { RepairDialog, type RepairDraft } from '../components/RepairEdit';
 import { isFlat, useTripCtx } from '../lib/trip';
 import { CarriedOn } from '../components/VehicleLoad';
 import { go } from '../lib/useHash';
@@ -176,13 +177,8 @@ export default function Boats() {
 
       {plan.boats.map((b) => <BoatDiagram key={b.key} boat={b} />)}
 
-      {repairs.length > 0 && (
-        <section className="card">
-          <h2><span className="h-ic" aria-hidden="true">🔧</span>Repairs before the trip</h2>
-          {repairs.map((r) => <RepairRow key={r.rec.key + r.id} rec={r.rec} repair={r} />)}
-          <p className="muted small">Each repair is on the to-do list of whoever is doing it, and shows as a reminder at the top of the app for them as the finish-by date gets close.</p>
-        </section>
-      )}
+      {/* v0.198: repairs can be added, changed and deleted right here, not only in a boat's edit window. */}
+      {boatRecs.length > 0 && <RepairsCard repairs={repairs} />}
 
       {/* v0.108.2: Need a seat and the canoe accessories share the bottom row on wide screens. */}
       <div className="boats-top">
@@ -370,12 +366,49 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
   );
 }
 
-function RepairRow({ rec, repair }: { rec: BoatRec; repair: Repair & { who: string } }) {
+function RepairsCard({ repairs }: { repairs: (Repair & { who: string; rec: BoatRec })[] }) {
+  const { boatRecs, people, nameOf, putBoat } = useBoats();
+  const [open, setOpen] = useState<(RepairDraft & { place?: string }) | null>(null);
+  const label = (r: BoatRec) => (/’s |'s /.test(r.a.model || '') ? r.a.model! : `${nameOf(r.ownerId)}'s ${r.a.model || r.a.boatType || 'boat'}`);
+  const recOf = (key?: string) => boatRecs.find((b) => b.key === key);
+  const save = (d: RepairDraft, place?: string) => {
+    const rec = recOf(place);
+    if (!rec) return;
+    const list = rec.a.repairs || [];
+    const next = d.id ? list.map((x) => (x.id === d.id ? { ...x, ...d, id: x.id } : x)) : [...list, { ...d, id: uid(), doer: d.doer || rec.ownerId }];
+    putBoat(rec, { needRepairs: 'yes', repairs: next as Repair[] });
+    setOpen(null);
+  };
+  const del = () => {
+    const rec = recOf(open?.place);
+    if (!rec || !open?.id) return;
+    const next = (rec.a.repairs || []).filter((x) => x.id !== open.id);
+    putBoat(rec, { repairs: next, needRepairs: next.length ? 'yes' : 'no' });
+    setOpen(null);
+  };
+  return (
+    <section className="card">
+      <div className="row spread wrap">
+        <h2><span className="h-ic" aria-hidden="true">🔧</span>Repairs before the trip</h2>
+        <button type="button" className="outlined small" onClick={() => setOpen({ text: '', place: boatRecs.length === 1 ? boatRecs[0].key : '' })}>+ Add a repair</button>
+      </div>
+      {repairs.length ? repairs.map((r) => <RepairRow key={r.rec.key + r.id} rec={r.rec} repair={r} onEdit={() => setOpen({ id: r.id, text: r.text, doer: r.doer, by: r.by, done: r.done, place: r.rec.key })} />)
+        : <p className="muted small">No repairs listed.</p>}
+      <p className="muted small">Each repair is on the to-do list of whoever is doing it, and shows as a reminder at the top of the app for them as the finish-by date gets close.</p>
+      <RepairDialog open={!!open} initial={open || { text: '' }} onClose={() => setOpen(null)} onSave={save} onDelete={del}
+        places={open?.id ? undefined : boatRecs.map((b) => ({ value: b.key, label: label(b) }))}
+        people={people.map((p) => ({ value: p.id, label: p.name }))} />
+    </section>
+  );
+}
+
+function RepairRow({ rec, repair, onEdit }: { rec: BoatRec; repair: Repair & { who: string }; onEdit?: () => void }) {
   const { nameOf, putBoat } = useBoats();
   const who = rec.ownerId;
   const due = repair.by ? Math.ceil((new Date(repair.by + 'T23:59').getTime() - Date.now()) / 86400000) : undefined;
   const toggle = () => putBoat(rec, { repairs: (rec.a.repairs || []).map((r) => (r.id === repair.id ? { ...r, done: !r.done } : r)) });
   return (
+    <div className="repair-row">
     <label className="check repair">
       <input type="checkbox" checked={!!repair.done} onChange={toggle} />
       {/* v0.173: the countdown sits in line after the text, so the row isn't squeezed on phones. A boat
@@ -384,6 +417,8 @@ function RepairRow({ rec, repair }: { rec: BoatRec; repair: Repair & { who: stri
         {!repair.done && due != null && <> <span className={'tag repair-due' + (due < 0 ? ' bad' : due <= 14 ? ' warn' : '')}>{due < 0 ? `${-due} ${due === -1 ? 'day' : 'days'} overdue` : `${due} ${due === 1 ? 'day' : 'days'} left`}</span></>}
       </span>
     </label>
+    {onEdit && <button type="button" className="icon-btn sm" aria-label="Edit this repair" title="Edit" onClick={onEdit}><EditIcon /></button>}
+    </div>
   );
 }
 

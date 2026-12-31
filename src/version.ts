@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.198.0',
+    date: '2026-12-31',
+    notes: [
+      'Boat repairs can be edited where you see them. In a trip (Gear › Boats), the Repairs before the trip card has + Add a repair and a pencil on each repair (what, who, finish by, done, delete).',
+      'In your boat list and gear shed, a boat\'s details let you add, change, tick off and delete its repairs for each trip it\'s on.',
+    ],
+  },
+  {
     version: '0.197.2',
     date: '2026-12-31',
     notes: [
