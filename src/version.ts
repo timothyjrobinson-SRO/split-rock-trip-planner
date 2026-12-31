@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.200.0',
+    date: '2026-12-31',
+    notes: [
+      'New versions arrive faster: while the planner is open it checks for a new version every minute (and whenever you come back to it). When one is ready, a small bar says so with a Reload button; if the planner is in the background, it switches over by itself.',
+    ],
+  },
+  {
     version: '0.199.3',
     date: '2026-12-31',
     notes: ['Boats in a trip: a small wrench beside each boat\'s name adds a repair to that boat right there.'],

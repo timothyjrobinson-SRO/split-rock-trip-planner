@@ -26,6 +26,7 @@ import Boats, { RepairNudge } from './pages/Boats';
 import { FleetReminder, LibraryReminder, MedsPrompt } from './components/Reminders';
 import { LibrarySync } from './components/LibraryCard';
 import ShedPick from './pages/ShedPick';
+import { UpdateBar } from './components/UpdateBar';
 import { ShedLinkSync } from './lib/shedLink';
 import { VERSION_LABEL } from './version';
 import logoUrl from './assets/logo.png';
@@ -130,7 +131,7 @@ function FindTrips() {
 }
 
 export default function App() {
-  return <><Splash /><MoveBanner /><Gated /><FeedbackButton /><CropHost />{REVIEW_ON && <Review />}</>;
+  return <><Splash /><MoveBanner /><Gated /><FeedbackButton /><CropHost /><UpdateBar />{REVIEW_ON && <Review />}</>;
 }
 
 /** On the old github.io address: offer to move to planner.splitrockoutdoors.ca, once it's live. */

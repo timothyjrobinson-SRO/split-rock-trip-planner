@@ -11,7 +11,10 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     mode === 'single' ? viteSingleFile() : VitePWA({
-      registerType: 'autoUpdate',
+      // v0.200: the app registers the service worker itself (lib/appUpdate.ts), checks for a new version
+      // every minute, and offers a one-tap reload when one has arrived.
+      registerType: 'prompt',
+      injectRegister: false,
       includeAssets: ['favicon-v2-32.png', 'favicon-v2-64.png', 'favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'],
       manifest: {
         name: 'SRO Trip planner',
