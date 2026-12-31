@@ -491,6 +491,13 @@ function TaskDetail({ t, onClose, onMove }: { t: GroupTask; onClose: () => void;
   const [draftTitle, setDraftTitle] = useState(t.text);
   const [resp, setResp] = useState(false);
   const ed = useTaskSave(t);
+  // v0.203.11: Save at the bottom. Everything already saves as it changes; this catches anything still
+  // being typed (the notes, a new name) and closes the window.
+  const saveAll = () => {
+    if (notes !== (info.notes || '')) put({ notes: notes.trim() ? notes : undefined });
+    if (titleEdit && draftTitle.trim() && draftTitle.trim() !== t.text) ed.save(draftTitle.trim(), t.who);
+    onClose();
+  };
   const saveTitle = () => {
     const x = draftTitle.trim();
     setTitleEdit(false);
@@ -538,7 +545,8 @@ function TaskDetail({ t, onClose, onMove }: { t: GroupTask; onClose: () => void;
     </span>
   );
   return (
-    <Dialog open onClose={onClose} title={title} xOnly wide>
+    <Dialog open onClose={onClose} title={title} wide closeX
+      footer={<><span className="muted small tbd-autosave">Changes save as you go.</span><span className="spacer" /><button type="button" className="filled" onClick={saveAll}>Save</button></>}>
       <div className="tbd">
         <div className="tbd-meta">
           <label className="field tbd-status"><span className="field-label">Status</span><StatusSelect t={t} value={st} onMove={onMove} /></label>

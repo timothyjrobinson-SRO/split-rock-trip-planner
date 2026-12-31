@@ -4586,3 +4586,4 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 .tbd-resp-acts { display: flex; align-items: center; gap: var(--sp-2); }
 .tbd-resp-acts .spacer { flex: 1; }
 .dlg:has(.tbd) .dlg-body { max-height: calc(100vh - 160px); overflow-y: auto; }
+.tbd-autosave { align-self: center; } .dlg-foot.custom .spacer { flex: 1; }

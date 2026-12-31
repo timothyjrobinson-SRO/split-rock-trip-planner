@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.203.11',
+    date: '2026-12-31',
+    notes: ['Task window: a Save button at the bottom ("Changes save as you go" beside it). It saves anything still being typed, like notes or a new name, and closes the window.'],
+  },
+  {
     version: '0.203.10',
     date: '2026-12-31',
     notes: ['Task window: rename a task right in its title (tap the name or the pencil; Enter saves). "Set responsibility ▾" opens who does it, the defaults tick and Delete task inside the window, pushing the rest down, instead of a second window on top.'],
