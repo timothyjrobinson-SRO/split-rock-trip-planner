@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { imgUrl, coverFor } from '../lib/safe';
+import { posCss } from '../components/ThemeEditor';
 import { fmtDist } from '../lib/units';
 import { useItin } from '../lib/useItin';
 import { isFlat, useTripCtx } from '../lib/trip';
@@ -45,6 +47,8 @@ export default function TripBook() {
   const recipes = useRecipes();
   const { plan } = useBoats();
   const flat = isFlat(meta);
+  const th = (meta as { theme?: import('../lib/trip').TripTheme }).theme;
+  const bookBanner = (th?.banner === 'image' && th.bannerImg ? imgUrl(th.bannerImg) : th?.banner === 'none' ? '' : imgUrl(coverFor((meta as { cover?: string }).cover, meta.name) || '')) || '';
   const [on, setOn] = useState<Record<Part, boolean>>({ crew: true, safety: true, days: true, features: true, menu: true, gear: true, medical: false });
   const ps = profileStore();
   const going = (people as (typeof people[number] & { rsvp?: string; profileId?: string; phone?: string; medical?: string; epi?: string })[]).filter((p) => p.rsvp !== 'no');
@@ -81,7 +85,10 @@ export default function TripBook() {
       </div>
 
       <article className="tb-paper">
-        <header className="tb-title">
+        {/* The trip's look (v0.202): its banner picture (or trip photo) across the top, and its logo. */}
+        {bookBanner && <div className="tb-banner" style={{ backgroundImage: `url("${bookBanner}")`, backgroundPosition: posCss(th?.bannerPos) }} aria-hidden="true" />}
+        <header className={'tb-title' + (th?.logo ? ' has-logo' : '')}>
+          {th?.logo && <img className="tb-logo" src={imgUrl(th.logo)} alt="" />}
           <h1>{meta.name}</h1>
           <p>{flat ? 'Flatwater' : 'Whitewater'} canoe trip · {river.name}{route.name ? `: ${route.name}` : ''}</p>
           <p>{calendarRange(tripCalendar(meta))} · {going.length} paddlers</p>

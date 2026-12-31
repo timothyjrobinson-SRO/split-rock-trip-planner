@@ -5,6 +5,18 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.202.0',
+    date: '2026-12-31',
+    notes: [
+      'Edit theme: a trip can have its own logo, shown in the top bar in place of the SRO one (kept as a PNG so see-through backgrounds stay see-through).',
+      'Edit theme: a heading font for the trip: Lexend (SRO), Fraunces (a friendly serif) or Nunito (rounded).',
+      'Edit theme: drag the preview (or use the arrow keys) to choose which part of the banner picture or blurred photo shows.',
+      'Saved looks: save a trip\'s colours, font, logo and banner under a name (a club, a regular group), use it on another trip, and choose one for your new trips to start with. Kept with your profile.',
+      'Dark mode: in the ⋮ menu, Appearance cycles between matching your device, light and dark. Theme colours lighten so text stays readable on the dark background. Printing always uses the light colours.',
+      'The trip book shows the trip\'s banner (or photo) and logo at the top in its colours, and the float plan page for people at home uses the trip\'s colours, font, logo and banner (after its link is next updated).',
+    ],
+  },
+  {
     version: '0.201.0',
     date: '2026-12-31',
     notes: [

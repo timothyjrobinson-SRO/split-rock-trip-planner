@@ -461,7 +461,7 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
 }
 
 /** Sends a file to the Sheet's Drive folder and returns its link. */
-async function uploadToDrive(tripId: string, folder: string, blob: Blob, name: string, type: string): Promise<string> {
+export async function uploadToDrive(tripId: string, folder: string, blob: Blob, name: string, type: string): Promise<string> {
   const dataUrl = await blobToDataUrl(blob);
   const j = await sheetApi(null, { action: 'upload', trip: tripId, folder, name, type, base64: dataUrl.slice(dataUrl.indexOf(',') + 1) });
   return j.url as string;

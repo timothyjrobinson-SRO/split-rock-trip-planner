@@ -9,9 +9,12 @@ import App from './App';
 import { defaultsStore } from './lib/defaults';
 import { loadLocalFiles } from './lib/offlineFiles';
 import { startUpdates } from './lib/appUpdate';
+import { applyTheme } from './lib/theme';
 
 // New versions arrive within a minute or so of being published (v0.200).
 startUpdates();
+// SRO's colours, in light or dark as the person chose (v0.202), before anything draws.
+applyTheme(null);
 
 // Start fetching the app's default lists (v0.104) so new trips start from the latest ones.
 defaultsStore();

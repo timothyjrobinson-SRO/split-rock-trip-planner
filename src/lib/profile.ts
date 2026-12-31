@@ -65,7 +65,13 @@ export type Trailer = { id: string; name?: string; boats?: number; gearSpace?: s
 /** Email notification choices. Emails go only to an address confirmed with a code (see apps-script/Code.gs). */
 export type NotifySettings = { email: 'off' | 'hourly' | 'daily'; events: 'involved' | 'all' };
 
+/** A look saved for reuse (v0.202): a club's colours, logo, font and banner. */
+export type SavedTheme = { id: string; name: string; theme: import('./trip').TripTheme };
+
 export type Profile = {
+  /** Looks this person has saved, and the one (by id) their new trips start with (v0.202). */
+  themes?: SavedTheme[];
+  newTripTheme?: string;
   /** My gear library (v0.137): the gear this person owns, by category, with optional photos. */
   gearLib?: { cats: string[]; items: { id: string; name: string; brand?: string; cat: string; desc?: string; photo?: string; added?: string }[]; sets?: { id: string; name: string; items: string[] }[]; subs?: Record<string, string[]> };
   /** Set when the gear library is kept in the person's own Google Drive instead (v0.146; lib/driveGear.ts). */

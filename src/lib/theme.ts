@@ -17,7 +17,14 @@
  * Every value the CSS uses is a variable (--t1…, --t2…), set on the page by applyTheme().
  */
 
-export type ThemeChoice = { primary?: string; secondary?: string };
+export type ThemeChoice = { primary?: string; secondary?: string; font?: string };
+
+/** Heading fonts (v0.202): three free Google Fonts. Body text stays Open Sans. */
+export const FONTS = [
+  { id: 'lexend', name: 'Lexend', note: 'SRO\'s clean, modern look', family: 'Lexend', css: '' },
+  { id: 'serif', name: 'Fraunces', note: 'A friendly serif, like a guidebook', family: 'Fraunces', css: 'Fraunces:wght@500;600;700' },
+  { id: 'rounded', name: 'Nunito', note: 'Soft and rounded', family: 'Nunito', css: 'Nunito:wght@600;700;800' },
+] as const;
 
 export const PRIMARIES = [
   { id: 'pink', name: 'SRO pink', hex: '#EA2088', partner: 'navy' },
@@ -61,7 +68,7 @@ function deepen(c: string, bg: string, target: number) {
 const WHITE = '#FFFFFF', INK = '#1C1B1F';
 
 /** Every CSS variable for one theme. */
-export function themeVars(choice?: ThemeChoice | null): Record<string, string> {
+export function themeVars(choice?: ThemeChoice | null, dark = isDark()): Record<string, string> {
   const p = PRIMARIES.find((x) => x.id === choice?.primary) || PRIMARIES[0];
   const s = SECONDARIES.find((x) => x.id === (choice?.secondary || p.partner)) || SECONDARIES[0];
   const t1: string = p.hex;
@@ -73,6 +80,21 @@ export function themeVars(choice?: ThemeChoice | null): Record<string, string> {
   const onT2 = contrast(WHITE, s.dark) >= contrast(INK, s.dark) ? WHITE : INK;
   const onT2m = contrast(WHITE, s.mid) >= contrast(INK, s.mid) ? WHITE : INK;
   const r = (h: string) => rgb(h).join(', ');
+  if (dark) {
+    // Dark mode: text in the theme colours is lifted (toward white) until it reads on the dark cards.
+    const card = DARK_CARD;
+    const lift = (c: string, target: number) => { for (let t = 0; t <= 1; t += 0.02) { const d = mix(c, WHITE, t); if (contrast(d, card) >= target) return d; } return WHITE; };
+    return {
+      '--t1': t1, '--t1-rgb': r(t1),
+      '--t1-ink': lift(t1, 4.5), '--t1-display': lift(t1, 3), '--t1-hover': lift(t1, 5.5),
+      '--t1-btn': btn, '--t1-btn-hover': mix(btn, onT1 === WHITE ? '#000000' : '#FFFFFF', 0.1), '--on-t1': onT1,
+      '--t1-soft': mix(t1, card, 0.82), '--t1-line': mix(t1, card, 0.55), '--t1-bright': lift(t1, 6), '--t1-deep': lift(t1, 7),
+      '--t2': s.dark, '--t2-rgb': r(s.dark), '--t2-hover': mix(s.dark, WHITE, 0.12), '--on-t2': onT2,
+      '--t2-text': lift(s.mid, 9), '--t2-mid': s.mid, '--t2m-rgb': r(s.mid), '--t2-ink': lift(s.mid, 4.5), '--on-t2m': onT2m,
+      '--t2-soft': mix(s.mid, card, 0.8),
+      '--topo-tint': p.id === 'pink' && s.id === 'navy' ? '#7b6fe0' : mix(s.mid, t1, 0.25),
+    };
+  }
   return {
     '--t1': t1,
     '--t1-rgb': r(t1),
@@ -88,6 +110,7 @@ export function themeVars(choice?: ThemeChoice | null): Record<string, string> {
     '--t1-deep': mix(t1, '#000000', 0.5),
     '--t2': s.dark,
     '--t2-rgb': r(s.dark),
+    '--t2-text': s.dark,
     '--t2-hover': mix(s.dark, WHITE, 0.12),
     '--on-t2': onT2,
     '--t2-mid': s.mid,
@@ -100,11 +123,49 @@ export function themeVars(choice?: ThemeChoice | null): Record<string, string> {
   };
 }
 
-/** Put a theme on the page (the trip's, or SRO's when there's none). */
+const DARK_CARD = '#1B1D27';
+
+// ---------- light or dark (v0.202): each person's own choice, on this device and in their profile ----------
+
+export type Appearance = 'auto' | 'light' | 'dark';
+const MODE_KEY = 'srtp:appearance';
+export function getAppearance(): Appearance {
+  try { const v = localStorage.getItem(MODE_KEY); return v === 'light' || v === 'dark' ? v : 'auto'; } catch { return 'auto'; }
+}
+const mq = () => (typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null);
+export function isDark() {
+  if (typeof document === 'undefined') return false;
+  const a = getAppearance();
+  return a === 'dark' || (a === 'auto' && !!mq()?.matches);
+}
+export function setAppearance(a: Appearance) {
+  try { if (a === 'auto') localStorage.removeItem(MODE_KEY); else localStorage.setItem(MODE_KEY, a); } catch { /* private mode */ }
+  applyTheme(current);
+}
+let current: ThemeChoice | null | undefined = null;
+let watching = false;
+
+/** Load a heading font from Google Fonts the first time it's needed. */
+export function loadFont(id: string) {
+  const f = FONTS.find((x) => x.id === id);
+  if (!f?.css || document.getElementById('font-' + f.id)) return;
+  const l = document.createElement('link');
+  l.id = 'font-' + f.id; l.rel = 'stylesheet';
+  l.href = `https://fonts.googleapis.com/css2?family=${f.css}&display=swap`;
+  document.head.appendChild(l);
+}
+
+/** Put a theme on the page (the trip's, or SRO's when there's none), in light or dark. */
 export function applyTheme(choice?: ThemeChoice | null) {
+  current = choice;
   const root = document.documentElement;
-  for (const [k, v] of Object.entries(themeVars(choice))) root.style.setProperty(k, v);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeVars(choice)['--t2']);
+  const dark = isDark();
+  root.dataset.mode = dark ? 'dark' : 'light';
+  for (const [k, v] of Object.entries(themeVars(choice, dark))) root.style.setProperty(k, v);
+  const f = FONTS.find((x) => x.id === choice?.font) || FONTS[0];
+  loadFont(f.id);
+  root.style.setProperty('--head-face', `'${f.family}'`);
+  if (!watching) { watching = true; mq()?.addEventListener?.('change', () => applyTheme(current)); }
 }
 
 /** One colour from the page's current theme, for maps and drawings that can't read CSS. */

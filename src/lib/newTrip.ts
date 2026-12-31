@@ -142,6 +142,12 @@ export function createPlannedTrip(a: PlanAnswers) {
     travelAfter: a.travel === 'yes' ? a.travelAfter || 0 : 0,
     headcount: a.headcount, children: a.children, dogs: a.dogs === 'unknown' ? '' : a.dogs, draft: true,
   };
+  // The look the planner chose for their new trips (v0.202), e.g. their club's colours and logo.
+  try {
+    const me = profileStore().get<Profile>('profile', myProfileId());
+    const look = me?.themes?.find((t) => t.id === me.newTripTheme);
+    if (look) extra.theme = { ...look.theme };
+  } catch { /* no profile yet: the SRO look */ }
   Object.assign(metaRec.data, extra);
 
   const putIn = custom ? (a.customPutIn?.trim() ? { name: a.customPutIn.trim(), place: { text: a.customPutIn.trim() } } : undefined) : river.accessOptions.putIns.find((o) => o.id === a.putInId);

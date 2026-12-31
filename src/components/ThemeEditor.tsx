@@ -17,9 +17,10 @@ import { DriveButton } from './DrivePick';
 import { cropImages } from './Cropper';
 import { Loader } from './ui';
 import { useParallax, savedTopo } from './HeroTopo';
-import { uploadPhoto } from '../lib/store';
+import { blobToDataUrl, isShared, uid, uploadPhoto, uploadToDrive, useTrip } from '../lib/store';
 import { imgUrl } from '../lib/safe';
-import { PRIMARIES, SECONDARIES, autoWash, themeVars } from '../lib/theme';
+import { FONTS, PRIMARIES, SECONDARIES, autoWash, loadFont, themeVars } from '../lib/theme';
+import { myProfileId, profileStore, type Profile, type SavedTheme } from '../lib/profile';
 import { useTripCtx, type Meta, type TripTheme } from '../lib/trip';
 import type { LatLng } from '../data/rivers';
 
@@ -38,22 +39,36 @@ async function toBanner(file: File): Promise<File> {
   return new File([blob], 'banner.jpg', { type: 'image/jpeg' });
 }
 
+/** A logo: square, 256 px, kept as PNG so a see-through background stays see-through. */
+async function saveLogo(tripId: string, file: File): Promise<string> {
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 256 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise<Blob>((res) => c.toBlob((b) => res(b!), 'image/png'));
+  if (isShared && navigator.onLine) { try { return await uploadToDrive(tripId, 'logos', blob, `${uid()}.png`, 'image/png'); } catch { /* keep a copy in the trip */ } }
+  return blobToDataUrl(blob);
+}
+
+/** CSS position for a banner from its chosen point (the middle when none). */
+export const posCss = (p?: { x: number; y: number }) => (p ? `${p.x}% ${p.y}%` : '50% 50%');
+
 // ---------- the pictures behind the header ----------
 
 /** The trip photo, soft and blurred (the standard banner since v0.52). */
-export function HeroBlur({ src }: { src: string }) {
+export function HeroBlur({ src, pos }: { src: string; pos?: { x: number; y: number } }) {
   const el = useRef<HTMLDivElement>(null);
   useParallax(el, src);
-  return <div className="hero-bg" aria-hidden="true" ref={el}><div style={{ backgroundImage: `url("${src}")` }} /></div>;
+  return <div className="hero-bg" aria-hidden="true" ref={el}><div style={{ backgroundImage: `url("${src}")`, backgroundPosition: posCss(pos) }} /></div>;
 }
 
 /** A banner picture of the trip's own, with its white wash. */
-export function HeroImage({ src, wash }: { src: string; wash: number }) {
+export function HeroImage({ src, wash, pos }: { src: string; wash: number; pos?: { x: number; y: number } }) {
   const el = useRef<HTMLDivElement>(null);
   useParallax(el, src);
   return (
     <div className="hero-banner" aria-hidden="true" ref={el} style={{ ['--wash' as string]: String(wash) }}>
-      <img src={src} alt="" />
+      <img src={src} alt="" style={{ objectPosition: posCss(pos) }} />
     </div>
   );
 }
@@ -103,11 +118,69 @@ export function ThemeEditor({ open, onClose, cover, mapLine, defaultBanner, phot
       try { w = await autoWash(local); } catch { /* keep the middle setting */ }
       URL.revokeObjectURL(local);
       const url = await uploadPhoto(tripId, file, 'banners', 2000);
-      save({ banner: 'image', bannerImg: url, autoWash: w, wash: undefined });
+      save({ banner: 'image', bannerImg: url, autoWash: w, wash: undefined, bannerPos: undefined });
     } catch { setErr('That picture could not be added. Try a JPEG or PNG.'); }
     finally { setBusy(false); }
   };
   const wash = theme.wash ?? theme.autoWash ?? 0.6;
+
+  // The logo.
+  const logoIn = useRef<HTMLInputElement>(null);
+  const [logoBusy, setLogoBusy] = useState(false);
+  const addLogo = async (files: File[]) => {
+    const picked = files.filter((f) => f.type.startsWith('image/'))[0];
+    if (!picked) return;
+    const [cropped] = await cropImages([picked], { shape: 'square' });
+    if (!cropped) return;
+    setLogoBusy(true);
+    try { save({ logo: await saveLogo(tripId, cropped) }); } catch { setErr('That logo could not be added. Try a PNG or JPEG.'); }
+    finally { setLogoBusy(false); }
+  };
+
+  // Heading fonts: load all three while the window is open, so each sample shows in its own font.
+  useEffect(() => { if (open) FONTS.forEach((f) => loadFont(f.id)); }, [open]);
+
+  // Banner position: drag across the preview to choose which part of the picture shows.
+  const pos = theme.bannerPos || { x: 50, y: 50 };
+  const canMove = banner === 'image' || banner === 'photo';
+  const dragPos = useRef<{ x: number; y: number; px: number; py: number; w: number; h: number } | null>(null);
+  const [livePos, setLivePos] = useState<{ x: number; y: number } | null>(null);
+  const shown = livePos || pos;
+  const posDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!canMove) return;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const r = e.currentTarget.getBoundingClientRect();
+    dragPos.current = { x: pos.x, y: pos.y, px: e.clientX, py: e.clientY, w: r.width, h: r.height };
+  };
+  const posMove = (e: React.PointerEvent) => {
+    const d = dragPos.current; if (!d) return;
+    // Dragging the picture right shows more of its left side, as when moving a photo in a frame.
+    const clamp = (v: number) => Math.round(Math.max(0, Math.min(100, v)));
+    setLivePos({ x: clamp(d.x - ((e.clientX - d.px) / d.w) * 100), y: clamp(d.y - ((e.clientY - d.py) / d.h) * 200) });
+  };
+  const posUp = () => { if (dragPos.current && livePos) save({ bannerPos: livePos }); dragPos.current = null; setLivePos(null); };
+  const posKey = (e: React.KeyboardEvent) => {
+    if (!canMove) return;
+    const step = 5, k = e.key;
+    const n = k === 'ArrowLeft' ? { x: pos.x - step, y: pos.y } : k === 'ArrowRight' ? { x: pos.x + step, y: pos.y } : k === 'ArrowUp' ? { x: pos.x, y: pos.y - step } : k === 'ArrowDown' ? { x: pos.x, y: pos.y + step } : null;
+    if (n) { e.preventDefault(); save({ bannerPos: { x: Math.max(0, Math.min(100, n.x)), y: Math.max(0, Math.min(100, n.y)) } }); }
+  };
+
+  // Saved looks (for a club or group), kept in the leader's own profile.
+  const ps = useTrip(profileStore());
+  const pid = myProfileId();
+  const prof = pid ? ps.get<Profile>('profile', pid) : undefined;
+  const saved = prof?.themes || [];
+  const saveProf = (x: Partial<Profile>) => { const fresh = pid && ps.get<Profile>('profile', pid); if (fresh) ps.put('profile', pid, { ...fresh, ...x, updated: new Date().toISOString() }); };
+  const [lookName, setLookName] = useState('');
+  const saveLook = () => {
+    const name = lookName.trim(); if (!name) return;
+    const same = saved.find((x) => x.name.toLowerCase() === name.toLowerCase());
+    const t: SavedTheme = { id: same?.id || uid(), name, theme: { ...theme } };
+    saveProf({ themes: same ? saved.map((x) => (x.id === same.id ? t : x)) : [...saved, t] });
+    setLookName('');
+  };
+  const useLook = (t: SavedTheme) => { const m = store.get<Meta>('meta', 'trip') || meta; store.put('meta', 'trip', { ...m, theme: { ...t.theme } }); };
 
   // What the preview shows behind the sample header.
   const previewBg = banner === 'image' && theme.bannerImg ? imgUrl(theme.bannerImg)
@@ -126,8 +199,11 @@ export function ThemeEditor({ open, onClose, cover, mapLine, defaultBanner, phot
     <Dialog open={open} onClose={onClose} wide title="Edit theme" supporting="The trip photo, the banner behind the header and the trip's colours. Everyone on the trip sees them; only leaders can change them.">
       <div className="te">
         {/* Live preview of the header */}
-        <div className={'te-preview te-bg-' + banner} style={{ ['--wash' as string]: String(wash), ...(v as React.CSSProperties) }}>
-          {previewBg && <div className="te-pbg" style={{ backgroundImage: `url("${previewBg}")` }} />}
+        <div className={'te-preview te-bg-' + banner + (canMove && previewBg ? ' movable' : '')} style={{ ['--wash' as string]: String(wash), ...(v as React.CSSProperties) }}
+          onPointerDown={posDown} onPointerMove={posMove} onPointerUp={posUp} onPointerCancel={posUp} onKeyDown={posKey}
+          tabIndex={canMove && previewBg ? 0 : undefined} aria-label={canMove && previewBg ? 'Banner preview. Drag, or use the arrow keys, to choose which part of the picture shows.' : undefined}>
+          <div className="te-pbar">{theme.logo ? <img src={imgUrl(theme.logo)} alt="" /> : <span className="te-pbar-dot" />}<span>{meta.name}</span></div>
+          {previewBg && <div className="te-pbg" style={{ backgroundImage: `url("${previewBg}")`, backgroundPosition: posCss(shown) }} />}
           <div className="te-pbody">
             <span className="te-pover">{meta.paddling === 'Flat Water' ? 'Flatwater' : 'Whitewater'}</span>
             <strong className="te-pname">{meta.name}</strong>
@@ -171,6 +247,7 @@ export function ThemeEditor({ open, onClose, cover, mapLine, defaultBanner, phot
             <input ref={input} type="file" accept="image/*" hidden onChange={(e) => { addBanner(Array.from(e.target.files || [])); e.target.value = ''; }} />
             {busy && <span className="te-busy-inline"><Loader /></span>}
           </div>
+          {canMove && previewBg && <p className="muted small">Drag the preview at the top to choose which part of the picture shows.{theme.bannerPos && <> <button type="button" className="text-btn small" onClick={() => save({ bannerPos: undefined })}>Back to the middle</button></>}</p>}
           <p className="muted small">Wide pictures work best. It's cropped to a 5:2 strip (you can move the frame) and made smaller so it loads fast.</p>
           {err && <p className="warn small">{err}</p>}
           {banner === 'image' && theme.bannerImg && (
@@ -209,7 +286,62 @@ export function ThemeEditor({ open, onClose, cover, mapLine, defaultBanner, phot
           </div>
         </section>
 
-        {(theme.primary || theme.secondary || theme.banner) && (
+        <section className="te-sec">
+          <h3>Logo</h3>
+          <p className="muted small">Your group's logo, in the top bar in place of the SRO one. A square picture works best; a PNG with a see-through background looks cleanest.</p>
+          <div className="te-logo">
+            <span className="te-logo-box">{theme.logo ? <img src={imgUrl(theme.logo)} alt="The trip's logo" /> : <span className="muted small">SRO</span>}{logoBusy && <span className="te-busy"><Loader /></span>}</span>
+            <button type="button" className="outlined" onClick={() => logoIn.current?.click()} disabled={logoBusy}>{theme.logo ? 'Change the logo' : 'Add a logo'}</button>
+            <DriveButton onFiles={addLogo} className="text-btn small" />
+            {theme.logo && <button type="button" className="text-btn danger" onClick={() => save({ logo: undefined })}>Back to the SRO logo</button>}
+            <input ref={logoIn} type="file" accept="image/*" hidden onChange={(e) => { addLogo(Array.from(e.target.files || [])); e.target.value = ''; }} />
+          </div>
+        </section>
+
+        <section className="te-sec">
+          <h3>Heading font</h3>
+          <div className="te-fonts" role="radiogroup" aria-label="Heading font">
+            {FONTS.map((f) => (
+              <button key={f.id} type="button" role="radio" aria-checked={(theme.font || 'lexend') === f.id} className={'te-font' + ((theme.font || 'lexend') === f.id ? ' on' : '')} onClick={() => save({ font: f.id === 'lexend' ? undefined : f.id })}>
+                <span className="te-font-sample" style={{ fontFamily: `'${f.family}', sans-serif` }}>{meta.name}</span>
+                <span className="te-cnote">{f.name}: {f.note}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="te-sec">
+          <h3>Saved looks</h3>
+          <p className="muted small">Save this look (colours, font, logo and banner) to use on other trips, for a club or a regular group. Saved looks are kept with your profile.</p>
+          {saved.length > 0 && (
+            <ul className="te-looks">
+              {saved.map((x) => {
+                const xv = themeVars(x.theme);
+                return (
+                  <li key={x.id}>
+                    <span className="te-dots"><span style={{ background: xv['--t1'] }} /><span style={{ background: xv['--t2'] }} /></span>
+                    {x.theme.logo && <img className="te-look-logo" src={imgUrl(x.theme.logo)} alt="" />}
+                    <strong>{x.name}</strong>
+                    <label className="check small"><input type="radio" name="te-newtrip" checked={prof?.newTripTheme === x.id} onChange={() => saveProf({ newTripTheme: x.id })} /> New trips start with this</label>
+                    <span className="te-look-acts">
+                      <button type="button" className="text-btn small" onClick={() => useLook(x)}>Use on this trip</button>
+                      <button type="button" className="text-btn small danger" onClick={() => saveProf({ themes: saved.filter((y) => y.id !== x.id), ...(prof?.newTripTheme === x.id ? { newTripTheme: undefined } : {}) })}>Delete</button>
+                    </span>
+                  </li>
+                );
+              })}
+              {prof?.newTripTheme && <li><button type="button" className="text-btn small" onClick={() => saveProf({ newTripTheme: undefined })}>New trips start with the SRO look</button></li>}
+            </ul>
+          )}
+          {pid ? (
+            <div className="te-savelook">
+              <div className="tf"><input id="te-lookname" value={lookName} onChange={(e) => setLookName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') saveLook(); }} placeholder=" " /><label htmlFor="te-lookname">Name for this look (e.g. your club)</label></div>
+              <button type="button" className="outlined" disabled={!lookName.trim()} onClick={saveLook}>Save this look</button>
+            </div>
+          ) : <p className="muted small">Set up your profile to save looks.</p>}
+        </section>
+
+        {(theme.primary || theme.secondary || theme.banner || theme.font || theme.logo) && (
           <p className="te-reset"><button type="button" className="text-btn" onClick={() => { const m = store.get<Meta>('meta', 'trip') || meta; store.put('meta', 'trip', { ...m, theme: { bannerImg: m.theme?.bannerImg, autoWash: m.theme?.autoWash } }); }}>Back to the SRO look</button></p>
         )}
       </div>

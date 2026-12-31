@@ -12,6 +12,8 @@ import { replayTour } from './Tour';
 import { NotificationBell } from './Comments';
 import { myProfileId, profileStore } from '../lib/profile';
 import { OfflineDialog, openOffline } from './Offline';
+import { imgUrl } from '../lib/safe';
+import { getAppearance, isDark, setAppearance } from '../lib/theme';
 
 export function shareLink(tripId: string) {
   return `${location.origin}${location.pathname}#/trip/${tripId}`;
@@ -25,6 +27,7 @@ export function TopBar() {
   const { meta, store, tripId, people, me, setMe } = useTripCtx();
   const online = useOnline();
   const [toast, setToast] = useState('');
+  const [mode, setMode] = useState(getAppearance);
   const status = store.status === 'local' ? 'Saved on this device' : !online ? 'Offline: will sync' : store.status === 'online' ? 'Data synced' : store.status === 'syncing' ? 'Data syncing…' : 'Offline: will sync';
   const mine = people.find((p) => p.id === me) as { id: string; name: string; photo?: string } | undefined;
   // Straight to the profile page itself (not the set-up form).
@@ -46,7 +49,7 @@ export function TopBar() {
   return (
     <header className="topbar">
       <button type="button" className="ghost home" onClick={() => go('')} aria-label="All trips">
-        {'←'} <img className="brandlogo" src={logoUrl} alt="" />
+        {'←'} <img className={'brandlogo' + (meta.theme?.logo ? ' own' : '')} src={(meta.theme?.logo && imgUrl(meta.theme.logo)) || logoUrl} alt="" />
       </button>
       <div className="title">
         <button type="button" className="title-link" onClick={() => go(`trip/${tripId}/home`)} aria-label={`${meta.name}: trip home`}><strong>{meta.name}</strong></button>
@@ -74,6 +77,7 @@ export function TopBar() {
         { icon: '🧰', label: 'My gear shed', onSelect: () => go('gear-library') },
         { icon: '⬇', label: 'Get ready for offline', onSelect: openOffline },
         { icon: '🖨', label: 'Print the trip book', onSelect: () => go(`trip/${tripId}/book`) },
+        { icon: '🌓', label: `Appearance: ${({ auto: 'match my device', light: 'light', dark: 'dark' } as const)[mode]}`, onSelect: () => { const next = mode === 'auto' ? (isDark() ? 'light' : 'dark') : mode === 'light' ? 'dark' : 'auto'; setAppearance(next); setMode(next); } },
         { icon: '💡', label: 'Show the tour again', onSelect: () => { go(`trip/${tripId}/home`); setTimeout(replayTour, 500); } },
         ...(isFbStaff() ? [{ icon: '💬', label: 'Ideas & bugs', onSelect: () => window.open(location.href.split('#')[0] + '#/feedback', '_blank', 'noopener') }] : []),
         { icon: '🏠', label: 'All trips', onSelect: () => go('') },

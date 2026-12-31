@@ -35,6 +35,10 @@ export type TripTheme = ThemeChoice & {
   /** How much white to wash over a banner picture, 0 to 1. Unset: worked out from the picture. */
   wash?: number;
   autoWash?: number;
+  /** Which part of the banner (or blurred photo) shows: the point to keep in view, in % across and down. */
+  bannerPos?: { x: number; y: number };
+  /** The group's own logo (v0.202), shown in the top bar in place of the SRO one. */
+  logo?: string;
 };
 export type Person = { id: string; name: string; phone?: string; role?: string };
 
@@ -61,7 +65,7 @@ export function TripProvider({ tripId, children }: { tripId: string; children: R
   const riverStore = useTrip(getStore('river:' + river.id));
   const route = river.routes.find((r) => r.id === meta.routeId) || river.routes[0];
   // The trip's colours (v0.201) for as long as it's open; SRO's again on the way out.
-  const themeKey = `${meta.theme?.primary || ''}/${meta.theme?.secondary || ''}`;
+  const themeKey = `${meta.theme?.primary || ''}/${meta.theme?.secondary || ''}/${meta.theme?.font || ''}`;
   useEffect(() => { applyTheme(meta.theme); return () => applyTheme(null); }, [themeKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The Missinaibi train is the VIA train, not the Budd car (that's the Spanish): fix older trips (v0.44).

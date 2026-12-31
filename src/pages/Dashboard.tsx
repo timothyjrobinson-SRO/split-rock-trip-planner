@@ -432,7 +432,7 @@ function useHeroLook() {
   if (banner === 'map' && riverLine.length < 2) banner = 'photo';
   if (banner === 'image' && !th.bannerImg) banner = 'photo';
   const cover = coverFor(meta.cover, meta.name) || '';
-  return { riverLine, defaultBanner, banner, cover, bannerImg: (th.bannerImg && imgUrl(th.bannerImg)) || '', wash: th.wash ?? th.autoWash ?? 0.6 };
+  return { riverLine, defaultBanner, banner, cover, bannerImg: (th.bannerImg && imgUrl(th.bannerImg)) || '', wash: th.wash ?? th.autoWash ?? 0.6, pos: th.bannerPos };
 }
 
 function Hero() {
@@ -467,8 +467,8 @@ function Hero() {
     <section className={'dash-hero' + (src ? ' has-cover' : '') + (look.banner === 'map' ? ' has-topo' : '') + (look.banner === 'image' ? ' has-banner' : '') + (up.over ? ' dragover' : '')} {...(leader ? up.handlers : {})} tabIndex={leader ? 0 : undefined} aria-label="Trip summary">
       {/* Wide screens (v0.52): a soft, blurred copy of the trip photo behind the whole header. */}
       {look.banner === 'map' ? <HeroTopo tripId={tripId} line={look.riverLine} />
-        : look.banner === 'image' ? <HeroImage src={look.bannerImg} wash={look.wash} />
-        : look.banner === 'photo' && src ? <HeroBlur src={src} /> : null}
+        : look.banner === 'image' ? <HeroImage src={look.bannerImg} wash={look.wash} pos={look.pos} />
+        : look.banner === 'photo' && src ? <HeroBlur src={src} pos={look.pos} /> : null}
       <div className="hero-cover">
         {src ? <img src={src} alt="" onError={() => setBroken(cover || '')} /> : (
           <div className="cover-empty">

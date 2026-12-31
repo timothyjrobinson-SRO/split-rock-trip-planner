@@ -1,4 +1,7 @@
 import { Linkify } from './ui';
+import { applyTheme } from '../lib/theme';
+import { imgUrl } from '../lib/safe';
+import { posCss } from './ThemeEditor';
 import { fmtDistRound } from '../lib/units';
 import { useEffect, useState } from 'react';
 import { useItin } from '../lib/useItin';
@@ -38,6 +41,8 @@ export type FloatPlan = {
   emergency: { label: string; text: string }[];
   hazards: string[];
   windRules?: string;
+  /** The trip's look (v0.202): colours, heading font, logo and banner picture, so the page matches. */
+  theme?: { primary?: string; secondary?: string; font?: string; logo?: string; banner?: string; pos?: { x: number; y: number } };
 };
 
 type FloatLink = { token: string; at: string; by?: string };
@@ -78,6 +83,14 @@ export function useFloatPlanData(): FloatPlan {
       .filter(([k]) => info[k]?.trim()).map(([k, label]) => ({ label, text: info[k].trim() })),
     hazards: (info.hazardList || '').split('\n').map((x) => x.trim()).filter(Boolean),
     windRules: flat ? setup.windRules?.trim() || undefined : undefined,
+    theme: (() => {
+      const t = meta.theme;
+      if (!t) return undefined;
+      // Only addresses (not pictures stored inside the trip) fit in a float plan.
+      const addr = (u?: string) => (u && /^https:/.test(u) ? u : undefined);
+      const banner = t.banner === 'image' ? addr(t.bannerImg) : t.banner === 'none' ? undefined : addr(meta.cover);
+      return { primary: t.primary, secondary: t.secondary, font: t.font, logo: addr(t.logo), banner, pos: t.bannerPos };
+    })(),
   };
 }
 
@@ -149,11 +162,14 @@ export function FloatPlanPage({ token }: { token: string }) {
       .catch(() => setState({ plan: null, loading: false, err: 'Couldn\'t load the float plan. Check the connection and try again.' }));
   }, [token]);
   const p = state.plan;
+  // The trip's colours and font on this page too (v0.202).
+  useEffect(() => { if (p?.theme) applyTheme(p.theme); }, [p]);
   // The first number to call besides 911, then the rest (911 itself is said once, in the sentence).
   const calls = (p?.call || []).filter((c) => !/^\s*911\b/.test(c.phone || ''));
   return (
     <div className="page floatpage">
-      <header className="flp-head"><img src="./app-icon-192.png" alt="" width={40} height={40} /><span>Split Rock Outdoors · Float plan</span></header>
+      {p?.theme?.banner && <div className="flp-banner" style={{ backgroundImage: `url("${imgUrl(p.theme.banner)}")`, backgroundPosition: posCss(p.theme.pos) }} aria-hidden="true" />}
+      <header className="flp-head">{p?.theme?.logo ? <img src={imgUrl(p.theme.logo)} alt="" width={40} height={40} className="flp-logo" /> : <img src="./app-icon-192.png" alt="" width={40} height={40} />}<span>{p?.theme?.logo ? 'Float plan' : 'Split Rock Outdoors · Float plan'}</span></header>
       {state.loading ? <p className="muted">Loading…</p> : !p ? (
         <section className="card"><h2>Float plan not found</h2><p className="muted">{state.err || 'The link may have been stopped or replaced. Ask the trip leader for the current link.'}</p></section>
       ) : (
