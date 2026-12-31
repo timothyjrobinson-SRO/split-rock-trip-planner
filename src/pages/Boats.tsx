@@ -304,6 +304,12 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
   const tripPhoto = (rec?.a as { photo?: string } | undefined)?.photo;
   const boatPhoto = fleetPhoto || tripPhoto;
   const up = useImageUpload(tripId, 'boats', (url) => { if (rec) putBoat(rec, { photo: url } as any); });
+  const [addRepair, setAddRepair] = useState(false);
+  const saveRepair = (d: RepairDraft) => {
+    if (!rec) return;
+    putBoat(rec, { needRepairs: 'yes', repairs: [...(rec.a.repairs || []), { ...d, id: uid(), doer: d.doer || rec.ownerId } as Repair] });
+    setAddRepair(false);
+  };
   return (
     <section className="card boatcard">
       <div className="boatcard-head">
@@ -319,6 +325,8 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
             <>
               <span className="boatcard-model">{shownModel}</span>
               {rec && <button type="button" className="icon-btn sm" aria-label="Rename this boat" title="Rename" onClick={() => { setNewName(shownModel); setRenaming(true); }}><EditIcon /></button>}
+              {/* v0.199.3: add a repair right from the boat's card. */}
+              {rec && <button type="button" className="icon-btn sm boatcard-wrench" aria-label="Add a repair to this boat" title="Add a repair" onClick={() => setAddRepair(true)}><WrenchIcon /></button>}
             </>
           )}
         </h3>
@@ -357,6 +365,8 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
         </div>
         {up.fileInput}
       </div>
+      <RepairDialog open={addRepair} initial={{ text: '' }} onClose={() => setAddRepair(false)} onSave={saveRepair}
+        people={people.map((p) => ({ value: p.id, label: p.name }))} />
       <div className="seatlines">
         {[...seats].reverse().map((s) => {
           const who = boat.seats[s];
@@ -388,6 +398,11 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
       <Comments thread={'boat:' + boat.key} label={title} />
     </section>
   );
+}
+
+/** A small wrench (v0.199.3), drawn in the current colour like the other icons. */
+function WrenchIcon() {
+  return <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.6 17.2a1.8 1.8 0 0 0 2.6 2.6l5.7-5.7a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.4-.4-.4-2.4 2.9-2.1z" /></svg>;
 }
 
 function RepairsCard({ repairs }: { repairs: (Repair & { who: string; rec: BoatRec })[] }) {
