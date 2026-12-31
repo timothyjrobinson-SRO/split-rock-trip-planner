@@ -15,6 +15,7 @@ import { FIRE_CLASSES, FIRE_COLORS, ago, fetchFire, useLive, type Fire } from '.
 import { WMO, fetchGauge, fetchWeather, type Day } from './Conditions';
 import { useItin } from '../lib/useItin';
 import { hasCoords } from '../lib/places';
+import { chainage, locate } from '../lib/geo';
 import { tripTasks, assignees, complete, isDone, setDone, visibleTo, type GroupTask } from '../lib/tasks';
 import { Avatar } from '../components/Avatar';
 import { RichText } from '../components/RichText';
@@ -352,10 +353,24 @@ function MapTile() {
   // v0.199.1: the big number is the trip's total paddling distance (the route's days added up); pins
   // only when the route has no distance yet.
   const { days } = useRiverDays(4);
-  const km = days.reduce((t, d) => t + (d.dist || 0), 0);
+  const { setup } = useItin();
+  const { route } = useTripCtx();
+  // v0.202.3: always a distance, never a pin count. The days added up when they have distances; if
+  // not, the river line from the put-in to the take-out (or the whole route line).
+  const byDays = days.reduce((t, d) => t + (d.dist || 0), 0);
+  const byLine = (() => {
+    const line = route?.line || [];
+    if (line.length < 2) return 0;
+    const at = (pl?: { text: string; lat?: number; lng?: number }) => (pl && hasCoords(pl) ? locate(line, [pl.lat!, pl.lng!]).km : null);
+    const a = at(setup.putIn), b = at(setup.takeOut);
+    const ch = chainage(line);
+    return a != null && b != null && Math.abs(b - a) > 0.5 ? Math.abs(b - a) : ch[ch.length - 1];
+  })();
+  const km = byDays || byLine;
+  void all;
   return (
-    <Tile sec="details" over="Map" to={page(tripId, 'map')} foot="Trip map" big={km ? fmtDistRound(km) : `${all} pin${all === 1 ? '' : 's'}`}
-      ctx={km ? ['of paddling', ...bits].join(' · ') : bits.length ? bits.join(' · ') : 'Nothing marked on the route yet'}>
+    <Tile sec="details" over="Map" to={page(tripId, 'map')} foot="Trip map" big={km ? fmtDistRound(km) : '—'}
+      ctx={km ? ['of paddling', ...bits].join(' · ') : ['Add the put-in and take-out to work out the distance', ...bits].join(' · ')}>
       {/* v0.120: the Missinaibi tile shows the river's real shape; other rivers keep the drawn line. */}
       {/missinaibi/i.test(river.id + ' ' + river.name)
         ? <img className="tile-river-img" src={import.meta.env.BASE_URL + 'img/missinaibi-river-shape.png'} alt="" aria-hidden="true" />

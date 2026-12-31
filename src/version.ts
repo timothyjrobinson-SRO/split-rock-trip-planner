@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.202.3',
+    date: '2026-12-31',
+    notes: ['Home page Map tile: always shows the distance to paddle, never a pin count. It adds up the days when they have distances; otherwise it measures the river from the put-in to the take-out.'],
+  },
+  {
     version: '0.202.2',
     date: '2026-12-31',
     notes: ['Edit theme: each colour choice shows one dot, the colour itself, with a line under each row saying where that colour is used. The suggested second colour is marked "Suggested".'],
