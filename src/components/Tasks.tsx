@@ -25,7 +25,7 @@ const EditPencil = () => <svg viewBox="0 0 24 24" width="18" height="18" aria-hi
  * One task (v0.62): a tick (or a count for everyone's tasks), the task and its note, and who still has to do it
  * as name tags. Tasks people added have a pencil to change the wording or who does it.
  */
-function TaskRow({ t }: { t: GroupTask }) {
+export function TaskRow({ t }: { t: GroupTask }) {
   const { store, people, nameOf, me, tripId } = useTripCtx();
   const [edit, setEdit] = useState(false);
   const thread = 'task:' + t.id;
@@ -148,18 +148,8 @@ function TaskEdit({ t, onClose }: { t: GroupTask; onClose: () => void }) {
 export function StageChecklist({ stage, title, compact, top }: { stage: Stage; title?: string; compact?: boolean; top?: React.ReactNode }) {
   const { tasks, store, people } = useTasks();
   const list = tasks.filter((t) => t.stage === stage);
-  const [text, setText] = useState('');
   const [adding, setAdding] = useState(false);
-  const [who, setWho] = useState('all');
-  const [both, setBoth] = useState(false);
   const S = STAGES.find((s) => s.id === stage)!;
-  const add = () => {
-    if (!text.trim()) return;
-    if (both && (stage === 'pre' || stage === 'post')) addDefault(stage === 'pre' ? 'task' : 'post', { text: text.trim() });
-    if (both && stage === 'post') { setText(''); setBoth(false); return; }
-    store.add('task', { text: text.trim(), done: false, order: list.length + 1, stage, everyone: who === 'all', assignee: who === 'all' || who === 'group' ? '' : who });
-    setText('');
-  };
   const left = list.filter((t) => !complete(store, t, people)).length;
   return (
     <section className="card checklist-card" id={'checklist-' + stage}>
@@ -177,20 +167,49 @@ export function StageChecklist({ stage, title, compact, top }: { stage: Stage; t
             <li><span className="lg-pill" aria-hidden="true" />Name with a dashed outline: their part isn't done yet</li>
           </ul>
           <button type="button" className="tonal add-task" onClick={() => setAdding(true)}>+ Add a task</button>
-          <Dialog open={adding} onClose={() => setAdding(false)} title="Add a task" actionLabel="Add" action={() => { add(); setAdding(false); }}>
-            <label className="field"><span className="field-label">Task</span><input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { add(); setAdding(false); } }} /></label>
-            <label className="field"><span className="field-label">Who does it</span>
-              <select value={who} onChange={(e) => setWho(e.target.value)}>
-                <option value="all">Everyone (each person ticks it)</option>
-                <option value="group">The group (one tick)</option>
-                {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-              </select>
-            </label>
-            <DefaultsTick show={stage === 'pre' || stage === 'post'} checked={both} onChange={setBoth} adding />
-          </Dialog>
+          <AddTaskDialog open={adding} onClose={() => setAdding(false)} stage={stage} />
         </>
       )}
     </section>
+  );
+}
+
+/** Add a task to the trip's lists (shared by the checklists and the board, v0.203). */
+export function AddTaskDialog({ open, onClose, stage: stage0, chooseStage }: { open: boolean; onClose: () => void; stage: Stage; chooseStage?: boolean }) {
+  const { tasks, store, people } = useTasks();
+  const [text, setText] = useState('');
+  const [who, setWho] = useState('all');
+  const [both, setBoth] = useState(false);
+  const [stage, setStage] = useState<Stage>(stage0);
+  useEffect(() => { if (open) setStage(stage0); }, [open, stage0]);
+  const add = () => {
+    if (!text.trim()) return;
+    if (both && (stage === 'pre' || stage === 'post')) addDefault(stage === 'pre' ? 'task' : 'post', { text: text.trim() });
+    if (both && stage === 'post') { setText(''); setBoth(false); return; }
+    store.add('task', { text: text.trim(), done: false, order: tasks.filter((t) => t.stage === stage).length + 1, stage, everyone: who === 'all', assignee: who === 'all' || who === 'group' ? '' : who });
+    setText('');
+  };
+  return (
+    <Dialog open={open} onClose={onClose} title="Add a task" actionLabel="Add" action={() => { add(); onClose(); }}>
+      <label className="field"><span className="field-label">Task</span><input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { add(); onClose(); } }} /></label>
+      <label className="field"><span className="field-label">Who does it</span>
+        <select value={who} onChange={(e) => setWho(e.target.value)}>
+          <option value="all">Everyone (each person ticks it)</option>
+          <option value="group">The group (one tick)</option>
+          {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+      </label>
+      {chooseStage && (
+        <label className="field"><span className="field-label">When</span>
+          <select value={stage} onChange={(e) => setStage(e.target.value as Stage)}>
+            <option value="pre">Before the trip</option>
+            <option value="river">On the river</option>
+            <option value="post">After the trip</option>
+          </select>
+        </label>
+      )}
+      <DefaultsTick show={stage === 'pre' || stage === 'post'} checked={both} onChange={setBoth} adding />
+    </Dialog>
   );
 }
 

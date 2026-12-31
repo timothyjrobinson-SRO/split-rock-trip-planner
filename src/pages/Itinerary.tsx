@@ -28,6 +28,7 @@ import { EditIcon } from '../components/ui';
 import { DebriefPage, SafetyPage, TripDebrief } from './Logistics';
 import { SetupCard, ShuttleCard } from './TripSetup';
 import { StageChecklist } from '../components/Tasks';
+import { TaskBoard } from '../components/TaskBoard';
 import { PhotoAlbums } from '../components/PhotoAlbums';
 import { useIsLeader } from './Dashboard';
 import { VehiclesView } from '../components/VehicleLoad';
@@ -93,7 +94,8 @@ const PICKUP_LABEL: Record<string, string> = { driver: "at the driver's house", 
 export function GroupTodoPage() {
   return (
     <div className="stack">
-      <StageChecklist stage="pre" title="Pre-trip to do list" top={<PrepPrompts match={/dates|crew|Pre-trip|getting there|boats/i} />} />
+      {/* v0.203: the to-do board (Waiting, Started, Needs review, Done), with cards and list views. */}
+      <TaskBoard top={<PrepPrompts match={/dates|crew|Pre-trip|getting there|boats/i} />} />
     </div>
   );
 }

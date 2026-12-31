@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.203.0',
+    date: '2026-12-31',
+    notes: [
+      'Trip plan › To do is now a board: Waiting, Started, Needs review and Done, with a Cards view (drag cards between columns) and a List view (change the status from a menu). Tap a card for its ticks, people, comments and edit pencil.',
+      'Show all or Only mine, a stage menu (pre-trip, on the river, post-trip, or all), and Full width to stretch the board from edge to edge.',
+      'Done means ticked off, so every automation still works: moving a card to Done ticks it (asking first when it would tick other people\'s parts), and moving it out unticks it. Tasks that tick themselves (the safety quiz, the Welcome questions, library pick-ups and returns, tent requests) can\'t be moved in or out of Done by hand; the board says where they get done. Automatic tasks are marked and say where their wording comes from.',
+    ],
+  },
+  {
     version: '0.202.6',
     date: '2026-12-31',
     notes: ['Meal plan by person: the role sits on the day line ("Day 2 · Dinner · Plans and cooks") instead of in a tag off to the side.'],
