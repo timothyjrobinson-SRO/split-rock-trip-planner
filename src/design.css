@@ -4276,3 +4276,7 @@ button.rsvp-icon:hover .tp-st { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #EA2088; }
 .update-bar-btn { border: 0; border-radius: 999px; padding: 8px 16px; background: #EA2088; color: #fff; font: 600 .9rem var(--font-body); cursor: pointer; white-space: nowrap; }
 .update-bar-btn:hover { background: #c91a73; }
 @media (max-width: 600px) { .update-bar { bottom: 12px; font-size: .85rem; } }
+/* v0.200.1: one ordinary space between the owner and the boat's name; the wrench sits just before the hull */
+.boatcard-title { column-gap: .3em; }
+.boatcard-title .icon-btn { margin-left: 4px; }
+.boatcard-hull .boatcard-wrench { display: inline-grid; vertical-align: middle; margin: -6px 2px -6px 0; }

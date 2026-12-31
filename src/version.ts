@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.200.1',
+    date: '2026-12-31',
+    notes: ['Boat cards: the wrench (add a repair) sits just before the hull name, and the owner\'s name and the boat\'s name have an ordinary space between them.'],
+  },
+  {
     version: '0.200.0',
     date: '2026-12-31',
     notes: [

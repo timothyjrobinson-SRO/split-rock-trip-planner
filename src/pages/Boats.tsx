@@ -325,17 +325,18 @@ export function BoatDiagram({ boat }: { boat: BoatPlan['boats'][0] }) {
             <>
               <span className="boatcard-model">{shownModel}</span>
               {rec && <button type="button" className="icon-btn sm" aria-label="Rename this boat" title="Rename" onClick={() => { setNewName(shownModel); setRenaming(true); }}><EditIcon /></button>}
-              {/* v0.199.3: add a repair right from the boat's card. */}
-              {rec && <button type="button" className="icon-btn sm boatcard-wrench" aria-label="Add a repair to this boat" title="Add a repair" onClick={() => setAddRepair(true)}><WrenchIcon /></button>}
             </>
           )}
         </h3>
         <div className="boatcard-side">
           {canoe && (
             <p className="boatcard-hull small">
+              {/* v0.199.3: add a repair right from the boat's card (just before the hull, v0.200.1). */}
+              {rec && <button type="button" className="icon-btn sm boatcard-wrench" aria-label="Add a repair to this boat" title="Add a repair" onClick={() => setAddRepair(true)}><WrenchIcon /></button>}
               {hull ? <><strong>{hullName(hull)}</strong> hull · {hullSize(hull)}</> : <span className="muted">Hull not listed: drawn as {seats.length === 1 ? 'a Pocket Canyon' : 'a Canyon'}. Choose its hull with the pencil in the Boats list.</span>}
             </p>
           )}
+          {!canoe && rec && <button type="button" className="icon-btn sm boatcard-wrench" aria-label="Add a repair to this boat" title="Add a repair" onClick={() => setAddRepair(true)}><WrenchIcon /></button>}
           {/* v0.130: a boat with an unfinished repair says so, on the right of its card. */}
           {openRepairs.length > 0 && (
             <span className="boatcard-repair" title={openRepairs.map((r) => r.text || 'Repair').join('\n')}>
