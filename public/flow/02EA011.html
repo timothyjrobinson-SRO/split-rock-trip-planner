@@ -1,0 +1,345 @@
+<!doctype html><html data-theme="light"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Magnetawan Seasonal Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600&family=Open+Sans:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+  /* ---- Split Rock colours: swap these to match your site exactly ---- */
+  :root {
+    --srf-bg: #ffffff;
+    --srf-ink: #1c2a2e;
+    --srf-ink-2: #4b5b60;
+    --srf-muted: #7d8c90;
+    --srf-grid: #e4eaeb;
+    --srf-line: #1d6a8f;       /* 2025 line (river blue) */
+    --srf-band: #d6e8ef;       /* typical range band */
+    --srf-typical: #6f8a93;    /* typical-year dashed line */
+    --srf-accent: #12a150;     /* freshet callout: the median's spring peak (green since v0.81.1) */
+    --srf-card: #f5f8f8;
+    --srf-high: #2f4e5a;
+    --srf-low: #b0752a;
+    --srf-now: #EA2088;       /* current flow (pink, v0.81.1) */
+    color-scheme: light;
+  }
+    :root[data-theme="dark"] {
+    --srf-bg: #13191b; --srf-ink: #e6eeef; --srf-ink-2: #b3c1c4; --srf-muted: #85979b;
+    --srf-grid: #263236; --srf-line: #5fb4d9; --srf-band: #1f3a46; --srf-typical: #8fa8b0;
+    --srf-accent: #ff5aa8; --srf-card: #1a2225; --srf-high: #c9dde3; --srf-low: #e0a354; color-scheme: dark;
+  }
+  body { background: var(--srf-bg); margin: 0; }
+  .srf-flow {
+    font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--srf-ink); background: var(--srf-bg);
+    max-width: 960px; margin: 0 auto; padding: 12px 16px 20px; box-sizing: border-box;
+  }
+  .srf-flow h2 {
+    font-family: "Lexend", "Open Sans", system-ui, sans-serif; font-weight: 600;
+    font-size: clamp(1.25rem, 3.2vw, 1.7rem); line-height: 1.2; margin: 0 0 6px; text-wrap: balance;
+  }
+  .srf-flow .srf-sub { margin: 0 0 16px; color: var(--srf-ink-2); font-size: 0.95rem; line-height: 1.5; max-width: 65ch; }
+  .srf-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.85rem; color: var(--srf-ink-2); margin-bottom: 6px; }
+  .srf-legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .srf-key { display: inline-block; width: 22px; height: 0; }
+  .srf-key.line { border-top: 2.5px solid var(--srf-line); border-radius: 2px; }
+  .srf-key.hi { border-top: 1.5px solid var(--srf-high); }
+  .srf-key.lo { border-top: 1.5px solid var(--srf-low); }
+  .srf-key.now { width: 10px; height: 10px; border-radius: 50%; background: var(--srf-now); box-shadow: 0 0 0 3px rgba(234,32,136,.25); margin: 0 6px; }
+  .srf-key.band { height: 12px; background: var(--srf-band); border-radius: 3px; }
+  .srf-chart { position: relative; width: 100%; }
+  .srf-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .srf-chart text { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; }
+  .srf-tip {
+    position: absolute; pointer-events: none; background: var(--srf-bg); color: var(--srf-ink);
+    border: 1px solid var(--srf-grid); border-radius: 8px; padding: 8px 10px; font-size: 0.8rem;
+    box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; line-height: 1.5;
+  }
+  .srf-tip b { font-family: "Lexend", sans-serif; font-weight: 500; }
+  .srf-tip .v { font-family: "JetBrains Mono", monospace; }
+  .srf-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 10px; font-size: 0.78rem; color: var(--srf-muted); }
+  .srf-flow details { margin-top: 12px; font-size: 0.85rem; }
+  .srf-flow summary { cursor: pointer; color: var(--srf-ink-2); }
+  .srf-flow summary:focus-visible { outline: 2px solid var(--srf-line); outline-offset: 2px; }
+  .srf-tablewrap { overflow-x: auto; margin-top: 8px; }
+  .srf-flow table { border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 100%; }
+  .srf-flow th, .srf-flow td { padding: 5px 8px; text-align: right; border-bottom: 1px solid var(--srf-grid); white-space: nowrap; }
+  .srf-flow th:first-child, .srf-flow td:first-child { text-align: left; }
+  .srf-flow td { font-family: "JetBrains Mono", monospace; font-size: 0.8rem; }
+  .srf-flow td:first-child { font-family: "Open Sans", sans-serif; }
+  body { background: transparent !important; }
+  .srf-flow { padding: 0 0 4px !important; max-width: none !important; background: transparent !important; }
+.srf-wait{display:grid;justify-items:center;gap:10px;padding:48px 16px;text-align:center;color:#4b5b60;font-family:"Open Sans",sans-serif}.srf-wait[hidden]{display:none}.srf-wait svg{width:132px;height:44px;overflow:hidden}.srf-wait .lw{fill:none;stroke:#EA2088;stroke-width:3;stroke-linecap:round;animation:lw 1.6s linear infinite}.srf-wait .lw.b{stroke-width:2.4;opacity:.55;animation-duration:2.2s}.srf-wait .lw.c{stroke-width:1.8;opacity:.3;animation-duration:2.9s}@keyframes lw{to{transform:translateX(-44px)}}
+</style>
+
+<div class="srf-flow" id="srf-flow">
+
+  <div class="srf-legend" aria-hidden="true">
+    <span><i class="srf-key line"></i>Median (typical day)</span>
+    <span><i class="srf-key hi"></i>Record high</span>
+    <span><i class="srf-key lo"></i>Record low</span>
+  </div>
+
+  <div class="srf-wait" id="srf-wait" role="status"><svg viewBox="0 0 132 44" aria-hidden="true"><path class="lw" d="M-4,12 q11,-8 22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0"/><path class="lw b" d="M-4,24 q11,-8 22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0"/><path class="lw c" d="M-4,36 q11,-8 22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0"/></svg><span id="srf-wait-t">Gathering every year of flows on record…</span></div>
+  <div class="srf-chart" id="srf-chart" role="img" aria-label="Line chart of daily discharge in cubic metres per second"></div>
+
+  <div class="srf-foot">
+    <span>Discharge in m³/s (cubic metres per second). Median labelled on the 15th of each month.</span>
+    <span>Data: Environment Canada, daily means for station 02EA011<span id="srf-years"></span></span>
+  </div>
+
+  <details>
+    <summary>Show the numbers</summary>
+    <div class="srf-tablewrap"><table id="srf-table"></table></div>
+  </details>
+</div>
+<script>
+(function () {
+  /*
+   * Unlike the other rivers' charts (whose numbers were worked out once and written in), this one works
+   * them out in the browser (v0.194): it reads every daily mean on record for the gauge from Environment
+   * Canada, then finds each day's median, record high and record low. The result is kept on the device
+   * for 60 days (and shared with the trip planner for the "usual for today" number), so it's slow only
+   * the first time.
+   */
+  var STATION = "02EA011", KEY = "srtp:flowStats:" + STATION;
+  var HI, HIY, LO, LOY, MED, HIDATE = "", LODATE = "", Y0 = 0, Y1 = 0, YMAX = 100, TICKS = [0, 50, 100], PEAKMO = 4, ready = false;
+  // Today's flow from the trip planner (v0.81): ?now=<m³/s>&d=<YYYY-MM-DD>, shown as a pulsing dot.
+  var Q = new URLSearchParams(location.search), NOW = Q.has("now") ? parseFloat(Q.get("now")) : null, NOWI = -1;
+  if (NOW != null && !(NOW >= 0)) NOW = null;
+  var M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var FULL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var MLEN = [31,28,31,30,31,30,31,31,30,31,30,31], MSTART = [];
+  for (var a = 0, s = 0; a < 12; a++) { MSTART.push(s); s += MLEN[a]; }
+  if (NOW != null) {
+    var nd = /^(\d{4})-(\d\d)-(\d\d)$/.exec(Q.get("d") || ""), nm, ndd;
+    if (nd) { nm = +nd[2] - 1; ndd = +nd[3]; } else { var td = new Date(); nm = td.getMonth(); ndd = td.getDate(); }
+    NOWI = MSTART[nm] + Math.min(ndd, MLEN[nm]) - 1;
+    var lg = document.querySelector(".srf-legend");
+    if (lg) { var sp = document.createElement("span"); sp.innerHTML = '<i class="srf-key now"></i>Current flow, ' + M[nm] + " " + ndd; lg.appendChild(sp); }
+  }
+
+  function fmt(v) { return v < 100 ? (Math.round(v * 10) / 10).toString().replace(/\.0$/, "") : Math.round(v).toLocaleString("en-CA"); }
+  function dayName(i) { var mo = 0; while (mo < 11 && i >= MSTART[mo + 1]) mo++; return M[mo] + " " + (i - MSTART[mo] + 1); }
+  function argmax(arr) { var b = 0; for (var i = 1; i < arr.length; i++) if (arr[i] > arr[b]) b = i; return b; }
+  function argmin(arr) { var b = 0; for (var i = 1; i < arr.length; i++) if (arr[i] < arr[b]) b = i; return b; }
+
+  function boot() {
+  var t = document.getElementById("srf-table");
+  var h = "<thead><tr><th>Month</th><th>Median (15th)</th><th>Record high</th><th>Record low</th></tr></thead><tbody>";
+  for (var mo = 0; mo < 12; mo++) {
+    var sl = function (arr) { return arr.slice(MSTART[mo], MSTART[mo] + MLEN[mo]); };
+    var hx = MSTART[mo] + argmax(sl(HI)), lx = MSTART[mo] + argmin(sl(LO));
+    h += "<tr><td>" + FULL[mo] + "</td><td>" + fmt(MED[MSTART[mo] + 14]) + "</td><td>" + fmt(HI[hx]) + " (" + dayName(hx) + ", " + HIY[hx] + ")</td><td>" + fmt(LO[lx]) + " (" + dayName(lx) + ", " + LOY[lx] + ")</td></tr>";
+  }
+  t.innerHTML = h + "</tbody>";
+
+  var root = document.getElementById("srf-flow");
+  var host = document.getElementById("srf-chart");
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  var tip = document.createElement("div");
+  tip.className = "srf-tip"; tip.hidden = true;
+
+  function draw() {
+    var W = Math.max(300, host.clientWidth || 700);
+    var narrow = W < 560;
+    var H = narrow ? 320 : 400;
+    var m = { t: 26, r: 14, b: 30, l: narrow ? 40 : 50 };
+    var iw = W - m.l - m.r, ih = H - m.t - m.b;
+    function x(i) { return m.l + (i + 0.5) * iw / 365; }
+    function y(v) { return m.t + ih - (v / YMAX) * ih; }
+    var fs = narrow ? 10 : 12;
+
+    host.innerHTML = "";
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, "aria-hidden": "true" }, host);
+    var cs = getComputedStyle(root);
+    function c(n) { return cs.getPropertyValue(n).trim(); }
+
+    TICKS.forEach(function (tv) {
+      el("line", { x1: m.l, x2: W - m.r, y1: y(tv), y2: y(tv), stroke: c("--srf-grid"), "stroke-width": 1 }, svg);
+      if (narrow && TICKS.indexOf(tv) % 2 === 1) return;
+      var tx = el("text", { x: m.l - 6, y: y(tv) + 4, "text-anchor": "end", "font-size": fs - 1, fill: c("--srf-muted") }, svg);
+      tx.textContent = tv.toLocaleString("en-CA");
+    });
+    var ut = el("text", { x: m.l - 6, y: m.t - 12, "text-anchor": "end", "font-size": fs - 1, fill: c("--srf-muted") }, svg);
+    ut.textContent = "m³/s";
+
+    for (var mo = 0; mo < 12; mo++) {
+      if (mo > 0) el("line", { x1: m.l + MSTART[mo] * iw / 365, x2: m.l + MSTART[mo] * iw / 365, y1: y(0), y2: y(0) + 5, stroke: c("--srf-muted"), "stroke-width": 1 }, svg);
+      var tx = el("text", { x: x(MSTART[mo] + MLEN[mo] / 2), y: H - 8, "text-anchor": "middle", "font-size": fs, fill: c("--srf-ink-2"), style: "font-family:'Open Sans',sans-serif" }, svg);
+      tx.textContent = narrow ? M[mo].charAt(0) : M[mo];
+    }
+
+    function line(arr) { var d = ""; for (var i = 0; i < arr.length; i++) d += (i ? " L" : "M") + x(i).toFixed(1) + "," + y(arr[i]).toFixed(1); return d; }
+    var band = line(HI);
+    for (var j = LO.length - 1; j >= 0; j--) band += " L" + x(j).toFixed(1) + "," + y(LO[j]).toFixed(1);
+    el("path", { d: band + " Z", fill: c("--srf-band"), opacity: 0.55, stroke: "none" }, svg);
+    el("path", { d: line(HI), fill: "none", stroke: c("--srf-high"), "stroke-width": 1.5, "stroke-linejoin": "round" }, svg);
+    el("path", { d: line(LO), fill: "none", stroke: c("--srf-low"), "stroke-width": 1.5, "stroke-linejoin": "round" }, svg);
+
+    var cross = el("line", { x1: 0, x2: 0, y1: m.t, y2: y(0), stroke: c("--srf-muted"), "stroke-width": 1, opacity: 0 }, svg);
+    el("path", { d: line(MED), fill: "none", stroke: c("--srf-line"), "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    // This year's flow so far (v0.121): a pink line, sent in by the trip planner (YR_PINK).
+    if (YR && YR.length) {
+      var yd = "", gap = true;
+      for (var q = 0; q < 365; q++) { var yv = YR[q]; if (yv == null || !(yv >= 0)) { gap = true; continue; } yd += (gap ? " M" : " L") + x(q).toFixed(1) + "," + y(Math.min(yv, YMAX)).toFixed(1); gap = false; }
+      if (yd) el("path", { d: yd, fill: "none", stroke: "#EA2088", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    }
+
+    function halo(xx, yy, txt, anchor, color, size, weight) {
+      var tx = el("text", { x: xx, y: yy, "text-anchor": anchor, "font-size": size, fill: color,
+        stroke: c("--srf-bg"), "stroke-width": 3, "paint-order": "stroke", style: "font-weight:" + weight }, svg);
+      tx.textContent = txt; return tx;
+    }
+
+    // median labels on the 15th of each month
+    for (var mo = 0; mo < 12; mo++) {
+      var k = MSTART[mo] + 14, v = MED[k];
+      el("circle", { cx: x(k), cy: y(v), r: narrow ? 3.5 : 4.5, fill: c("--srf-line"), stroke: c("--srf-bg"), "stroke-width": 2 }, svg);
+      if (mo === PEAKMO) halo(x(k) + 8, y(v) + 4, Math.round(v).toLocaleString("en-CA"), "start", c("--srf-ink"), narrow ? 9.5 : fs, 600);
+      else halo(x(k), y(v) - (narrow ? 8 : 10), Math.round(v).toLocaleString("en-CA"), "middle", c("--srf-ink"), narrow ? 9.5 : fs, 600);
+    }
+
+
+    // record high & low callouts
+    var hx = argmax(HI);
+    el("circle", { cx: x(hx), cy: y(HI[hx]), r: 3.5, fill: c("--srf-high") }, svg);
+    var hright = x(hx) > W * 0.62;
+    halo(x(hx) + (hright ? -8 : 8), y(HI[hx]) + 4, "Record high " + fmt(HI[hx]) + (narrow ? "" : " · " + HIDATE), hright ? "end" : "start", c("--srf-high"), fs - 1, 600);
+    var lx = argmin(LO);
+    el("circle", { cx: x(lx), cy: y(LO[lx]), r: 3.5, fill: c("--srf-low") }, svg);
+    var ly = y(0) - (narrow ? 44 : 52);
+    el("line", { x1: x(lx), x2: x(lx), y1: y(LO[lx]) - 4, y2: ly + 4, stroke: c("--srf-low"), "stroke-width": 1 }, svg);
+    var lleft = x(lx) < W * 0.3, lxx = lleft ? x(lx) + 5 : x(lx) - 5, lan = lleft ? "start" : "end";
+    halo(lxx, ly - (narrow ? 0 : 12), "Record low " + fmt(LO[lx]), lan, c("--srf-low"), fs - 1, 600);
+    if (!narrow) halo(lxx, ly + 2, LODATE, lan, c("--srf-low"), fs - 2, 500);
+
+    // Current flow: a pulsing dot on today's date, labelled with today's number (v0.81).
+    if (NOW != null && NOWI >= 0) {
+      var nx = x(NOWI), ny = y(NOW), ng = el("g", {}, svg);
+      // Two rings ripple out from the dot, half a beat apart, so it catches the eye.
+      [0, 0.9].forEach(function (delay) {
+        var ring = el("circle", { cx: nx, cy: ny, r: 4, fill: c("--srf-now"), "fill-opacity": 0.18, stroke: c("--srf-now"), "stroke-width": 2.5, opacity: 0 }, ng);
+        el("animate", { attributeName: "r", values: "4;28", dur: "1.8s", begin: delay + "s", repeatCount: "indefinite" }, ring);
+        el("animate", { attributeName: "opacity", values: "1;0", dur: "1.8s", begin: delay + "s", repeatCount: "indefinite" }, ring);
+      });
+      // A small, steady centre dot marks the exact spot (v0.81.4).
+      el("circle", { cx: nx, cy: ny, r: narrow ? 3 : 3.5, fill: c("--srf-now"), stroke: c("--srf-bg"), "stroke-width": 1.5 }, ng);
+      // The label sits well above the dot, on a short line, clear of the median's month labels.
+      var right = nx > W * 0.75, lyN = Math.max(m.t + 10, ny - (narrow ? 34 : 40));
+      el("line", { x1: nx, x2: nx, y1: ny - 6, y2: lyN + 4, stroke: c("--srf-now"), "stroke-width": 1.2 }, ng);
+      halo(nx + (right ? -9 : 9), lyN + 4, "Now " + fmt(NOW), right ? "end" : "start", c("--srf-now"), narrow ? 10.5 : fs + 1, 700);
+    }
+    var dot = el("circle", { r: 5, fill: c("--srf-line"), stroke: c("--srf-bg"), "stroke-width": 2, opacity: 0 }, svg);
+    var hit = el("rect", { x: m.l, y: m.t, width: iw, height: ih, fill: "transparent", style: "cursor:crosshair" }, svg);
+    function move(clientX) {
+      var r = svg.getBoundingClientRect(), scale = r.width / W;
+      var i = Math.round(((clientX - r.left) / scale - m.l) / (iw / 365) - 0.5);
+      i = Math.max(0, Math.min(364, i));
+      cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("opacity", 0.6);
+      dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(MED[i])); dot.setAttribute("opacity", 1);
+      tip.innerHTML = "<b>" + dayName(i) + "</b><br>Median: <span class='v'>" + fmt(MED[i]) + " m³/s</span><br>Record high: <span class='v'>" + fmt(HI[i]) + " (" + HIY[i] + ")</span><br>Record low: <span class='v'>" + fmt(LO[i]) + " (" + LOY[i] + ")</span>";
+      tip.hidden = false;
+      var hw = host.clientWidth, tw = tip.offsetWidth, left = x(i) * scale + 14;
+      if (left + tw > hw) left = x(i) * scale - tw - 14;
+      tip.style.left = Math.max(0, left) + "px";
+      tip.style.top = Math.max(0, Math.min(y(MED[i]) * scale - 40, (H - 120) * scale)) + "px";
+    }
+    function hide() { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); tip.hidden = true; }
+    hit.addEventListener("mousemove", function (e) { move(e.clientX); });
+    hit.addEventListener("mouseleave", hide);
+    hit.addEventListener("touchmove", function (e) { move(e.touches[0].clientX); }, { passive: true });
+    hit.addEventListener("touchstart", function (e) { move(e.touches[0].clientX); }, { passive: true });
+    host.appendChild(tip);
+  }
+
+  ready = true;
+  draw();
+  var rt;
+  window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(draw, 120); });
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", draw);
+  }
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  }
+
+  // The trip planner posts this year's daily flows; draw them as they arrive (v0.121).
+  var YR = null;
+  window.addEventListener("message", function (e) {
+    var d = e.data;
+    if (!d || !d.srfYear || !d.srfYear.length) return;
+    YR = d.srfYear;
+    var lg = document.querySelector(".srf-legend");
+    if (lg && !document.getElementById("srf-key-year")) { var sp = document.createElement("span"); sp.id = "srf-key-year"; sp.innerHTML = '<i class="srf-key" style="border-top:3px solid #EA2088"></i>' + (d.srfYearLabel || "This year"); lg.appendChild(sp); }
+    if (ready) draw();
+  });
+
+  // ---- the numbers: from the device if fresh, otherwise from Environment Canada ----
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function niceDate(s) { var p = s.split("-"); return MONTHS[+p[1] - 1] + " " + (+p[2]) + ", " + p[0]; }
+  function use(st) {
+    HI = st.hi; HIY = st.hiy; LO = st.lo; LOY = st.loy; MED = st.med; HIDATE = st.hiDate; LODATE = st.loDate; Y0 = st.y0; Y1 = st.y1;
+    var top = Math.max.apply(null, HI), steps = [1, 2, 2.5, 5, 10], mag = Math.pow(10, Math.floor(Math.log10(top / 6))), step = mag;
+    for (var q = 0; q < steps.length; q++) { step = steps[q] * mag; if (top / step <= 6) break; }
+    YMAX = Math.ceil(top / step) * step; TICKS = [];
+    for (var v = 0; v <= YMAX + 1e-9; v += step) TICKS.push(Math.round(v * 100) / 100);
+    var best = 0; for (var mo2 = 1; mo2 < 12; mo2++) if (MED[MSTART[mo2] + 14] > MED[MSTART[best] + 14]) best = mo2;
+    PEAKMO = best;
+    document.getElementById("srf-years").textContent = ", " + Y0 + "–" + Y1;
+    var meds = []; for (var mo3 = 0; mo3 < 12; mo3++) meds.push(FULL[mo3] + " " + fmt(MED[MSTART[mo3] + 14]));
+    var hx = argmax(HI), lx = argmin(LO);
+    document.getElementById("srf-chart").setAttribute("aria-label", "Line chart of daily discharge in cubic metres per second, " + Y0 + " to " + Y1 + ". Median on the 15th of each month: " + meds.join(", ") + ". Record high " + fmt(HI[hx]) + " on " + HIDATE + ". Record low " + fmt(LO[lx]) + " on " + LODATE + ".");
+    document.getElementById("srf-wait").hidden = true;
+    boot();
+  }
+  function stats(rows) {
+    var by = []; for (var i = 0; i < 365; i++) by.push([]);
+    var hi = [], hiy = [], hid = [], lo = [], loy = [], lod = [], y0 = 9999, y1 = 0;
+    rows.forEach(function (r) {
+      var p = r[0].split("-"), mo = +p[1] - 1, dd = +p[2], v = r[1];
+      if (mo === 1 && dd === 29) return;
+      var k = MSTART[mo] + dd - 1, yr = +p[0];
+      by[k].push(v); y0 = Math.min(y0, yr); y1 = Math.max(y1, yr);
+      if (hi[k] == null || v > hi[k]) { hi[k] = v; hiy[k] = yr; hid[k] = r[0]; }
+      if (lo[k] == null || v < lo[k]) { lo[k] = v; loy[k] = yr; lod[k] = r[0]; }
+    });
+    var med = by.map(function (a) { a.sort(function (p, q) { return p - q; }); var n = a.length; return n ? (n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2) : 0; });
+    var r3 = function (v) { return Math.round(v * 1000) / 1000; };
+    var hx = argmax(hi), lx = argmin(lo);
+    return { at: Date.now(), y0: y0, y1: y1, med: med.map(r3), hi: hi.map(r3), hiy: hiy, lo: lo.map(r3), loy: loy, hiDate: niceDate(hid[hx]), loDate: niceDate(lod[lx]) };
+  }
+  function load() {
+    var base = "https://api.weather.gc.ca/collections/hydrometric-daily-mean/items?f=json&skipGeometry=true&properties=DATE,DISCHARGE&sortby=DATE&limit=10000&STATION_NUMBER=" + STATION;
+    var rows = [];
+    function page(offset) {
+      document.getElementById("srf-wait-t").textContent = rows.length ? "Gathering every year of flows on record… " + Math.round(rows.length / 365) + " years so far" : "Gathering every year of flows on record…";
+      return fetch(base + "&offset=" + offset).then(function (r) { if (!r.ok) throw Error(r.status); return r.json(); }).then(function (j) {
+        var f = j.features || [];
+        f.forEach(function (x) { var p = x.properties || {}, v = p.DISCHARGE; if (p.DATE && v != null && v >= 0) rows.push([String(p.DATE).slice(0, 10), +v]); });
+        return f.length === 10000 ? page(offset + 10000) : rows;
+      });
+    }
+    page(0).then(function (all) {
+      if (all.length < 365) throw Error("too few");
+      var st = stats(all);
+      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage full or off */ }
+      use(st);
+    }).catch(function () {
+      document.getElementById("srf-wait-t").textContent = "Couldn't reach Environment Canada just now. Try again later.";
+      document.querySelector("#srf-wait svg").style.display = "none";
+    });
+  }
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { saved = null; }
+  if (saved && saved.med && saved.med.length === 365 && Date.now() - saved.at < 60 * 86400000) use(saved); else load();
+})();
+</script>
+
+<script>(function(){function s(){parent.postMessage({srfFlow:"02EA011",years:(document.getElementById("srf-years")||{}).textContent,height:Math.ceil(document.documentElement.scrollHeight)},"*")}if(window.ResizeObserver)new ResizeObserver(s).observe(document.body);window.addEventListener("load",s);setTimeout(s,300)})();</script>
+</body></html>

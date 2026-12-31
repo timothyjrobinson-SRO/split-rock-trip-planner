@@ -13,7 +13,9 @@ export const FLOW_MEDIANS: Record<string, number[]> = {
 
 /** The typical flow for a date (today by default), or undefined if this river has no chart. */
 export function typicalFlow(station: string, d = new Date()): number | undefined {
-  const med = FLOW_MEDIANS[station];
+  // v0.194: charts that work out their own numbers keep them on the device (public/flow/02EA011.html).
+  let med: number[] | undefined = FLOW_MEDIANS[station];
+  if (!med) { try { med = JSON.parse(localStorage.getItem('srtp:flowStats:' + station) || 'null')?.med; } catch { med = undefined; } }
   if (!med) return undefined;
   const starts = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
   const i = starts[d.getMonth()] + Math.min(d.getDate(), d.getMonth() === 1 ? 28 : 31) - 1;

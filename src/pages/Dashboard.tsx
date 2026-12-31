@@ -788,12 +788,14 @@ export function FireCard({ here }: { here?: boolean } = {}) {
  * on the Trip details Water levels card. To add a river: put its chart in public/flow/<station>.html
  * (with the height message at the end, like the others) and add the station here.
  */
-export const FLOW_CHARTS: Record<string, { river: string; years: string }> = {
+export const FLOW_CHARTS: Record<string, { river: string; years?: string }> = {
   '02KB001': { river: 'Petawawa River near Petawawa', years: '1916–2025' },
   '04LJ001': { river: 'Missinaibi River at Mattice', years: '1920–2025' },
   '02KD004': { river: 'Madawaska River at Palmer Rapids', years: '1930–2025' },
   '02GA010': { river: 'Nith River near Canning', years: '1913–2025' },
   '02FC002': { river: 'Saugeen River near Walkerton', years: '1914–2025' },
+  // v0.194: works out its numbers in the browser from the whole record, so the years come from the chart itself.
+  '02EA011': { river: 'Magnetawan River near Britt' },
 };
 
 /**
@@ -855,10 +857,11 @@ function FlowChart({ station, now }: { station: string; now?: number | null }) {
   useEffect(post, [yrKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // The chart says how tall it is once it has drawn. If it never does, offer it in a tab of its own.
   const [heard, setHeard] = useState(false);
+  const [years, setYears] = useState(FLOW_CHARTS[station]?.years || '');
   const heardRef = useRef(false);
   const [late, setLate] = useState(false);
   useEffect(() => {
-    const on = (e: MessageEvent) => { const d = e.data as { srfFlow?: string; height?: number }; if (d && d.srfFlow === station && d.height) { setH(d.height); if (!heardRef.current) { heardRef.current = true; post(); } setHeard(true); } };
+    const on = (e: MessageEvent) => { const d = e.data as { srfFlow?: string; height?: number; years?: string }; if (d && d.srfFlow === station && d.years) setYears(d.years.replace(/^,\s*/, '')); if (d && d.srfFlow === station && d.height) { setH(d.height); if (!heardRef.current) { heardRef.current = true; post(); } setHeard(true); } };
     window.addEventListener('message', on);
     const t = window.setTimeout(() => setLate(true), 6000);
     return () => { window.removeEventListener('message', on); window.clearTimeout(t); };
@@ -871,7 +874,7 @@ function FlowChart({ station, now }: { station: string; now?: number | null }) {
   const c = FLOW_CHARTS[station];
   return (
     <div className="flowchart">
-      <h3 className="flowchart-h">Seasonal flow <span className="muted small">· a typical year, {c.years}{yr.some((v) => v != null) ? `, with ${new Date().getFullYear()} so far in pink` : ''}</span></h3>
+      <h3 className="flowchart-h">Seasonal flow <span className="muted small">· a typical year{years ? `, ${years}` : ''}{yr.some((v) => v != null) ? `, with ${new Date().getFullYear()} so far in pink` : ''}</span></h3>
       <iframe ref={frame} onLoad={() => setTimeout(post, 50)} title={`Seasonal flow of the ${c.river}: daily median, record high and record low`} src={url} style={{ height: h }} />
       {late && !heard && <p className="small muted">Chart not showing? <a href={url} target="_blank" rel="noreferrer">Open it on its own</a>.</p>}
     </div>

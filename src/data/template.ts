@@ -6,7 +6,7 @@ import { uid } from '../lib/store';
 
 export const PLAN_SECTIONS = [
   { key: 'route', title: 'Route', hint: 'Put-in, take-out and the plan for each day.' },
-  { key: 'resources', title: 'Route resources', hint: 'Route page, water levels, handbook, guidebooks.' },
+  { key: 'resources', title: 'Route resources', hint: 'Route page, water levels, guidebooks.' },
   { key: 'prep', title: 'Additional prep', hint: 'Anything that has to happen before the trip (permits, shuttle booking, food prep).' },
   { key: 'mealIdeas', title: 'Meal ideas', hint: 'Ideas before they go on the menu.' },
   { key: 'otherFood', title: 'Other food items', hint: 'Kitchen basics, coffee, snacks, drinks.' },
@@ -116,7 +116,7 @@ export const GEAR: GearSeed[] = [
   // Communal: kitchen
   ...['Plates, bowls, spoons, forks for all', 'Coffee mugs', 'Cooking utensils', 'Pots and frying pan', 'Wash basin, soap, scrubber', 'Canister stove + fuel', 'Liquid fuel stove + fuel', 'Biolite stove', 'Coffee kit', 'Barrel cooler bag', 'Oil, salt, spices kit'].map((name) => ({ name, group: 'communal' as const, category: 'Kitchen' })),
   // Personal
-  { name: 'Drive-home bag', group: 'personal', category: 'At the site', notes: 'Everything you need so canoe bags don’t get unpacked; clothes to drive home in.' },
+  { name: 'Drive-home bag', group: 'personal', category: 'Personal items', notes: 'Everything you need so canoe bags don’t get unpacked; clothes to drive home in.' },
   { name: 'Headlamp + extra batteries', group: 'personal', category: 'At the site' },
   { name: 'Water bottle (with a loop)', group: 'personal', category: 'At the site' },
   { name: 'Sleeping bag', group: 'personal', category: 'At the site' },
@@ -284,7 +284,7 @@ export function starterRecords(opts: { days: number; dayTrip: boolean; shuttle: 
     'Everyone: review the Whitewater Handbook and the safety skills list',
   ]);
   tasks.forEach((text, i) => recs.push({ kind: 'task', data: { text, assignee: '', done: false, order: 100 + i } }));
-  recs.push({ kind: 'section', id: 'resources', data: { body: `More info and water levels: ${opts.routeUrl}\nReview the Split Rock Handbook: ${opts.handbookUrl}` } });
+  recs.push({ kind: 'section', id: 'resources', data: { body: `More info and water levels: ${opts.routeUrl}` } });
   effectiveTexts('pantry', DEFAULT_PANTRY).forEach((name, i) => recs.push({ kind: 'pantry', data: { list: 'pantry', name, qty: '', order: i } }));
   recs.push({ kind: 'section', id: 'otherFood', data: { body: 'Basic kitchen items (spices, butter, oil, salt):\nCoffee:\nSnacks: everyone\nDrinks: everyone' } });
   return recs;

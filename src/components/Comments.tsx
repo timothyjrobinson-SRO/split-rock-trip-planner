@@ -291,7 +291,7 @@ function CommentItem({ c, photo, mine, unread, onReply, onResolve, moveTargets, 
         {!editing && (
           <div className="cm-actions">
             {/* v0.132: Reply is a real button, so it's the obvious way to answer. */}
-            {onReply && <button type="button" className="outlined small cm-reply-btn" onClick={() => setReplying(!replying)}><span aria-hidden="true">{'\u21A9\uFE0E'}</span> Reply</button>}
+            {onReply && <button type="button" className="outlined small cm-reply-btn" onClick={() => setReplying(!replying)}><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg> Reply</button>}
             {mine && <button type="button" className="text-btn small" onClick={() => setEditing(true)}>Edit</button>}
             {mine && <button type="button" className="text-btn small" onClick={() => setConfirmDel(true)}>Delete</button>}
             {onResolve && <button type="button" className="text-btn small cm-resolve" onClick={onResolve} title="Moves this comment and its replies to Discussions, where it can be reopened">✓ Resolved</button>}

@@ -5,6 +5,18 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.194.0',
+    date: '2026-12-31',
+    notes: [
+      'Suggested gear: Personal items (now including the drive-home bag) have no Have it / Need to borrow / Can lend switch, and the sub-sections have clear headings.',
+      'Group gear and Borrow / lend: who is bringing, who needs one and who can lend each have their own column.',
+      'Gear shed: Lending and Hide from others are no longer in a grey box.',
+      'Comments: Reply is a solid navy button.',
+      'Magnetawan: the seasonal flow chart (median, record high and low, today and this year), worked out from the whole Britt gauge record.',
+      'New trips no longer get the Split Rock Handbook line in External route resources.',
+    ],
+  },
+  {
     version: '0.193.0',
     date: '2026-12-30',
     notes: [

@@ -48,7 +48,8 @@ export default function Gear() {
   const kids = store.list<{ name: string; guardian?: string }>('child');
   const dogs = store.list<{ name: string; owner?: string }>('dog');
   const groupSize = people.length + kids.length;
-  const allGear = store.list<GearItem>('gear');
+  // v0.194: the drive-home bag belongs with Personal items (trips made before then have it under At the site).
+  const allGear = store.list<GearItem>('gear').map((g) => (g.group === 'personal' && g.name === 'Drive-home bag' && g.category === 'At the site' ? { ...g, category: 'Personal items' } : g));
   const gear = allGear.filter((g) => gearShown(g, meta as { children?: string; dogs?: string; paddling?: string }, kids.length, dogs.length)).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const statuses = store.list<GS>('gearStatus');
   const menuGear = useMenuGear();
@@ -269,13 +270,11 @@ export default function Gear() {
         <span className="gg-ckcell">
           {canTick && me ? <input type="checkbox" className="gg-ck" aria-label={`I can bring ${label}`} checked={mine} onChange={(e) => toggle(gid, me, e.target.checked)} /> : <span className="gg-ck-none" aria-hidden="true" />}
         </span>
-        {/* v0.177: the names follow the item on its first line, always left-aligned. */}
-        <div className="gg-main">
-          <div className="gg-item">
-            {body}
-          </div>
-          {names.length > 0 && <span className="gg-who" title={`Bringing: ${names.join(', ')}`}>{names.map((n, i) => <span key={i} className="gg-name">{n}</span>)}</span>}
+        {/* v0.194: who's bringing it has a column of its own. */}
+        <div className="gg-item">
+          {body}
         </div>
+        <span className="gg-who" title={names.length ? `Bringing: ${names.join(', ')}` : undefined}>{names.map((n, i) => <span key={i} className="gg-name">{n}</span>)}</span>
       </li>
     );
   };
@@ -283,7 +282,7 @@ export default function Gear() {
     const tents = cat === 'Camp Gear' ? store.list<Tent>('tent') : [];
     return (
       <div className="gg">
-        <div className="gg-headrow" aria-hidden="true"><span className="gg-ckcell">Can bring</span><span>Item</span></div>
+        <div className="gg-headrow" aria-hidden="true"><span className="gg-ckcell">Can bring</span><span>Item</span><span>Bringing</span></div>
         <ul className="gg-list">
           {tents.map((t) => {
             const gid = `tent:${t.id}`;
@@ -340,10 +339,12 @@ export default function Gear() {
       <div className="mg">
         {groups.map((grp) => (
           <div key={grp.cat} className="mg-group">
-            {groups.length > 1 && <h4 className="mg-cat">{grp.cat}</h4>}
+            {groups.length > 1 && <h3 className="mg-cat">{grp.cat}<span className="mg-cat-n">{grp.items.length}</span></h3>}
             <ul className="gg-list mg-list">
               {grp.items.map((g) => {
-                const st = mineOf(g.id);
+                // v0.194: Personal items (toothbrush and the like) are everyone's own: no Have it / borrow / lend.
+                const plain = grp.cat === 'Personal items';
+                const st = plain ? undefined : mineOf(g.id);
                 const have = holders(g.id).map((x) => x.personId).filter((id) => crewIds.has(id) && id !== me);
                 const lenders = of(g.id).filter((x) => x.status === 'lend' && x.personId !== me && crewIds.has(x.personId)).map((x) => x.personId);
                 const rp = rowProps(g.id);
@@ -351,7 +352,7 @@ export default function Gear() {
                   <li key={g.id} {...rp} className={['mg-row', st === 'have' || st === 'lend' ? 'covered' : st === 'borrow' ? 'borrow' : '', rp.className || ''].filter(Boolean).join(' ')}>
                     <div className="mg-item">
                       {itemBody(g, grp.items.map((x) => x.id))}
-                      {(have.length > 0 || (st === 'borrow')) && (
+                      {!plain && (have.length > 0 || (st === 'borrow')) && (
                         <div className="mg-people">
                           {have.length > 0 && <span className="mg-lbl">Also has one</span>}
                           {have.map((id) => <span key={id} className="gg-name">{first(id)}</span>)}
@@ -362,12 +363,12 @@ export default function Gear() {
                         </div>
                       )}
                     </div>
-                    <div className="mg-seg" role="group" aria-label={`${g.name}: your answer`}>
+                    {!plain && <div className="mg-seg" role="group" aria-label={`${g.name}: your answer`}>
                       {opts.map(([v, l]) => {
                         const on = v === 'have' ? st === 'have' || st === 'lend' : st === v;
                         return <button key={v} type="button" aria-pressed={on} className={(on ? 'on ' : '') + 'mg-' + v} onClick={() => pick(g.id, st, v)}>{l}</button>;
                       })}
-                    </div>
+                    </div>}
                   </li>
                 );
               })}
@@ -486,9 +487,10 @@ export default function Gear() {
           return (
             <li key={gid} className={'brl-item' + (reqs.length && reqs.every((r) => r.lenderId) ? ' covered' : '')}>
               <div className="brl-name">{g.name}</div>
-              {reqs.length > 0 && (
-                <div className="brl-line">
+              {/* v0.194: Needs one and Can lend are columns of their own. */}
+              <div className="brl-line brl-col-need">
                   <span className="mg-lbl">Needs one</span>
+                  {!reqs.length && <span className="mg-none">No one</span>}
                   <div className="brl-needs">
                     {reqs.map((b) => (
                       <div key={b.id} className={'brl-need' + (b.lenderId ? ' matched' : '')}>
@@ -505,9 +507,8 @@ export default function Gear() {
                       </div>
                     ))}
                   </div>
-                </div>
-              )}
-              <div className="brl-line">
+              </div>
+              <div className="brl-line brl-col-lend">
                 <span className="mg-lbl">Can lend</span>
                 {lenders.length ? lenders.map((l) => {
                   const to = borrowReqs.filter((b) => b.gearId === gid && b.lenderId === l).map((b) => first(b.personId));
@@ -522,6 +523,7 @@ export default function Gear() {
             <h2><span className="h-ic" aria-hidden="true">🤝</span>Borrow and lend</h2>
             <p className="muted">Each item once: who needs one, and everyone who said they can lend it. Pick who's lending, then tick it off when it's handed over.</p>
             {!ids.length && <p className="muted">Nothing to borrow or lend yet. Mark "Need to borrow" or "Can lend" on Personal gear.</p>}
+            {ids.length > 0 && <div className="brl-headrow" aria-hidden="true"><span>Item</span><span>Needs one</span><span>Can lend</span></div>}
             {needs.length > 0 && <ul className="brl-list">{needs.map(row)}</ul>}
             {spares.length > 0 && <>
               <h3 className="brl-h">Spares on offer</h3>

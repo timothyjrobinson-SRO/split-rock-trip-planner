@@ -4168,3 +4168,29 @@ button.rsvp-icon:hover .tp-st { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #EA2088; }
 .gl-libnote p { margin: 0 0 4px; }
 .gl-libnote a { color: #2F4AB8; text-decoration: underline; text-underline-offset: 2px; }
 .gl-liberr { color: #b3135f; }
+
+/* v0.194: Suggested gear sub-sections stand out; group gear and borrow/lend names get their own column */
+.mg-group + .mg-group { margin-top: 22px; }
+.mg .mg-cat { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; padding: 0 4px 8px; border-bottom: 2px solid #0F1253; font: 600 1.05rem/1.3 Lexend, sans-serif; letter-spacing: 0; text-transform: none; color: #0F1253; }
+.mg-cat-n { font: 600 .75rem/1 'Open Sans', sans-serif; color: #5d6275; background: #f1f2f6; border-radius: 999px; padding: 3px 8px; }
+.gg-headrow { grid-template-columns: 76px minmax(0, 1fr) minmax(90px, 34%); gap: 0 10px; }
+.gg-row { grid-template-columns: 76px minmax(0, 1fr) minmax(90px, 34%); align-items: start; }
+.gg-row > .gg-ckcell { padding-top: 2px; }
+.gg-row > .gg-who { grid-column: 3; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 4px; max-width: none; margin: 0; padding-top: 3px; }
+.brl-headrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 0 14px; margin-top: 10px; padding: 0 4px 6px; border-bottom: 1px solid #e4e6ee; font: 600 11px/1.3 var(--font-body); letter-spacing: .05em; text-transform: uppercase; color: #5d6275; }
+.brl-card .brl-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; gap: 4px 14px; padding: 10px 4px; }
+.brl-card .brl-name { min-width: 0; padding-top: 2px; }
+.brl-card .brl-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
+.brl-card .brl-line > .mg-lbl { display: none; }
+.brl-card .brl-needs { display: grid; gap: 6px; }
+@media (max-width: 640px) {
+  .gg-headrow, .gg-row { grid-template-columns: 60px minmax(0, 1fr) minmax(76px, 30%); }
+  .brl-headrow { display: none; }
+  .brl-card .brl-item { grid-template-columns: 1fr; }
+  .brl-card .brl-line > .mg-lbl { display: inline; width: 76px; flex: none; }
+}
+/* v0.194: the gear shed's Lending and Hide from others sit on the page, not in a grey box */
+.gl-lendrow { padding: 0; border-radius: 0; background: none; }
+/* v0.194: Reply is a solid SRO navy button with white text */
+.cm-actions .cm-reply-btn, .cm-actions .cm-reply-btn.outlined { background: #0F1253; border-color: #0F1253; color: #fff; }
+.cm-actions .cm-reply-btn:hover, .cm-actions .cm-reply-btn:focus-visible { background: #1b1f7a; border-color: #1b1f7a; color: #fff; }
