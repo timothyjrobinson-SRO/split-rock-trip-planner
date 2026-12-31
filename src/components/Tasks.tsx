@@ -119,49 +119,81 @@ function WhoPicker({ value, onChange }: { value: Who; onChange: (w: Who) => void
   );
 }
 
-export function TaskEdit({ t, onClose }: { t: GroupTask; onClose: () => void }) {
-  const { store, people } = useTripCtx();
-  const [text, setText] = useState(t.text);
-  const [who, setWho] = useState<Who>(t.who);
-  // A standard post-trip task (v0.102): saving turns it into an ordinary task with the new wording; deleting hides it.
+/**
+ * Saving and deleting a task (shared by the edit window and the to-do board's task window, v0.203.10).
+ * A standard post-trip task becomes an ordinary task when changed (so it gets a new id: `moved` is true);
+ * deleting it hides it. "Defaults too" changes the wording every new trip starts with.
+ */
+export function useTaskSave(t: GroupTask) {
+  const { store } = useTripCtx();
   const preset = t.id.startsWith('post:');
-  // Which default this came from (v0.104): a standard post-trip task, or one of the starter pre-trip tasks.
   const dKey = preset ? t.id.slice(5).toLowerCase() : t.stage === 'pre' ? bakedKey('task', BAKED_TASKS, t.text) : null;
   const dList = preset ? 'post' as const : 'task' as const;
-  const [both, setBoth] = useState(false);
   const baked = useBakedDelete();
   const hideKey = t.id.slice(5);
-  const save = () => {
-    if (!text.trim() || (Array.isArray(who) && !who.length)) return;
+  /** Returns false if there's nothing to save, 'moved' if the task now has a new id. */
+  const save = (text: string, who: Who, both = false): false | 'moved' | 'saved' => {
+    if (!text.trim() || (Array.isArray(who) && !who.length)) return false;
     const fields = { text: text.trim(), ...whoFields(who) };
     if (both && dKey) {
-      // The owner changed the default: for a post-trip task that's the wording every trip shows.
       setDefault(dList, dKey, { text: text.trim() });
       if (!preset) store.patch('task', t.id, fields);
-    } else if (preset) {
+      return 'saved';
+    }
+    if (preset) {
       store.put('task', uid(), { ...fields, done: isDone(store, t), order: t.order, stage: t.stage });
       store.put('postTaskHide', hideKey, { at: new Date().toISOString() });
-    } else store.patch('task', t.id, fields);
-    onClose();
+      return 'moved';
+    }
+    store.patch('task', t.id, fields);
+    return 'saved';
   };
   const delTrip = () => { if (preset) store.put('postTaskHide', hideKey, { at: new Date().toISOString() }); else store.remove('task', t.id); };
-  const del = () => {
-    if (dKey && isOwner()) { baked.request({ name: t.text, baked: true, trip: () => { delTrip(); onClose(); }, all: () => setDefault(dList, dKey, { removed: true }),
+  const del = (after: () => void) => {
+    if (dKey && isOwner()) { baked.request({ name: t.text, baked: true, trip: () => { delTrip(); after(); }, all: () => setDefault(dList, dKey, { removed: true }),
       note: preset ? '"Defaults too" takes it off every trip\'s post-trip list, unless a trip has its own copy.' : undefined }); return; }
-    if (confirm(`Delete "${t.text}" from this trip's list?`)) { delTrip(); onClose(); }
+    if (confirm(`Delete "${t.text}" from this trip's list?`)) { delTrip(); after(); }
   };
+  return { save, del, dKey, bakedEl: baked.el };
+}
+
+export function TaskEdit({ t, onClose }: { t: GroupTask; onClose: () => void }) {
+  const [text, setText] = useState(t.text);
+  const [who, setWho] = useState<Who>(t.who);
+  const [both, setBoth] = useState(false);
+  const ed = useTaskSave(t);
   return (
     <Dialog open onClose={onClose} title="Edit task" footer={<>
-      <button className="text-btn danger" onClick={del}>Delete task</button>
+      <button className="text-btn danger" onClick={() => ed.del(onClose)}>Delete task</button>
       <span className="spacer" />
       <button className="text-btn" onClick={onClose}>Cancel</button>
-      <button className="filled" onClick={save}>Save</button>
+      <button className="filled" onClick={() => { if (ed.save(text, who, both)) onClose(); }}>Save</button>
     </>}>
       <label className="field"><span className="field-label">Task</span><input value={text} onChange={(e) => setText(e.target.value)} /></label>
       <WhoPicker value={who} onChange={setWho} />
-      <DefaultsTick show={!!dKey} checked={both} onChange={setBoth} />
-      {baked.el}
+      <DefaultsTick show={!!ed.dKey} checked={both} onChange={setBoth} />
+      {ed.bakedEl}
     </Dialog>
+  );
+}
+
+/** The "Set responsibility" part of the to-do board's task window (v0.203.10): who does it, defaults, delete. */
+export function ResponsibilityPanel({ t, onDone, onGone }: { t: GroupTask; onDone: () => void; onGone: () => void }) {
+  const [who, setWho] = useState<Who>(t.who);
+  const [both, setBoth] = useState(false);
+  const ed = useTaskSave(t);
+  return (
+    <div className="tbd-resp">
+      <WhoPicker value={who} onChange={setWho} />
+      <DefaultsTick show={!!ed.dKey} checked={both} onChange={setBoth} />
+      <div className="tbd-resp-acts">
+        <button type="button" className="text-btn danger" onClick={() => ed.del(onGone)}>Delete task</button>
+        <span className="spacer" />
+        <button type="button" className="text-btn" onClick={onDone}>Cancel</button>
+        <button type="button" className="filled" disabled={Array.isArray(who) && !who.length} onClick={() => { const r = ed.save(t.text, who, both); if (r === 'moved') onGone(); else if (r) onDone(); }}>Save</button>
+      </div>
+      {ed.bakedEl}
+    </div>
   );
 }
 

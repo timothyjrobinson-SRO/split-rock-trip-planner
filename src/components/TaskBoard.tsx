@@ -25,7 +25,8 @@ import { STAGES, assignees, complete, isDone, setDone, type GroupTask, type Stag
 import { goTo } from '../lib/useHash';
 import { Dialog } from './m3';
 import { Avatar } from './Avatar';
-import { TaskEdit, useTasks, AddTaskDialog } from './Tasks';
+import { EditIcon } from './ui';
+import { ResponsibilityPanel, useTaskSave, useTasks, AddTaskDialog } from './Tasks';
 import { Comments, useThreadCount } from './Comments';
 import { PhotoZoom } from './PhotoZoom';
 import { DriveButton } from './DrivePick';
@@ -485,7 +486,17 @@ function TaskDetail({ t, onClose, onMove }: { t: GroupTask; onClose: () => void;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [zoom, setZoom] = useState<number | null>(null);
-  const [edit, setEdit] = useState(false);
+  // v0.203.10: the title is edited in place, and who does it opens below ("Set responsibility").
+  const [titleEdit, setTitleEdit] = useState(false);
+  const [draftTitle, setDraftTitle] = useState(t.text);
+  const [resp, setResp] = useState(false);
+  const ed = useTaskSave(t);
+  const saveTitle = () => {
+    const x = draftTitle.trim();
+    setTitleEdit(false);
+    if (!x || x === t.text) { setDraftTitle(t.text); return; }
+    if (ed.save(x, t.who) === 'moved') onClose();
+  };
   const fileIn = useRef<HTMLInputElement>(null);
   const editable = !t.auto;
   const labels = useLabels();
@@ -517,7 +528,13 @@ function TaskDetail({ t, onClose, onMove }: { t: GroupTask; onClose: () => void;
       {tick.can
         ? <input type="checkbox" className="tbd-tick" checked={tick.checked} aria-label={`Done: ${t.text}`} onChange={(e) => (t.who !== 'group' || !t.locked) && tick.set(e.target.checked)} />
         : <span className={'t2-ring tbd-ring' + (tick.checked ? ' done' : '')} aria-hidden="true">{tick.checked ? '✓' : ''}</span>}
-      <span>{t.text}</span>
+      {titleEdit
+        ? <input className="tbd-titlein" autoFocus value={draftTitle} aria-label="Task name" onChange={(e) => setDraftTitle(e.target.value)} onBlur={saveTitle}
+            onKeyDown={(e) => { if (e.key === 'Enter') saveTitle(); if (e.key === 'Escape') { e.stopPropagation(); setDraftTitle(t.text); setTitleEdit(false); } }} />
+        : editable
+          ? <><button type="button" className="tbd-titletext" onClick={() => { setDraftTitle(t.text); setTitleEdit(true); }}>{t.text}</button>
+              <button type="button" className="icon-btn sm tbd-pen" aria-label="Rename the task" title="Rename" onClick={() => { setDraftTitle(t.text); setTitleEdit(true); }}><EditIcon /></button></>
+          : <span>{t.text}</span>}
     </span>
   );
   return (
@@ -529,12 +546,17 @@ function TaskDetail({ t, onClose, onMove }: { t: GroupTask; onClose: () => void;
           <label className="field tbd-due"><span className="field-label">Due date</span><input type="date" value={info.due || ''} min={info.start || undefined} onChange={(e) => put({ due: e.target.value || undefined, dueSent: undefined })} /></label>
           <div className="tbd-who"><span className="field-label">Who</span><Faces t={t} size={30} max={12} onToggle={(id) => setDone(store, t, id, !isDone(store, t, id))} /></div>
           <span className="tbd-acts">
-            {editable && <button type="button" className="text-btn small" onClick={() => setEdit(true)}>Edit the task and who does it</button>}
             {info.archived
               ? <button type="button" className="text-btn small" onClick={() => put({ archived: undefined })}>Restore to the board</button>
               : st === 'done' && <button type="button" className="text-btn small" onClick={() => { put({ archived: true }); onClose(); }}>Archive</button>}
           </span>
         </div>
+        {editable && (
+          <div className="tbd-acc">
+            <button type="button" className="text-btn small tbd-acc-btn" aria-expanded={resp} onClick={() => setResp(!resp)}>Set responsibility <span className="tbd-caret" aria-hidden="true">▾</span></button>
+            {resp && <ResponsibilityPanel key={t.id + JSON.stringify(t.who)} t={t} onDone={() => setResp(false)} onGone={onClose} />}
+          </div>
+        )}
         {t.detail && <p className="tbd-detail">{t.detail}</p>}
         {(info.due || info.start) && <p className="muted small tbd-hint">{info.start && info.start > today() ? 'It stays in "Starting later" until its start date. ' : ''}{info.due ? 'The people still on it get an email the day before it\'s due.' : ''}</p>}
         <div className="tbd-labels">
@@ -614,7 +636,6 @@ function TaskDetail({ t, onClose, onMove }: { t: GroupTask; onClose: () => void;
         </section>
       </div>
       {zoom != null && <PhotoZoom images={pics.map((f) => imgUrl(f.url) || f.url)} start={zoom} onClose={() => setZoom(null)} />}
-      {edit && <TaskEdit t={t} onClose={() => setEdit(false)} />}
     </Dialog>
   );
 }

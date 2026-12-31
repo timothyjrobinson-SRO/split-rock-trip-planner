@@ -4573,3 +4573,16 @@ button.tb-face { padding: 0; min-height: 0; border: 0; background: none; cursor:
 .tb-card.tb-flash { animation: cmFlash 1.4s ease-out; }
 tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 @keyframes tbRowFlash { 0%, 45% { background: var(--t1-soft); box-shadow: inset 0 2px 0 var(--t1), inset 0 -2px 0 var(--t1); } 100% { background: transparent; box-shadow: none; } }
+/* v0.203.10: rename in place, and "Set responsibility" opens below */
+.tbd-titletext { padding: 0 4px; margin: 0 -4px; min-height: 0; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: text; }
+.tbd-titletext:hover { background: var(--surface-variant); }
+.tbd-pen { margin-top: 4px; color: var(--on-surface-variant); }
+.tbd-titlein { font: inherit; min-height: 0; padding: 2px 8px; width: min(560px, 60vw); border-radius: 8px; }
+.tbd-acc { display: grid; gap: var(--sp-2); }
+.tbd-acc-btn { justify-self: start; padding-left: 0; }
+.tbd-caret { display: inline-block; transition: transform .15s; }
+.tbd-acc-btn[aria-expanded="true"] .tbd-caret { transform: rotate(180deg); }
+.tbd-resp { display: grid; gap: var(--sp-3); padding: var(--sp-4); border: 1px solid var(--outline-variant); border-radius: 12px; }
+.tbd-resp-acts { display: flex; align-items: center; gap: var(--sp-2); }
+.tbd-resp-acts .spacer { flex: 1; }
+.dlg:has(.tbd) .dlg-body { max-height: calc(100vh - 160px); overflow-y: auto; }
