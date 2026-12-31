@@ -168,8 +168,8 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
         <button type="button" className="text-btn small tb-widebtn" onClick={() => setWide(!wide)} aria-pressed={wide}>{wide ? 'Narrow' : 'Full width'}</button>
       </div>
       <div className="tb-bar">
-        <div className="tb-tabs" role="tablist" aria-label="View">
-          {(['cards', 'list'] as const).map((v) => <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{v === 'cards' ? 'Cards' : 'List'}</button>)}
+        <div className="tb-seg" role="radiogroup" aria-label="View">
+          {(['cards', 'list'] as const).map((v) => <button key={v} type="button" role="radio" aria-checked={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{v === 'cards' ? 'Cards' : 'List'}</button>)}
         </div>
         <div className="tb-seg" role="radiogroup" aria-label="Whose tasks">
           <button type="button" role="radio" aria-checked={!mine} className={!mine ? 'on' : ''} onClick={() => setMine(false)}>Show all</button>
