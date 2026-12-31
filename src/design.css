@@ -4412,3 +4412,4 @@ html[data-mode="dark"] main.page, html[data-mode="dark"] .app { background: tran
 /* v0.202.4: Save / Cancel for the theme editor, with a confirm step */
 .te-confirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-3); width: 100%; }
 .te-confirm span { margin-right: auto; font-weight: 600; }
+.bp-person li { grid-template-columns: minmax(0, 1fr); } /* v0.202.6: the role is on the day line now */

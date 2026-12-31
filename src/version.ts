@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.202.6',
+    date: '2026-12-31',
+    notes: ['Meal plan by person: the role sits on the day line ("Day 2 · Dinner · Plans and cooks") instead of in a tag off to the side.'],
+  },
+  {
     version: '0.202.5',
     date: '2026-12-31',
     notes: ['Meal plan by person: each meal shows just "Day 2 · Dinner", without the date.'],

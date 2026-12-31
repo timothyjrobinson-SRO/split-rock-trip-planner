@@ -1077,7 +1077,7 @@ function MealsByPerson({ dayName, recipes }: { dayName: (day: number) => string;
                 <ul>
                   {mine.map((m) => {
                     const roles = one.resp === 'one' ? 'plans and cooks' : [m.planner === p.id && 'plans', m.cooks?.includes(p.id) && 'cooks'].filter(Boolean).join(' and ');
-                    return <li key={m.id}><span className="bp-when">{shortDay(m.day)} · {slotLabel(m.slot)}</span><span>{mealName(m, recipes) || <em className="muted">meal not chosen yet</em>}</span><span className="tag">{roles}</span></li>;
+                    return <li key={m.id}><span className="bp-when">{shortDay(m.day)} · {slotLabel(m.slot)}{roles ? ` · ${roles[0].toUpperCase()}${roles.slice(1)}` : ''}</span><span>{mealName(m, recipes) || <em className="muted">meal not chosen yet</em>}</span></li>;
                   })}
                   {sn.map((x) => <li key={x.id}><span className="bp-when">{shortDay(x.day)} · Snacks</span><span>{x.name}</span></li>)}
                   {pa.map((x) => <li key={x.id}><span className="bp-when">{x.list === 'libations' ? 'Libations' : x.list.startsWith('dog-') ? 'Dog food' : 'Pantry'}</span><span>{x.qty ? `${x.qty} ` : ''}{x.name}</span></li>)}
