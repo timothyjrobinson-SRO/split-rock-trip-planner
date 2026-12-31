@@ -27,6 +27,11 @@ export default defineConfig(({ mode }) => ({
         icons: [{ src: 'app-icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'app-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: 'app-icon-maskable-v3.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
       },
       workbox: {
+        // v0.202.1: a new version takes over by itself as soon as it has downloaded. Waiting for the page
+        // to say "go ahead" (v0.200) left phones and browsers that still had a page from before v0.200
+        // open stuck on that old version, because the old page never says it.
+        skipWaiting: true,
+        clientsClaim: true,
         navigateFallback: 'index.html',
         // The seasonal flow charts (v0.80) are pages of their own, shown in a frame: never swap them for the app.
         navigateFallbackDenylist: [/\/flow\//, /\/privacy\//],

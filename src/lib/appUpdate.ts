@@ -18,7 +18,7 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 export function applyUpdate() {
-  if (!waiting) { location.reload(); return; }
+  if (!waiting || typeof waiting.postMessage !== 'function') { location.reload(); return; }
   applying = true;
   waiting.postMessage({ type: 'SKIP_WAITING' });
   // If the new version takes control, the page reloads (below); if it somehow doesn't, reload anyway.
@@ -31,7 +31,17 @@ export function useUpdateReady() {
 
 export function startUpdates() {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD || import.meta.env.MODE === 'single') return;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (applying) location.reload(); });
+  // v0.202.1: the new version now takes over on its own. When it does, reload straight away if nobody is
+  // looking; otherwise show the bar so a reload never interrupts typing.
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (applying || document.visibilityState === 'hidden') { location.reload(); return; }
+    if (!hadController) return; // the very first install on this device: this page is already current
+    if (!waiting) { waiting = {} as ServiceWorker; emit(); }
+  });
+  // A page left open from an older version can ask for a part of the app that the new version replaced:
+  // reload to the new version instead of showing a broken page.
+  window.addEventListener('vite:preloadError', () => location.reload());
   navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js', { scope: import.meta.env.BASE_URL }).then((reg) => {
     const found = (w: ServiceWorker) => {
       waiting = w;

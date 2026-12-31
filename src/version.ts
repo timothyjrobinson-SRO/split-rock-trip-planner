@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.202.1',
+    date: '2026-12-31',
+    notes: [
+      'Fixed: browsers that still had a page from before v0.200 open could stay stuck on that old version however often they refreshed. A new version now takes over by itself once it has downloaded; the "new version is ready" bar still offers the reload, and a page left in the background reloads on its own.',
+    ],
+  },
+  {
     version: '0.202.0',
     date: '2026-12-31',
     notes: [
