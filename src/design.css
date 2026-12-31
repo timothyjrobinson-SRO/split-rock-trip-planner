@@ -4239,3 +4239,6 @@ button.rsvp-icon:hover .tp-st { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #EA2088; }
 }
 .disc-reply-row .cm-reply-btn { background: #0F1253; border-color: #0F1253; color: #fff; }
 .disc-reply-row .cm-reply-btn:hover { background: #1b1f7a; border-color: #1b1f7a; color: #fff; }
+/* v0.197.1: in My to do, a task that ticks itself (quiz, Welcome questions) sits on one line like the rest */
+.mytodo span.check { display: flex; align-items: center; gap: 10px; }
+.mytodo span.check .t2-ring { display: inline-block; flex: none; width: 16px; height: 16px; border-width: 1.5px; }

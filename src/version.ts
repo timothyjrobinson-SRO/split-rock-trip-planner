@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.197.1',
+    date: '2026-12-31',
+    notes: [
+      'My to do: the tasks that tick themselves (safety quiz, Welcome questions) sit on one line like the others, instead of the circle on a line of its own.',
+    ],
+  },
+  {
     version: '0.197.0',
     date: '2026-12-31',
     notes: [
