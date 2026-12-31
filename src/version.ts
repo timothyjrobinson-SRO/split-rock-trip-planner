@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.195.1',
+    date: '2026-12-31',
+    notes: [
+      'Scheduled reminders moved to the bottom of the Discussions page (leaders only). When one goes out, it is posted in Announcements at the top.',
+    ],
+  },
+  {
     version: '0.195.0',
     date: '2026-12-31',
     notes: [

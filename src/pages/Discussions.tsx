@@ -19,6 +19,7 @@ import { Avatar } from '../components/Avatar';
 import { TextField } from '../components/m3';
 import { findMentions, jumpTo, markSeen, useComments, useSeen, type Comment } from '../components/Comments';
 import { Announcements, sortedPosts, unseenPostCount, useIsLeader, type Post as AnnPost } from './Dashboard';
+import { ScheduledReminders } from '../components/ScheduledReminders';
 
 type Topic = { id: string; title: string; author: string; authorName: string; created: string };
 type Post = Comment & { id: string };
@@ -238,6 +239,7 @@ function AnnouncementsItem() {
 // ---------- The list of discussions ----------
 function TopicList() {
   const { store, tripId, me, people } = useTripCtx();
+  const leader = useIsLeader();
   const { all, isUnread } = useComments();
   const seen = useSeen(`${tripId}:${me}`);
   const [starting, setStarting] = useState(false);
@@ -336,6 +338,8 @@ function TopicList() {
           })}
         </ul>
       )}
+      {/* v0.195.1: leaders' scheduled reminders sit at the bottom; when one goes out it's posted in Announcements at the top. */}
+      {leader && !words.length && <section className="card rmd-card"><ScheduledReminders /></section>}
     </div>
   );
 }

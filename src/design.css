@@ -4209,3 +4209,4 @@ button.rsvp-icon:hover .tp-st { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #EA2088; }
 .rmd-sent { margin: 8px 0 0; }
 .rmd-form label { display: flex; flex-direction: column; gap: 4px; }
 .rmd-form .qdatetime { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.rmd-card .rmd { margin: 0; padding: 0; border-bottom: 0; }
