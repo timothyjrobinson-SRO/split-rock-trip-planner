@@ -192,7 +192,7 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
       const who = t.who === 'group' ? 'The group' : assignees(t, people).map((id) => nameOf(id)).join(', ');
       const inf = infoOf(t);
       return { key: t.id, title: t.text, labels: inf.labels, start: inf.start, auto: !!t.auto, who, due: inf.due || '', stage: t.stage, stageLabel: stageName(t.stage), status: st, open: () => setOpen(t),
-        whoEl: <Faces t={t} />, statusEl: <StatusSelect t={t} value={st} onMove={move} /> };
+        whoEl: <Faces t={t} max={9} size={22} />, statusEl: <StatusSelect t={t} value={st} onMove={move} /> };
     }),
   ].sort((a, b) => {
     const dn = Number(a.status === 'done') - Number(b.status === 'done');

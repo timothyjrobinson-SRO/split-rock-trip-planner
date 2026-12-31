@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.203.7',
+    date: '2026-12-31',
+    notes: ['To do list: profile pictures in the Who column stack three to a row (and the "0 of 6 answered" text wraps), so the task names get more room, especially on phones.'],
+  },
+  {
     version: '0.203.6',
     date: '2026-12-31',
     notes: [
