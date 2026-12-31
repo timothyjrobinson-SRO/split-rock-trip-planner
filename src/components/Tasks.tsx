@@ -199,7 +199,7 @@ export function StageChecklist({ stage, title, compact, top }: { stage: Stage; t
 }
 
 /** Add a task to the trip's lists (shared by the checklists and the board, v0.203). */
-export function AddTaskDialog({ open, onClose, stage: stage0, chooseStage }: { open: boolean; onClose: () => void; stage: Stage; chooseStage?: boolean }) {
+export function AddTaskDialog({ open, onClose, stage: stage0, chooseStage, onAdded, title = 'Add a task' }: { open: boolean; onClose: () => void; stage: Stage; chooseStage?: boolean; onAdded?: (id: string) => void; title?: string }) {
   const { tasks, store, people } = useTasks();
   const [text, setText] = useState('');
   const [who, setWho] = useState<Who>('all');
@@ -210,11 +210,12 @@ export function AddTaskDialog({ open, onClose, stage: stage0, chooseStage }: { o
     if (!text.trim() || (Array.isArray(who) && !who.length)) return;
     if (both && (stage === 'pre' || stage === 'post')) addDefault(stage === 'pre' ? 'task' : 'post', { text: text.trim() });
     if (both && stage === 'post') { setText(''); setBoth(false); return; }
-    store.add('task', { text: text.trim(), done: false, order: tasks.filter((t) => t.stage === stage).length + 1, stage, ...whoFields(who) });
+    const id = store.add('task', { text: text.trim(), done: false, order: tasks.filter((t) => t.stage === stage).length + 1, stage, ...whoFields(who) });
+    onAdded?.(id);
     setText('');
   };
   return (
-    <Dialog open={open} onClose={onClose} title="Add a task" actionLabel="Add" action={() => { add(); onClose(); }}>
+    <Dialog open={open} onClose={onClose} title={title} actionLabel="Add" action={() => { add(); onClose(); }}>
       <label className="field"><span className="field-label">Task</span><input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { add(); onClose(); } }} /></label>
       <WhoPicker value={who} onChange={setWho} />
       {chooseStage && (

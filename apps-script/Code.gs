@@ -614,7 +614,7 @@ function sendReminders() {
     if (last < 2) return;
     var v = sheet.getRange(2, 1, last - 1, HEADERS.length).getValues();
     var nowD = new Date(), now = nowD.toISOString();
-    var due = [], names = {}, people = {};
+    var due = [], names = {}, people = {}, taskDue = [], ticked = {};
     for (var i = 0; i < v.length; i++) {
       var trip = String(v[i][0]), kind = String(v[i][1]);
       var deleted = v[i][6] === true || String(v[i][6]).toUpperCase() === 'TRUE';
@@ -625,6 +625,12 @@ function sendReminders() {
         var r = readData_(String(v[i][3]));
         if (r && !r.sentAt && r.at && String(r.at) <= now) due.push({ row: i + 2, trip: trip, id: String(v[i][2]), r: r });
       }
+      // v0.203.6: task due dates (the board keeps the task's wording, people and done state here).
+      else if (kind === 'taskInfo') {
+        var ti = readData_(String(v[i][3]));
+        if (ti && ti.due && !ti.dueSent && !ti.done && !ti.archived) taskDue.push({ row: i + 2, trip: trip, id: String(v[i][2]), t: ti });
+      }
+      else if (kind === 'taskDone') { var td = readData_(String(v[i][3])); if (td && td.done) ticked[trip + '|' + String(v[i][2])] = true; }
     }
     due.forEach(function (d) {
       var r = d.r, trip = d.trip, tripName = names[trip] || 'your trip';
@@ -656,9 +662,51 @@ function sendReminders() {
       r.sentAt = now; r.postId = postId; if (err) r.error = err; else delete r.error;
       sheet.getRange(d.row, 4, 1, 5).setNumberFormat('@').setValues([[writeData_(r, trip, 'reminder/' + d.id), now, 'reminder', 'FALSE', now]]);
     });
+    sendTaskDue_(sheet, taskDue, names, people, ticked, now);
   } finally {
     lock.releaseLock();
   }
+}
+
+/**
+ * v0.203.6: the day before a task is due, email the people still on it (a group task: the trip's
+ * leaders). Each task is emailed once per due date; changing the due date in the app clears the mark.
+ */
+function sendTaskDue_(sheet, list, names, people, ticked, now) {
+  if (!list.length) return;
+  var tz = Session.getScriptTimeZone() || 'America/Toronto';
+  var tomorrow = Utilities.formatDate(new Date(Date.now() + 86400000), tz, 'yyyy-MM-dd');
+  list.forEach(function (d) {
+    var t = d.t, trip = d.trip;
+    if (String(t.due) > tomorrow) return;
+    var ppl = people[trip] || {}, mem = members_(trip), to = [];
+    var emailOf = function (pid) {
+      var p = ppl[pid];
+      if (!p) return '';
+      if (EMAIL_RE.test(String(p.email || ''))) return String(p.email).trim();
+      var m = mem.filter(function (x) { return p.profileId && x.profile_id === p.profileId && x.role !== 'removed'; })[0];
+      return m && EMAIL_RE.test(String(m.email || '')) ? String(m.email).trim() : '';
+    };
+    if (t.who === 'group') to = mem.filter(function (m) { return m.role === 'leader' && EMAIL_RE.test(String(m.email || '')); }).map(function (m) { return String(m.email).trim(); });
+    else (Array.isArray(t.who) ? t.who : []).forEach(function (pid) { if (!ticked[trip + '|' + d.id + '|' + pid]) { var e = emailOf(String(pid)); if (e && to.indexOf(e) < 0) to.push(e); } });
+    var err = '';
+    if (to.length && String(t.due) >= Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd')) {
+      if (MailApp.getRemainingDailyQuota() < to.length) err = 'the email limit for today was reached';
+      else {
+        var tripName = names[trip] || 'your trip';
+        var when = String(t.due) === tomorrow ? 'tomorrow' : 'today';
+        var link = APP_URL + '#/trip/' + encodeURIComponent(trip) + '/todo';
+        var html = '<p style="margin:0 0 6px;color:#EA2088;font-weight:600">Due ' + when + ' on ' + esc_(tripName) + '</p>'
+          + '<p style="font-size:18px;margin:0 0 16px"><strong>' + esc_(String(t.text || 'A task')) + '</strong></p>'
+          + '<p style="margin:0 0 16px"><a href="' + link + '" style="display:inline-block;background:#0F1253;color:#fff;text-decoration:none;padding:12px 24px;border-radius:999px;font-weight:600">Open the to do list</a></p>';
+        try {
+          MailApp.sendEmail({ to: to.join(','), subject: 'Due ' + when + ': ' + String(t.text || 'a task').slice(0, 80) + ' (' + tripName + ')', htmlBody: wrapEmail_(html, 'You get this because this task on the Split Rock Trip Planner is yours and has a due date.'), name: 'Split Rock Trip Planner' });
+        } catch (e) { err = String(e && e.message || e).slice(0, 200); }
+      }
+    }
+    t.dueSent = now; if (err) t.dueError = err; else delete t.dueError;
+    sheet.getRange(d.row, 4, 1, 5).setNumberFormat('@').setValues([[writeData_(t, trip, 'taskInfo/' + d.id), now, 'reminder', 'FALSE', now]]);
+  });
 }
 
 /** Runs every hour from the trigger. Safe to run by hand from the editor to test. */

@@ -118,6 +118,11 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
   const [open, setOpen] = useState<GroupTask | null>(null);
   // v0.203.4: in List view, done tasks sit at the bottom and stay hidden until "Show done".
   const [showDone, setShowDone] = useState(false);
+  const [labelF, setLabelF] = useState('');
+  const [showLater, setShowLater] = useState(false);
+  const [showArch, setShowArch] = useState(false);
+  const [addTo, setAddTo] = useState<BoardStatus | null>(null);
+  const labels = useLabels();
   const [adding, setAdding] = useState(false);
   const [dropOn, setDropOn] = useState<BoardStatus | ''>('');
   const [note, setNote] = useState<{ text: string; go?: { label: string; tab: string } } | null>(null);
@@ -126,11 +131,18 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
   const say = (text: string) => setNote({ text });
   useEffect(() => { try { localStorage.setItem(WIDE_KEY, wide ? '1' : ''); localStorage.setItem(VIEW_KEY, view); } catch { /* private mode */ } }, [wide, view]);
 
-  const shown = tasks.filter((t) => (stage === 'all' || t.stage === stage) && (!mine || assignees(t, people).includes(me)));
+  const infoOf = (t: GroupTask) => store.get<TaskInfo>('taskInfo', t.id) || {};
+  const base = tasks.filter((t) => (stage === 'all' || t.stage === stage) && (!mine || assignees(t, people).includes(me)) && (!labelF || infoOf(t).labels?.includes(labelF)));
+  // Not started yet (a start date still ahead, and still waiting), and archived: both hidden until asked for.
+  const isLater = (t: GroupTask) => { const st = infoOf(t).start; return !!st && st > today() && boardStatus(store, t, people) === 'waiting'; };
+  const isArch = (t: GroupTask) => !!infoOf(t).archived;
+  const laterN = base.filter((t) => !isArch(t) && isLater(t)).length;
+  const archN = base.filter(isArch).length;
+  const shown = base.filter((t) => (showArch ? isArch(t) : !isArch(t) && (showLater || !isLater(t))));
   const col = (s: BoardStatus) => shown.filter((t) => boardStatus(store, t, people) === s);
   const leader = useIsLeader();
   const allSteps = useTripSteps();
-  const steps = stepMatch && (stage === 'all' || stage === 'pre') ? stepCards(allSteps, stepMatch).filter((x) => !mine || x.who === 'Everyone' || (x.who === 'Trip leader' && leader)) : [];
+  const steps = stepMatch && !labelF && !showArch && (stage === 'all' || stage === 'pre') ? stepCards(allSteps, stepMatch).filter((x) => !mine || x.who === 'Everyone' || (x.who === 'Trip leader' && leader)) : [];
   const stepCol = (st: BoardStatus) => steps.filter((x) => x.status === st);
   const [openStep, setOpenStep] = useState<StepCard | null>(null);
   const stepNote = (x: StepCard) => setNote({ text: `"${x.title}" ticks itself as the answers come in, so it moves by itself.`, go: { label: x.button, tab: x.tab } });
@@ -170,7 +182,7 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
   const [sort, setSort] = useState<{ k: SortKey; up: boolean }>({ k: 'status', up: true });
   const stageName = (x: Stage) => (x === 'pre' ? 'Pre-trip' : x === 'river' ? 'On the river' : 'Post-trip');
   const rank = (x: BoardStatus) => COLUMNS.findIndex((c) => c.id === x);
-  type Row = { key: string; title: string; auto: boolean; who: string; whoEl: React.ReactNode; due: string; stage: Stage; stageLabel: string; status: BoardStatus; statusEl: React.ReactNode; open: () => void };
+  type Row = { key: string; title: string; labels?: string[]; start?: string; auto: boolean; who: string; whoEl: React.ReactNode; due: string; stage: Stage; stageLabel: string; status: BoardStatus; statusEl: React.ReactNode; open: () => void };
   const rows: Row[] = [
     ...steps.map((x): Row => ({ key: x.key, title: x.title, auto: true, who: x.who, due: '', stage: 'pre', stageLabel: 'Pre-trip', status: x.status, open: () => setOpenStep(x),
       whoEl: <span className="tb-cwho">{x.detail && /^\d+ of \d+/.test(x.detail) ? x.detail.split(' answered')[0] + ' answered' : x.who || 'Trip leader'}</span>,
@@ -178,7 +190,8 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
     ...shown.map((t): Row => {
       const st = boardStatus(store, t, people);
       const who = t.who === 'group' ? 'The group' : assignees(t, people).map((id) => nameOf(id)).join(', ');
-      return { key: t.id, title: t.text, auto: !!t.auto, who, due: store.get<TaskInfo>('taskInfo', t.id)?.due || '', stage: t.stage, stageLabel: stageName(t.stage), status: st, open: () => setOpen(t),
+      const inf = infoOf(t);
+      return { key: t.id, title: t.text, labels: inf.labels, start: inf.start, auto: !!t.auto, who, due: inf.due || '', stage: t.stage, stageLabel: stageName(t.stage), status: st, open: () => setOpen(t),
         whoEl: <Faces t={t} />, statusEl: <StatusSelect t={t} value={st} onMove={move} /> };
     }),
   ].sort((a, b) => {
@@ -189,6 +202,19 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
       : rank(a.status) - rank(b.status);
     return sort.up ? v : -v;
   });
+
+  // v0.203.6: tasks with a due date keep a copy of their wording, people and done state with their details,
+  // so the server can email the people on it the day before (Code.gs, sendReminders).
+  const dueSig = tasks.map((t) => { const i = infoOf(t); return i.due ? `${t.id}:${t.text}:${JSON.stringify(t.who === 'group' ? 'group' : assignees(t, people).filter((id) => !isDone(store, t, id)))}:${complete(store, t, people)}` : ''; }).join('|');
+  useEffect(() => {
+    for (const t of tasks) {
+      const i = infoOf(t);
+      if (!i.due) continue;
+      const who: string[] | 'group' = t.who === 'group' ? 'group' : assignees(t, people).filter((id) => !isDone(store, t, id));
+      const done = complete(store, t, people);
+      if (i.text !== t.text || i.done !== done || JSON.stringify(i.who) !== JSON.stringify(who)) store.put('taskInfo', t.id, { ...i, text: t.text, who, done });
+    }
+  }, [dueSig]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const total = shown.length + steps.length;
   const doneN = col('done').length + stepCol('done').length;
@@ -211,6 +237,12 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
           <option value="all">All stages</option>
           {STAGES.map((s) => <option key={s.id} value={s.id}>{s.id === 'pre' ? 'Pre-trip' : s.id === 'river' ? 'On the river' : 'Post-trip'}</option>)}
         </select>
+        <select className="tb-sel" value={labelF} onChange={(e) => setLabelF(e.target.value)} aria-label="Label">
+          <option value="">All labels</option>
+          {labels.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+        </select>
+        {(laterN > 0 || showLater) && !showArch && <button type="button" className={'text-btn small' + (showLater ? ' on' : '')} aria-pressed={showLater} onClick={() => setShowLater(!showLater)}>{showLater ? 'Hide starting later' : `Starting later (${laterN})`}</button>}
+        {(archN > 0 || showArch) && <button type="button" className="text-btn small" aria-pressed={showArch} onClick={() => setShowArch(!showArch)}>{showArch ? 'Back to the board' : `Archived (${archN})`}</button>}
         <button type="button" className="tonal small tb-add" onClick={() => setAdding(true)}>+ Add a task</button>
       </div>
 
@@ -238,6 +270,7 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
                 {stepCol(c.id).map((x) => <StepBoardCard key={x.key} x={x} onOpen={() => setOpenStep(x)} />)}
                 {list.map((t) => <BoardCard key={t.id} t={t} onOpen={() => setOpen(t)} />)}
                 {!list.length && !stepCol(c.id).length && <p className="tb-empty">{c.id === 'done' ? 'Drag a card here when it\'s done.' : 'Nothing here.'}</p>}
+                {c.id !== 'done' && !showArch && <button type="button" className="text-btn small tb-coladd" onClick={() => setAddTo(c.id)}>+ Add a task</button>}
               </div>
             );
           })}
@@ -255,11 +288,11 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
               ))}
             </tr></thead>
             <tbody>
-              {rows.filter((r) => showDone || r.status !== 'done').map((r) => (
+              {rows.filter((r) => showDone || showArch || r.status !== 'done').map((r) => (
                 <tr key={r.key} className={r.status === 'done' ? 'done' : ''}>
-                  <td><button type="button" className="linkish tb-ltitle" onClick={r.open}>{r.title}</button>{r.auto && <span className="tb-auto">Automatic</span>}</td>
+                  <td><button type="button" className="linkish tb-ltitle" onClick={r.open}>{r.title}</button>{r.auto && <span className="tb-auto">Automatic</span>}{r.labels?.map((id) => { const l = labels.find((x) => x.id === id); return l ? <LabelPill key={id} l={l} /> : null; })}</td>
                   <td className="tb-lwho">{r.whoEl}</td>
-                  <td className={'tb-ldue' + (r.due && r.status !== 'done' && r.due < today() ? ' late' : '')}>{r.due ? fmtDue(r.due) : ''}</td>
+                  <td className={'tb-ldue' + (r.due && r.status !== 'done' && r.due < today() ? ' late' : '')}>{r.due ? fmtDue(r.due) : ''}{r.start && r.start > today() && <span className="tb-start">starts {fmtDue(r.start)}</span>}</td>
                   <td>{r.stageLabel}</td>
                   <td>{r.statusEl}</td>
                 </tr>
@@ -289,6 +322,9 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
       )}
       {open && <TaskDetail t={tasks.find((x) => x.id === open.id) || open} onClose={() => setOpen(null)} onMove={move} />}
       <AddTaskDialog open={adding} onClose={() => setAdding(false)} stage={stage === 'all' ? nowStage : stage} chooseStage />
+      <AddTaskDialog open={!!addTo} onClose={() => setAddTo(null)} stage={stage === 'all' ? nowStage : stage} chooseStage
+        title={addTo ? `Add a task to ${COLUMNS.find((c) => c.id === addTo)!.label}` : 'Add a task'}
+        onAdded={(id) => { if (addTo && addTo !== 'waiting' && addTo !== 'done') store.put('taskState', id, { status: addTo, by: me, at: new Date().toISOString() }); }} />
     </section>
   );
 }
@@ -320,6 +356,7 @@ function StepBoardCard({ x, onOpen }: { x: StepCard; onOpen: () => void }) {
 function BoardCard({ t, onOpen }: { t: GroupTask; onOpen: () => void }) {
   const { store, people } = useTripCtx();
   const info = store.get<TaskInfo>('taskInfo', t.id);
+  const labels = useLabels();
   const { count, unread } = useThreadCount('task:' + t.id);
   const [dragging, setDragging] = useState(false);
   return (
@@ -327,10 +364,12 @@ function BoardCard({ t, onOpen }: { t: GroupTask; onOpen: () => void }) {
     <div role="button" tabIndex={0} className={'tb-card' + (dragging ? ' dragging' : '')} draggable onClick={onOpen}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}
       onDragStart={(e) => { e.dataTransfer.setData('text/task', t.id); e.dataTransfer.effectAllowed = 'move'; setDragging(true); }} onDragEnd={() => setDragging(false)}>
+      {!!info?.labels?.length && <span className="tb-labels">{info.labels.map((id) => { const l = labels.find((x) => x.id === id); return l ? <LabelPill key={id} l={l} /> : null; })}</span>}
       <span className="tb-ct">{t.text}</span>
       {t.detail && <span className="tb-cd">{t.detail}</span>}
       <span className="tb-cf">
         <Faces t={t} />
+        {info?.start && info.start > today() && <span className="tb-badge" title="Start date">Starts {fmtDue(info.start)}</span>}
         {info?.due && <span className={'tb-badge' + (info.due < today() && !complete(store, t, people) ? ' late' : '')} title="Due date">{fmtDue(info.due)}</span>}
         {!!info?.checklist?.length && <span className={'tb-badge' + (info.checklist.every((x) => x.done) ? ' ok' : '')} title="Checklist">☑&#xFE0E; {info.checklist.filter((x) => x.done).length}/{info.checklist.length}</span>}
         {!!info?.files?.length && <span className="tb-badge" title="Files and pictures">📎&#xFE0E; {info.files.length}</span>}
@@ -343,7 +382,30 @@ function BoardCard({ t, onOpen }: { t: GroupTask; onOpen: () => void }) {
 }
 
 /** Extra details on any task (v0.203.5), kept in 'taskInfo' records by task id. */
-export type TaskInfo = { notes?: string; due?: string; files?: { url: string; name: string; type: string }[]; checklist?: { id: string; text: string; done?: boolean }[] };
+export type TaskInfo = { notes?: string; due?: string; files?: { url: string; name: string; type: string }[]; checklist?: { id: string; text: string; done?: boolean }[];
+  /** v0.203.6: labels (ids), a start date, archived, and what the server needs for the due-date email. */
+  labels?: string[]; start?: string; archived?: boolean;
+  text?: string; who?: string[] | 'group'; done?: boolean; dueSent?: string };
+
+/** Labels (v0.203.6): six standard ones, plus any the trip adds ('taskLabel' records). Colours from the SRO category palette. */
+export type Label = { id: string; name: string; fg: string; bg: string; line: string };
+const PALETTE = [
+  ['#c4116e', '#fde8f3', '#f7c3de'], ['#1d4ed8', '#e8efff', '#bfd0fb'], ['#047857', '#e3f6ee', '#b4e4cf'], ['#b45309', '#fff3e0', '#f6d5a8'],
+  ['#0f766e', '#e0f5f2', '#a7ddd5'], ['#6d28d9', '#f1eafe', '#d4c2fb'], ['#0369a1', '#e3f2fb', '#b5dcf2'], ['#be123c', '#fde8ec', '#f6c2cc'],
+  ['#4d7c0f', '#eef6e0', '#cfe3ad'], ['#a21caf', '#fbe9fd', '#efc3f4'], ['#c2410c', '#fff0e6', '#f8cfb3'], ['#475569', '#eef1f5', '#cfd6df'],
+];
+const BASE_LABELS = ['Food', 'Gear', 'Permits', 'Travel', 'Safety', 'Boats'];
+export function useLabels(): Label[] {
+  const { store } = useTripCtx();
+  const own = store.list<{ id: string; name: string }>('taskLabel');
+  return [...BASE_LABELS.map((n) => ({ id: n.toLowerCase(), name: n })), ...own].map((l, i) => {
+    const [fg, bg, line] = PALETTE[i % PALETTE.length];
+    return { id: l.id, name: l.name, fg, bg, line };
+  });
+}
+export function LabelPill({ l }: { l: Label }) {
+  return <span className="tb-label" style={{ color: l.fg, background: l.bg, borderColor: l.line }}>{l.name}</span>;
+}
 const today = () => new Date().toISOString().slice(0, 10);
 const fmtDue = (d: string) => new Date(d + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
@@ -392,6 +454,15 @@ function TaskDetail({ t, onClose, onMove }: { t: GroupTask; onClose: () => void;
   const [edit, setEdit] = useState(false);
   const fileIn = useRef<HTMLInputElement>(null);
   const editable = !t.auto;
+  const labels = useLabels();
+  const [newLab, setNewLab] = useState<string | null>(null);
+  const addLabel = () => {
+    const name = (newLab || '').trim(); if (!name) return;
+    const have = labels.find((l) => l.name.toLowerCase() === name.toLowerCase());
+    const id = have?.id || store.add('taskLabel', { name });
+    put({ labels: [...new Set([...(info.labels || []), id])] });
+    setNewLab(null);
+  };
   const list = info.checklist || [];
   const files = info.files || [];
   const pics = files.filter((f) => f.type.startsWith('image/'));
@@ -420,11 +491,31 @@ function TaskDetail({ t, onClose, onMove }: { t: GroupTask; onClose: () => void;
       <div className="tbd">
         <div className="tbd-meta">
           <label className="field tbd-status"><span className="field-label">Status</span><StatusSelect t={t} value={st} onMove={onMove} /></label>
-          <label className="field tbd-due"><span className="field-label">Due date</span><input type="date" value={info.due || ''} onChange={(e) => put({ due: e.target.value || undefined })} /></label>
+          <label className="field tbd-due"><span className="field-label">Start date</span><input type="date" value={info.start || ''} max={info.due || undefined} onChange={(e) => put({ start: e.target.value || undefined })} /></label>
+          <label className="field tbd-due"><span className="field-label">Due date</span><input type="date" value={info.due || ''} min={info.start || undefined} onChange={(e) => put({ due: e.target.value || undefined, dueSent: undefined })} /></label>
           <div className="tbd-who"><span className="field-label">Who</span><Faces t={t} size={30} max={12} onToggle={(id) => setDone(store, t, id, !isDone(store, t, id))} /></div>
-          {editable && <button type="button" className="text-btn small tbd-edit" onClick={() => setEdit(true)}>Edit the task and who does it</button>}
+          <span className="tbd-acts">
+            {editable && <button type="button" className="text-btn small" onClick={() => setEdit(true)}>Edit the task and who does it</button>}
+            {info.archived
+              ? <button type="button" className="text-btn small" onClick={() => put({ archived: undefined })}>Restore to the board</button>
+              : st === 'done' && <button type="button" className="text-btn small" onClick={() => { put({ archived: true }); onClose(); }}>Archive</button>}
+          </span>
         </div>
         {t.detail && <p className="tbd-detail">{t.detail}</p>}
+        {(info.due || info.start) && <p className="muted small tbd-hint">{info.start && info.start > today() ? 'It stays in "Starting later" until its start date. ' : ''}{info.due ? 'The people still on it get an email the day before it\'s due.' : ''}</p>}
+        <div className="tbd-labels">
+          <span className="field-label">Labels</span>
+          <div className="tbd-labelrow">
+            {labels.map((l) => {
+              const on = !!info.labels?.includes(l.id);
+              return <button key={l.id} type="button" aria-pressed={on} className={'tb-label tbd-lab' + (on ? ' on' : '')} style={on ? { color: l.fg, background: l.bg, borderColor: l.fg } : undefined}
+                onClick={() => put({ labels: on ? (info.labels || []).filter((x) => x !== l.id) : [...(info.labels || []), l.id] })}>{on ? '✓ ' : ''}{l.name}</button>;
+            })}
+            {newLab === null
+              ? <button type="button" className="text-btn small" onClick={() => setNewLab('')}>+ New label</button>
+              : <span className="tbd-newlab"><input autoFocus value={newLab} maxLength={24} placeholder="Label name" aria-label="New label name" onChange={(e) => setNewLab(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addLabel(); if (e.key === 'Escape') setNewLab(null); }} /><button type="button" className="outlined small" disabled={!newLab.trim()} onClick={addLabel}>Add</button></span>}
+          </div>
+        </div>
         {t.auto && (
           <p className="tb-autonote">
             <strong>Automatic.</strong> The planner made this task from {autoSource(t)}, so its wording and who does it follow the trip and can't be changed here.

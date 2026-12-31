@@ -5,6 +5,17 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.203.6',
+    date: '2026-12-31',
+    notes: [
+      'To do labels: Food, Gear, Permits, Travel, Safety and Boats, plus any the trip adds ("+ New label" in a task). They show on cards and in the list, and the bar has a label filter.',
+      'Due-date emails: the day before a task is due, the people still on it get an email (for a group task, the trip\'s leaders). Needs the new Code.gs.',
+      'Every column (except Done) has its own "+ Add a task", so a new task can start in Started or Needs review.',
+      'Start dates: a task with a start date still ahead is tucked away under "Starting later" until then.',
+      'Archive: a done task can be archived from its window, which takes it off the board without deleting it. "Archived" in the bar shows them, and "Restore to the board" brings one back.',
+    ],
+  },
+  {
     version: '0.203.5',
     date: '2026-12-31',
     notes: [
