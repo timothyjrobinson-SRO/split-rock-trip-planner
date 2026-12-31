@@ -140,8 +140,9 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
   const archN = base.filter(isArch).length;
   const shown = base.filter((t) => (showArch ? isArch(t) : !isArch(t) && (showLater || !isLater(t))));
   const col = (s: BoardStatus) => shown.filter((t) => boardStatus(store, t, people) === s);
-  // v0.203.8: opened from Discussions, the bell or an email: open the task's window; its comments then
-  // open and flash the comment (Comments does that part).
+  // v0.203.9: opened from Discussions, the bell or an email, step by step so the way there is clear:
+  // the board shows first, then the task's row (or card) flashes, then its window opens, and its
+  // comments open and flash the comment (Comments does that last part).
   const opening = useRef('');
   useEffect(() => {
     const check = () => {
@@ -150,8 +151,22 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
       const t = tasks.find((x) => x.id === th.slice(5));
       if (!t) return;
       opening.current = th;
-      setOpen(t);
-      setTimeout(() => { window.dispatchEvent(new Event('srtp:openThread')); opening.current = ''; }, 350);
+      // Make sure the task is showing, whatever the filters were.
+      const i = infoOf(t);
+      setMine(false); setLabelF('');
+      if (stage !== 'all' && t.stage !== stage) setStage('all');
+      if (i.archived) setShowArch(true);
+      else { if (i.start && i.start > today()) setShowLater(true); if (complete(store, t, people)) setShowDone(true); }
+      setTimeout(() => {
+        const el = document.querySelector<HTMLElement>(`[data-task="${CSS.escape(t.id)}"]`);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el?.classList.add('tb-flash');
+        setTimeout(() => {
+          el?.classList.remove('tb-flash');
+          setOpen(t);
+          setTimeout(() => { window.dispatchEvent(new Event('srtp:openThread')); opening.current = ''; }, 450);
+        }, 1400);
+      }, 700);
     };
     check();
     window.addEventListener('srtp:openThread', check);
@@ -306,7 +321,7 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
             </tr></thead>
             <tbody>
               {rows.filter((r) => showDone || showArch || r.status !== 'done').map((r) => (
-                <tr key={r.key} className={r.status === 'done' ? 'done' : ''}>
+                <tr key={r.key} data-task={r.key} className={r.status === 'done' ? 'done' : ''}>
                   <td><button type="button" className="linkish tb-ltitle" onClick={r.open}>{r.title}</button>{r.auto && <span className="tb-auto">Automatic</span>}{r.labels?.map((id) => { const l = labels.find((x) => x.id === id); return l ? <LabelPill key={id} l={l} /> : null; })}</td>
                   <td className="tb-lwho">{r.whoEl}</td>
                   <td className={'tb-ldue' + (r.due && r.status !== 'done' && r.due < today() ? ' late' : '')}>{r.due ? fmtDue(r.due) : ''}{r.start && r.start > today() && <span className="tb-start">starts {fmtDue(r.start)}</span>}</td>
@@ -378,7 +393,7 @@ function BoardCard({ t, onOpen }: { t: GroupTask; onOpen: () => void }) {
   const [dragging, setDragging] = useState(false);
   return (
     // A div, not a button: Firefox won't drag buttons. Enter or Space opens it from the keyboard.
-    <div role="button" tabIndex={0} className={'tb-card' + (dragging ? ' dragging' : '')} draggable onClick={onOpen}
+    <div role="button" tabIndex={0} data-task={t.id} className={'tb-card' + (dragging ? ' dragging' : '')} draggable onClick={onOpen}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}
       onDragStart={(e) => { e.dataTransfer.setData('text/task', t.id); e.dataTransfer.effectAllowed = 'move'; setDragging(true); }} onDragEnd={() => setDragging(false)}>
       {labelsOf(t, info).length > 0 && <span className="tb-labels">{labelsOf(t, info).map((id) => { const l = labels.find((x) => x.id === id); return l ? <LabelPill key={id} l={l} /> : null; })}</span>}

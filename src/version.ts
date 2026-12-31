@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.203.9',
+    date: '2026-12-31',
+    notes: ['Opening a task\'s comment from Discussions or the bell now goes step by step: the to-do board shows, the task\'s row (or card) scrolls into view and flashes pink, then its window opens and the comment flashes.'],
+  },
+  {
     version: '0.203.8',
     date: '2026-12-31',
     notes: [
