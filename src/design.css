@@ -4217,3 +4217,25 @@ button.rsvp-icon:hover .tp-st { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #EA2088; }
 .tent-req .grow { flex: 1; min-width: 140px; }
 .tent-req-act { gap: 6px; }
 .tent-asked { margin: 8px 0 0; }
+
+/* v0.197: profile photos inside comment and post cards; replies to replies, two indent levels at most */
+.cm-item { display: block; }
+.cm-item.deleted { padding-left: 0; }
+.cm-meta .av, .cm-meta .avatar, .cm-meta > img { flex: none; }
+.cm-meta { align-items: center; }
+.cm-to { font-size: 12px; color: #5d6275; }
+.cm-reply { margin-left: 22px; padding-left: 14px; }
+.cm-reply.cm-reply2 { margin-left: 44px; }
+.disc-post { grid-template-columns: minmax(0, 1fr); }
+.disc-post-meta { align-items: center; }
+.disc-post.reply { margin-left: 22px; padding-left: 14px; border-left: 2px solid #e4e6ee; border-top: 0; padding-top: 10px; padding-bottom: 10px; }
+.disc-post.reply.d2 { margin-left: 44px; }
+.disc-reply-row { margin-top: 10px; }
+.disc-inline-reply { margin-top: 10px; }
+@media (max-width: 600px) {
+  .cm-reply, .disc-post.reply { margin-left: 10px; padding-left: 10px; }
+  .cm-reply.cm-reply2, .disc-post.reply.d2 { margin-left: 20px; }
+  .cm-main { padding: 12px 14px 10px; }
+}
+.disc-reply-row .cm-reply-btn { background: #0F1253; border-color: #0F1253; color: #fff; }
+.disc-reply-row .cm-reply-btn:hover { background: #1b1f7a; border-color: #1b1f7a; color: #fff; }

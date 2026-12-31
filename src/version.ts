@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.197.0',
+    date: '2026-12-31',
+    notes: [
+      'Comments and discussions: the profile photo now sits inside the card beside the name, so they take less room.',
+      'Every reply has its own Reply button. Answers show indented under what they answer, two levels deep at most (deeper answers stay at the second level and say who they are replying to).',
+    ],
+  },
+  {
     version: '0.196.0',
     date: '2026-12-31',
     notes: [

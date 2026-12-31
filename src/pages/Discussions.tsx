@@ -17,7 +17,7 @@ import { uploadPhoto } from '../lib/store';
 import { imgUrl } from '../lib/safe';
 import { Avatar } from '../components/Avatar';
 import { TextField } from '../components/m3';
-import { findMentions, jumpTo, markSeen, useComments, useSeen, type Comment } from '../components/Comments';
+import { findMentions, jumpTo, markSeen, nest, useComments, useSeen, type Comment } from '../components/Comments';
 import { Announcements, sortedPosts, unseenPostCount, useIsLeader, type Post as AnnPost } from './Dashboard';
 import { ScheduledReminders } from '../components/ScheduledReminders';
 
@@ -346,14 +346,14 @@ function TopicList() {
 
 function postTo(
   store: ReturnType<typeof useTripCtx>['store'], topic: { id: string; title: string }, tripId: string,
-  meP: { id: string; name: string }, people: unknown[], html: string, images: string[],
+  meP: { id: string; name: string }, people: unknown[], html: string, images: string[], replyTo?: string,
 ) {
   const clean = cleanHtml(html);
   const text = plainOf(clean).slice(0, 4000) || (images.length ? `(${images.length} photo${images.length === 1 ? '' : 's'})` : '');
   const mentions = findMentions(text, people as { id: string; name: string }[], meP.id);
   store.add<Comment>('comment', {
     thread: 'disc:' + topic.id, label: `Discussion: ${topic.title}`, link: `#/trip/${tripId}/discussions?t=${topic.id}`,
-    text, html: clean, images, author: meP.id, authorName: meP.name, created: new Date().toISOString(), ...(mentions.length ? { mentions } : {}),
+    text, html: clean, images, author: meP.id, authorName: meP.name, created: new Date().toISOString(), ...(replyTo ? { replyTo } : {}), ...(mentions.length ? { mentions } : {}),
   });
 }
 
@@ -379,6 +379,7 @@ function TopicView({ topic }: { topic: Topic }) {
   const [view, setView] = useState<string | null>(null);
   const [renaming, setRenaming] = useState(false);
   const [editing, setEditing] = useState('');
+  const [replyingTo, setReplyingTo] = useState('');
   const [newTitle, setNewTitle] = useState(topic.title);
   useEffect(() => { markSeen(`${tripId}:${me}`, [thread]); }, [posts.length, tripId, me, thread]);
   // Opened from the bell: bring the post into view.
@@ -402,6 +403,20 @@ function TopicView({ topic }: { topic: Topic }) {
     store.patch('comment', p.id, { html: clean, text, images, edited: new Date().toISOString() });
     setEditing('');
   };
+  // v0.197: posts in reading order. Posts to the discussion itself are level 0; answers to a post sit
+  // under it, indented one level, and answers to those at most one more (see nest in Comments).
+  const shown: { p: Post; depth: number; to?: string }[] = (() => {
+    const ids = new Set(posts.map((x) => x.id));
+    const parentOf = (x: Post) => (x.replyTo && ids.has(x.replyTo) ? x.replyTo : '');
+    const rootOf = (x: Post): string => { let cur = x; const seen = new Set<string>(); while (parentOf(cur) && !seen.has(cur.id)) { seen.add(cur.id); cur = posts.find((y) => y.id === parentOf(cur))!; } return cur.id; };
+    const out: { p: Post; depth: number; to?: string }[] = [];
+    for (const top of posts.filter((x) => !parentOf(x))) {
+      out.push({ p: top, depth: 0 });
+      const under = posts.filter((x) => x.id !== top.id && rootOf(x) === top.id).map((x) => ({ ...x, replyTo: parentOf(x) === top.id ? undefined : x.replyTo }));
+      for (const n of nest(under, top.id)) out.push({ p: posts.find((x) => x.id === n.r.id)!, depth: n.depth, to: n.to });
+    }
+    return out;
+  })();
   const back = () => go(`trip/${tripId}/discussions`);
   return (
     <div className="stack disc">
@@ -416,11 +431,11 @@ function TopicView({ topic }: { topic: Topic }) {
           )}
         </div>
         <ol className="disc-posts">
-          {posts.map((p, i) => (
-            <li key={p.id} id={'dp-' + p.id} className={'disc-post' + (i === 0 ? ' first' : '') + (isUnread(p) ? ' unread' : '')}>
-              <Avatar name={p.authorName} photo={photoOf(p.author)} size={36} />
+          {shown.map(({ p, depth, to }) => { const i = p.id === posts[0]?.id ? 0 : 1; return (
+            <li key={p.id} id={'dp-' + p.id} className={'disc-post' + (i === 0 ? ' first' : '') + (depth ? ` reply d${depth}` : '') + (isUnread(p) ? ' unread' : '')}>
               <div className="disc-post-main">
-                <div className="disc-post-meta"><strong>{p.authorName}</strong> <span className="muted small">{ago(p.created)}{p.edited ? ' · edited' : ''}</span>
+                {/* v0.197: the photo sits in the post, beside the name. */}
+                <div className="disc-post-meta"><Avatar name={p.authorName} photo={photoOf(p.author)} size={32} /><strong>{p.authorName}</strong> <span className="muted small">{ago(p.created)}{p.edited ? ' · edited' : ''}</span>{to && <span className="cm-to">replying to {(posts.find((x) => x.id === to)?.authorName || '').split(' ')[0]}</span>}
                   {!p.deleted && editing !== p.id && (
                     <span className="disc-acts">
                       {p.author === me && <button className="text-btn small" onClick={() => { setNewTitle(topic.title); setEditing(p.id); }}>Edit</button>}
@@ -436,11 +451,21 @@ function TopicView({ topic }: { topic: Topic }) {
                   <>
                     {p.html ? <div className="disc-text" dangerouslySetInnerHTML={{ __html: markMentions(linkify(cleanHtml(p.html)), people as { name: string }[]) }} /> : <div className="disc-text pre">{p.text}</div>}
                     {!!p.images?.length && <PostPhotos images={p.images.map((u) => imgUrl(u) || '').filter(Boolean)} />}
+                    {/* v0.197: every reply can be answered directly. */}
+                    {i > 0 && meP && replyingTo !== p.id && (
+                      <div className="disc-reply-row"><button type="button" className="outlined small cm-reply-btn" onClick={() => setReplyingTo(p.id)}><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg> Reply</button></div>
+                    )}
+                    {i > 0 && meP && replyingTo === p.id && (
+                      <div className="disc-inline-reply">
+                        <RichComposer actionLabel="Reply" placeholder={`Reply to ${p.authorName.split(' ')[0]}`} onCancel={() => setReplyingTo('')}
+                          onPost={(html, images) => { postTo(store, topic, tripId, meP, people, html, images, p.id); setReplyingTo(''); }} />
+                      </div>
+                    )}
                   </>
                 )}
               </div>
             </li>
-          ))}
+          ); })}
         </ol>
         {meP ? (
           <div className="disc-reply">

@@ -22,7 +22,9 @@ export type Comment = {
   text: string;
   author: string;       // trip person id
   authorName: string;
-  parentId?: string;    // replies are one level deep
+  parentId?: string;    // the top comment of the conversation (replies always point here)
+  /** v0.197: the reply this one answers, when it answers a reply rather than the top comment. */
+  replyTo?: string;
   created: string;
   edited?: string;
   deleted?: boolean;
@@ -197,12 +199,12 @@ export function Comments({ thread, label, inline }: { thread: string; label: str
     if (me) markMentionsSeen(`${tripId}:${me}`, list.filter((c) => c.mentions?.includes(me)).map((c) => c.id));
   }, [open, list.length, tripId, me, thread]);
 
-  const post = (raw: string, parentId?: string) => {
+  const post = (raw: string, parentId?: string, replyTo?: string) => {
     const t = raw.trim();
     if (!t || !meP) return;
     const text = t.slice(0, 4000);
     const mentions = findMentions(text, people as Person[], meP.id);
-    store.add<Comment>('comment', { thread, label, link: location.hash.split('?')[0], text, author: meP.id, authorName: meP.name, parentId, created: new Date().toISOString(), ...(mentions.length ? { mentions } : {}) });
+    store.add<Comment>('comment', { thread, label, link: location.hash.split('?')[0], text, author: meP.id, authorName: meP.name, parentId, ...(replyTo ? { replyTo } : {}), created: new Date().toISOString(), ...(mentions.length ? { mentions } : {}) });
   };
   const top = list.filter((c) => !c.parentId);
   // v0.132: the app owner can drag a comment onto another to make it (and its replies) a reply there,
@@ -242,8 +244,13 @@ export function Comments({ thread, label, inline }: { thread: string; label: str
             <CommentItem c={c} photo={photoOf(c.author)} mine={c.author === me} unread={isUnread(c)} onReply={meP ? (t) => post(t, c.id) : undefined}
               onResolve={canResolve && meP && !c.deleted ? () => store.patch<Comment>('comment', c.id, { resolved: new Date().toISOString(), resolvedBy: meP.name }) : undefined}
               moveTargets={owner ? top.filter((x) => x.id !== c.id && !x.deleted) : undefined} onMoveUnder={(to) => makeReply(c.id, to)} />
-            {list.filter((r) => r.parentId === c.id).map((r) => (
-              <div key={r.id} className="cm-reply"><CommentItem c={r} photo={photoOf(r.author)} mine={r.author === me} unread={isUnread(r)} /></div>
+            {/* v0.197: every reply can be answered. Answers show indented under the reply they answer, two
+                levels deep at most: deeper answers sit at the second level, in time order, with who they answer. */}
+            {nest(list.filter((r) => r.parentId === c.id), c.id).map(({ r, depth, to }) => (
+              <div key={r.id} className={'cm-reply' + (depth > 1 ? ' cm-reply2' : '')}>
+                <CommentItem c={r} photo={photoOf(r.author)} mine={r.author === me} unread={isUnread(r)} replyingTo={to ? list.find((x) => x.id === to)?.authorName : undefined}
+                  onReply={meP ? (t) => post(t, c.id, r.id) : undefined} />
+              </div>
             ))}
           </div>
         ))}
@@ -274,7 +281,29 @@ export function Comments({ thread, label, inline }: { thread: string; label: str
   );
 }
 
-function CommentItem({ c, photo, mine, unread, onReply, onResolve, moveTargets, onMoveUnder }: { c: C; photo?: string; mine: boolean; unread: boolean; onReply?: (t: string) => void; onResolve?: () => void; moveTargets?: C[]; onMoveUnder?: (to: string) => void }) {
+/**
+ * Replies in reading order with how far to indent each (v0.197): a reply to the top comment is level 1;
+ * answers to it, and answers to those, are level 2 (never deeper), each after the reply it answers.
+ * `to` names the reply being answered when the indent alone doesn't show it (answers to level-2 replies).
+ */
+export function nest<T extends { id: string; created: string; replyTo?: string }>(replies: T[], rootId: string): { r: T; depth: number; to?: string }[] {
+  const ids = new Set(replies.map((r) => r.id));
+  const parentOf = (r: T) => (r.replyTo && r.replyTo !== rootId && ids.has(r.replyTo) ? r.replyTo : '');
+  const byTime = [...replies].sort((a, b) => a.created.localeCompare(b.created));
+  const level1 = byTime.filter((r) => !parentOf(r));
+  const out: { r: T; depth: number; to?: string }[] = [];
+  for (const top of level1) {
+    out.push({ r: top, depth: 1 });
+    // Everything under this reply, at any depth, shown at level 2 in time order.
+    const under = new Set([top.id]);
+    let grew = true;
+    while (grew) { grew = false; for (const r of byTime) if (!under.has(r.id) && under.has(parentOf(r))) { under.add(r.id); grew = true; } }
+    for (const r of byTime) if (r.id !== top.id && under.has(r.id)) out.push({ r, depth: 2, to: parentOf(r) !== top.id ? parentOf(r) : undefined });
+  }
+  return out;
+}
+
+function CommentItem({ c, photo, mine, unread, onReply, onResolve, moveTargets, onMoveUnder, replyingTo }: { c: C; photo?: string; mine: boolean; unread: boolean; onReply?: (t: string) => void; onResolve?: () => void; moveTargets?: C[]; onMoveUnder?: (to: string) => void; replyingTo?: string }) {
   const { store, people } = useTripCtx();
   const [replying, setReplying] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -282,9 +311,9 @@ function CommentItem({ c, photo, mine, unread, onReply, onResolve, moveTargets, 
   if (c.deleted) return <div className="cm-item deleted"><span className="ask-help">Comment deleted</span></div>;
   return (
     <div className={'cm-item' + (unread ? ' unread' : '')} id={'cm-' + c.id}>
-      <Avatar name={c.authorName} photo={photo} size={32} />
+      {/* v0.197: the photo sits in the card, beside the name. */}
       <div className="cm-main">
-        <div className="cm-meta"><strong>{c.authorName}</strong> <span>{ago(c.created)}{c.edited ? ' · edited' : ''}</span>{unread && <span className="cm-dot" aria-label="new" />}</div>
+        <div className="cm-meta"><Avatar name={c.authorName} photo={photo} size={28} /><strong>{c.authorName}</strong> <span>{ago(c.created)}{c.edited ? ' · edited' : ''}</span>{replyingTo && <span className="cm-to">replying to {replyingTo.split(' ')[0]}</span>}{unread && <span className="cm-dot" aria-label="new" />}</div>
         {editing
           ? <Composer initial={c.text} actionLabel="Save" onPost={(t) => { const text = t.trim().slice(0, 4000); store.patch<Comment>('comment', c.id, { text, edited: new Date().toISOString(), mentions: [...new Set([...(c.mentions || []), ...findMentions(text, people as Person[], c.author)])] }); setEditing(false); }} onCancel={() => setEditing(false)} />
           : <p className="cm-text"><LinkedText text={c.text} people={people as Person[]} /></p>}
