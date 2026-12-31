@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.199.2',
+    date: '2026-12-31',
+    notes: ['Boats in a trip: the photo is about half as wide on laptops, so the diagram has more room.'],
+  },
+  {
     version: '0.199.1',
     date: '2026-12-31',
     notes: [

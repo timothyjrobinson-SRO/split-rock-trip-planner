@@ -4265,3 +4265,8 @@ button.rsvp-icon:hover .tp-st { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #EA2088; }
   .boatcard-body.has-photo .boatcard-photo { margin: 0; }
   .boatcard-body.has-photo .boatcard-photo img { max-height: 240px; }
 }
+/* v0.199.2: the boat photo at about half the width, so the diagram has more room */
+@media (min-width: 900px) {
+  .boatcard-body.has-photo { grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); }
+  .boatcard-body.has-photo .boatcard-photo img { max-height: 150px; }
+}
