@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.196.0',
+    date: '2026-12-31',
+    notes: [
+      'Tents: to stay in someone else\'s tent, tap "Ask to stay here". The tent\'s owner (or a trip leader) accepts or says no thanks, like accepting a ride. Owners get a to-do until they answer. Only the owner and leaders can change who is in a tent.',
+      'To do: "Answer the Welcome to the Trip questions" now lists everyone, with a tick for those who have answered, like the other everyone-tasks.',
+    ],
+  },
+  {
     version: '0.195.1',
     date: '2026-12-31',
     notes: [

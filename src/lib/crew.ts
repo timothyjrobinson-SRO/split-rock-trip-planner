@@ -37,6 +37,7 @@ export function removePaddler(store: Store, id: string) {
   // Their children and dogs leave with them.
   strip('child', (c) => (c.guardian === id ? 'remove' : null));
   strip('dog', (d) => (d.owner === id ? 'remove' : null));
+  strip('tentReq', (r) => (r.who === id ? 'remove' : null));
   // Tents: out of their spot; their tent passes to whoever else is in it, or goes.
   strip('tent', (t) => {
     if (!t.occupants?.includes(id) && t.ownerId !== id) return null;

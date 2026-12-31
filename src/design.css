@@ -4210,3 +4210,10 @@ button.rsvp-icon:hover .tp-st { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #EA2088; }
 .rmd-form label { display: flex; flex-direction: column; gap: 4px; }
 .rmd-form .qdatetime { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 .rmd-card .rmd { margin: 0; padding: 0; border-bottom: 0; }
+
+/* v0.196: asking to stay in a tent */
+.tent-reqs { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid #e4e6ee; }
+.tent-req { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid #e4e6ee; }
+.tent-req .grow { flex: 1; min-width: 140px; }
+.tent-req-act { gap: 6px; }
+.tent-asked { margin: 8px 0 0; }
