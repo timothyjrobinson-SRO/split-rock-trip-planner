@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.199.1',
+    date: '2026-12-31',
+    notes: [
+      'Home page map tile: the big number is now the trip\'s total paddling distance, with the rapids, campsites and other spots underneath. It shows the number of pins only while the route has no distance yet.',
+    ],
+  },
+  {
     version: '0.199.0',
     date: '2026-12-31',
     notes: [

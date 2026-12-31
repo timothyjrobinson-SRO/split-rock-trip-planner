@@ -1,5 +1,6 @@
 import { Comments } from '../components/Comments';
-import { fmtSpeed, speedUnit, toDisplaySpeed } from '../lib/units';
+import { fmtDistRound, fmtSpeed, speedUnit, toDisplaySpeed } from '../lib/units';
+import { useRiverDays } from './Route';
 import { drivePickAvailable, pickFromDrive } from '../components/DrivePick';
 import { readState, updateReadState } from '../lib/readState';
 import { PostPhotos } from '../components/PhotoZoom';
@@ -333,9 +334,13 @@ function MapTile() {
   const rapids = n('rapid'), camps = n('campsite'), other = n('poi');
   const all = rapids + camps + other;
   const bits = [rapids && `${rapids} rapid${rapids === 1 ? '' : 's'}`, camps && `${camps} campsite${camps === 1 ? '' : 's'}`, other && `${other} other spot${other === 1 ? '' : 's'}`].filter(Boolean);
+  // v0.199.1: the big number is the trip's total paddling distance (the route's days added up); pins
+  // only when the route has no distance yet.
+  const { days } = useRiverDays(4);
+  const km = days.reduce((t, d) => t + (d.dist || 0), 0);
   return (
-    <Tile sec="details" over="Map" to={page(tripId, 'map')} foot="Trip map" big={`${all} pin${all === 1 ? '' : 's'}`}
-      ctx={bits.length ? bits.join(' · ') : 'Nothing marked on the route yet'}>
+    <Tile sec="details" over="Map" to={page(tripId, 'map')} foot="Trip map" big={km ? fmtDistRound(km) : `${all} pin${all === 1 ? '' : 's'}`}
+      ctx={km ? ['of paddling', ...bits].join(' · ') : bits.length ? bits.join(' · ') : 'Nothing marked on the route yet'}>
       {/* v0.120: the Missinaibi tile shows the river's real shape; other rivers keep the drawn line. */}
       {/missinaibi/i.test(river.id + ' ' + river.name)
         ? <img className="tile-river-img" src={import.meta.env.BASE_URL + 'img/missinaibi-river-shape.png'} alt="" aria-hidden="true" />
