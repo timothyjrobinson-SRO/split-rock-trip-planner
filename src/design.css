@@ -4485,3 +4485,4 @@ html[data-mode="dark"] main.page, html[data-mode="dark"] .app { background: tran
 .whopick { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
 .whopick legend { margin-bottom: 4px; }
 .whopick-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; padding: 6px 0 0 26px; }
+.tb-showdone { margin: 4px 0 0; text-align: center; }

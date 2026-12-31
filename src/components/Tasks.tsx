@@ -170,12 +170,15 @@ export function StageChecklist({ stage, title, compact, top }: { stage: Stage; t
   const { tasks, store, people } = useTasks();
   const list = tasks.filter((t) => t.stage === stage);
   const [adding, setAdding] = useState(false);
+  const [showDone, setShowDone] = useState(false);
   const S = STAGES.find((s) => s.id === stage)!;
   const left = list.filter((t) => !complete(store, t, people)).length;
   return (
     <section className="card checklist-card" id={'checklist-' + stage}>
       <div className="t2-head"><h2><span className="h-ic" aria-hidden="true">☑︎</span>{title || S.label}</h2><span className="t2-progress">{list.length - left} of {list.length} done</span></div>
-      <ul className="t2-list">{top}{list.map((t) => <TaskRow key={t.id} t={t} />)}</ul>
+      {/* v0.203.4: done tasks go to the bottom, hidden until "Show done". */}
+      <ul className="t2-list">{top}{list.filter((t) => !complete(store, t, people)).map((t) => <TaskRow key={t.id} t={t} />)}{showDone && list.filter((t) => complete(store, t, people)).map((t) => <TaskRow key={t.id} t={t} />)}</ul>
+      {list.length - left > 0 && <p className="tb-showdone"><button type="button" className="text-btn small" onClick={() => setShowDone(!showDone)}>{showDone ? 'Hide done' : `Show done (${list.length - left})`}</button></p>}
       {!compact && (
         <>
           {/* v0.101: what each tick shape means. */}

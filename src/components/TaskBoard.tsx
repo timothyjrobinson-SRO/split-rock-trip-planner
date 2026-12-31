@@ -110,6 +110,8 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
   }, [meta]);
   const [stage, setStage] = useState<Stage | 'all'>(nowStage);
   const [open, setOpen] = useState<GroupTask | null>(null);
+  // v0.203.4: in List view, done tasks sit at the bottom and stay hidden until "Show done".
+  const [showDone, setShowDone] = useState(false);
   const [adding, setAdding] = useState(false);
   const [dropOn, setDropOn] = useState<BoardStatus | ''>('');
   const [note, setNote] = useState<{ text: string; go?: { label: string; tab: string } } | null>(null);
@@ -215,7 +217,7 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
           <table className="tb-list">
             <thead><tr><th>Task</th><th>Who</th><th>Stage</th><th>Status</th></tr></thead>
             <tbody>
-              {COLUMNS.flatMap((c) => stepCol(c.id)).map((x) => (
+              {COLUMNS.filter((c) => c.id !== 'done').flatMap((c) => stepCol(c.id)).map((x) => (
                 <tr key={x.key} className={x.status === 'done' ? 'done' : ''}>
                   <td><button type="button" className="linkish tb-ltitle" onClick={() => setOpenStep(x)}>{x.title}</button><span className="tb-auto">Automatic</span></td>
                   <td className="tb-lwho">{x.detail && /^\d+ of \d+/.test(x.detail) ? x.detail.split(' answered')[0] + ' answered' : x.who || 'Trip leader'}</td>
@@ -223,7 +225,7 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
                   <td><span className="tb-fixed">{COLUMNS.find((c) => c.id === x.status)!.label}</span></td>
                 </tr>
               ))}
-              {COLUMNS.flatMap((c) => col(c.id)).map((t) => {
+              {COLUMNS.filter((c) => c.id !== 'done').flatMap((c) => col(c.id)).map((t) => {
                 const who = assignees(t, people);
                 const st = boardStatus(store, t, people);
                 return (
@@ -235,9 +237,32 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
                   </tr>
                 );
               })}
+              {showDone && <>
+              {COLUMNS.filter((c) => c.id === 'done').flatMap((c) => stepCol(c.id)).map((x) => (
+                <tr key={x.key} className={x.status === 'done' ? 'done' : ''}>
+                  <td><button type="button" className="linkish tb-ltitle" onClick={() => setOpenStep(x)}>{x.title}</button><span className="tb-auto">Automatic</span></td>
+                  <td className="tb-lwho">{x.detail && /^\d+ of \d+/.test(x.detail) ? x.detail.split(' answered')[0] + ' answered' : x.who || 'Trip leader'}</td>
+                  <td>Pre-trip</td>
+                  <td><span className="tb-fixed">{COLUMNS.find((c) => c.id === x.status)!.label}</span></td>
+                </tr>
+              ))}
+              {COLUMNS.filter((c) => c.id === 'done').flatMap((c) => col(c.id)).map((t) => {
+                const who = assignees(t, people);
+                const st = boardStatus(store, t, people);
+                return (
+                  <tr key={t.id} className={st === 'done' ? 'done' : ''}>
+                    <td><button type="button" className="linkish tb-ltitle" onClick={() => setOpen(t)}>{t.text}</button>{t.auto && <span className="tb-auto" title="Made by the planner from the trip">Automatic</span>}</td>
+                    <td className="tb-lwho">{t.who === 'group' ? 'The group' : who.length > 1 ? `${who.filter((id) => isDone(store, t, id)).length} of ${who.length} done` : who.map((id) => nameOf(id).split(' ')[0]).join(', ') || 'Nobody yet'}</td>
+                    <td>{t.stage === 'pre' ? 'Pre-trip' : t.stage === 'river' ? 'On the river' : 'Post-trip'}</td>
+                    <td><StatusSelect t={t} value={st} onMove={move} /></td>
+                  </tr>
+                );
+              })}
+              </>}
             </tbody>
           </table>
           {!total && <p className="tb-empty">{mine ? 'Nothing on your list here.' : 'No tasks here yet.'}</p>}
+          {doneN > 0 && <p className="tb-showdone"><button type="button" className="text-btn small" onClick={() => setShowDone(!showDone)}>{showDone ? 'Hide done' : `Show done (${doneN})`}</button></p>}
         </div>
       )}
 

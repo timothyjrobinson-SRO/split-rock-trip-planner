@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.203.4',
+    date: '2026-12-31',
+    notes: ['Task lists (the board\'s List view and the Post-trip checklist): done tasks move to the bottom and are hidden until you press "Show done".'],
+  },
+  {
     version: '0.203.3',
     date: '2026-12-31',
     notes: ['To do board: Cards and List are a toggle, like Show all and Only mine, instead of tabs.'],
