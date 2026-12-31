@@ -163,7 +163,7 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
   return (
     <section className={'card tboard' + (wide ? ' wide' : '')} id="checklist-pre">
       <div className="tb-head">
-        <h2><span className="h-ic" aria-hidden="true">☑️</span>Trip to do</h2>
+        <h2><span className="h-ic" aria-hidden="true">☑︎</span>Trip to do</h2>
         <span className="t2-progress">{doneN} of {total} done</span>
         <button type="button" className="text-btn small tb-widebtn" onClick={() => setWide(!wide)} aria-pressed={wide}>{wide ? 'Narrow' : 'Full width'}</button>
       </div>
@@ -242,7 +242,7 @@ export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
       )}
 
       {openStep && (
-        <Dialog open onClose={() => setOpenStep(null)} closeX title={openStep.title} actionLabel="Close">
+        <Dialog open onClose={() => setOpenStep(null)} title={openStep.title} xOnly>
           <div className="tb-detail">
             <p className="tb-autonote"><strong>Automatic.</strong> This ticks itself as the answers come in, so it moves across the board by itself: Started once some answers are in, Done when they're all in.</p>
             {openStep.detail && <p>{openStep.detail}</p>}
@@ -310,7 +310,7 @@ function BoardCard({ t, onOpen }: { t: GroupTask; onOpen: () => void }) {
           </span>
         )}
         {t.auto && <span className="tb-auto" title="Made by the planner from the trip">Automatic</span>}
-        {count > 0 && <span className={'tb-cc' + (unread ? ' unread' : '')} aria-label={`${count} comment${count === 1 ? '' : 's'}`}>💬 {count}</span>}
+        {count > 0 && <span className={'tb-cc' + (unread ? ' unread' : '')} aria-label={`${count} comment${count === 1 ? '' : 's'}`}><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" /></svg>{count}</span>}
       </span>
     </div>
   );
@@ -321,7 +321,7 @@ function TaskDetail({ t, onClose, onMove }: { t: GroupTask; onClose: () => void;
   const { store, people, tripId } = useTripCtx();
   const st = boardStatus(store, t, people);
   return (
-    <Dialog open onClose={onClose} closeX title={t.text} actionLabel="Close">
+    <Dialog open onClose={onClose} title={t.text} xOnly>
       <div className="tb-detail">
         <label className="field"><span className="field-label">Status</span><StatusSelect t={t} value={st} onMove={onMove} /></label>
         {t.auto && (

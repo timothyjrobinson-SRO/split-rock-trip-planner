@@ -5,6 +5,16 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.203.2',
+    date: '2026-12-31',
+    notes: [
+      'Tasks: "Who does it" can be several people (each ticks their own part), as well as everyone or the group.',
+      'To do: the checkbox icon is black and white, and the comment count on cards uses a plain line icon.',
+      'Task windows opened from the board close with the ✕ only (no extra Close button).',
+      'Phones: the new-version bar is one short line ("New version ready" and Reload) and stays clear of the feedback button.',
+    ],
+  },
+  {
     version: '0.203.1',
     date: '2026-12-31',
     notes: ['To do board: the trip-plan prompts (Set the trip dates, How are you getting there?, Boats, Fill the crew, the Pre-trip questions) are cards on the board now. They tick themselves, so they move by themselves: Waiting, Started once some answers are in, Done when they\'re all in. Trying to drag one explains this and offers a button to the place to answer it.'],

@@ -17,7 +17,7 @@ const dialogStack: symbol[] = [];
  * section, adding a record. Phones get a full-screen dialog with a close button and one action
  * in the top bar; bigger screens get a centred dialog with its actions at the bottom.
  */
-export function Dialog({ open, onClose, title, children, action, actionLabel = 'Done', supporting, wide, footer, closeX }: {
+export function Dialog({ open, onClose, title, children, action, actionLabel = 'Done', supporting, wide, footer, closeX, xOnly }: {
   open: boolean; onClose: () => void; title: ReactNode; children: ReactNode;
   /** Own buttons in place of the standard ones (step-by-step forms). */
   footer?: ReactNode;
@@ -25,6 +25,8 @@ export function Dialog({ open, onClose, title, children, action, actionLabel = '
   action?: () => void; actionLabel?: string; supporting?: ReactNode; wide?: boolean;
   /** Show the close ✕ in the top corner on every screen size, not only on phones. */
   closeX?: boolean;
+  /** v0.203.2: nothing to confirm (everything saves as you go): just the ✕, no Done/Close button. */
+  xOnly?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -69,13 +71,13 @@ export function Dialog({ open, onClose, title, children, action, actionLabel = '
     <div className="dlg-scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={box} className={'dlg' + (wide ? ' wide' : '')} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <header className="dlg-head">
-          <button type="button" className={'icon-btn dlg-close' + (footer || closeX ? ' always' : '')} aria-label="Close" onClick={onClose}>✕</button>
+          <button type="button" className={'icon-btn dlg-close' + (footer || closeX || xOnly ? ' always' : '')} aria-label="Close" onClick={onClose}>✕</button>
           <h2 id={titleId}>{title}</h2>
-          {!footer && <button type="button" className="text-btn dlg-action-top" onClick={confirm}>{actionLabel}</button>}
+          {!footer && !xOnly && <button type="button" className="text-btn dlg-action-top" onClick={confirm}>{actionLabel}</button>}
         </header>
         {supporting && <p className="dlg-supporting">{supporting}</p>}
         <div className="dlg-body">{children}</div>
-        {footer ? <footer className="dlg-foot custom">{footer}</footer> : (
+        {xOnly ? null : footer ? <footer className="dlg-foot custom">{footer}</footer> : (
           <footer className="dlg-foot">
             {action && <button type="button" className="text-btn" onClick={onClose}>Cancel</button>}
             <button type="button" className="filled" onClick={confirm}>{actionLabel}</button>

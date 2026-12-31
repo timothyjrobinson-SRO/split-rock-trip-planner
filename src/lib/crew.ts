@@ -31,6 +31,8 @@ export function removePaddler(store: Store, id: string) {
   strip('boat', (b) => (b.ownerId === id ? 'remove' : null));
   strip('meal', (m) => (m.cooks?.includes(id) ? { cooks: m.cooks.filter((c: string) => c !== id) } : null));
   for (const kind of ['task', 'shop', 'shopExtra']) strip(kind, (t) => (t.assignee === id ? { assignee: '' } : null));
+  // v0.203.2: tasks can have several people.
+  strip('task', (t) => (Array.isArray(t.assignees) && t.assignees.includes(id) ? { assignees: t.assignees.filter((x: string) => x !== id) } : null));
   for (const kind of ['snack', 'pantry']) strip(kind, (t) => (t.by === id ? { by: '' } : null));
   strip('permit', (t) => (t.holder === id ? { holder: '' } : null));
   strip('stop', (s) => (Array.isArray(s.for) && s.for.includes(id) ? { for: s.for.filter((x: string) => x !== id) } : null));

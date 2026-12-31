@@ -6,7 +6,7 @@ export function UpdateBar() {
   if (!ready) return null;
   return (
     <div className="update-bar" role="status">
-      <span>A new version of the planner is ready.</span>
+      <span className="ub-long">A new version of the planner is ready.</span><span className="ub-short">New version ready</span>
       <button type="button" className="update-bar-btn" onClick={applyUpdate}>Reload</button>
     </div>
   );

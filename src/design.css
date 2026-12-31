@@ -4473,3 +4473,15 @@ html[data-mode="dark"] main.page, html[data-mode="dark"] .app { background: tran
 }
 .tb-card:focus-visible { outline: 2px solid var(--t1); outline-offset: 2px; }
 .tb-fixed { font-size: 13px; color: var(--on-surface-variant); }
+/* v0.203.2: a compact update bar on phones */
+.update-bar .ub-short { display: none; }
+@media (max-width: 600px) {
+  .update-bar { left: 12px; right: 76px; transform: none; bottom: 14px; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 16px; font-size: 14px; line-height: 20px; white-space: nowrap; }
+  .update-bar .ub-long { display: none; }
+  .update-bar .ub-short { display: inline; }
+  .update-bar-btn { padding: 6px 14px; font-size: 14px; min-height: 32px; }
+}
+.tb-cc { display: inline-flex; align-items: center; gap: 4px; }
+.whopick { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+.whopick legend { margin-bottom: 4px; }
+.whopick-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; padding: 6px 0 0 26px; }

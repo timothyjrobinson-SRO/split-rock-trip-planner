@@ -20,7 +20,11 @@ export const STAGES: { id: Stage; label: string; icon: string }[] = [
 ];
 
 /** Stored task ('task' records; older ones have only text, assignee and done). */
-export type StoredTask = { text: string; assignee?: string; done: boolean; order: number; stage?: Stage; everyone?: boolean };
+export type StoredTask = { text: string; assignee?: string; done: boolean; order: number; stage?: Stage; everyone?: boolean;
+  /** v0.203.2: several named people (each ticks their own part). Older tasks have one `assignee`. */
+  assignees?: string[] };
+/** The named people on a stored task (the newer list, or the single older one). */
+export const namedOn = (t: StoredTask) => (t.assignees?.length ? t.assignees : t.assignee ? [t.assignee] : []);
 export type GroupTask = { id: string; text: string; stage: Stage; who: 'all' | 'group' | string[]; auto?: boolean; detail?: string; order: number;
   /** Only for the people in `who` (children and dogs, v0.52): left off everyone else's lists. */
   personal?: boolean;
@@ -52,9 +56,10 @@ export function tripTasks(store: TripStore, people: { id: string; name: string }
   const kidWho = guardians.length ? guardians : meta.childrenBy ? [meta.childrenBy] : [];
   const dogWho = dogOwners.length ? dogOwners : meta.dogsBy ? [meta.dogsBy] : [];
   const stored: GroupTask[] = store.list<StoredTask>('task').flatMap((t): GroupTask[] => {
-    const base: GroupTask = { id: t.id, text: flatText(t.text), stage: t.stage || 'pre', who: t.everyone ? 'all' : t.assignee ? [t.assignee] : 'group', order: t.order ?? 0 };
-    if (kidTexts.includes(t.text)) return meta.children === 'yes' ? [{ ...base, who: t.assignee ? [t.assignee] : kidWho, personal: true }] : [];
-    if (dogTexts.includes(t.text)) return meta.dogs === 'yes' ? [{ ...base, who: t.assignee ? [t.assignee] : dogWho, personal: true }] : [];
+    const named = namedOn(t);
+    const base: GroupTask = { id: t.id, text: flatText(t.text), stage: t.stage || 'pre', who: t.everyone ? 'all' : named.length ? named : 'group', order: t.order ?? 0 };
+    if (kidTexts.includes(t.text)) return meta.children === 'yes' ? [{ ...base, who: named.length ? named : kidWho, personal: true }] : [];
+    if (dogTexts.includes(t.text)) return meta.dogs === 'yes' ? [{ ...base, who: named.length ? named : dogWho, personal: true }] : [];
     return [base];
   });
   const auto: GroupTask[] = [{ id: 'auto:emergency', text: 'Confirm Emergency Contact Details', detail: 'Check your emergency contact on your profile is current.', stage: 'pre', who: 'all', auto: true, order: -10 }];

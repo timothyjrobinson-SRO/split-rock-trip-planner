@@ -92,10 +92,37 @@ export function TaskRow({ t }: { t: GroupTask }) {
   );
 }
 
+/**
+ * Who does a task (v0.203.2): everyone (each ticks their own), the group (one tick), or any number of
+ * named people (each ticks their own part).
+ */
+type Who = 'all' | 'group' | string[];
+const whoFields = (w: Who) => ({ everyone: w === 'all', assignee: Array.isArray(w) && w.length === 1 ? w[0] : '', assignees: Array.isArray(w) ? w : [] });
+function WhoPicker({ value, onChange }: { value: Who; onChange: (w: Who) => void }) {
+  const { people } = useTripCtx();
+  const picked = Array.isArray(value) ? value : [];
+  const mode = Array.isArray(value) ? 'some' : value;
+  return (
+    <fieldset className="whopick">
+      <legend className="field-label">Who does it</legend>
+      <label className="check"><input type="radio" name="whomode" checked={mode === 'all'} onChange={() => onChange('all')} /> Everyone (each person ticks it)</label>
+      <label className="check"><input type="radio" name="whomode" checked={mode === 'group'} onChange={() => onChange('group')} /> The group (one tick)</label>
+      <label className="check"><input type="radio" name="whomode" checked={mode === 'some'} onChange={() => onChange(picked)} /> Some people (each ticks their own part)</label>
+      {mode === 'some' && (
+        <div className="whopick-people">
+          {people.map((p) => (
+            <label key={p.id} className="check"><input type="checkbox" checked={picked.includes(p.id)} onChange={(e) => onChange(e.target.checked ? [...picked, p.id] : picked.filter((x) => x !== p.id))} /> {p.name}</label>
+          ))}
+        </div>
+      )}
+    </fieldset>
+  );
+}
+
 function TaskEdit({ t, onClose }: { t: GroupTask; onClose: () => void }) {
   const { store, people } = useTripCtx();
   const [text, setText] = useState(t.text);
-  const [who, setWho] = useState(t.who === 'all' ? 'all' : t.who === 'group' ? 'group' : t.who[0] || 'group');
+  const [who, setWho] = useState<Who>(t.who);
   // A standard post-trip task (v0.102): saving turns it into an ordinary task with the new wording; deleting hides it.
   const preset = t.id.startsWith('post:');
   // Which default this came from (v0.104): a standard post-trip task, or one of the starter pre-trip tasks.
@@ -105,8 +132,8 @@ function TaskEdit({ t, onClose }: { t: GroupTask; onClose: () => void }) {
   const baked = useBakedDelete();
   const hideKey = t.id.slice(5);
   const save = () => {
-    if (!text.trim()) return;
-    const fields = { text: text.trim(), everyone: who === 'all', assignee: who === 'all' || who === 'group' ? '' : who };
+    if (!text.trim() || (Array.isArray(who) && !who.length)) return;
+    const fields = { text: text.trim(), ...whoFields(who) };
     if (both && dKey) {
       // The owner changed the default: for a post-trip task that's the wording every trip shows.
       setDefault(dList, dKey, { text: text.trim() });
@@ -131,13 +158,7 @@ function TaskEdit({ t, onClose }: { t: GroupTask; onClose: () => void }) {
       <button className="filled" onClick={save}>Save</button>
     </>}>
       <label className="field"><span className="field-label">Task</span><input value={text} onChange={(e) => setText(e.target.value)} /></label>
-      <label className="field"><span className="field-label">Who does it</span>
-        <select value={who} onChange={(e) => setWho(e.target.value)}>
-          <option value="all">Everyone (each person ticks it)</option>
-          <option value="group">The group (one tick)</option>
-          {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
-      </label>
+      <WhoPicker value={who} onChange={setWho} />
       <DefaultsTick show={!!dKey} checked={both} onChange={setBoth} />
       {baked.el}
     </Dialog>
@@ -153,7 +174,7 @@ export function StageChecklist({ stage, title, compact, top }: { stage: Stage; t
   const left = list.filter((t) => !complete(store, t, people)).length;
   return (
     <section className="card checklist-card" id={'checklist-' + stage}>
-      <div className="t2-head"><h2><span className="h-ic" aria-hidden="true">☑️</span>{title || S.label}</h2><span className="t2-progress">{list.length - left} of {list.length} done</span></div>
+      <div className="t2-head"><h2><span className="h-ic" aria-hidden="true">☑︎</span>{title || S.label}</h2><span className="t2-progress">{list.length - left} of {list.length} done</span></div>
       <ul className="t2-list">{top}{list.map((t) => <TaskRow key={t.id} t={t} />)}</ul>
       {!compact && (
         <>
@@ -178,27 +199,21 @@ export function StageChecklist({ stage, title, compact, top }: { stage: Stage; t
 export function AddTaskDialog({ open, onClose, stage: stage0, chooseStage }: { open: boolean; onClose: () => void; stage: Stage; chooseStage?: boolean }) {
   const { tasks, store, people } = useTasks();
   const [text, setText] = useState('');
-  const [who, setWho] = useState('all');
+  const [who, setWho] = useState<Who>('all');
   const [both, setBoth] = useState(false);
   const [stage, setStage] = useState<Stage>(stage0);
   useEffect(() => { if (open) setStage(stage0); }, [open, stage0]);
   const add = () => {
-    if (!text.trim()) return;
+    if (!text.trim() || (Array.isArray(who) && !who.length)) return;
     if (both && (stage === 'pre' || stage === 'post')) addDefault(stage === 'pre' ? 'task' : 'post', { text: text.trim() });
     if (both && stage === 'post') { setText(''); setBoth(false); return; }
-    store.add('task', { text: text.trim(), done: false, order: tasks.filter((t) => t.stage === stage).length + 1, stage, everyone: who === 'all', assignee: who === 'all' || who === 'group' ? '' : who });
+    store.add('task', { text: text.trim(), done: false, order: tasks.filter((t) => t.stage === stage).length + 1, stage, ...whoFields(who) });
     setText('');
   };
   return (
     <Dialog open={open} onClose={onClose} title="Add a task" actionLabel="Add" action={() => { add(); onClose(); }}>
       <label className="field"><span className="field-label">Task</span><input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { add(); onClose(); } }} /></label>
-      <label className="field"><span className="field-label">Who does it</span>
-        <select value={who} onChange={(e) => setWho(e.target.value)}>
-          <option value="all">Everyone (each person ticks it)</option>
-          <option value="group">The group (one tick)</option>
-          {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
-      </label>
+      <WhoPicker value={who} onChange={setWho} />
       {chooseStage && (
         <label className="field"><span className="field-label">When</span>
           <select value={stage} onChange={(e) => setStage(e.target.value as Stage)}>
