@@ -99,6 +99,8 @@ class TripStore {
   /** Set when the Sheet says this person may not use the trip (yet). */
   denied = '';
   me = '';
+  /** v0.194.1: true once this session has heard back from the Sheet, so "am I on the crew?" is a fair question. */
+  pulledOnce = !isShared;
 
   constructor(public tripId: string) {
     const saved = localStorage.getItem(cacheKey(tripId));
@@ -339,6 +341,7 @@ class TripStore {
         this.emit();
       }
       if (newest) localStorage.setItem(sinceKey(this.tripId), newest);
+      if (!this.pulledOnce) { this.pulledOnce = true; this.emit(); }
       this.setStatus('online');
       this.unnest();
     } catch (e) {

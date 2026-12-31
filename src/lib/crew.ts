@@ -58,3 +58,42 @@ export function startProfileFor(tripId: string, person: { id: string; name: stri
   sessionStorage.setItem('srtp:linkPerson', JSON.stringify({ tripId, personId: person.id }));
   sessionStorage.setItem('srtp:prefill', JSON.stringify({ name: person.name, email: person.email || '', phone: person.phone || '' }));
 }
+
+/**
+ * Two crew entries for one paddler (v0.194.1). It happened when a device opened a trip before it had
+ * heard back from the Sheet: it didn't see the paddler's entry yet and made a new one. This folds the
+ * extra entry into the first: answers, ticks and mentions move across (the newer copy wins where both
+ * have one), then the extra entry goes. Which entry stays is decided the same way on every device: the
+ * one their invitation names, then the trip planner's, then the one with an answer on coming, then the
+ * lowest id. Returns how many extra entries were folded in.
+ */
+export function mergeDuplicatePeople(store: Store, plannerId?: string): number {
+  const people = store.list<{ profileId?: string; rsvp?: string }>('person').filter((p) => p.profileId);
+  const byProfile = new Map<string, typeof people>();
+  for (const p of people) byProfile.set(p.profileId!, [...(byProfile.get(p.profileId!) || []), p]);
+  const joined = new Set(store.list<{ personId?: string; status?: string }>('invite').filter((i) => i.status === 'joined').map((i) => i.personId));
+  let merged = 0;
+  for (const group of byProfile.values()) {
+    if (group.length < 2) continue;
+    const rank = (p: (typeof group)[0]) => (joined.has(p.id) ? 0 : p.id === plannerId ? 1 : p.rsvp ? 2 : 3);
+    const [keep, ...extras] = [...group].sort((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id));
+    for (const dup of extras) {
+      const swap = (v: unknown) => JSON.parse(JSON.stringify(v).split(dup.id).join(keep.id));
+      for (const rec of store.recent(1e9)) {
+        if (rec.deleted || (rec.kind === 'person' && rec.id === dup.id)) continue;
+        if (rec.id.includes(dup.id)) {
+          const newId = rec.id.split(dup.id).join(keep.id);
+          const there = store.list<object>(rec.kind).find((x) => x.id === newId);
+          if (!there || there._rec.updated_at < rec.updated_at) store.put(rec.kind, newId, swap(rec.data));
+          store.remove(rec.kind, rec.id);
+        } else if (JSON.stringify(rec.data).includes(dup.id)) {
+          store.put(rec.kind, rec.id, swap(rec.data));
+        }
+      }
+      store.remove('person', dup.id);
+      merged++;
+    }
+  }
+  if (merged) syncHeadcount(store);
+  return merged;
+}

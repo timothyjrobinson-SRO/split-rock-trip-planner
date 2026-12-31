@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useTrip } from '../lib/store';
-import { startProfileFor } from '../lib/crew';
+import { mergeDuplicatePeople, startProfileFor } from '../lib/crew';
 import { importProfileIntoTrip, missingCore, myProfileId, profileStore, type Profile } from '../lib/profile';
 import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
@@ -31,13 +31,18 @@ export function JoinBanner({ visible = true }: { visible?: boolean }) {
   // Google accounts on: an approved member (or leader) goes onto the crew list straight away,
   // with whatever their profile has so far; the profile nudge reminds them to finish it.
   const role = useMyRole(tripId);
+  // v0.194.1: only once this device has heard back from the Sheet; before that it may not see the
+  // paddler's entry yet and would make a second one. Any second entries made before this are folded in.
+  const pulled = store.pulledOnce;
   useEffect(() => {
+    if (!pulled) return;
+    if (!store.readOnly && mergeDuplicatePeople(store, meta.plannerId)) return; // the list changed; this runs again
     if (!authOn || !(role === 'leader' || role === 'editor' || role === 'member') || !prof || meP) return;
     const onList = people.find((p) => (p as { profileId?: string }).profileId === pid);
     if (onList) { setMe(onList.id); return; }
     const id = importProfileIntoTrip(store, pid, prof, { id: tripId, name: meta.name, river: river.name, dates: meta.startDate });
     setMe(id);
-  }, [role, !!prof, !!meP, people.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pulled, role, !!prof, !!meP, people.length]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!visible) return null;
   // On the roster as a leader-added entry (no profile): link it to my profile, or ask for one.
   if (meP && !meP.profileId) {

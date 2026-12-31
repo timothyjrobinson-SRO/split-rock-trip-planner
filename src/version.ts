@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.194.1',
+    date: '2026-12-31',
+    notes: [
+      'Fixed: a paddler could end up on the roster twice when a device opened the trip before it had heard back from the planner\'s data. Devices now wait for that before adding you.',
+      'Any second entry for the same paddler is folded into the first by itself: their answers, ticks and jobs move across (the newer answer wins) and the extra entry goes.',
+    ],
+  },
+  {
     version: '0.194.0',
     date: '2026-12-31',
     notes: [
