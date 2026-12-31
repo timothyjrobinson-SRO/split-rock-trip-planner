@@ -171,7 +171,7 @@ function RosterTile() {
   const sorted = [...crew].sort((a, b) => rank[st(a)] - rank[st(b)] || a.name.localeCompare(b.name));
   const yes = crew.filter((p) => st(p) === 'yes').length;
   return (
-    <Tile wide sec="details" over="Roster" to={page(tripId, 'roster')} foot="Roster" big={`${yes} of ${crew.length}`} ctx="paddlers confirmed">
+    <Tile wide sec="details" over="Roster" to={page(tripId, 'roster')} foot="Roster" big={`${yes} paddler${yes === 1 ? '' : 's'}`} ctx={crew.length - yes > 0 ? `${crew.length - yes} yet to be confirmed` : 'Everyone is confirmed'}>
       <span className="tile-people">
         {sorted.slice(0, 10).map((p) => (
           <span key={p.id} className="tp-row"><Avatar name={p.name} photo={p.photo} size={28} /><span className="tp-name">{p.name}</span><span className={'tp-st st-' + st(p)} role="img" aria-label={st(p) === 'tbd' ? 'Not decided yet' : RS_TEXT[st(p) as keyof typeof RS_TEXT]} title={st(p) === 'tbd' ? 'Not decided yet' : RS_TEXT[st(p) as keyof typeof RS_TEXT]}>{({ yes: '✓', tbd: '?', invited: '✉', no: '✕' } as Record<string, string>)[st(p)] || '?'}</span></span>

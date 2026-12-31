@@ -4280,3 +4280,8 @@ button.rsvp-icon:hover .tp-st { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #EA2088; }
 .boatcard-title { column-gap: .3em; }
 .boatcard-title .icon-btn { margin-left: 4px; }
 .boatcard-hull .boatcard-wrench { display: inline-grid; vertical-align: middle; margin: -6px 2px -6px 0; }
+
+/* v0.200.2: tile labels sit on the right, beside the arrow; a boat card's name stays put when tags sit beside it */
+.tile-foot { justify-content: flex-end; gap: 8px; align-items: center; }
+.boatcard-head { align-items: flex-start; }
+.boatcard-head .boatcard-title { padding-top: 2px; }

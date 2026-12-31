@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.200.2',
+    date: '2026-12-31',
+    notes: [
+      'Home page: the Roster tile\'s big number is the confirmed paddlers ("4 paddlers"), with "2 yet to be confirmed" under it.',
+      'Home page tiles: the label at the bottom (Roster, Route info, My details…) sits on the right, beside the arrow.',
+      'Boat cards: the owner and boat name stay at the top whether or not there\'s an "Awaiting repair" tag beside them.',
+    ],
+  },
+  {
     version: '0.200.1',
     date: '2026-12-31',
     notes: ['Boat cards: the wrench (add a repair) sits just before the hull name, and the owner\'s name and the boat\'s name have an ordinary space between them.'],
