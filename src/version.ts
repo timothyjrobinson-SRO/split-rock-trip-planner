@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.202.5',
+    date: '2026-12-31',
+    notes: ['Meal plan by person: each meal shows just "Day 2 · Dinner", without the date.'],
+  },
+  {
     version: '0.202.4',
     date: '2026-12-31',
     notes: ['Edit theme: changes are a draft until you press Save theme, then confirm ("Everyone on the trip will see the new look. Save it?"). The page shows the draft colours while the window is open; ✕, Cancel, Escape or a click outside leave without saving and put the trip\'s look back. This includes a new trip photo chosen in the window.'],

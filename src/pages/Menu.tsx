@@ -1059,6 +1059,8 @@ function MealsByPerson({ dayName, recipes }: { dayName: (day: number) => string;
   const snacks = store.list<Snack>('snack');
   const pantry = store.list<PantryItem>('pantry');
   const one = useMenuSurvey();
+  // v0.202.5: just "Day 2" here, without the date.
+  const shortDay = (day: number) => dayName(day).split(' · ')[0];
   return (
     <section className="card bypers">
       <h2><span className="h-ic" aria-hidden="true">👥</span>Meal plan by person</h2>
@@ -1075,9 +1077,9 @@ function MealsByPerson({ dayName, recipes }: { dayName: (day: number) => string;
                 <ul>
                   {mine.map((m) => {
                     const roles = one.resp === 'one' ? 'plans and cooks' : [m.planner === p.id && 'plans', m.cooks?.includes(p.id) && 'cooks'].filter(Boolean).join(' and ');
-                    return <li key={m.id}><span className="bp-when">{dayName(m.day)} · {slotLabel(m.slot)}</span><span>{mealName(m, recipes) || <em className="muted">meal not chosen yet</em>}</span><span className="tag">{roles}</span></li>;
+                    return <li key={m.id}><span className="bp-when">{shortDay(m.day)} · {slotLabel(m.slot)}</span><span>{mealName(m, recipes) || <em className="muted">meal not chosen yet</em>}</span><span className="tag">{roles}</span></li>;
                   })}
-                  {sn.map((x) => <li key={x.id}><span className="bp-when">{dayName(x.day)} · Snacks</span><span>{x.name}</span></li>)}
+                  {sn.map((x) => <li key={x.id}><span className="bp-when">{shortDay(x.day)} · Snacks</span><span>{x.name}</span></li>)}
                   {pa.map((x) => <li key={x.id}><span className="bp-when">{x.list === 'libations' ? 'Libations' : x.list.startsWith('dog-') ? 'Dog food' : 'Pantry'}</span><span>{x.qty ? `${x.qty} ` : ''}{x.name}</span></li>)}
                 </ul>
               )}
