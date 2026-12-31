@@ -5,6 +5,13 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.197.2',
+    date: '2026-12-31',
+    notes: [
+      'Roster: in a paddler\'s role window, "Remove from the trip" is now "Take away their access", and its warning says plainly that it locks them out of the trip on every device (and how to tidy the roster without doing that).',
+    ],
+  },
+  {
     version: '0.197.1',
     date: '2026-12-31',
     notes: [

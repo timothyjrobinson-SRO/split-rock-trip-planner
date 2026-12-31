@@ -140,12 +140,14 @@ export function RoleDialog({ member, onClose, setRole }: { member: Member | null
               </label>
             ))}
             {err && <p className="warn small">{err}</p>}
-            <button type="button" className="text-btn danger" onClick={() => { setRemoving(member); onClose(); }}>Remove from the trip</button>
+            <button type="button" className="text-btn danger" onClick={() => { setRemoving(member); onClose(); }}>Take away their access</button>
           </div>
         )}
       </Dialog>
-      <Dialog open={!!removing} onClose={() => setRemoving(null)} title={`Remove ${removing?.name.split(' ')[0]} from the trip?`} actionLabel="Remove" action={async () => { if (removing) await change(removing, 'removed'); setRemoving(null); }}>
-        <p>They won't be able to open the trip any more. Their entry on the roster stays until someone removes it.</p>
+      <Dialog open={!!removing} onClose={() => setRemoving(null)} title={`Take away ${removing?.name.split(' ')[0]}'s access?`} actionLabel="Take away access" action={async () => { if (removing) await change(removing, 'removed'); setRemoving(null); }}>
+        {/* v0.197.2: this locks their Google account out of the trip. It was easy to mistake for tidying the roster. */}
+        <p>{removing?.name.split(' ')[0]} won't be able to open the trip any more, on any device, until a leader lets them back in.</p>
+        <p className="muted small">Only tidying the roster (for example a name listed twice)? Use the status icon beside their name instead; that doesn't touch their access.</p>
       </Dialog>
     </>
   );
