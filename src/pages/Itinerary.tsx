@@ -95,7 +95,7 @@ export function GroupTodoPage() {
   return (
     <div className="stack">
       {/* v0.203: the to-do board (Waiting, Started, Needs review, Done), with cards and list views. */}
-      <TaskBoard top={<PrepPrompts match={/dates|crew|Pre-trip|getting there|boats/i} />} />
+      <TaskBoard steps={/dates|crew|Pre-trip|getting there|boats/i} />
     </div>
   );
 }

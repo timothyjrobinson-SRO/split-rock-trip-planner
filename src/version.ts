@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.203.1',
+    date: '2026-12-31',
+    notes: ['To do board: the trip-plan prompts (Set the trip dates, How are you getting there?, Boats, Fill the crew, the Pre-trip questions) are cards on the board now. They tick themselves, so they move by themselves: Waiting, Started once some answers are in, Done when they\'re all in. Trying to drag one explains this and offers a button to the place to answer it.'],
+  },
+  {
     version: '0.203.0',
     date: '2026-12-31',
     notes: [

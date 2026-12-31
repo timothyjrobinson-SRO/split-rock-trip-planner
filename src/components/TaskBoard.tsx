@@ -19,7 +19,7 @@
  * Waiting, Started and Needs review are kept per task ('taskState' records). A task that some people
  * have ticked and others haven't counts as Started until someone sets it otherwise.
  */
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { STAGES, assignees, complete, isDone, setDone, type GroupTask, type Stage } from '../lib/tasks';
 import { goTo } from '../lib/useHash';
@@ -28,6 +28,27 @@ import { Avatar } from './Avatar';
 import { TaskRow, useTasks, AddTaskDialog } from './Tasks';
 import { useThreadCount } from './Comments';
 import { tripCalendar } from '../lib/calendar';
+import { useTripSteps, type Step } from './TripPrompts';
+import { useIsLeader } from '../pages/Dashboard';
+
+/**
+ * v0.203.1: the trip-plan prompts ("Set the trip dates", "How are you getting there?", "Boats") are
+ * cards too. They tick themselves as the answers come in, so they can't be moved by hand: they sit in
+ * Waiting, in Started once some answers are in, and in Done when they're complete.
+ */
+type StepCard = { key: string; title: string; detail?: string; who: 'Everyone' | 'Trip leader' | ''; tab: string; button: string; status: BoardStatus };
+function stepCards(steps: Step[], match: RegExp): StepCard[] {
+  return steps.filter((x) => match.test(x.text)).map((x) => {
+    const m = /^(Planner|Everyone|Leader):\s*/i.exec(x.text);
+    const t = m ? x.text.slice(m[0].length) : x.text;
+    const part = /^(\d+) of \d+/.exec(x.detail || '');
+    return {
+      key: 'step:' + x.text, title: t.charAt(0).toUpperCase() + t.slice(1), detail: x.detail, tab: x.tab, button: x.button,
+      who: m ? (m[1].toLowerCase() === 'everyone' ? 'Everyone' : 'Trip leader') : '',
+      status: x.done ? 'done' : part && Number(part[1]) > 0 ? 'started' : 'waiting',
+    };
+  });
+}
 
 export type BoardStatus = 'waiting' | 'started' | 'review' | 'done';
 export const COLUMNS: { id: BoardStatus; label: string; dot: string }[] = [
@@ -75,8 +96,8 @@ function autoSource(t: GroupTask) {
 const WIDE_KEY = 'srtp:taskBoardWide';
 const VIEW_KEY = 'srtp:taskBoardView';
 
-export function TaskBoard({ top }: { top?: ReactNode }) {
-  const { tasks, store, people, me, nameOf, meta } = useTasks();
+export function TaskBoard({ steps: stepMatch }: { steps?: RegExp }) {
+  const { tasks, store, people, me, nameOf, meta, tripId } = useTasks();
   const [view, setView] = useState<'cards' | 'list'>(() => { try { return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'cards'; } catch { return 'cards'; } });
   const [wide, setWide] = useState(() => { try { return localStorage.getItem(WIDE_KEY) === '1'; } catch { return false; } });
   const [mine, setMine] = useState(false);
@@ -91,13 +112,20 @@ export function TaskBoard({ top }: { top?: ReactNode }) {
   const [open, setOpen] = useState<GroupTask | null>(null);
   const [adding, setAdding] = useState(false);
   const [dropOn, setDropOn] = useState<BoardStatus | ''>('');
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState<{ text: string; go?: { label: string; tab: string } } | null>(null);
   const [ask, setAsk] = useState<{ text: string; yes: () => void } | null>(null);
-  useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(''), 8000); return () => clearTimeout(t); }, [note]);
+  useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(null), 9000); return () => clearTimeout(t); }, [note]);
+  const say = (text: string) => setNote({ text });
   useEffect(() => { try { localStorage.setItem(WIDE_KEY, wide ? '1' : ''); localStorage.setItem(VIEW_KEY, view); } catch { /* private mode */ } }, [wide, view]);
 
   const shown = tasks.filter((t) => (stage === 'all' || t.stage === stage) && (!mine || assignees(t, people).includes(me)));
   const col = (s: BoardStatus) => shown.filter((t) => boardStatus(store, t, people) === s);
+  const leader = useIsLeader();
+  const allSteps = useTripSteps();
+  const steps = stepMatch && (stage === 'all' || stage === 'pre') ? stepCards(allSteps, stepMatch).filter((x) => !mine || x.who === 'Everyone' || (x.who === 'Trip leader' && leader)) : [];
+  const stepCol = (st: BoardStatus) => steps.filter((x) => x.status === st);
+  const [openStep, setOpenStep] = useState<StepCard | null>(null);
+  const stepNote = (x: StepCard) => setNote({ text: `"${x.title}" ticks itself as the answers come in, so it moves by itself.`, go: { label: x.button, tab: x.tab } });
 
   /** Move a task to a column, keeping the ticks (and so the automations) in step. */
   const move = (t: GroupTask, to: BoardStatus) => {
@@ -109,9 +137,9 @@ export function TaskBoard({ top }: { top?: ReactNode }) {
       if (t.who === 'group') setDone(store, t, undefined, done);
       else who.forEach((id) => { if (isDone(store, t, id) !== done) setDone(store, t, id, done); });
     };
-    if ((to === 'done' || from === 'done') && t.locked) { setNote(lockedWhy(t)); return; }
+    if ((to === 'done' || from === 'done') && t.locked) { say(lockedWhy(t)); return; }
     if (to === 'done') {
-      if (t.who !== 'group' && !who.length) { setNote('Nobody is on this task yet, so there is no one to tick it for. Choose who does it first.'); return; }
+      if (t.who !== 'group' && !who.length) { say('Nobody is on this task yet, so there is no one to tick it for. Choose who does it first.'); return; }
       const left = who.filter((id) => !isDone(store, t, id));
       if (t.who !== 'group' && left.length > 1) {
         setAsk({ text: `Mark "${t.text}" done for everyone on it? This ticks it off for ${left.map((id) => nameOf(id).split(' ')[0]).join(', ')} too.`, yes: () => tickAll(true) });
@@ -130,8 +158,8 @@ export function TaskBoard({ top }: { top?: ReactNode }) {
     setState();
   };
 
-  const total = shown.length;
-  const doneN = col('done').length;
+  const total = shown.length + steps.length;
+  const doneN = col('done').length + stepCol('done').length;
   return (
     <section className={'card tboard' + (wide ? ' wide' : '')} id="checklist-pre">
       <div className="tb-head">
@@ -153,8 +181,13 @@ export function TaskBoard({ top }: { top?: ReactNode }) {
         </select>
         <button type="button" className="tonal small tb-add" onClick={() => setAdding(true)}>+ Add a task</button>
       </div>
-      {top && <ul className="t2-list tb-prompts">{top}</ul>}
 
+      {note && (
+        <div className="tb-note" role="status"><span>{note.text}</span>
+          {note.go && <button type="button" className="outlined small" onClick={() => { const g = note.go!; setNote(null); goTo(`trip/${tripId}/${g.tab}`, ''); }}>{note.go.label} ›</button>}
+          <button type="button" className="text-btn small" onClick={() => setNote(null)}>OK</button>
+        </div>
+      )}
       {view === 'cards' ? (
         <div className="tb-board">
           {COLUMNS.map((c) => {
@@ -162,10 +195,17 @@ export function TaskBoard({ top }: { top?: ReactNode }) {
             return (
               <div key={c.id} className={'tb-col' + (dropOn === c.id ? ' drop' : '')}
                 onDragOver={(e) => { e.preventDefault(); setDropOn(c.id); }} onDragLeave={() => setDropOn('')}
-                onDrop={(e) => { e.preventDefault(); setDropOn(''); const t = tasks.find((x) => x.id === e.dataTransfer.getData('text/task')); if (t) move(t, c.id); }}>
-                <h3><span className="tb-dot" style={{ background: c.dot }} />{c.label}<span className="tb-n">{list.length}</span></h3>
+                onDrop={(e) => {
+                  e.preventDefault(); setDropOn('');
+                  const id = e.dataTransfer.getData('text/task');
+                  const st = steps.find((x) => x.key === id);
+                  if (st) { if (st.status !== c.id) stepNote(st); return; }
+                  const t = tasks.find((x) => x.id === id); if (t) move(t, c.id);
+                }}>
+                <h3><span className="tb-dot" style={{ background: c.dot }} />{c.label}<span className="tb-n">{list.length + stepCol(c.id).length}</span></h3>
+                {stepCol(c.id).map((x) => <StepBoardCard key={x.key} x={x} onOpen={() => setOpenStep(x)} />)}
                 {list.map((t) => <BoardCard key={t.id} t={t} onOpen={() => setOpen(t)} />)}
-                {!list.length && <p className="tb-empty">{c.id === 'done' ? 'Drag a card here when it\'s done.' : 'Nothing here.'}</p>}
+                {!list.length && !stepCol(c.id).length && <p className="tb-empty">{c.id === 'done' ? 'Drag a card here when it\'s done.' : 'Nothing here.'}</p>}
               </div>
             );
           })}
@@ -175,6 +215,14 @@ export function TaskBoard({ top }: { top?: ReactNode }) {
           <table className="tb-list">
             <thead><tr><th>Task</th><th>Who</th><th>Stage</th><th>Status</th></tr></thead>
             <tbody>
+              {COLUMNS.flatMap((c) => stepCol(c.id)).map((x) => (
+                <tr key={x.key} className={x.status === 'done' ? 'done' : ''}>
+                  <td><button type="button" className="linkish tb-ltitle" onClick={() => setOpenStep(x)}>{x.title}</button><span className="tb-auto">Automatic</span></td>
+                  <td className="tb-lwho">{x.detail && /^\d+ of \d+/.test(x.detail) ? x.detail.split(' answered')[0] + ' answered' : x.who || 'Trip leader'}</td>
+                  <td>Pre-trip</td>
+                  <td><span className="tb-fixed">{COLUMNS.find((c) => c.id === x.status)!.label}</span></td>
+                </tr>
+              ))}
               {COLUMNS.flatMap((c) => col(c.id)).map((t) => {
                 const who = assignees(t, people);
                 const st = boardStatus(store, t, people);
@@ -193,7 +241,16 @@ export function TaskBoard({ top }: { top?: ReactNode }) {
         </div>
       )}
 
-      {note && <div className="tb-note" role="status"><span>{note}</span><button type="button" className="text-btn small" onClick={() => setNote('')}>OK</button></div>}
+      {openStep && (
+        <Dialog open onClose={() => setOpenStep(null)} closeX title={openStep.title} actionLabel="Close">
+          <div className="tb-detail">
+            <p className="tb-autonote"><strong>Automatic.</strong> This ticks itself as the answers come in, so it moves across the board by itself: Started once some answers are in, Done when they're all in.</p>
+            {openStep.detail && <p>{openStep.detail}</p>}
+            {openStep.who && <p className="muted small">For: {openStep.who}</p>}
+            <p><button type="button" className="outlined" onClick={() => { const x = openStep; setOpenStep(null); goTo(`trip/${tripId}/${x.tab}`, ''); }}>{openStep.button} ›</button></p>
+          </div>
+        </Dialog>
+      )}
       {ask && (
         <Dialog open onClose={() => setAsk(null)} title="Are you sure?" footer={<>
           <button type="button" className="text-btn" onClick={() => setAsk(null)}>Cancel</button>
@@ -211,6 +268,22 @@ function StatusSelect({ t, value, onMove }: { t: GroupTask; value: BoardStatus; 
     <select className="tb-sel tb-status" value={value} aria-label={`Status of ${t.text}`} onChange={(e) => onMove(t, e.target.value as BoardStatus)}>
       {COLUMNS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
     </select>
+  );
+}
+
+function StepBoardCard({ x, onOpen }: { x: StepCard; onOpen: () => void }) {
+  const [dragging, setDragging] = useState(false);
+  return (
+    <div role="button" tabIndex={0} className={'tb-card' + (dragging ? ' dragging' : '')} draggable onClick={onOpen}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}
+      onDragStart={(e) => { e.dataTransfer.setData('text/task', x.key); e.dataTransfer.effectAllowed = 'move'; setDragging(true); }} onDragEnd={() => setDragging(false)}>
+      <span className="tb-ct">{x.title}</span>
+      {x.detail && <span className="tb-cd">{x.detail}</span>}
+      <span className="tb-cf">
+        {x.who && <span className="tb-cwho">{x.who}</span>}
+        <span className="tb-auto" title="Ticks itself as the answers come in">Automatic</span>
+      </span>
+    </div>
   );
 }
 
