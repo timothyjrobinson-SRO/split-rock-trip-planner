@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.204.3',
+    date: '2027-01-01',
+    notes: [
+      'Home page tiles: a smaller icon at the top left, with the label and the big pink line beside it; the rest of each tile uses its full width.',
+      'Announcements: a plus in a circle writes a new one (a pencil suggested editing an old one).',
+    ],
+  },
+  {
     version: '0.204.2',
     date: '2027-01-01',
     notes: ['Home page: the Discussions tile is a small tile like the others (a big pink "3 unread" or "All read", and the latest discussion), placed after Roster, which is back beside Announcements.'],

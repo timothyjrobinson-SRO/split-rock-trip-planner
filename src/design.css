@@ -4620,3 +4620,17 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 .ann-rmd > *:last-child { margin-bottom: 0; }
 .ann-all { padding-bottom: var(--sp-2); }
 .ann-all .post:last-child { border-bottom: 0; }
+/* v0.204.3: tiles with a smaller icon at the top left; the label and the big pink line sit beside it,
+   and everything else uses the tile's full width. */
+.tile, .tile.tile-static { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 6px; align-content: start; }
+.tile > * { grid-column: 1 / -1; }
+.tile > .tile-bigic { display: grid; place-items: center; grid-column: 1; grid-row: 1 / span 2; position: static; transform: none; width: 44px; height: 44px; font: 400 38px/1 'Noto Emoji', sans-serif; align-self: center; }
+.tile:not(:has(> .tile-big)) > .tile-bigic { grid-row: 1; width: 30px; height: 30px; font-size: 26px; }
+.tile > .tile-over, .tile > .tile-big { grid-column: 2; }
+.tile > .tile-big { align-self: end; }
+.tile > .tile-over { align-self: end; }
+.tile-over i { display: none !important; }
+.tile > .tile-ctx { margin-top: 2px; }
+.tile > .tile-foot { margin-top: auto; padding-top: 6px; }
+@media (min-width: 1200px) { .tile { padding-left: 20px; padding-right: 20px; } }
+@media (max-width: 599px) { .tile > .tile-bigic { width: 36px; height: 36px; font-size: 30px; } .tile { column-gap: 10px; } }

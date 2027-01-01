@@ -299,6 +299,11 @@ function ProgressTile({ id, over, sec, unit }: { id: string; over: string; sec: 
   );
 }
 
+/** A plus in a circle (v0.204.3): "write a new one", where a pencil would suggest changing an old one. */
+function PlusCircleIcon() {
+  return <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M12 7.6v8.8M7.6 12h8.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>;
+}
+
 /**
  * Announcements (v0.204): short messages from the trip leaders, right on the home page. The widget
  * shows the latest (a pinned one first), leaders post new ones from it, and "Previous announcements"
@@ -341,10 +346,10 @@ function AnnouncementsTile() {
           <div className="ann-body"><RichText text={latest.body} /></div>
           {!!latest.images?.length && <Gallery images={latest.images} />}
         </div>
-      ) : <p className="muted ann-empty">{leader ? 'No announcements yet. Tap the pencil to post a short message for the whole crew.' : 'No announcements yet. Short messages from the trip leaders show up here.'}</p>}
+      ) : <p className="muted ann-empty">{leader ? 'No announcements yet. Tap + to post a short message for the whole crew.' : 'No announcements yet. Short messages from the trip leaders show up here.'}</p>}
       {/* v0.204.1: leaders write a new one from a small pencil button, not an always-open box. */}
       <div className="ann-foot">
-        {leader && <button type="button" className="icon-btn ann-new" aria-label="Write an announcement" title="Write an announcement" onClick={() => setWriting(true)}><EditIcon /></button>}
+        {leader && <button type="button" className="icon-btn ann-new" aria-label="Write an announcement" title="Write an announcement" onClick={() => setWriting(true)}><PlusCircleIcon /></button>}
         {posts.length > 1 && <button type="button" className="text-btn small ann-prev" onClick={() => { setFocus(undefined); setPast(true); }}>Previous announcements ({posts.length - 1})</button>}
       </div>
       {writing && (
