@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.204.5',
+    date: '2027-01-01',
+    notes: [
+      'Home page: an announcement\'s title is now the big pink line on its tile. It always stays on one line, getting smaller on narrow screens.',
+      'Writing an announcement: the window has a title field, up to 5 words.',
+      'The Announcements icon is the same size as the icons on the other tiles.',
+    ],
+  },
+  {
     version: '0.204.4',
     date: '2027-01-01',
     notes: ['Roster tile: names in three columns on wide screens (up to 15 shown). With more than 12 paddlers the names, faces and ticks get smaller and fit four to a row (up to 24 shown).'],

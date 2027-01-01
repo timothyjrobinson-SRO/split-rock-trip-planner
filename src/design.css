@@ -4593,7 +4593,6 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 .ann-latest { display: grid; gap: 6px; min-width: 0; }
 .ann-who { display: flex; align-items: center; gap: 8px; }
 .ann-who .new-pill { margin-left: 6px; }
-.ann-title { font: 600 16px/22px var(--font-head); }
 .ann-body { font-size: 15px; line-height: 22px; max-height: 8.5em; overflow: hidden; overflow-wrap: anywhere; }
 .ann-body p { margin: 0 0 6px; }
 .ann-empty { margin: 0; }
@@ -4625,7 +4624,9 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 .tile, .tile.tile-static { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 6px; align-content: start; }
 .tile > * { grid-column: 1 / -1; }
 .tile > .tile-bigic { display: grid; place-items: center; grid-column: 1; grid-row: 1 / span 2; position: static; transform: none; width: 44px; height: 44px; font: 400 38px/1 'Noto Emoji', sans-serif; align-self: center; }
-.tile:not(:has(> .tile-big)) > .tile-bigic { grid-row: 1; width: 30px; height: 30px; font-size: 26px; }
+/* A tile with no big pink line (Announcements): the same size icon, with the label centred beside it. */
+.tile:not(:has(> .tile-big)) > .tile-bigic { grid-row: 1; }
+.tile:not(:has(> .tile-big)) > .tile-over { align-self: center !important; }
 .tile > .tile-over, .tile > .tile-big { grid-column: 2; }
 .tile > .tile-big { align-self: end; }
 .tile > .tile-over { align-self: end; }
@@ -4633,7 +4634,7 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 .tile > .tile-ctx { margin-top: 2px; }
 .tile > .tile-foot { margin-top: auto; padding-top: 6px; }
 @media (min-width: 1200px) { .tile { padding-left: 20px; padding-right: 20px; } }
-@media (max-width: 599px) { .tile > .tile-bigic { width: 36px; height: 36px; font-size: 30px; } .tile { column-gap: 10px; } }
+@media (max-width: 599px) { .tile > .tile-bigic { width: 36px; height: 36px; font-size: 30px; } .tile, .tile.tile-static { column-gap: 10px; } }
 /* v0.204.4: roster names in as many columns as fit (three on a wide tile); smaller for a big crew. */
 @media (min-width: 600px) {
   .tile-people { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px 14px; }
@@ -4642,3 +4643,9 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 .tile-people.dense .tp-row { font-size: 12.5px; gap: 6px; }
 .tile-people.dense .tp-st { width: 20px; height: 20px; font-size: 11px; }
 .tp-more { grid-column: 1 / -1; }
+/* v0.204.5: an announcement's title is the tile's big line. FitLine shrinks it to stay on one line. */
+.tile > .tile-big.ann-big { display: block; min-width: 0; line-height: 1.2; overflow-wrap: anywhere; }
+.composer-titlerow { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--outline-variant); }
+.composer-titlerow .composer-title { flex: 1; min-width: 0; border-bottom: 0 !important; }
+.composer-count { flex: none; white-space: nowrap; }
+.composer-count.full { color: var(--t2-text); font-weight: 600; }

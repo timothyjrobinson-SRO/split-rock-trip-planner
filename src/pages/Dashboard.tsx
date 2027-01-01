@@ -3,6 +3,7 @@ import { fmtDistRound, fmtSpeed, speedUnit, toDisplaySpeed } from '../lib/units'
 import { useRiverDays } from './Route';
 import { drivePickAvailable, pickFromDrive } from '../components/DrivePick';
 import { readState, updateReadState } from '../lib/readState';
+import { FitLine } from '../components/FitLine';
 import { PostPhotos } from '../components/PhotoZoom';
 import { gearShown } from '../data/template';
 import { APP_VERSION } from '../version';
@@ -338,13 +339,14 @@ function AnnouncementsTile() {
     <section className="tile wide sec-plan tile-static ann-tile" aria-label="Announcements">
       <span className="tile-bigic" aria-hidden="true">📣</span>
       <span className="tile-over"><i aria-hidden="true">📣</i>Announcements</span>
+      {/* v0.204.5: the title is the tile's big pink line, like the other tiles, always on one line. */}
+      {latest?.title && <FitLine className="tile-big ann-big" text={latest.title} />}
       {latest ? (
         <div className="ann-latest">
           <div className="ann-who">
             <Avatar name={latest.authorName || nameOf(latest.author)} photo={photo} size={28} />
             <span><strong>{(latest.authorName || nameOf(latest.author)).split(' ')[0]}</strong> <span className="muted small">{ago(latest.created)}{latest.pinned ? ' · 📌 Pinned' : ''}</span>{fresh.has(latest.id) && <span className="new-pill">NEW</span>}</span>
           </div>
-          {latest.title && <strong className="ann-title">{latest.title}</strong>}
           <div className="ann-body"><RichText text={latest.body} /></div>
           {!!latest.images?.length && <Gallery images={latest.images} />}
         </div>
@@ -731,6 +733,17 @@ export function Announcements({ focus, composer = true }: { focus?: string; comp
   );
 }
 
+/** Announcement titles are the big line on the home page tile, so they stay short (v0.204.5). */
+const TITLE_WORDS = 5;
+const TITLE_CHARS = 32;
+const wordCount = (t: string) => t.split(/\s+/).filter(Boolean).length;
+/** Keep what fits. An older, longer title can still be shortened bit by bit. */
+function limitTitle(next: string, prev: string) {
+  if ((wordCount(next) <= TITLE_WORDS && next.length <= TITLE_CHARS) || next.length < prev.length) return next;
+  if (next.length - prev.length <= 1) return prev; // typing past the limit: ignore the key
+  return next.trimStart().split(/\s+/).slice(0, TITLE_WORDS).join(' ').slice(0, TITLE_CHARS);
+}
+
 function Composer({ post, onDone, short, startOpen }: { post?: Post & { id: string }; onDone: () => void; short?: boolean; startOpen?: boolean }) {
   const { store, me, nameOf, tripId } = useTripCtx();
   const [title, setTitle] = useState(post?.title || '');
@@ -749,7 +762,12 @@ function Composer({ post, onDone, short, startOpen }: { post?: Post & { id: stri
   const cancel = () => { setTitle(post?.title || ''); setBody(post?.body || ''); setImages(post?.images || []); setOpen(false); onDone(); };
   return (
     <div className={'composer' + (open ? ' open' : '') + (up.over ? ' dragover' : '')} {...up.handlers}>
-      {open && !short && <input className="composer-title" placeholder="Headline (optional)" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Headline" />}
+      {open && (
+        <div className="composer-titlerow">
+          <input className="composer-title" placeholder="Title (optional)" value={title} onChange={(e) => setTitle(limitTitle(e.target.value, title))} aria-label={`Title, up to ${TITLE_WORDS} words`} />
+          <span className={'small muted composer-count' + (wordCount(title) >= TITLE_WORDS || title.length >= TITLE_CHARS ? ' full' : '')}>{wordCount(title) < TITLE_WORDS && title.length >= TITLE_CHARS ? 'Full' : `${wordCount(title)} of ${TITLE_WORDS} words`}</span>
+        </div>
+      )}
       <textarea
         className="composer-body" value={body} rows={open ? (short ? 2 : 4) : 1}
         placeholder={post ? '' : short ? 'Post a short announcement for the crew…' : 'Share an update with the crew…'} aria-label="Announcement"
