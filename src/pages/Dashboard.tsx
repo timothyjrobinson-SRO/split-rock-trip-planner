@@ -74,8 +74,8 @@ export function useIsLeader() {
 type TId = 'discussions' | 'talk' | 'roster' | 'foryou' | 'todo' | 'weather' | 'water' | 'fire' | 'menu' | 'gear' | 'boats' | 'tents' | 'costs' | 'map';
 const TILES: { id: TId; title: string; El: () => ReactNode }[] = [
   { id: 'discussions', title: 'Announcements', El: AnnouncementsTile },
-  { id: 'talk', title: 'Discussions', El: DiscussionsTile },
   { id: 'roster', title: 'Roster', El: RosterTile },
+  { id: 'talk', title: 'Discussions', El: DiscussionsTile },
   { id: 'foryou', title: 'For you', El: ForYouTile },
   { id: 'todo', title: 'Group to do', El: TodoTile },
   { id: 'weather', title: 'Weather', El: WeatherTile },
@@ -96,8 +96,8 @@ function loadTiles(): TileLayout {
   try { l = JSON.parse(localStorage.getItem(TILE_KEY) || '{}'); } catch { /* fresh */ }
   const ids = TILES.map((t) => t.id);
   const saved = (l.order || []).filter((x) => ids.includes(x));
-  // v0.204.1: the new Discussions tile goes right after Announcements for people with a saved layout.
-  if (l.order?.length && !saved.includes('talk')) saved.splice(Math.max(0, saved.indexOf('discussions') + 1), 0, 'talk');
+  // v0.204.2: the new Discussions tile goes right after Roster for people with a saved layout.
+  if (l.order?.length && !saved.includes('talk')) saved.splice(Math.max(0, saved.indexOf('roster') + 1), 0, 'talk');
   return { order: [...saved, ...ids.filter((x) => !saved.includes(x))], hidden: (l.hidden || []).filter((x) => ids.includes(x)) };
 }
 
@@ -341,7 +341,7 @@ function AnnouncementsTile() {
           <div className="ann-body"><RichText text={latest.body} /></div>
           {!!latest.images?.length && <Gallery images={latest.images} />}
         </div>
-      ) : <p className="muted ann-empty">{leader ? 'No announcements yet. Post a short message for the whole crew below.' : 'No announcements yet. Short messages from the trip leaders show up here.'}</p>}
+      ) : <p className="muted ann-empty">{leader ? 'No announcements yet. Tap the pencil to post a short message for the whole crew.' : 'No announcements yet. Short messages from the trip leaders show up here.'}</p>}
       {/* v0.204.1: leaders write a new one from a small pencil button, not an always-open box. */}
       <div className="ann-foot">
         {leader && <button type="button" className="icon-btn ann-new" aria-label="Write an announcement" title="Write an announcement" onClick={() => setWriting(true)}><EditIcon /></button>}
@@ -379,22 +379,12 @@ function DiscussionsTile() {
   const fresh = topics.filter((t) => t.unread > 0);
   const n = fresh.reduce((k, t) => k + t.unread, 0);
   const clean = (x: string) => x.replace(/<[^>]+>/g, ' ').replace(/[#*_>`[\]]/g, '').replace(/\s+/g, ' ').trim();
-  const list = (fresh.length ? fresh : topics).slice(0, 3);
+  const newest = (fresh[0] || topics[0]);
+  // v0.204.2: a small tile like the others: the big number and one line.
   return (
-    <Tile wide sec="plan" over="Discussions" to={page(tripId, 'discussions')} foot="Discussions"
-      big={n ? `${n} unread` : topics.length ? 'All read' : '—'} bigTone={n ? undefined : 'muted'}
-      ctx={!topics.length ? 'No discussions yet. Start one for anything the crew should talk through.' : n ? `in ${fresh.length} discussion${fresh.length === 1 ? '' : 's'}` : 'Nothing new since you last looked.'}>
-      {list.length > 0 && (
-        <span className="disc-tile-list">
-          {list.map((t) => (
-            <span key={t.title + t.at} className={'dtl-item' + (t.unread ? ' unread' : '')}>
-              <span className="dtl-title">{t.title}{t.unread > 0 && <span className="cm-new">{t.unread} new</span>}</span>
-              <span className="dtl-snip">{t.last ? `${t.last.authorName.split(' ')[0]}: ${clean(t.last.text).slice(0, 110)}` : `Started by ${t.authorName.split(' ')[0]}`} · {ago(t.at)}</span>
-            </span>
-          ))}
-        </span>
-      )}
-    </Tile>
+    <Tile sec="plan" over="Discussions" to={page(tripId, 'discussions')} foot="Discussions"
+      big={n ? `${n} unread` : topics.length ? 'All read' : 'None yet'}
+      ctx={!topics.length ? 'Start one for the crew to talk through' : n ? `Latest in ${newest.title}` : `Nothing new · latest: ${newest.title}`} />
   );
 }
 
