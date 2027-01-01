@@ -1,4 +1,4 @@
-import { Comments } from '../components/Comments';
+import { Comments, useComments, useSeen } from '../components/Comments';
 import { fmtDistRound, fmtSpeed, speedUnit, toDisplaySpeed } from '../lib/units';
 import { useRiverDays } from './Route';
 import { drivePickAvailable, pickFromDrive } from '../components/DrivePick';
@@ -71,9 +71,10 @@ export function useIsLeader() {
  * that page. Nothing on home is edited in place; the full cards live on the other pages.
  * v0.109: Discussions and Roster are the two big tiles, and each person can reorder or hide tiles.
  */
-type TId = 'discussions' | 'roster' | 'foryou' | 'todo' | 'weather' | 'water' | 'fire' | 'menu' | 'gear' | 'boats' | 'tents' | 'costs' | 'map';
+type TId = 'discussions' | 'talk' | 'roster' | 'foryou' | 'todo' | 'weather' | 'water' | 'fire' | 'menu' | 'gear' | 'boats' | 'tents' | 'costs' | 'map';
 const TILES: { id: TId; title: string; El: () => ReactNode }[] = [
   { id: 'discussions', title: 'Announcements', El: AnnouncementsTile },
+  { id: 'talk', title: 'Discussions', El: DiscussionsTile },
   { id: 'roster', title: 'Roster', El: RosterTile },
   { id: 'foryou', title: 'For you', El: ForYouTile },
   { id: 'todo', title: 'Group to do', El: TodoTile },
@@ -95,6 +96,8 @@ function loadTiles(): TileLayout {
   try { l = JSON.parse(localStorage.getItem(TILE_KEY) || '{}'); } catch { /* fresh */ }
   const ids = TILES.map((t) => t.id);
   const saved = (l.order || []).filter((x) => ids.includes(x));
+  // v0.204.1: the new Discussions tile goes right after Announcements for people with a saved layout.
+  if (l.order?.length && !saved.includes('talk')) saved.splice(Math.max(0, saved.indexOf('discussions') + 1), 0, 'talk');
   return { order: [...saved, ...ids.filter((x) => !saved.includes(x))], hidden: (l.hidden || []).filter((x) => ids.includes(x)) };
 }
 
@@ -309,6 +312,7 @@ function AnnouncementsTile() {
   const latest = posts[0];
   const fresh = useNewPosts(tripId, posts.map((p) => p.id), (id) => posts.find((p) => p.id === id)?.author === me);
   const [past, setPast] = useState(false);
+  const [writing, setWriting] = useState(false);
   const [focus, setFocus] = useState<string | undefined>();
   // Opened from the bell, an email or an old link: open the window at that announcement.
   useEffect(() => {
@@ -338,8 +342,16 @@ function AnnouncementsTile() {
           {!!latest.images?.length && <Gallery images={latest.images} />}
         </div>
       ) : <p className="muted ann-empty">{leader ? 'No announcements yet. Post a short message for the whole crew below.' : 'No announcements yet. Short messages from the trip leaders show up here.'}</p>}
-      {leader && <Composer key="new" short onDone={() => undefined} />}
-      {posts.length > 1 && <button type="button" className="text-btn small ann-prev" onClick={() => { setFocus(undefined); setPast(true); }}>Previous announcements ({posts.length - 1})</button>}
+      {/* v0.204.1: leaders write a new one from a small pencil button, not an always-open box. */}
+      <div className="ann-foot">
+        {leader && <button type="button" className="icon-btn ann-new" aria-label="Write an announcement" title="Write an announcement" onClick={() => setWriting(true)}><EditIcon /></button>}
+        {posts.length > 1 && <button type="button" className="text-btn small ann-prev" onClick={() => { setFocus(undefined); setPast(true); }}>Previous announcements ({posts.length - 1})</button>}
+      </div>
+      {writing && (
+        <Dialog open onClose={() => setWriting(false)} xOnly title="New announcement" supporting="A short message for the whole crew. Everyone sees it on the trip's home page.">
+          <Composer short startOpen onDone={() => setWriting(false)} />
+        </Dialog>
+      )}
       {past && (
         <Dialog open onClose={() => setPast(false)} wide xOnly title="Announcements">
           <Announcements focus={focus} composer={false} />
@@ -347,6 +359,42 @@ function AnnouncementsTile() {
         </Dialog>
       )}
     </section>
+  );
+}
+
+/**
+ * Discussions (v0.204.1): what's unread in the trip's discussions, newest first: how many posts, and
+ * the discussions they're in with the latest line. Opens the Discussions page.
+ */
+function DiscussionsTile() {
+  const { store, tripId, me } = useTripCtx();
+  const { all, isUnread } = useComments();
+  const seen = useSeen(`${tripId}:${me}`);
+  const topics = store.list<{ title: string; author: string; authorName: string; created: string }>('topic').map((t) => {
+    const posts = all.filter((c) => c.thread === 'disc:' + t.id && !c.deleted);
+    const last = posts.at(-1);
+    const unread = posts.filter(isUnread).length + (t.author !== me && t.created > (seen['disc:' + t.id] || '') && !posts.length ? 1 : 0);
+    return { ...t, last, unread, at: last?.created || t.created };
+  }).sort((a, b) => b.at.localeCompare(a.at));
+  const fresh = topics.filter((t) => t.unread > 0);
+  const n = fresh.reduce((k, t) => k + t.unread, 0);
+  const clean = (x: string) => x.replace(/<[^>]+>/g, ' ').replace(/[#*_>`[\]]/g, '').replace(/\s+/g, ' ').trim();
+  const list = (fresh.length ? fresh : topics).slice(0, 3);
+  return (
+    <Tile wide sec="plan" over="Discussions" to={page(tripId, 'discussions')} foot="Discussions"
+      big={n ? `${n} unread` : topics.length ? 'All read' : '—'} bigTone={n ? undefined : 'muted'}
+      ctx={!topics.length ? 'No discussions yet. Start one for anything the crew should talk through.' : n ? `in ${fresh.length} discussion${fresh.length === 1 ? '' : 's'}` : 'Nothing new since you last looked.'}>
+      {list.length > 0 && (
+        <span className="disc-tile-list">
+          {list.map((t) => (
+            <span key={t.title + t.at} className={'dtl-item' + (t.unread ? ' unread' : '')}>
+              <span className="dtl-title">{t.title}{t.unread > 0 && <span className="cm-new">{t.unread} new</span>}</span>
+              <span className="dtl-snip">{t.last ? `${t.last.authorName.split(' ')[0]}: ${clean(t.last.text).slice(0, 110)}` : `Started by ${t.authorName.split(' ')[0]}`} · {ago(t.at)}</span>
+            </span>
+          ))}
+        </span>
+      )}
+    </Tile>
   );
 }
 
@@ -686,12 +734,12 @@ export function Announcements({ focus, composer = true }: { focus?: string; comp
   );
 }
 
-function Composer({ post, onDone, short }: { post?: Post & { id: string }; onDone: () => void; short?: boolean }) {
+function Composer({ post, onDone, short, startOpen }: { post?: Post & { id: string }; onDone: () => void; short?: boolean; startOpen?: boolean }) {
   const { store, me, nameOf, tripId } = useTripCtx();
   const [title, setTitle] = useState(post?.title || '');
   const [body, setBody] = useState(post?.body || '');
   const [images, setImages] = useState<string[]>(post?.images || []);
-  const [open, setOpen] = useState(!!post);
+  const [open, setOpen] = useState(!!post || !!startOpen);
   const up = useImageUpload(tripId, 'announcements', (url) => { setImages((l) => [...l, url]); setOpen(true); });
   const canPost = (body.trim() || images.length) && !up.busy;
   const save = () => {

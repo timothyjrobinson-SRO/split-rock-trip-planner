@@ -4601,3 +4601,22 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 .ann-prev { justify-self: end; }
 .ann-all .posts { margin-top: 0; }
 .ann-rmd { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--outline-variant); }
+/* v0.204.1: announcement widget footer, and room at the bottom of the announcements window */
+.ann-foot { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.ann-foot .ann-prev { margin-left: auto; }
+.ann-new { color: var(--t2-text); }
+.dlg:has(.ann-all) .dlg-body { padding-bottom: var(--sp-6); }
+.ann-rmd { display: grid; gap: var(--sp-3); }
+.ann-rmd .rmd-list, .ann-rmd ul { margin-bottom: 0; }
+/* v0.204.1: the Discussions tile's unread list */
+.disc-tile-list { display: grid; gap: 8px; margin-top: 8px; min-width: 0; }
+.dtl-item { display: grid; gap: 1px; min-width: 0; padding-left: 10px; border-left: 2px solid var(--outline-variant); }
+.dtl-item.unread { border-left-color: var(--t1); }
+.dtl-title { font: 600 14px/19px var(--font-head); color: var(--on-surface); display: flex; gap: 6px; align-items: center; min-width: 0; }
+.dtl-snip { font-size: 13px; line-height: 18px; color: var(--on-surface-variant); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile-big.muted { color: var(--on-surface-variant); }
+.ann-rmd { margin: var(--sp-6) 0 var(--sp-3) !important; padding-top: var(--sp-5) !important; }
+.ann-rmd .rmd-h { font: 600 16px/22px var(--font-head); display: flex; align-items: center; gap: 8px; }
+.ann-rmd > *:last-child { margin-bottom: 0; }
+.ann-all { padding-bottom: var(--sp-2); }
+.ann-all .post:last-child { border-bottom: 0; }

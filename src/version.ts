@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.204.1',
+    date: '2027-01-01',
+    notes: [
+      'Announcements widget: leaders write a new one from a small pencil button (it opens a short window) instead of an always-open box.',
+      'The Announcements window has more room around and below the Scheduled reminders section.',
+      'A new Discussions tile on the home page, next to Announcements: how many unread posts there are, and the discussions they\'re in with the latest line from each.',
+    ],
+  },
+  {
     version: '0.204.0',
     date: '2027-01-01',
     notes: [
