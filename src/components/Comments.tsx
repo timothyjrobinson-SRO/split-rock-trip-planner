@@ -464,7 +464,7 @@ export function NotificationBell() {
   });
   for (const p of posts) if (p.author !== me) items.push({
     key: 'p:' + p.id, icon: '📣', head: <><strong>{p.authorName}</strong>{p.title ? `: ${p.title}` : ' posted an announcement'}</>, sup: clean(p.body), time: p.created,
-    isNew: !seenPosts.includes(p.id), open: () => { updateReadState(tripId, me || '', { posts: [p.id] }); go(`trip/${tripId}/discussions?t=announcements&p=${p.id}`); }, read: () => updateReadState(tripId, me || '', { posts: [p.id] }),
+    isNew: !seenPosts.includes(p.id), open: () => { updateReadState(tripId, me || '', { posts: [p.id] }); sessionStorage.setItem('srtp:openAnn', p.id); go(`trip/${tripId}/home`); setTimeout(() => window.dispatchEvent(new Event('srtp:openAnn')), 80); }, read: () => updateReadState(tripId, me || '', { posts: [p.id] }),
   });
   for (const t of topics) if (t.author !== me && !all.some((c) => c.thread === 'disc:' + t.id)) items.push({
     key: 't:' + t.id, icon: '🗨', head: <><strong>{t.authorName}</strong> started “{t.title}”</>, time: t.created,

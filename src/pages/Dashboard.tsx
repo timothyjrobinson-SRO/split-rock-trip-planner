@@ -34,6 +34,7 @@ import { useOwnTents, type Tent } from './Tents';
 import { OfflineCardBody } from '../components/Offline';
 import { useBoats } from './Boats';
 import { HeroTopo, TOPO_HERO_TRIPS } from '../components/HeroTopo';
+import { ScheduledReminders } from '../components/ScheduledReminders';
 import { HeroBlur, HeroImage, ThemeEditor } from '../components/ThemeEditor';
 import { PaletteIcon } from '../components/ui';
 import { BOAT_TYPES, seatsOf } from '../data/boats';
@@ -72,7 +73,7 @@ export function useIsLeader() {
  */
 type TId = 'discussions' | 'roster' | 'foryou' | 'todo' | 'weather' | 'water' | 'fire' | 'menu' | 'gear' | 'boats' | 'tents' | 'costs' | 'map';
 const TILES: { id: TId; title: string; El: () => ReactNode }[] = [
-  { id: 'discussions', title: 'Discussions', El: DiscussionsTile },
+  { id: 'discussions', title: 'Announcements', El: AnnouncementsTile },
   { id: 'roster', title: 'Roster', El: RosterTile },
   { id: 'foryou', title: 'For you', El: ForYouTile },
   { id: 'todo', title: 'Group to do', El: TodoTile },
@@ -146,7 +147,7 @@ export default function Dashboard() {
 // ---------- Tiles ----------
 
 /** Each tile's plain icon (v0.108.2), shown before its name in Noto Emoji like the page headings. */
-const TILE_ICONS: Record<string, string> = {'For you': '👤', 'Roster': '👥', 'Group to do': '☑', 'Weather': '⛅', 'Water': '🌊', 'Wind': '💨', 'Fire': '🔥', 'Menu': '🍽', 'Group gear': '🎒', 'Boats': '🛶', 'Discussions': '💬', 'Tents': '⛺', 'Route info': '🧭', 'Costs': '💵', 'Map': '🗺'};
+const TILE_ICONS: Record<string, string> = {'For you': '👤', 'Roster': '👥', 'Group to do': '☑', 'Weather': '⛅', 'Water': '🌊', 'Wind': '💨', 'Fire': '🔥', 'Menu': '🍽', 'Group gear': '🎒', 'Boats': '🛶', 'Discussions': '💬', 'Announcements': '📣', 'Tents': '⛺', 'Route info': '🧭', 'Costs': '💵', 'Map': '🗺'};
 
 type Sec = 'details' | 'plan' | 'mine' | 'food' | 'gear';
 /** One at-a-glance tile: a link to its page with a section label, the big fact, a line, and the page's name. */
@@ -295,35 +296,57 @@ function ProgressTile({ id, over, sec, unit }: { id: string; over: string; sec: 
   );
 }
 
-/** Discussions (v0.109): a snippet of the latest announcement, or else the newest discussion. */
-function DiscussionsTile() {
-  const { store, nameOf, tripId, me } = useTripCtx();
+/**
+ * Announcements (v0.204): short messages from the trip leaders, right on the home page. The widget
+ * shows the latest (a pinned one first), leaders post new ones from it, and "Previous announcements"
+ * opens every one in a window to scroll back through. Announcements are no longer part of Discussions,
+ * so nobody mistakes one for a discussion post.
+ */
+function AnnouncementsTile() {
+  const { store, nameOf, tripId, me, people } = useTripCtx();
+  const leader = useIsLeader();
   const posts = sortedPosts(store.list<Post>('post'));
-  const latest = [...posts].sort((a, b) => b.created.localeCompare(a.created))[0];
-  const unseen = unseenPostCount(tripId, posts, me);
-  const topic = store.list<{ title: string; authorName: string; created: string }>('topic').sort((a, b) => b.created.localeCompare(a.created))[0];
-  const clean = (t: string) => t.replace(/<[^>]+>/g, ' ').replace(/[#*_>`[\]]/g, '').replace(/\(https?:[^)]*\)/g, '').replace(/\s+/g, ' ').trim();
-  if (latest) {
-    const snip = clean(latest.body || '');
-    return (
-      <Tile wide sec="plan" over="Discussions" to={`trip/${tripId}/discussions?t=announcements&p=${latest.id}`} foot="Announcements">
-        <span className="tile-ann">
-          <span className="ta-meta">📣 Announcement from {latest.authorName?.split(' ')[0] || nameOf(latest.author)} · {ago(latest.created)}{unseen > 0 && <span className="new-pill">NEW</span>}</span>
-          {latest.title && <span className="ta-title">{latest.title}</span>}
-          {snip && <span className={'ta-snip' + (latest.title ? '' : ' long')}>{snip}</span>}
-        </span>
-      </Tile>
-    );
-  }
+  const latest = posts[0];
+  const fresh = useNewPosts(tripId, posts.map((p) => p.id), (id) => posts.find((p) => p.id === id)?.author === me);
+  const [past, setPast] = useState(false);
+  const [focus, setFocus] = useState<string | undefined>();
+  // Opened from the bell, an email or an old link: open the window at that announcement.
+  useEffect(() => {
+    const check = () => {
+      const id = sessionStorage.getItem('srtp:openAnn');
+      if (!id) return;
+      sessionStorage.removeItem('srtp:openAnn');
+      setFocus(id); setPast(true);
+    };
+    check();
+    window.addEventListener('srtp:openAnn', check);
+    return () => window.removeEventListener('srtp:openAnn', check);
+  }, []);
+  const photo = latest && (people.find((x) => x.id === latest.author) as { photo?: string } | undefined)?.photo;
   return (
-    <Tile wide sec="plan" over="Discussions" to={topic ? `trip/${tripId}/discussions?t=${topic.id}` : page(tripId, 'discussions')} foot="Discussions">
-      <span className="tile-ann">
-        {topic ? <>
-          <span className="ta-meta">Latest discussion, started by {topic.authorName.split(' ')[0]} · {ago(topic.created)}</span>
-          <span className="ta-title">{topic.title}</span>
-        </> : <span className="ta-snip long">No announcements or discussions yet. Start one for anything the crew should talk through.</span>}
-      </span>
-    </Tile>
+    <section className="tile wide sec-plan tile-static ann-tile" aria-label="Announcements">
+      <span className="tile-bigic" aria-hidden="true">📣</span>
+      <span className="tile-over"><i aria-hidden="true">📣</i>Announcements</span>
+      {latest ? (
+        <div className="ann-latest">
+          <div className="ann-who">
+            <Avatar name={latest.authorName || nameOf(latest.author)} photo={photo} size={28} />
+            <span><strong>{(latest.authorName || nameOf(latest.author)).split(' ')[0]}</strong> <span className="muted small">{ago(latest.created)}{latest.pinned ? ' · 📌 Pinned' : ''}</span>{fresh.has(latest.id) && <span className="new-pill">NEW</span>}</span>
+          </div>
+          {latest.title && <strong className="ann-title">{latest.title}</strong>}
+          <div className="ann-body"><RichText text={latest.body} /></div>
+          {!!latest.images?.length && <Gallery images={latest.images} />}
+        </div>
+      ) : <p className="muted ann-empty">{leader ? 'No announcements yet. Post a short message for the whole crew below.' : 'No announcements yet. Short messages from the trip leaders show up here.'}</p>}
+      {leader && <Composer key="new" short onDone={() => undefined} />}
+      {posts.length > 1 && <button type="button" className="text-btn small ann-prev" onClick={() => { setFocus(undefined); setPast(true); }}>Previous announcements ({posts.length - 1})</button>}
+      {past && (
+        <Dialog open onClose={() => setPast(false)} wide xOnly title="Announcements">
+          <Announcements focus={focus} composer={false} />
+          {leader && <section className="rmd-card ann-rmd"><ScheduledReminders /></section>}
+        </Dialog>
+      )}
+    </section>
   );
 }
 
@@ -602,12 +625,12 @@ export function unseenPostCount(tripId: string, posts: (Post & { id: string })[]
  * Announcements (v0.108.4): a special discussion at the top of the Discussions page. Leaders post
  * here; the home page's Discussions tile shows a snippet of the latest one and opens it here.
  */
-export function Announcements({ focus }: { focus?: string } = {}) {
+export function Announcements({ focus, composer = true }: { focus?: string; composer?: boolean } = {}) {
   const { store, me, nameOf, people, tripId } = useTripCtx();
   const leader = useIsLeader();
   const posts = sortedPosts(store.list<Post>('post'));
   const fresh = useNewPosts(tripId, posts.map((p) => p.id), (id) => posts.find((p) => p.id === id)?.author === me);
-  const [all, setAll] = useState(!!focus);
+  const [all, setAll] = useState(!!focus || !composer);
   useEffect(() => {
     if (!focus) return;
     setAll(true);
@@ -618,12 +641,12 @@ export function Announcements({ focus }: { focus?: string } = {}) {
   const [del, setDel] = useState<string | null>(null);
   const shown = all ? posts : posts.slice(0, 3);
   return (
-    <section className="card dash-card announce" id="announcements">
-      <div className="dc-head">
+    <section className={composer ? 'card dash-card announce' : 'announce ann-all'} id="announcements">
+      {composer && <div className="dc-head">
         <h2><span className="h-ic" aria-hidden="true">📣</span>Announcements</h2>
         {posts.length > 0 && <span className="tag">{posts.length}</span>}
-      </div>
-      {leader && <Composer key="new" onDone={() => undefined} />}
+      </div>}
+      {leader && composer && <Composer key="new" onDone={() => undefined} />}
       {!posts.length && <p className="muted empty-note">{leader ? 'Post news, plans and reminders for the crew. Paste a picture straight into the box.' : 'No announcements yet. Trip leaders post news and reminders here.'}</p>}
       <ol className="posts">
         {shown.map((p) => {
@@ -658,12 +681,12 @@ export function Announcements({ focus }: { focus?: string } = {}) {
       <Dialog open={!!del} onClose={() => setDel(null)} title="Delete this announcement?" actionLabel="Delete" action={() => { if (del) store.remove('post', del); setDel(null); }}>
         <p>It disappears for everyone on the trip, along with its pictures.</p>
       </Dialog>
-      {posts.length > 3 && <button className="text-btn" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${posts.length} announcements`}</button>}
+      {composer && posts.length > 3 && <button className="text-btn" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${posts.length} announcements`}</button>}
     </section>
   );
 }
 
-function Composer({ post, onDone }: { post?: Post & { id: string }; onDone: () => void }) {
+function Composer({ post, onDone, short }: { post?: Post & { id: string }; onDone: () => void; short?: boolean }) {
   const { store, me, nameOf, tripId } = useTripCtx();
   const [title, setTitle] = useState(post?.title || '');
   const [body, setBody] = useState(post?.body || '');
@@ -681,10 +704,10 @@ function Composer({ post, onDone }: { post?: Post & { id: string }; onDone: () =
   const cancel = () => { setTitle(post?.title || ''); setBody(post?.body || ''); setImages(post?.images || []); setOpen(false); onDone(); };
   return (
     <div className={'composer' + (open ? ' open' : '') + (up.over ? ' dragover' : '')} {...up.handlers}>
-      {open && <input className="composer-title" placeholder="Headline (optional)" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Headline" />}
+      {open && !short && <input className="composer-title" placeholder="Headline (optional)" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Headline" />}
       <textarea
-        className="composer-body" value={body} rows={open ? 4 : 1}
-        placeholder={post ? '' : 'Share an update with the crew…'} aria-label="Announcement"
+        className="composer-body" value={body} rows={open ? (short ? 2 : 4) : 1}
+        placeholder={post ? '' : short ? 'Post a short announcement for the crew…' : 'Share an update with the crew…'} aria-label="Announcement"
         onFocus={() => setOpen(true)} onChange={(e) => setBody(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) save(); }}
       />

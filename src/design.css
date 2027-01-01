@@ -4587,3 +4587,17 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 .tbd-resp-acts .spacer { flex: 1; }
 .dlg:has(.tbd) .dlg-body { max-height: calc(100vh - 160px); overflow-y: auto; }
 .tbd-autosave { align-self: center; } .dlg-foot.custom .spacer { flex: 1; }
+/* v0.204: Announcements is its own widget on the home page (not a link to Discussions) */
+.tile.tile-static { cursor: default; display: grid; align-content: start; gap: 8px; }
+.tile.tile-static:hover { transform: none; }
+.ann-latest { display: grid; gap: 6px; min-width: 0; }
+.ann-who { display: flex; align-items: center; gap: 8px; }
+.ann-who .new-pill { margin-left: 6px; }
+.ann-title { font: 600 16px/22px var(--font-head); }
+.ann-body { font-size: 15px; line-height: 22px; max-height: 8.5em; overflow: hidden; overflow-wrap: anywhere; }
+.ann-body p { margin: 0 0 6px; }
+.ann-empty { margin: 0; }
+.ann-tile .composer { margin: 4px 0 0; }
+.ann-prev { justify-self: end; }
+.ann-all .posts { margin-top: 0; }
+.ann-rmd { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--outline-variant); }

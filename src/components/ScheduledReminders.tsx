@@ -47,10 +47,10 @@ export function ScheduledReminders() {
   return (
     <div className="rmd">
       <div className="rmd-head">
-        <h3 className="rmd-h">⏰ Scheduled reminders</h3>
+        <h3 className="rmd-h"><span className="h-ic" aria-hidden="true">⏰&#xFE0E;</span>Scheduled reminders</h3>
         <button type="button" className="outlined small" onClick={() => setEdit(blank())}>Schedule a reminder</button>
       </div>
-      {!upcoming.length && <p className="muted small rmd-empty">Nothing scheduled. A reminder emails the trip leaders and is posted here as an announcement at the time you pick, for things like site bookings that open two weeks ahead.</p>}
+      {!upcoming.length && <p className="muted small rmd-empty">Nothing scheduled. A reminder emails the trip leaders and is posted as an announcement on the trip's home page at the time you pick, for things like site bookings that open two weeks ahead.</p>}
       {upcoming.length > 0 && (
         <ul className="rmd-list">
           {upcoming.map((r) => (

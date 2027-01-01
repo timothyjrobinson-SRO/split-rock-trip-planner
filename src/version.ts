@@ -5,6 +5,15 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.204.0',
+    date: '2027-01-01',
+    notes: [
+      'Announcements are separate from Discussions: short messages from the trip leaders, right in the Announcements widget on the home page. It shows the latest (a pinned one first), leaders post from it, and "Previous announcements" opens all of them in a window to scroll back through.',
+      'Announcements no longer appear in Discussions, and the widget no longer says Discussions. Links from the bell and emails open the announcement on the home page.',
+      'Scheduled reminders (leaders) moved into the Announcements window, since that\'s where they get posted.',
+    ],
+  },
+  {
     version: '0.203.11',
     date: '2026-12-31',
     notes: ['Task window: a Save button at the bottom ("Changes save as you go" beside it). It saves anything still being typed, like notes or a new name, and closes the window.'],
