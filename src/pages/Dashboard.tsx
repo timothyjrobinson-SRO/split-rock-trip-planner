@@ -186,13 +186,15 @@ function RosterTile() {
   const rank: Record<string, number> = { yes: 0, tbd: 1, invited: 2, no: 3 };
   const sorted = [...crew].sort((a, b) => rank[st(a)] - rank[st(b)] || a.name.localeCompare(b.name));
   const yes = crew.filter((p) => st(p) === 'yes').length;
+  const max = crew.length > 12 ? 24 : 15;
   return (
     <Tile wide sec="details" over="Roster" to={page(tripId, 'roster')} foot="Roster" big={`${yes} paddler${yes === 1 ? '' : 's'}`} ctx={crew.length - yes > 0 ? `${crew.length - yes} yet to be confirmed` : 'Everyone is confirmed'}>
-      <span className="tile-people">
-        {sorted.slice(0, 10).map((p) => (
-          <span key={p.id} className="tp-row"><Avatar name={p.name} photo={p.photo} size={28} /><span className="tp-name">{p.name}</span><span className={'tp-st st-' + st(p)} role="img" aria-label={st(p) === 'tbd' ? 'Not decided yet' : RS_TEXT[st(p) as keyof typeof RS_TEXT]} title={st(p) === 'tbd' ? 'Not decided yet' : RS_TEXT[st(p) as keyof typeof RS_TEXT]}>{({ yes: '✓', tbd: '?', invited: '✉', no: '✕' } as Record<string, string>)[st(p)] || '?'}</span></span>
+      {/* v0.204.4: three columns on wide screens, and smaller (four columns) once the crew is big. */}
+      <span className={'tile-people' + (sorted.length > 12 ? ' dense' : '')}>
+        {sorted.slice(0, max).map((p) => (
+          <span key={p.id} className="tp-row"><Avatar name={p.name} photo={p.photo} size={sorted.length > 12 ? 22 : 28} /><span className="tp-name">{p.name}</span><span className={'tp-st st-' + st(p)} role="img" aria-label={st(p) === 'tbd' ? 'Not decided yet' : RS_TEXT[st(p) as keyof typeof RS_TEXT]} title={st(p) === 'tbd' ? 'Not decided yet' : RS_TEXT[st(p) as keyof typeof RS_TEXT]}>{({ yes: '✓', tbd: '?', invited: '✉', no: '✕' } as Record<string, string>)[st(p)] || '?'}</span></span>
         ))}
-        {sorted.length > 10 && <span className="muted small">and {sorted.length - 10} more</span>}
+        {sorted.length > max && <span className="muted small tp-more">and {sorted.length - max} more</span>}
       </span>
     </Tile>
   );

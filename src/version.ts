@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.204.4',
+    date: '2027-01-01',
+    notes: ['Roster tile: names in three columns on wide screens (up to 15 shown). With more than 12 paddlers the names, faces and ticks get smaller and fit four to a row (up to 24 shown).'],
+  },
+  {
     version: '0.204.3',
     date: '2027-01-01',
     notes: [

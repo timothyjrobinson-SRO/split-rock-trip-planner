@@ -4634,3 +4634,11 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 .tile > .tile-foot { margin-top: auto; padding-top: 6px; }
 @media (min-width: 1200px) { .tile { padding-left: 20px; padding-right: 20px; } }
 @media (max-width: 599px) { .tile > .tile-bigic { width: 36px; height: 36px; font-size: 30px; } .tile { column-gap: 10px; } }
+/* v0.204.4: roster names in as many columns as fit (three on a wide tile); smaller for a big crew. */
+@media (min-width: 600px) {
+  .tile-people { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px 14px; }
+  .tile-people.dense { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px 10px; }
+}
+.tile-people.dense .tp-row { font-size: 12.5px; gap: 6px; }
+.tile-people.dense .tp-st { width: 20px; height: 20px; font-size: 11px; }
+.tp-more { grid-column: 1 / -1; }
