@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.17',
+    date: '2027-01-02',
+    notes: ['Shared and SRO boats: when you look at another paddler\'s boats (their boat list, or a trip\'s boat plan), the boats you share with them now come from your own up-to-date copy, with the photos and lending setting, and any shared boats missing from their copy are added. Their own copy only caught up when they opened their profile, so it could be days behind.'],
+  },
+  {
     version: '0.205.16',
     date: '2027-01-02',
     notes: ['Trip header: the "7 paddlers" count beside the pictures is gone (the Roster widget still has the numbers). The pictures still open the roster.'],

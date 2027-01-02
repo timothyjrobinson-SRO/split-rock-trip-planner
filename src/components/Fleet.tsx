@@ -614,6 +614,36 @@ export function Checks({ options, value, onChange }: { options: string[]; value?
  * A trip member's boats (v0.41): their profile's My fleet when this device has it, so a boat added
  * there shows up on the trip straight away; otherwise the copy kept on the trip.
  */
+/**
+ * v0.205.17: another paddler's copy of a shared or SRO boat can be out of date (their device only picks
+ * up changes when they open their own profile), so it can miss photos, lending and newer boats. For
+ * someone else's boats, use this device's own copy of any boat shared with them, and add shared boats
+ * they co-own that their copy doesn't have yet.
+ */
+export function withSharedBoats(fleet: FleetBoat[], pid?: string): FleetBoat[] {
+  const me = myProfileId();
+  if (!pid || pid === me) return fleet;
+  let mine: FleetBoat[] = [];
+  try { mine = (me ? profileStore().get<Profile>('profile', me)?.fleet : undefined) || []; } catch { mine = []; }
+  const sharedMine = mine.filter((b) => b.club || (b.owners?.length || 0) > 1);
+  if (!sharedMine.length) return fleet;
+  const newer = (a: FleetBoat, b: FleetBoat) => !b.sharedAt || !a.sharedAt || a.sharedAt >= b.sharedAt;
+  const out = fleet.map((b) => {
+    const m = sharedMine.find((x) => x.id === b.id);
+    if (!m || !newer(m, b)) return b;
+    const { sharedAt, ...rest } = m;
+    void sharedAt;
+    return { ...rest, hidden: b.hidden, sharedAt: b.sharedAt };
+  });
+  for (const m of sharedMine) {
+    if (out.some((b) => b.id === m.id) || !(m.owners || []).some((o) => o.pid === pid)) continue;
+    const { sharedAt, ...rest } = m;
+    void sharedAt;
+    out.push(rest);
+  }
+  return out;
+}
+
 export function fleetFor(person?: { profileId?: string; fleet?: FleetBoat[] }): FleetBoat[] {
   const pid = person?.profileId;
   let prof: Profile | undefined;
@@ -622,5 +652,5 @@ export function fleetFor(person?: { profileId?: string; fleet?: FleetBoat[] }): 
   const fromProfile = (prof?.fleet || []).map((b) => (!b.lend && prof?.lendBoats?.includes(b.id) ? { ...b, lend: 'yes' as const } : b));
   const onTrip = person?.fleet || [];
   // Profile first, then anything only the trip copy has.
-  return [...fromProfile, ...onTrip.filter((b) => !fromProfile.some((x) => x.id === b.id))];
+  return withSharedBoats([...fromProfile, ...onTrip.filter((b) => !fromProfile.some((x) => x.id === b.id))], pid);
 }

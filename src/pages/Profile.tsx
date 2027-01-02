@@ -1,3 +1,4 @@
+import { withSharedBoats } from '../components/Fleet';
 import { useEffect, useState } from 'react';
 import { AppBarActions } from '../components/TopBar';
 import { useTrip } from '../lib/store';
@@ -180,7 +181,7 @@ export function BoatListPage({ pid }: { pid?: string }) {
           <h1>{title}</h1>
           <p className="muted">{other ? `Boats ${first || 'this paddler'} owns. Tap one for its details.` : 'The boats you own, including ones you share. Trips use them to plan who brings what, and who can borrow.'}</p>
         </div>
-        <BoatList p={p} set={set} page readOnly={other} />
+        <BoatList p={other ? { ...p, fleet: withSharedBoats(p.fleet || [], id) } : p} set={set} page readOnly={other} />
       </section>
     </Shell>
   );
