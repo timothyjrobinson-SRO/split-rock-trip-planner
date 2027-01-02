@@ -15,7 +15,9 @@ import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
 import { uploadPhoto } from '../lib/store';
 import { imgUrl } from '../lib/safe';
+import { appLinkLabel, discussionLink } from '../lib/appLinks';
 import { Avatar } from '../components/Avatar';
+import { CopyLink } from '../components/CopyLink';
 import { TextField } from '../components/m3';
 import { findMentions, jumpTo, markSeen, nest, useComments, useSeen, type Comment } from '../components/Comments';
 import { useIsLeader } from './Dashboard';
@@ -71,7 +73,7 @@ function linkify(html: string) {
         const i = m.index ?? 0;
         if (i > last) frag.append(t.slice(last, i));
         const a = doc.createElement('a');
-        a.href = m[1] || 'https://' + m[2]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = m[0];
+        a.href = m[1] || 'https://' + m[2]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = appLinkLabel(a.href) || m[0];
         frag.append(a);
         last = i + m[0].length;
       }
@@ -291,7 +293,7 @@ function TopicList() {
             const snippet = src ? (t.match ? `${t.match.authorName.split(' ')[0]}: ` : '') + (src.text || '').replace(/\s+/g, ' ').slice(0, 160) : '';
             const pics = t.posts.reduce((n, p) => n + (p.images?.length || 0), 0);
             return (
-              <li key={t.id}>
+              <li key={t.id} className="disc-li">
                 <button className={'disc-item' + (t.unread ? ' unread' : '')} onClick={() => open(t.id)}>
                   <Avatar name={t.authorName} photo={photoOf(t.author)} size={36} />
                   <span className="disc-item-main">
@@ -306,6 +308,7 @@ function TopicList() {
                   </span>
                   <span className="disc-chev" aria-hidden="true">›</span>
                 </button>
+                <CopyLink url={discussionLink(tripId, t.id)} label={`Copy a link to ${t.title}`} />
               </li>
             );
           })}
@@ -395,11 +398,12 @@ function TopicView({ topic }: { topic: Topic }) {
       <section className="card disc-topic">
         <div className="disc-topic-head">
           <h2>{topic.title}</h2>
-          {canDelete(topic.author) && (
-            <span className="row">
+          <span className="row disc-topic-acts">
+            <CopyLink url={discussionLink(tripId, topic.id)} label="Copy a link to this discussion" />
+            {canDelete(topic.author) && (
               <button className="text-btn small danger" onClick={() => { if (confirm('Delete this whole discussion for everyone?')) { store.remove('topic', topic.id); posts.forEach((p) => store.patch('comment', p.id, { deleted: true })); back(); } }}>Delete</button>
-            </span>
-          )}
+            )}
+          </span>
         </div>
         <ol className="disc-posts">
           {shown.map(({ p, depth, to }) => { const i = p.id === posts[0]?.id ? 0 : 1; return (

@@ -12,6 +12,7 @@ import { isOwner } from '../lib/defaults';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { go } from '../lib/useHash';
+import { appLinkLabel } from '../lib/appLinks';
 import { Avatar } from './Avatar';
 import { Dialog } from './m3';
 
@@ -60,7 +61,7 @@ function LinkedText({ text, people }: { text: string; people: Person[] }) {
     const i = m.index ?? 0;
     if (i > last) out.push(<MentionText key={k++} text={text.slice(last, i)} people={people} />);
     const href = m[2] || m[3] || (m[4] ? 'https://' + m[4] : '');
-    const label = m[1] || m[3] || m[4];
+    const label = m[1] || appLinkLabel(href) || m[3] || m[4];
     out.push(<a key={k++} href={href} target="_blank" rel="noopener noreferrer">{label}</a>);
     last = i + m[0].length;
   }

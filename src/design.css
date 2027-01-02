@@ -4649,3 +4649,17 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 .composer-titlerow .composer-title { flex: 1; min-width: 0; border-bottom: 0 !important; }
 .composer-count { flex: none; white-space: nowrap; }
 .composer-count.full { color: var(--t2-text); font-weight: 600; }
+
+/* v0.204.6: the link icon on a discussion copies its address. */
+.copylink { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.copylink .icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; min-height: 44px; }
+.copylink .icon-btn.done { color: color-mix(in srgb, #1f7a43 var(--dk), #ECECF4); }
+.copylink { position: relative; }
+.copylink-msg:not(:empty) { position: absolute; top: calc(100% + 2px); right: 0; z-index: 5; padding: 6px 12px; border-radius: 8px; background: #1d1f2b; color: #fff; font: 600 13px/1.3 var(--font-body); white-space: nowrap; pointer-events: none; }
+.disc-topic-head { flex-wrap: nowrap; }
+.disc-topic-head h2 { min-width: 0; overflow-wrap: anywhere; padding-top: 6px; }
+.disc-topic-acts { flex: none; flex-wrap: nowrap; align-items: center; gap: 4px; }
+.disc-li { position: relative; }
+.disc-li .disc-item { padding-right: 64px; }
+.disc-li .disc-chev { display: none; }
+.disc-li > .copylink { position: absolute; top: 12px; right: 10px; }

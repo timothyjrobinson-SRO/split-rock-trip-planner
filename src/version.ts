@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.204.6',
+    date: '2027-01-01',
+    notes: [
+      'Discussions: a link icon on each discussion copies its address, ready to paste anywhere.',
+      'Links to a discussion show its title in announcements, comments and discussions, and open in the planner instead of a new tab.',
+    ],
+  },
+  {
     version: '0.204.5',
     date: '2027-01-01',
     notes: [

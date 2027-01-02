@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { safeUrl } from '../lib/safe';
+import { appLinkLabel } from '../lib/appLinks';
 
 const URL_RE = /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])/g;
 
@@ -26,6 +27,7 @@ function linkify(line: string): ReactNode[] {
     let label = part;
     try { const u = new URL(part); label = u.hostname.replace(/^www\./, '') + (u.pathname.length > 1 ? u.pathname.replace(/\/$/, '') : ''); } catch { /* keep the raw text */ }
     if (label.length > 48) label = label.slice(0, 45) + '…';
+    label = appLinkLabel(part) || label;
     return <a key={i} href={href} target="_blank" rel="noreferrer">{label}</a>;
   });
 }
