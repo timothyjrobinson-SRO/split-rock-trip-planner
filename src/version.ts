@@ -5,6 +5,14 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.3',
+    date: '2027-01-01',
+    notes: [
+      'SRO Gear Lending Library card: shows only the 8 newest items added to the library (and how many there are in all). Searching looks through the whole library on the server, up to 30 matches, so the card stays light as the library grows. Needs the new Code.gs.',
+      'Gear: everybody\'s name pill has its own colour (Bringing, Needs one, Can lend), the same person in the same colour everywhere.',
+    ],
+  },
+  {
     version: '0.205.2',
     date: '2027-01-01',
     notes: ['Home page header on laptops and tablets: a thinner band (about 320 px instead of 400), with a slightly smaller trip name and tighter spacing.'],

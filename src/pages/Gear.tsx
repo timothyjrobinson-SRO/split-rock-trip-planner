@@ -1,3 +1,4 @@
+import { usePersonColor } from '../lib/personColor';
 import { ScrollTabs } from '../components/ScrollTabs';
 import { LibraryCard } from '../components/LibraryCard';
 import { PersonalPackList } from '../components/PackList';
@@ -32,6 +33,7 @@ const GEAR_ICONS: Record<string, string> = { 'Camp Gear': '⛺', 'Kitchen Gear':
 
 export default function Gear() {
   const { store, people, me, nameOf, meta, tripId } = useTripCtx();
+  const pc = usePersonColor();
   const leader = useIsLeader();
   const [tentEdit, setTentEdit] = useState<Tent | null>(null);
   const [tentDel, setTentDel] = useState<Tent | null>(null);
@@ -274,7 +276,7 @@ export default function Gear() {
         <div className="gg-item">
           {body}
         </div>
-        <span className="gg-who" title={names.length ? `Bringing: ${names.join(', ')}` : undefined}>{names.map((n, i) => <span key={i} className="gg-name">{n}</span>)}</span>
+        <span className="gg-who" title={names.length ? `Bringing: ${names.join(', ')}` : undefined}>{h.map((x) => <span key={x.personId} className="gg-name pc" style={pc(x.personId)}>{nameOf(x.personId).split(' ')[0]}</span>)}</span>
       </li>
     );
   };
@@ -355,10 +357,10 @@ export default function Gear() {
                       {!plain && (have.length > 0 || (st === 'borrow')) && (
                         <div className="mg-people">
                           {have.length > 0 && <span className="mg-lbl">Also has one</span>}
-                          {have.map((id) => <span key={id} className="gg-name">{first(id)}</span>)}
+                          {have.map((id) => <span key={id} className="gg-name pc" style={pc(id)}>{first(id)}</span>)}
                           {st === 'borrow' && <>
                             <span className="mg-lbl mg-lend">Can lend to you</span>
-                            {lenders.length ? lenders.map((id) => <span key={id} className="gg-name mg-lender">{first(id)}</span>) : <span className="mg-none">No offers yet</span>}
+                            {lenders.length ? lenders.map((id) => <span key={id} className="gg-name mg-lender pc" style={pc(id)}>{first(id)}</span>) : <span className="mg-none">No offers yet</span>}
                           </>}
                         </div>
                       )}
@@ -494,7 +496,7 @@ export default function Gear() {
                   <div className="brl-needs">
                     {reqs.map((b) => (
                       <div key={b.id} className={'brl-need' + (b.lenderId ? ' matched' : '')}>
-                        <span className="gg-name mg-lender">{first(b.personId)}</span>
+                        <span className="gg-name mg-lender pc" style={pc(b.personId)}>{first(b.personId)}</span>
                         {b.lenderId ? <>
                           <span className="brl-from">borrowing from <strong>{first(b.lenderId)}</strong></span>
                           <label className="check small"><input type="checkbox" checked={!!b.handed} onChange={(e) => setStatus(b.gearId, b.personId, 'borrow', { handed: e.target.checked })} /> handed over</label>
@@ -512,7 +514,7 @@ export default function Gear() {
                 <span className="mg-lbl">Can lend</span>
                 {lenders.length ? lenders.map((l) => {
                   const to = borrowReqs.filter((b) => b.gearId === gid && b.lenderId === l).map((b) => first(b.personId));
-                  return <span key={l} className="gg-name" title={to.length ? `Lent to ${to.join(', ')}` : undefined}>{first(l)}{to.length ? ` → ${to.join(', ')}` : ''}</span>;
+                  return <span key={l} className="gg-name pc" style={pc(l)} title={to.length ? `Lent to ${to.join(', ')}` : undefined}>{first(l)}{to.length ? ` → ${to.join(', ')}` : ''}</span>;
                 }) : <span className="mg-none">No one yet</span>}
               </div>
             </li>

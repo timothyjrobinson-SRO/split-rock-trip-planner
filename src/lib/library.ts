@@ -18,7 +18,7 @@ export type LibItem = {
   qty: number; lendable: number; free: number; photo: boolean;
 };
 export type LibLoan = { id: string; gearId: string; item: string; owner: string; start: string; end: string; status: string; qty: number };
-export type LibData = { member: boolean; active?: boolean; name?: string; core?: boolean; items?: LibItem[]; loans?: LibLoan[] };
+export type LibData = { member: boolean; active?: boolean; name?: string; core?: boolean; items?: LibItem[]; total?: number; loans?: LibLoan[] };
 /** A library loan as kept in the trip, so everyone on the trip sees it. */
 export type TripLibLoan = LibLoan & { personId: string; seen: string };
 
@@ -28,8 +28,14 @@ const CACHE = 'srtp:library';
 type State = { data: LibData | null; loading: boolean; error: string; at: number };
 
 /** The library for the signed-in paddler, for the trip's dates. Kept for offline use. */
-export function useLibrary(start: string, end: string) {
-  const key = `${CACHE}:${start}:${end}`;
+/**
+ * The library for the trip's dates. v0.205.3: `newest` asks for only that many of the latest items
+ * added (the card shows 8), and `q` for the items matching a search, so the card never loads the
+ * whole library.
+ */
+export function useLibrary(start: string, end: string, opts: { newest?: number; q?: string } = {}) {
+  const q = (opts.q || '').trim();
+  const key = `${CACHE}:${start}:${end}:${q ? 'q:' + q.toLowerCase() : 'n' + (opts.newest || 'all')}`;
   const [st, setSt] = useState<State>(() => {
     try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c) return { data: c.data, loading: true, error: '', at: c.at }; } catch { /* none */ }
     return { data: null, loading: true, error: '', at: 0 };
@@ -39,16 +45,16 @@ export function useLibrary(start: string, end: string) {
     if (!isShared) { setSt((s) => ({ ...s, loading: false })); return; }
     let off = false;
     setSt((s) => ({ ...s, loading: true, error: '' }));
-    callSheet({ action: 'library', start, end }).then((j: any) => {
+    const t = setTimeout(() => callSheet({ action: 'library', start, end, newest: opts.newest, q: q || undefined }).then((j: any) => {
       if (off) return;
       if (!j?.ok) throw new Error(j?.error || 'The library could not be reached.');
-      const data: LibData = { member: !!j.member, active: j.active, name: j.name, core: j.core, items: j.items, loans: j.loans };
+      const data: LibData = { member: !!j.member, active: j.active, name: j.name, core: j.core, items: j.items, total: j.total, loans: j.loans };
       const at = Date.now();
       try { localStorage.setItem(key, JSON.stringify({ data, at })); } catch { /* full */ }
       setSt({ data, loading: false, error: '', at });
-    }).catch((e) => { if (!off) setSt((s) => ({ ...s, loading: false, error: String((e as Error).message || e) })); });
-    return () => { off = true; };
-  }, [key, n, start, end]);
+    }).catch((e) => { if (!off) setSt((s) => ({ ...s, loading: false, error: String((e as Error).message || e) })); }), q ? 450 : 0);
+    return () => { off = true; clearTimeout(t); };
+  }, [key, n, start, end]); // eslint-disable-line react-hooks/exhaustive-deps
   return { ...st, reload: () => setN((x) => x + 1) };
 }
 

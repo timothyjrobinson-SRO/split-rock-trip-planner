@@ -5,7 +5,7 @@
  * copied into the trip (syncLibLoans), so they join Gear to return, the post-trip to-do list and the
  * return reminders.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTripCtx } from '../lib/trip';
 import { authOn, callSheet, isShared } from '../lib/store';
 import { useAccount } from '../lib/auth';
@@ -31,19 +31,17 @@ export function LibraryCard() {
   const { store, me, meta, nameOf } = useTripCtx();
   const acct = useAccount();
   const [start, end] = tripWindow(meta);
-  const lib = useLibrary(start, end);
-  const [cat, setCat] = useState('all');
   const [q, setQ] = useState('');
+  // v0.205.3: just the 8 newest items, or what a search finds, so the card stays light as the library grows.
+  const lib = useLibrary(start, end, { newest: 8, q });
   const [freeOnly, setFreeOnly] = useState(false);
   const [open, setOpen] = useState<LibItem | null>(null);
   // Bring my bookings for this trip into the trip, so the crew's borrowing features see them.
   useEffect(() => { if (lib.data?.loans) syncLibLoans(store, me, lib.data.loans, start, end); }, [lib.data, store, me, start, end]);
 
   const items = lib.data?.items || [];
-  const cats = useMemo(() => [...new Set(items.map((i) => i.category))].sort(), [items]);
-  const shown = items.filter((i) => (cat === 'all' || i.category === cat) && (!freeOnly || i.free > 0)
-    && (!q.trim() || `${itemName(i)} ${i.category} ${i.description} ${i.owner}`.toLowerCase().includes(q.trim().toLowerCase())))
-    .sort((a, b) => a.category.localeCompare(b.category) || itemName(a).localeCompare(itemName(b)));
+  const shown = items.filter((i) => !freeOnly || i.free > 0);
+  const total = lib.data?.total ?? items.length;
   // Everyone's bookings for this trip (copied into the trip by each borrower's planner).
   const loans = liveLibLoans(store).sort((a, b) => a.start.localeCompare(b.start));
   const avail = (i: LibItem) => i.mine ? (i.free <= 0 && start ? 'Lent out for these dates' : 'In the library') : !start ? `${i.lendable} of ${i.qty}`
@@ -75,10 +73,8 @@ export function LibraryCard() {
         <input type="search" className="lib-search" placeholder="Search the library" aria-label="Search the library" value={q} onChange={(e) => setQ(e.target.value)} />
         <label className="lib-free"><input type="checkbox" checked={freeOnly} onChange={(e) => setFreeOnly(e.target.checked)} /> Free for my dates only</label>
       </div>
-      <div className="mv-chips" role="radiogroup" aria-label="Category">
-        {['all', ...cats].map((c) => <button key={c} type="button" role="radio" aria-checked={cat === c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>{c === 'all' ? 'All' : c}</button>)}
-      </div>
-      {!shown.length ? <p className="muted">Nothing matches.</p> : (
+      <h3 className="lib-h">{q.trim() ? `Found in the library${lib.loading ? '…' : ''}` : 'Newest in the library'}{!q.trim() && total > items.length && <span className="muted small lib-of"> · {items.length} of {total} items. Search for anything else, or browse the library.</span>}</h3>
+      {!shown.length ? <p className="muted">{lib.loading ? 'Looking…' : q.trim() ? 'Nothing matches.' : 'Nothing free for your dates among the newest items.'}</p> : (
         <ul className="lib-list">
           {shown.map((i) => (
             <li key={i.id}>

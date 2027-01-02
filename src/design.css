@@ -4709,3 +4709,7 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
   .dash-hero.has-cover .hero-name { margin: var(--sp-1) 0 var(--sp-2); font-size: clamp(32px, 4.6vw, 54px); }
   .dash-hero.has-cover .hero-dates { margin-bottom: var(--sp-3); }
 }
+/* v0.205.3: every person's name pill in their own colour */
+.gg-name.pc, .gg-name.pc.mg-lender { background: color-mix(in srgb, var(--pc-bg) var(--lk), var(--dk-base)); color: color-mix(in srgb, var(--pc-fg) var(--dk), #ECECF4); }
+.gg-name.pc::before, .gg-name.pc.mg-lender::before { background: var(--pc-fg); }
+.lib-of { font: 400 13px/18px var(--font-body); }

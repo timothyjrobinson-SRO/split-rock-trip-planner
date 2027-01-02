@@ -1808,6 +1808,13 @@ function library_(b) {
       raw: g.ownerId === m.id ? libRaw_(g) : undefined
     };
   });
+  // v0.205.3: the trip's library card asks for just the newest few (the Inventory tab lists items in the
+  // order they were added), or for the items matching a search. The gear shed link still gets them all.
+  var total = items.length;
+  var q = String(b.q || '').trim().toLowerCase().slice(0, 60);
+  if (q) items = items.filter(function (i) { return (i.maker + ' ' + i.product + ' ' + i.category + ' ' + i.description + ' ' + i.owner + ' ' + i.size).toLowerCase().indexOf(q) >= 0; }).slice(0, 30);
+  else if (Number(b.newest) > 0) items = items.slice(-Math.min(50, Number(b.newest))).reverse();
+  if (q || Number(b.newest) > 0) items.forEach(function (i) { delete i.raw; });
   var gear = {};
   libTab_(ss, 'Inventory').forEach(function (g) { gear[g.id] = g; });
   var loans = rs.filter(function (r) { return r.borrowerId === m.id && ['Cancelled', 'Declined'].indexOf(String(r.status)) < 0; }).map(function (r) {
@@ -1818,7 +1825,7 @@ function library_(b) {
       start: libDay_(r.start), end: rEnd, status: String(r.status), qty: libQty_(r.quantity, 1)
     };
   }).filter(function (l) { return l.status !== 'Returned' || l.end >= libDay_(new Date(Date.now() - 60 * 86400000)); });
-  return { ok: true, member: true, active: true, name: m.name, core: m.core, items: items, loans: loans };
+  return { ok: true, member: true, active: true, name: m.name, core: m.core, items: items, total: total, loans: loans };
 }
 
 // ---------- Gear shed <-> lending library (v0.193) ----------
