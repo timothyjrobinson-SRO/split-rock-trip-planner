@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.20',
+    date: '2027-01-02',
+    notes: ['Shuttle card (and the other cards built the same way, like Getting there): the row titles (Type, From, To, Drive, Details, Notes) are now the same near-black as the card\'s title, instead of grey.'],
+  },
+  {
     version: '0.205.19',
     date: '2027-01-02',
     notes: ['Pre-trip: the Whitewater safety quiz card folds up and starts closed, with "0 of 6 done" still showing under its title. Tap it to open. The to-do list\'s "Go to the quiz" link opens it for you (as does any link that jumps to a folded card).'],

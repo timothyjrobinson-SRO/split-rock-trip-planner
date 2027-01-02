@@ -4804,3 +4804,5 @@ dl.facts dt, .info-dl dt, .pcard-list dt, .ps-dl dt, .setup-row dt, .debrief-ent
   font-family: var(--font-body); font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: 0; text-transform: none;
 }
 .page h4, h4 { font-size: 16px; line-height: 22px; font-weight: 600; }
+/* v0.205.20: row titles in the Shuttle card and the other setup cards use the same near-black as card titles. */
+.setup-row dt { color: var(--on-surface); }
