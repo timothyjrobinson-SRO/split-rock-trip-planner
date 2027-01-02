@@ -150,6 +150,29 @@ function style(dem: any): any {
 /** The topo style on its own, for a plain MapLibre map (v0.157: the trip header's background). */
 export const topoStyle = () => style(makeDem());
 
+/**
+ * The background map (v0.205.7): the same country with many more contour lines (every 10 m at the
+ * zooms a trip fits in, a heavier line every 50 m), the water and hill shading, and nothing else: no
+ * place names, labels, roads, rails or borders.
+ */
+export function topoLinesStyle() {
+  const dem = makeDem();
+  const st = style(dem);
+  st.sources.contours.tiles = [dem.contourProtocolUrl({
+    multiplier: 1,
+    thresholds: { 5: [40, 200], 7: [20, 100], 8: [10, 50], 10: [10, 50], 12: [5, 25], 14: [5, 25] },
+    contourLayer: 'contours', elevationKey: 'ele', levelKey: 'level', extent: 4096, buffer: 1
+  })];
+  const drop = /label|road|rail|trail|border|park-edge|towns/;
+  st.layers = st.layers.filter((l: any) => l.type !== 'symbol' && !drop.test(l.id)).map((l: any) => {
+    if (l.id === 'contour-minor') return { ...l, paint: { 'line-color': '#9CA286', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, .45, 10, .7, 13, .9] } };
+    if (l.id === 'contour-major') return { ...l, paint: { 'line-color': '#7C8366', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, .9, 10, 1.3, 13, 1.6] } };
+    if (l.id === 'hillshade') return { ...l, paint: { ...l.paint, 'hillshade-exaggeration': .22 } };
+    return l;
+  });
+  return st;
+}
+
 /** The topo map as a Leaflet layer. */
 export function topoLayer(): L.Layer {
   return maplibreGL({

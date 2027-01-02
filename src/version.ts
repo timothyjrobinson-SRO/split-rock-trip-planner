@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.7',
+    date: '2027-01-02',
+    notes: ['Trial look, off unless you open a trip\'s home page with ?look=navy on the end of the address (?look=plain turns it off): a navy band under the top bar that fades slowly into the page, the trip photo back in its rounded frame, and a background map with many more contour lines and no place names, roads or borders.'],
+  },
+  {
     version: '0.205.6',
     date: '2027-01-02',
     notes: ['Trial, on trips whose banner is the river map (laptops and tablets): the map is the background of the whole home page, a little darker, staying put as the page scrolls, and the tiles are slightly see-through over it.'],

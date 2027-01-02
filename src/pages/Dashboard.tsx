@@ -520,8 +520,24 @@ function useHeroLook() {
  * Trial (v0.205.6): with the river map as the banner, the map becomes the background of the whole home
  * page (laptops and tablets), a little darker, with the tiles slightly see-through over it.
  */
+const navyFadeOn = () => { try { return /[?&]look=navy/.test(location.hash) || (localStorage.getItem('srtp:navyFade') === '1' && !/[?&]look=plain/.test(location.hash)); } catch { return /[?&]look=navy/.test(location.hash); } };
+
 function TopoPage({ children }: { children: React.ReactNode }) {
-  useEffect(() => { document.body.classList.add('topo-page'); return () => document.body.classList.remove('topo-page'); }, []);
+  useEffect(() => {
+    document.body.classList.add('topo-page');
+    // Trial look (v0.205.7), this device only: a navy band under the top bar that fades into a
+    // contour-lines map. Turned on with ?look=navy on the home page address, off with ?look=plain.
+    const apply = () => {
+      try {
+        const m = /[?&]look=(navy|plain)/.exec(location.hash);
+        if (m) localStorage.setItem('srtp:navyFade', m[1] === 'navy' ? '1' : '');
+      } catch { /* private mode */ }
+      document.body.classList.toggle('navy-fade', navyFadeOn());
+    };
+    apply();
+    window.addEventListener('hashchange', apply);
+    return () => { window.removeEventListener('hashchange', apply); document.body.classList.remove('topo-page', 'navy-fade'); };
+  }, []);
   return <>{children}</>;
 }
 
@@ -556,7 +572,7 @@ function Hero() {
   return (
     <section className={'dash-hero' + (src ? ' has-cover' : '') + (look.banner === 'map' ? ' has-topo' : '') + (look.banner === 'image' ? ' has-banner' : '') + (up.over ? ' dragover' : '')} {...(leader ? up.handlers : {})} tabIndex={leader ? 0 : undefined} aria-label="Trip summary">
       {/* Wide screens (v0.52): a soft, blurred copy of the trip photo behind the whole header. */}
-      {look.banner === 'map' ? <TopoPage><HeroTopo tripId={tripId} line={look.riverLine} /></TopoPage>
+      {look.banner === 'map' ? <TopoPage><HeroTopo tripId={tripId} line={look.riverLine} lines={navyFadeOn()} /></TopoPage>
         : look.banner === 'image' ? <HeroImage src={look.bannerImg} wash={look.wash} pos={look.pos} />
         : look.banner === 'photo' && src ? <HeroBlur src={src} pos={look.pos} /> : null}
       <div className="hero-cover">

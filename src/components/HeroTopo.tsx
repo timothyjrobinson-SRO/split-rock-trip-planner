@@ -51,9 +51,10 @@ export async function savedTopo(tripId: string, line: LatLng[]): Promise<string 
   } catch { return null; }
 }
 
-export function HeroTopo({ tripId, line }: { tripId: string; line: LatLng[] }) {
+export function HeroTopo({ tripId, line, lines }: { tripId: string; line: LatLng[]; lines?: boolean }) {
   const pts = line.filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]));
-  const key = `${location.origin}/__hero-topo/${tripId}/v2-${hash(JSON.stringify(pts))}`;
+  // v0.205.7: `lines` draws the contour-lines-only background map (its own saved picture).
+  const key = `${location.origin}/__hero-topo/${tripId}/${lines ? 'lines1' : 'v2'}-${hash(JSON.stringify(pts))}`;
   const [img, setImg] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
@@ -72,11 +73,11 @@ export function HeroTopo({ tripId, line }: { tripId: string; line: LatLng[] }) {
       } catch { /* no cache: draw it */ }
       // Only where it shows (wide screens): a hidden, zero-size map would save a blank picture.
       if (off || !navigator.onLine || !box.current || box.current.clientWidth < 300) return;
-      const [{ default: maplibregl }, { topoStyle }] = await Promise.all([import('maplibre-gl'), import('../lib/topoMap')]);
+      const [{ default: maplibregl }, { topoStyle, topoLinesStyle }] = await Promise.all([import('maplibre-gl'), import('../lib/topoMap')]);
       if (off || !box.current) return;
       const lngs = pts.map((p) => p[1]), lats = pts.map((p) => p[0]);
       const m = new maplibregl.Map({
-        container: box.current, style: topoStyle(), interactive: false, attributionControl: false,
+        container: box.current, style: lines ? topoLinesStyle() : topoStyle(), interactive: false, attributionControl: false,
         preserveDrawingBuffer: true, fadeDuration: 0,
       } as any);
       map = m;

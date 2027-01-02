@@ -4696,18 +4696,18 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 /* v0.205.1: on laptops and tablets the trip photo fills the left third of the header, edge to edge
    (from the screen's left edge, top to bottom of the header band); the name and details use the rest. */
 @media (min-width: 840px) {
-  .dash-hero.has-cover { position: relative; isolation: isolate; grid-template-columns: minmax(0, 1fr); min-height: 380px; align-items: center; }
-  .dash-hero.has-cover .hero-cover { position: absolute; top: -40px; bottom: 0; left: calc(50% - 50vw); width: 33.333vw; min-height: 0; margin: 0; border-radius: 0; box-shadow: none; aspect-ratio: auto; }
-  .dash-hero.has-cover .hero-cover img { border-radius: 0; }
-  .dash-hero.has-cover .hero-body { margin-left: calc(33.333vw - (50vw - 50%) + var(--sp-8)); padding-left: 0; }
-  .dash-hero.has-cover .hero-cover > .menu-wrap, .dash-hero.has-cover .hero-cover .cover-edit { top: calc(40px + var(--sp-3)); }
+  body:not(.navy-fade) .dash-hero.has-cover { position: relative; isolation: isolate; grid-template-columns: minmax(0, 1fr); min-height: 380px; align-items: center; }
+  body:not(.navy-fade) .dash-hero.has-cover .hero-cover { position: absolute; top: -40px; bottom: 0; left: calc(50% - 50vw); width: 33.333vw; min-height: 0; margin: 0; border-radius: 0; box-shadow: none; aspect-ratio: auto; }
+  body:not(.navy-fade) .dash-hero.has-cover .hero-cover img { border-radius: 0; }
+  body:not(.navy-fade) .dash-hero.has-cover .hero-body { margin-left: calc(33.333vw - (50vw - 50%) + var(--sp-8)); padding-left: 0; }
+  body:not(.navy-fade) .dash-hero.has-cover .hero-cover > .menu-wrap, .dash-hero.has-cover .hero-cover .cover-edit { top: calc(40px + var(--sp-3)); }
 }
 /* v0.205.2: a thinner header band */
 @media (min-width: 840px) {
-  .dash-hero.has-cover { min-height: 270px; padding-top: var(--sp-3); padding-bottom: var(--sp-4); }
-  .dash-hero.has-cover .hero-body { padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
-  .dash-hero.has-cover .hero-name { margin: var(--sp-1) 0 var(--sp-2); font-size: clamp(32px, 4.6vw, 54px); }
-  .dash-hero.has-cover .hero-dates { margin-bottom: var(--sp-3); }
+  body:not(.navy-fade) .dash-hero.has-cover { min-height: 270px; padding-top: var(--sp-3); padding-bottom: var(--sp-4); }
+  body:not(.navy-fade) .dash-hero.has-cover .hero-body { padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
+  body:not(.navy-fade) .dash-hero.has-cover .hero-name { margin: var(--sp-1) 0 var(--sp-2); font-size: clamp(32px, 4.6vw, 54px); }
+  body:not(.navy-fade) .dash-hero.has-cover .hero-dates { margin-bottom: var(--sp-3); }
 }
 /* v0.205.3: every person's name pill in their own colour */
 .gg-name.pc, .gg-name.pc.mg-lender { background: color-mix(in srgb, var(--pc-bg) var(--lk), var(--dk-base)); color: color-mix(in srgb, var(--pc-fg) var(--dk), #ECECF4); }
@@ -4728,3 +4728,30 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
   body.topo-page .dash-hero .hero-name { text-shadow: 0 0 18px rgba(255, 255, 255, .9); }
   body.topo-page footer, body.topo-page .app-foot { background: rgba(var(--wash-rgb), .8); border-radius: 10px; }
 }
+/* v0.205.7 demo: a navy band from the tabs down that fades into the map just as the tiles begin;
+   the header text turns light to read on it. */
+@media (min-width: 960px) {
+  body.navy-fade .dash-hero::after { content: ''; position: absolute; z-index: -1; top: -40px; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); pointer-events: none;
+    background: linear-gradient(to bottom, var(--t2) 0%, rgba(var(--t2-rgb), .94) 38%, rgba(var(--t2-rgb), .62) 70%, rgba(var(--t2-rgb), 0) 100%); }
+  body.navy-fade .dash-hero { isolation: isolate; border-bottom-color: transparent; }
+  body.navy-fade .dash-hero .hero-name { color: #fff; text-shadow: none; }
+  body.navy-fade .dash-hero .overline { color: var(--t1-bright); }
+  body.navy-fade .dash-hero .hero-dates { color: rgba(255, 255, 255, .82); }
+  body.navy-fade .dash-hero .crew-n { color: #fff; }
+  body.navy-fade .dash-hero .tag { background: rgba(255, 255, 255, .16); color: #fff; }
+  body.navy-fade .dash-hero .crew-stack .avatar, body.navy-fade .dash-hero .crew-stack img { box-shadow: 0 0 0 2px var(--t2); }
+  body.navy-fade .dash-hero .countdown span { color: rgba(255, 255, 255, .85); }
+  body.navy-fade .dash-hero .countdown strong { color: var(--t1-bright); }
+}
+@media (min-width: 960px) {
+  body.navy-fade .dash-hero::after { bottom: -26px; background: linear-gradient(to bottom, var(--t2) 0%, rgba(var(--t2-rgb), .97) 55%, rgba(var(--t2-rgb), .85) 78%, rgba(var(--t2-rgb), 0) 100%); }
+}
+@media (min-width: 960px) {
+  /* A longer, softer fade: solid behind the header text, then fading over about 260 px into the tiles. */
+  body.navy-fade .dash-hero::after { bottom: -170px; background: linear-gradient(to bottom, var(--t2) 0, var(--t2) calc(100% - 270px), rgba(var(--t2-rgb), .86) calc(100% - 215px), rgba(var(--t2-rgb), .6) calc(100% - 150px), rgba(var(--t2-rgb), .3) calc(100% - 80px), rgba(var(--t2-rgb), .1) calc(100% - 30px), rgba(var(--t2-rgb), 0) 100%); }
+  body.navy-fade .dash-hero .hero-cover { box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
+}
+
+/* v0.205.7 trial: the contour-lines map under the whole page stays sharp, so the lines read through the tiles. */
+body.topo-page.navy-fade .hero-topo > img, body.topo-page.navy-fade .hero-topo-map { filter: grayscale(1) contrast(1.15) brightness(.97); }
+body.topo-page.navy-fade .hero-topo::after { opacity: .45; }
