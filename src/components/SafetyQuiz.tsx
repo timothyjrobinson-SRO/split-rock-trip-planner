@@ -44,11 +44,10 @@ export function SafetyQuizCard({ compact }: { compact?: boolean }) {
       : s.state === 'tried' ? <span className="tag warn">Not passed yet ({pct(s)})</span>
         : <span className="tag">Not taken yet</span>;
   return (
-    <section className="card sq-card" id="safety-quiz">
-      <div className="row spread wrap">
-        <h2><span className="h-ic" aria-hidden="true">📝</span>Whitewater safety quiz</h2>
-        <span className="muted small">{done} of {crew.length} done</span>
-      </div>
+    // v0.205.19: folds away, closed to start; the heading still shows how many have passed.
+    <details className="card sec collapsible sq-card" id="safety-quiz">
+      <summary className="sec-head"><h2><span className="sec-title"><span className="sec-icon" aria-hidden="true">📝</span>Whitewater safety quiz</span><span className="sec-summary">{done} of {crew.length} done</span></h2><span className="chev" aria-hidden="true" /></summary>
+      <div className="sec-body">
       <p className="muted small">Everyone on this trip needs to pass the SRO Whitewater safety quiz (80% passes), unless a trip leader waives it. It's based on the <a href={HANDBOOK} target="_blank" rel="noreferrer">Split Rock Handbook</a>, so a read-through first helps.</p>
       {mine && my && (
         <div className={'sq-mine sq-' + my.state}>
@@ -89,6 +88,7 @@ export function SafetyQuizCard({ compact }: { compact?: boolean }) {
         </Dialog>
       )}
       <p className="muted small">The quiz is the same one as on the <a href={QUIZ_PAGE} target="_blank" rel="noreferrer">Split Rock site</a>.</p>
-    </section>
+      </div>
+    </details>
   );
 }

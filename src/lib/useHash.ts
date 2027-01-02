@@ -34,6 +34,8 @@ export function scrollToPending() {
     const el = document.getElementById(id);
     if (el) {
       try { sessionStorage.removeItem('srtp:scrollTo'); } catch { /* ignore */ }
+      // A folded card (a <details>) opens when a link jumps to it.
+      if (el instanceof HTMLDetailsElement) el.open = true;
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       el.classList.add('scroll-flash');
       window.setTimeout(() => el.classList.remove('scroll-flash'), 1800);

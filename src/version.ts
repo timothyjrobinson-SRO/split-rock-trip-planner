@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.19',
+    date: '2027-01-02',
+    notes: ['Pre-trip: the Whitewater safety quiz card folds up and starts closed, with "0 of 6 done" still showing under its title. Tap it to open. The to-do list\'s "Go to the quiz" link opens it for you (as does any link that jumps to a folded card).'],
+  },
+  {
     version: '0.205.18',
     date: '2027-01-02',
     notes: ['Field titles are never smaller than what they label: in the Shuttle card and other details lists, form fields, checklists, timeline dates and meal lines, titles are now the same size as their content and bold.', 'Accommodations before and after the trip: when they\'re not needed, the card just says "No accommodations needed." in plain text with a pencil to change it, instead of the green tick and the "We do need accommodations" link.'],
