@@ -241,6 +241,7 @@ export default function TripInfoPage() {
         </div>
         {s.id === 'about' && <TripDatesPart />}
         </div>
+        {s.id === 'about' && <TripNotesPart />}
         {has && s.id !== 'hazards' && <Comments thread={'info:' + s.id} label={s.title} />}
       </section>
     );
@@ -361,6 +362,32 @@ function TripEmergencyPlan() {
           {crew.filter((p) => p.epi).map((p) => <Fragment key={'e' + p.id}><dt>Epi-pen: {p.name}</dt><dd>Allergy: {p.epi}. The Epi-Pen is in the first aid gear.</dd></Fragment>)}
           {crew.filter((p) => p.medical).map((p) => <Fragment key={'m' + p.id}><dt>Medical: {p.name}</dt><dd>{p.medical}</dd></Fragment>)}
         </dl>
+      </Dialog>
+    </div>
+  );
+}
+
+/** Trip notes (v0.204.8): anything else about the trip, across the bottom of About the trip. */
+function TripNotesPart() {
+  const { info, set } = useTripInfo();
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState('');
+  const notes = info.tripNotes?.trim() || '';
+  const edit = () => { setDraft(info.tripNotes || ''); setOpen(true); };
+  return (
+    <div className="tripnotes" id="info-notes">
+      <div className="info-head">
+        <h3 className="dates-h">Trip notes</h3>
+        {notes && <button className="icon-btn edit-ic" aria-label="Edit the trip notes" title="Edit" onClick={edit}><EditIcon /></button>}
+      </div>
+      {notes ? <RichText text={notes} /> : <button className="tonal" onClick={edit}>Add trip notes</button>}
+      <Dialog open={open} onClose={() => setOpen(false)} title="Trip notes" wide
+        footer={<>
+          <button className="text-btn" onClick={() => setOpen(false)}>Cancel</button>
+          <button className="filled" onClick={() => { set({ tripNotes: draft.trim() }); setOpen(false); }}>Save</button>
+        </>}>
+        <label className="field"><span className="field-label">Notes</span><textarea rows={8} autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} /></label>
+        <p className="muted small">Everyone on the trip can see these. Start a line with "-" for a bulleted list.</p>
       </Dialog>
     </div>
   );
