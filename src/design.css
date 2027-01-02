@@ -4795,3 +4795,5 @@ html[data-mode=dark] .tabs button:not(.active), html[data-mode=dark] .tabs butto
 button.rsvp-confirm { min-height: 0; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--t2); background: transparent; color: var(--t2-text); font: 600 13px/18px var(--font-body); flex: none; }
 button.rsvp-confirm:hover { background: var(--t2); color: #fff; }
 html[data-mode=dark] button.rsvp-confirm { border-color: color-mix(in srgb, var(--t2) 30%, #E4E5F2); color: color-mix(in srgb, var(--t2) 30%, #E4E5F2); }
+/* v0.205.15: a bit more room between cards on every page (the home page widgets keep their spacing). */
+main :is(div, section):has(> .card):not(.home2):not(.home2 *):not(.card):not(.card *) { row-gap: var(--sp-6); column-gap: var(--sp-6); }

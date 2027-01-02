@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.15',
+    date: '2027-01-02',
+    notes: ['A bit more space between cards on every page (24 px, was 16). The home page widgets keep their spacing.'],
+  },
+  {
     version: '0.205.14',
     date: '2027-01-02',
     notes: ['Trip header: shows up to 9 paddlers\' pictures before the "+ more" count (it was 6).'],
