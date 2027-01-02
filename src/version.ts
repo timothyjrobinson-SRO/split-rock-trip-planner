@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.10',
+    date: '2027-01-02',
+    notes: ['Gear → Boats: the Boats card lists its boats in two columns on wider screens, so six boats fit without the card stretching well past the pack-space card beside it. The "Paddlers" word before the names is dropped there to make room.'],
+  },
+  {
     version: '0.205.9',
     date: '2027-01-02',
     notes: ['Main tab names are now navy (the trip\'s second colour, SRO navy by default); the open tab stays pink. In dark mode they use a light navy so they still read.', 'Trial look (?look=navy): the footer box at the bottom of the home page has proper padding, with "How was this made?" inside it on the same line.'],

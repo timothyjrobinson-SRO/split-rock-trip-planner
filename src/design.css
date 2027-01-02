@@ -4770,3 +4770,13 @@ body.topo-page.navy-fade .hero-topo::after { opacity: .45; }
 /* v0.205.9: main tab names in navy (the theme's second colour, SRO navy by default); the active tab keeps its pink. */
 .tabs button:not(.active), .tabs button:hover:not(:disabled):not(.active) { color: var(--t2-text); }
 html[data-mode=dark] .tabs button:not(.active), html[data-mode=dark] .tabs button:hover:not(:disabled):not(.active) { color: color-mix(in srgb, var(--t2) 30%, #E4E5F2); }
+/* v0.205.10: the Boats card lists its boats in two columns, so six boats fit without making the card taller
+   than the pack-space card beside it. */
+@media (min-width: 700px) {
+  .boatlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+  .boatlist .boatrow { margin: 0; min-width: 0; padding: var(--sp-3); }
+  .boatlist .boatrow-main { min-width: 0; }
+  .boatlist .boatrow-main strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .boatlist .boatrow-crew .crew-lbl { display: none; }
+  .boatlist .boatrow-crew { flex-wrap: wrap; gap: 4px 10px; }
+}
