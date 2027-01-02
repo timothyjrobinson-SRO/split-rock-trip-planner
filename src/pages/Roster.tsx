@@ -208,9 +208,10 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
     return out;
   };
   // v0.182: a plain "Member" only shows to leaders (who can change it); everyone sees Trip leader and Editor.
+  // v0.205.5: no "Member" pill either (no crown means member); leaders still get the pencil to change it.
   const roleCell = (role: string, m?: Member, name?: string) => role === 'member' && !leader ? null : (
     <span className="row role-cell">
-      {role === 'leader' ? null : role ? <span className={'rolepill' + (role === 'editor' ? ' editor' : '')}>{ROLE_LABEL[role] || role}</span> : <span className="muted small">{authOn ? 'Not signed in' : ''}</span>}
+      {role === 'leader' || role === 'member' ? null : role ? <span className={'rolepill' + (role === 'editor' ? ' editor' : '')}>{ROLE_LABEL[role] || role}</span> : <span className="muted small">{authOn ? 'Not signed in' : ''}</span>}
       {leader && m && <button type="button" className="icon-btn sm" aria-label={`Change ${name || m.name}'s role`} title="Change role" onClick={() => setEditing(m)}><EditIcon /></button>}
     </span>
   );
