@@ -13,6 +13,12 @@
  * Writing to the library always goes through the library's own script (action 'libLink' in Code.gs),
  * never straight into its Sheet. Photos: the first three photos are kept in step the same way.
  * Deleting an item from the gear shed only unlinks it: it stays listed in the library.
+ *
+ * Categories (v0.206): each app keeps its own. The gear shed's category and subcategory are the
+ * paddler's; the library's main and extra categories are the library's. The library category is
+ * chosen once, when an item is first listed (the picker asks), and after that category is never sent
+ * or copied in either direction. Leaving it out of an update is safe: the library keeps the item's
+ * current value for any field an update doesn't carry.
  */
 import { useEffect, useRef } from 'react';
 import { callSheet, isShared, shrinkImage, blobToDataUrl, fetchDriveFile, useTrip } from './store';
@@ -27,6 +33,10 @@ export const BORROW_ORIGIN = 'https://borrow.splitrockoutdoors.ca';
 export const LIB_KEYS = ['manufacturer', 'product', 'category', 'size', 'description', 'condition', 'access', 'replacementCAD',
   'storage', 'components', 'instructions', 'notes', 'quantity'] as const;
 type Fields = Record<string, string>;
+/** The fields kept in step after listing: all of them but the category (v0.206). */
+const SYNC_KEYS = LIB_KEYS.filter((k) => k !== 'category');
+/** An item's fields for an update: no category. */
+const forUpdate = (f: Fields): Fields => { const { category, ...rest } = f; void category; return rest; };
 const ACCESS: Record<string, string> = { core: 'Core', guests: 'All' };
 const s = (v: unknown) => (v === undefined || v === null ? '' : String(v)).trim();
 
@@ -45,7 +55,7 @@ function fromLib(k: string, v: string): Partial<GearLibItem> {
   switch (k) {
     case 'manufacturer': return { brand: v || undefined };
     case 'product': return v ? { name: v } : {};
-    case 'category': return { cat: v || 'Other' };
+    // No 'category': since v0.206 the library's category never replaces the paddler's own.
     case 'size': return { size: v || undefined };
     case 'description': return { desc: v || undefined };
     case 'condition': return { condition: (CONDITIONS.find(([, l]) => l === v)?.[0] as GearCondition | undefined) };
@@ -149,7 +159,7 @@ export function myShed(): { pid: string; p: Profile; lib: GearLib; save: (lib: G
 }
 
 /** Lists items in the library for the first time. Returns per item: the library's id, or the reason it failed. */
-export async function listInLibrary(items: GearLibItem[], onStep?: (done: number) => void): Promise<Record<string, { gearId?: string; error?: string }>> {
+export async function listInLibrary(items: GearLibItem[], onStep?: (done: number) => void, libCats?: Record<string, string>): Promise<Record<string, { gearId?: string; error?: string }>> {
   const shed = myShed();
   if (!shed) throw new Error('Your gear shed is not on this device yet.');
   const out: Record<string, { gearId?: string; error?: string }> = {};
@@ -158,6 +168,8 @@ export async function listInLibrary(items: GearLibItem[], onStep?: (done: number
   for (const i of items) {
     try {
       const fields = toLib(i);
+      // The library category the paddler picked for it (their own category stays as it is here).
+      if (libCats?.[i.id]) fields.category = libCats[i.id];
       const r = await libLink('create', linkOf(shed.pid, i), '', fields, (await photosForLib(i)) || []);
       out[i.id] = { gearId: r.gearId };
       links[i.id] = { id: r.gearId, base: { ...fields, photos: photoRefs(i) }, seen: r.item, at: new Date().toISOString() };
@@ -204,8 +216,8 @@ export async function syncShedWithLibrary(): Promise<number> {
       if (!row) { delete i.lib; items.push(i); changed++; continue; } // no longer in the library
       const raw = row.raw;
       const local = toLib(i);
-      const mine = LIB_KEYS.filter((k) => !same(k, local[k], s(L.base[k])));
-      const theirs = LIB_KEYS.filter((k) => !same(k, s(raw[k]), s(L.seen[k])) && !mine.includes(k));
+      const mine = SYNC_KEYS.filter((k) => !same(k, local[k], s(L.base[k])));
+      const theirs = SYNC_KEYS.filter((k) => !same(k, s(raw[k]), s(L.seen[k])) && !mine.includes(k));
       const myPhotos = photoRefs(i) !== s(L.base.photos);
       const theirPhotos = s(raw.photoKey) !== s(L.seen.photoKey) && !myPhotos;
       // Their changes first, so whatever is sent back carries them too.
@@ -219,7 +231,7 @@ export async function syncShedWithLibrary(): Promise<number> {
         } catch { /* try again next time */ }
       }
       if (mine.length || myPhotos) {
-        const fields = toLib(i);
+        const fields = forUpdate(toLib(i));
         const key = JSON.stringify([fields, photoRefs(i)]);
         if (L.errKey === key) { items.push(i); continue; } // already failed with exactly this; wait for a new change
         try {
@@ -260,7 +272,7 @@ export function ShedLinkSync() {
   useDriveCache(p?.gearLibDrive && pid ? pid : null); // ...or the Drive copy of the gear shed
   const sig = (() => {
     const shed = pid && p ? myShed() : null;
-    return shed ? JSON.stringify(shed.lib.items.filter((i) => i.lib).map((i) => [i.id, toLib(i), photoRefs(i)])) : '';
+    return shed ? JSON.stringify(shed.lib.items.filter((i) => i.lib).map((i) => [i.id, forUpdate(toLib(i)), photoRefs(i)])) : '';
   })();
   const last = useRef(0);
   useEffect(() => {

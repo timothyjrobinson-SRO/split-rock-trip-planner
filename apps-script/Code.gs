@@ -1825,7 +1825,9 @@ function library_(b) {
       start: libDay_(r.start), end: rEnd, status: String(r.status), qty: libQty_(r.quantity, 1)
     };
   }).filter(function (l) { return l.status !== 'Returned' || l.end >= libDay_(new Date(Date.now() - 60 * 86400000)); });
-  return { ok: true, member: true, active: true, name: m.name, core: m.core, items: items, total: total, loans: loans };
+  // v0.206: the library's own categories, for the gear shed picker to choose from when listing an item.
+  var categories = libTab_(ss, 'Categories').map(function (c) { return String(c.name || '').trim(); }).filter(String);
+  return { ok: true, member: true, active: true, name: m.name, core: m.core, items: items, total: total, loans: loans, categories: categories };
 }
 
 // ---------- Gear shed <-> lending library (v0.193) ----------

@@ -19,7 +19,7 @@ import { Loader } from '../components/ui';
 const inFrame = (() => { try { return window.parent !== window; } catch { return true; } })();
 const tell = (msg: object) => { if (inFrame) window.parent.postMessage(msg, '*'); };
 
-type Choice = { brand: string; lendTo: 'core' | 'guests'; condition: GearCondition };
+type Choice = { brand: string; lendTo: 'core' | 'guests'; condition: GearCondition; libCat: string };
 
 export default function ShedPick() {
   const ps = useTrip(profileStore());
@@ -36,11 +36,13 @@ export default function ShedPick() {
   const [busy, setBusy] = useState<{ done: number; of: number } | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [doneCount, setDoneCount] = useState(0);
+  // v0.206: the library's categories. Each item gets one when it's listed; the gear shed keeps its own.
+  const [libCats, setLibCats] = useState<string[]>([]);
 
   useEffect(() => {
     if (!isShared) { setMember('error'); return; }
     callSheet({ action: 'library' })
-      .then((j: any) => setMember(!j.member ? 'no' : j.active ? 'yes' : 'inactive'))
+      .then((j: any) => { setLibCats(Array.isArray(j.categories) ? j.categories : []); setMember(!j.member ? 'no' : j.active ? 'yes' : 'inactive'); })
       .catch(() => setMember('error'));
   }, []);
   useEffect(() => {
@@ -62,9 +64,14 @@ export default function ShedPick() {
   const toggle = (i: GearLibItem) => setPicked((m) => {
     const n = { ...m };
     if (n[i.id]) delete n[i.id];
-    else n[i.id] = { brand: i.brand || '', lendTo: i.lendTo || 'core', condition: i.condition && i.condition !== 'poor' && i.condition !== 'repair' ? i.condition : 'good' };
+    else n[i.id] = { brand: i.brand || '', lendTo: i.lendTo || 'core', condition: i.condition && i.condition !== 'poor' && i.condition !== 'repair' ? i.condition : 'good', libCat: guessCat(i) };
     return n;
   });
+  /** The library category to start on: one named like the item's subcategory or category, else Other. */
+  const guessCat = (i: GearLibItem) => {
+    const f = (x?: string) => (x ? libCats.find((c) => c.toLowerCase() === x.trim().toLowerCase()) : undefined);
+    return f(i.sub) || f(i.cat) || (libCats.includes('Other') ? 'Other' : libCats[0] || 'Other');
+  };
   const change = (id: string, part: Partial<Choice>) => setPicked((m) => ({ ...m, [id]: { ...m[id], ...part } }));
   const ids = Object.keys(picked);
   const missing = ids.filter((id) => !picked[id].brand.trim());
@@ -75,7 +82,7 @@ export default function ShedPick() {
     setErrors({});
     setBusy({ done: 0, of: chosen.length });
     try {
-      const res = await listInLibrary(chosen, (done) => setBusy({ done, of: chosen.length }));
+      const res = await listInLibrary(chosen, (done) => setBusy({ done, of: chosen.length }), Object.fromEntries(ids.map((id) => [id, picked[id].libCat])));
       const errs: Record<string, string> = {};
       let ok = 0;
       for (const [id, r] of Object.entries(res)) { if (r.error) errs[id] = r.error; else ok++; }
@@ -122,6 +129,11 @@ export default function ShedPick() {
                   {c && (
                     <div className="shp-opts">
                       <label><span>Maker</span><input value={c.brand} placeholder="Needed by the library" onChange={(e) => change(i.id, { brand: e.target.value })} aria-invalid={!c.brand.trim()} /></label>
+                      {libCats.length > 0 && <label><span>Library category</span>
+                        <select value={c.libCat} onChange={(e) => change(i.id, { libCat: e.target.value })}>
+                          {libCats.map((k) => <option key={k} value={k}>{k}</option>)}
+                        </select>
+                      </label>}
                       <label><span>Who can borrow it</span>
                         <select value={c.lendTo} onChange={(e) => change(i.id, { lendTo: e.target.value as Choice['lendTo'] })}>
                           {LEND_TO.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -149,7 +161,7 @@ export default function ShedPick() {
       <header className="shp-head">
         <div>
           <h1>Your gear shed</h1>
-          <p>Tick the gear you'd like to lend. Each item stays in step: change it in the planner or in the library and the other follows.</p>
+          <p>Tick the gear you'd like to lend. Each item stays in step: change it in the planner or in the library and the other follows. Categories are the exception: pick a library category here, and each app keeps its own after that.</p>
         </div>
         <button type="button" className="shp-x" aria-label="Close" onClick={finish} disabled={!!busy}>×</button>
       </header>

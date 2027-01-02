@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.206.0',
+    date: '2027-01-02',
+    notes: ['Gear shed and the SRO Gear Lending Library keep their own categories. When you list gear from your gear shed, you pick a library category for each item (it starts on a match for your own category or subcategory, or Other). After that, changing a category in either app no longer changes it in the other. Everything else (name, maker, description, condition, who can borrow it, photos and so on) still stays in step. Items already linked keep working.'],
+  },
+  {
     version: '0.205.21',
     date: '2027-01-02',
     notes: ['Roster page and Roster widget: the "Confirm" button only shows on your own row, while you\'re not confirmed yet. Everyone else shows their status mark. On the Roster page, trip leaders get a small pencil beside each other paddler to confirm (or change) their status for them.'],
