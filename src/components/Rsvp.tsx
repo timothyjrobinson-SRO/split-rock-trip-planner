@@ -50,7 +50,9 @@ export function RsvpControl({ person, compact, icon, onRemove }: { person: P; co
   const first = person.name.split(' ')[0];
   const set = (v: 'yes' | 'tbd' | 'no') => {
     if (v === 'no') { setErr(''); setAsk(self ? 'confirm' : 'other'); return; }
-    store.patch('person', person.id, { rsvp: v === 'yes' ? 'yes' : undefined, committed: v === 'yes', rsvpBy: me || undefined });
+    // v0.205.13: "Not decided" is saved as 'maybe', not left blank: a blank answer counts the trip's
+    // planner as confirmed, so the planner could never take their own confirmation back.
+    store.patch('person', person.id, { rsvp: v === 'yes' ? 'yes' : 'maybe', committed: v === 'yes', rsvpBy: me || undefined });
     welcomeIfConfirmed(store, person, v, me);
   };
   const finish = async (observe: boolean) => {
@@ -72,7 +74,10 @@ export function RsvpControl({ person, compact, icon, onRemove }: { person: P; co
     if (!canSet) return <span className="rsvp-icon" role="img" aria-label={rsLabel(st)} title={rsLabel(st)}>{ic}</span>;
     return (
       <>
-        <button type="button" className="rsvp-icon can" aria-label={`${self ? 'Your' : first + "'s"} confirmation: ${rsLabel(st)}. Change`} title={`${rsLabel(st)} · tap to change`} onClick={() => { setSureRemove(false); setPick(true); }}>{ic}</button>
+        {/* v0.205.13: not confirmed yet: a plain "Confirm" button that confirms straight away. */}
+        {st === 'tbd' || st === 'invited'
+          ? <button type="button" className="rsvp-confirm" aria-label={self ? 'Confirm that you\'re coming' : `Confirm ${first}`} title={`${rsLabel(st)} · tap to confirm`} onClick={() => set('yes')}>Confirm</button>
+          : <button type="button" className="rsvp-icon can" aria-label={`${self ? 'Your' : first + "'s"} confirmation: ${rsLabel(st)}. Change`} title={`${rsLabel(st)} · tap to change`} onClick={() => { setSureRemove(false); setPick(true); }}>{ic}</button>}
         <Dialog open={pick} onClose={() => setPick(false)} title={self ? 'Are you coming?' : `Is ${first} coming?`} footer={<>
           {onRemove && !self && <button type="button" className="text-btn danger" onClick={() => setSureRemove(true)}>Remove from the trip</button>}
           <span className="spacer" /><button type="button" className="text-btn" onClick={() => setPick(false)}>Cancel</button>

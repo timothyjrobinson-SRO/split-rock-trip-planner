@@ -1,7 +1,7 @@
 {
   "name": "split-rock-trip-planner",
   "private": true,
-  "version": "0.205.12",
+  "version": "0.205.13",
   "type": "module",
   "scripts": {
     "dev": "vite",
