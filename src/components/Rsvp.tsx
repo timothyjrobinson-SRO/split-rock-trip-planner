@@ -74,10 +74,15 @@ export function RsvpControl({ person, compact, icon, onRemove }: { person: P; co
     if (!canSet) return <span className="rsvp-icon" role="img" aria-label={rsLabel(st)} title={rsLabel(st)}>{ic}</span>;
     return (
       <>
-        {/* v0.205.13: not confirmed yet: a plain "Confirm" button that confirms straight away. */}
-        {st === 'tbd' || st === 'invited'
-          ? <button type="button" className="rsvp-confirm" aria-label={self ? 'Confirm that you\'re coming' : `Confirm ${first}`} title={`${rsLabel(st)} · tap to confirm`} onClick={() => set('yes')}>Confirm</button>
-          : <button type="button" className="rsvp-icon can" aria-label={`${self ? 'Your' : first + "'s"} confirmation: ${rsLabel(st)}. Change`} title={`${rsLabel(st)} · tap to change`} onClick={() => { setSureRemove(false); setPick(true); }}>{ic}</button>}
+        {/* v0.205.21: "Confirm" is only on your own row. Trip leaders change anyone else's with the pencil. */}
+        {self
+          ? (st === 'tbd' || st === 'invited'
+            ? <button type="button" className="rsvp-confirm" aria-label="Confirm that you're coming" title={`${rsLabel(st)} · tap to confirm`} onClick={() => set('yes')}>Confirm</button>
+            : <button type="button" className="rsvp-icon can" aria-label={`Your confirmation: ${rsLabel(st)}. Change`} title={`${rsLabel(st)} · tap to change`} onClick={() => { setSureRemove(false); setPick(true); }}>{ic}</button>)
+          : <span className="rsvp-lead-ic">
+              <span className="rsvp-icon" role="img" aria-label={rsLabel(st)} title={rsLabel(st)}>{ic}</span>
+              <button type="button" className="icon-btn sm" aria-label={`Change ${first}'s confirmation`} title="Change their confirmation" onClick={() => { setSureRemove(false); setPick(true); }}><EditIcon /></button>
+            </span>}
         <Dialog open={pick} onClose={() => setPick(false)} title={self ? 'Are you coming?' : `Is ${first} coming?`} footer={<>
           {onRemove && !self && <button type="button" className="text-btn danger" onClick={() => setSureRemove(true)}>Remove from the trip</button>}
           <span className="spacer" /><button type="button" className="text-btn" onClick={() => setPick(false)}>Cancel</button>

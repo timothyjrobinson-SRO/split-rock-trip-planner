@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.21',
+    date: '2027-01-02',
+    notes: ['Roster page and Roster widget: the "Confirm" button only shows on your own row, while you\'re not confirmed yet. Everyone else shows their status mark. On the Roster page, trip leaders get a small pencil beside each other paddler to confirm (or change) their status for them.'],
+  },
+  {
     version: '0.205.20',
     date: '2027-01-02',
     notes: ['Shuttle card (and the other cards built the same way, like Getting there): the row titles (Type, From, To, Drive, Details, Notes) are now the same near-black as the card\'s title, instead of grey.'],

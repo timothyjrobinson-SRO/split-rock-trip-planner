@@ -4792,9 +4792,9 @@ html[data-mode=dark] .tabs button:not(.active), html[data-mode=dark] .tabs butto
 .boatlist .boatrow-acts { position: absolute; right: 6px; bottom: 6px; }
 .boat-remove { border-top: 1px solid var(--outline-variant); margin-top: var(--sp-2); padding-top: var(--sp-3); }
 /* v0.205.13: Roster page: the "Confirm" button for paddlers not confirmed yet. */
-button.rsvp-confirm { min-height: 0; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--t2); background: transparent; color: var(--t2-text); font: 600 13px/18px var(--font-body); flex: none; }
-button.rsvp-confirm:hover { background: var(--t2); color: #fff; }
-html[data-mode=dark] button.rsvp-confirm { border-color: color-mix(in srgb, var(--t2) 30%, #E4E5F2); color: color-mix(in srgb, var(--t2) 30%, #E4E5F2); }
+.rsvp-confirm { min-height: 0; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--t2); background: transparent; color: var(--t2-text); font: 600 13px/18px var(--font-body); flex: none; }
+.rsvp-confirm:hover { background: var(--t2); color: #fff; }
+html[data-mode=dark] .rsvp-confirm { border-color: color-mix(in srgb, var(--t2) 30%, #E4E5F2); color: color-mix(in srgb, var(--t2) 30%, #E4E5F2); }
 /* v0.205.15: a bit more room between cards on every page (the home page widgets keep their spacing). */
 main :is(div, section):has(> .card):not(.home2):not(.home2 *):not(.card):not(.card *) { row-gap: var(--sp-6); column-gap: var(--sp-6); }
 /* v0.205.18: a field's title is never smaller than what it labels, and it's bold. Titles over 16 px
@@ -4806,3 +4806,10 @@ dl.facts dt, .info-dl dt, .pcard-list dt, .ps-dl dt, .setup-row dt, .debrief-ent
 .page h4, h4 { font-size: 16px; line-height: 22px; font-weight: 600; }
 /* v0.205.20: row titles in the Shuttle card and the other setup cards use the same near-black as card titles. */
 .setup-row dt { color: var(--on-surface); }
+/* v0.205.21 */
+.rsvp-lead-ic { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.rsvp-confirm.tp-confirm { display: inline-block; padding: 1px 10px; font-size: 12px; line-height: 18px; cursor: pointer; margin-left: auto; }
+.tile-people .tp-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; word-break: normal; }
+.rsvp-confirm.tp-confirm { padding: 1px 8px; font-size: 11.5px; flex: none; }
+/* Your own row, with its Confirm button, takes two columns so your name isn't cut short. */
+.tile-people .tp-row.tp-askme { grid-column: span 2; }
