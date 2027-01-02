@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.9',
+    date: '2027-01-02',
+    notes: ['Main tab names are now navy (the trip\'s second colour, SRO navy by default); the open tab stays pink. In dark mode they use a light navy so they still read.', 'Trial look (?look=navy): the footer box at the bottom of the home page has proper padding, with "How was this made?" inside it on the same line.'],
+  },
+  {
     version: '0.205.8',
     date: '2027-01-02',
     notes: ['Trial look (?look=navy): at some window sizes the home page tiles vanished behind the background map and only came back on hover. They now always sit above it, on a slightly firmer background. The "days to go" words in the countdown read properly again.'],
