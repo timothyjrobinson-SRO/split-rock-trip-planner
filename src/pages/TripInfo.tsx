@@ -9,6 +9,7 @@ import { isFlat, useTripCtx } from '../lib/trip';
 import { tripCalendar, calendarRange } from '../lib/calendar';
 import { Comments } from '../components/Comments';
 import { RichText } from '../components/RichText';
+import { withDistUnit } from '../lib/units';
 import { Dialog, TextField } from '../components/m3';
 import { CalendarList } from './PlanTrip';
 import type { River } from '../data/rivers';
@@ -21,7 +22,7 @@ import type { River } from '../data/rivers';
 
 export type TripInfo = Record<string, string>;
 
-type InfoField = { key: string; label: string; multiline?: boolean; hint?: string; type?: string; short?: boolean; legacy?: boolean; hazards?: boolean };
+type InfoField = { key: string; label: string; /** The label on the card, when it differs from the form's. */ shownAs?: string; multiline?: boolean; hint?: string; type?: string; short?: boolean; legacy?: boolean; hazards?: boolean };
 type InfoSection = { id: string; title: string; icon: string; blurb: string; fields: InfoField[]; wide?: boolean };
 
 export const INFO_SECTIONS: InfoSection[] = [
@@ -32,7 +33,7 @@ export const INFO_SECTIONS: InfoSection[] = [
       { key: 'river', label: 'River or area', short: true },
       { key: 'region', label: 'Region or park', short: true },
       { key: 'difficulty', label: 'Difficulty', hint: 'For example: Class II–III with optional Class IV', short: true },
-      { key: 'distance', label: 'Paddling distance (km)', short: true, type: 'text' },
+      { key: 'distance', label: 'Paddling distance (km)', shownAs: 'Paddling distance', short: true, type: 'text' },
       { key: 'portageCount', label: '# of portages', short: true, type: 'text' },
       { key: 'rapidCount', label: '# of rapids', short: true, type: 'text' },
       { key: 'summary', label: 'Description', multiline: true, hint: 'What makes this trip special. Start a line with "-" for a bulleted list.' },
@@ -220,8 +221,8 @@ export default function TripInfoPage() {
               </div>
             ) : (
               <Fragment key={f.key}>
-                <dt>{f.label}</dt>
-                <dd>{f.type === 'url' ? <RichText text={info[f.key]} /> : f.multiline ? <RichText text={info[f.key]} /> : <RichText text={info[f.key]} className="inline" />}</dd>
+                <dt>{f.shownAs || f.label}</dt>
+                <dd>{f.type === 'url' ? <RichText text={info[f.key]} /> : f.multiline ? <RichText text={info[f.key]} /> : <RichText text={f.key === 'distance' ? withDistUnit(info[f.key]) : info[f.key]} className="inline" />}</dd>
               </Fragment>
             )}</Fragment>;
             })}

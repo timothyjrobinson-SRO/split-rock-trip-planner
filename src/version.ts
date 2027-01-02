@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.204.10',
+    date: '2027-01-01',
+    notes: ['About the trip: the paddling distance shows its unit beside the number, in miles for anyone who chose miles in their profile.'],
+  },
+  {
     version: '0.204.9',
     date: '2027-01-01',
     notes: ['Comments on About the trip, Water level, Emergency services, External route resources and Trip itinerary sit inside their card, with rounded corners, like the other cards.'],

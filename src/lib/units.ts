@@ -39,3 +39,10 @@ export const fromDisplaySpeed = (v: number) => (myUnits() === 'imperial' ? v / M
 /** A spot along the river: "km 65.6" (or "mi 40.8"). */
 export const fmtAt = (km: number) => (myUnits() === 'imperial' ? `mi ${(km * MI).toFixed(1)}` : `km ${km.toFixed(1)}`);
 export const toDisplayDist = (km: number) => (myUnits() === 'imperial' ? km * MI : km);
+/** A distance someone typed in km ("85", "80-90", "About 85"), with its unit. Text that already names a unit is left as it is. */
+export function withDistUnit(typed: string): string {
+  const t = typed.trim();
+  if (!/\d$/.test(t) || /\d\s*(km|kilomet|mi\b|mile)/i.test(t)) return t;
+  const own = myUnits() === 'imperial' ? t.replace(/\d[\d,]*(\.\d+)?/g, (n) => String(Math.round(Number(n.replace(/,/g, '')) * MI))) : t;
+  return `${own} ${distUnit()}`;
+}
