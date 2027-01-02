@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.4',
+    date: '2027-01-02',
+    notes: ['Roster: trip leaders have a small black crown to the right of their name instead of a "Trip leader" label (hover or a screen reader says "Trip leader"). Editors keep their Editor label.'],
+  },
+  {
     version: '0.205.3',
     date: '2027-01-01',
     notes: [

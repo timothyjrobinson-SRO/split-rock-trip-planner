@@ -4713,3 +4713,5 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 .gg-name.pc, .gg-name.pc.mg-lender { background: color-mix(in srgb, var(--pc-bg) var(--lk), var(--dk-base)); color: color-mix(in srgb, var(--pc-fg) var(--dk), #ECECF4); }
 .gg-name.pc::before, .gg-name.pc.mg-lender::before { background: var(--pc-fg); }
 .lib-of { font: 400 13px/18px var(--font-body); }
+/* v0.205.4: a black crown after a trip leader's name */
+.rst-crown { display: inline-flex; align-items: center; color: var(--on-surface); margin-left: -2px; }

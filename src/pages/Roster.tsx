@@ -210,7 +210,7 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
   // v0.182: a plain "Member" only shows to leaders (who can change it); everyone sees Trip leader and Editor.
   const roleCell = (role: string, m?: Member, name?: string) => role === 'member' && !leader ? null : (
     <span className="row role-cell">
-      {role ? <span className={'rolepill' + (role === 'leader' ? ' lead' : role === 'editor' ? ' editor' : '')}>{role === 'leader' ? 'Trip leader' : ROLE_LABEL[role] || role}</span> : <span className="muted small">{authOn ? 'Not signed in' : ''}</span>}
+      {role === 'leader' ? null : role ? <span className={'rolepill' + (role === 'editor' ? ' editor' : '')}>{ROLE_LABEL[role] || role}</span> : <span className="muted small">{authOn ? 'Not signed in' : ''}</span>}
       {leader && m && <button type="button" className="icon-btn sm" aria-label={`Change ${name || m.name}'s role`} title="Change role" onClick={() => setEditing(m)}><EditIcon /></button>}
     </span>
   );
@@ -237,6 +237,7 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
                   {p.profileId
                     ? <button type="button" className="rst-name" onClick={() => go(`profile/${p.profileId}`)}>{p.name}</button>
                     : <span className="rst-name plain">{p.name}</span>}
+                  {roleOf(p) === 'leader' && <LeaderCrown />}
                   {p.id === me && <span className="tag ok">You</span>}
                   <span className="rst-role-in">{roleCell(roleOf(p), memberOf(p), p.name)}</span>
                 </div>
@@ -251,7 +252,7 @@ function PaddlerTable({ list, profOf }: { list: P[]; profOf: (p: P) => Profile |
           <li key={'m' + m.mid} className="rst-row offlist">
             <Avatar name={m.name} size={40} />
             <div className="rst-main">
-              <div className="rst-top"><span className="rst-name plain">{m.name}</span>{m.mid === crewList.me && <span className="tag ok">You</span>}</div>
+              <div className="rst-top"><span className="rst-name plain">{m.name}</span>{m.role === 'leader' && <LeaderCrown />}{m.mid === crewList.me && <span className="tag ok">You</span>}</div>
               <div className="rst-details"><span>Has access to the trip, but isn't on the roster yet.</span></div>
             </div>
             <span />
@@ -407,6 +408,15 @@ function RemoveButton({ name, onRemove }: { name: string; onRemove: () => void }
       <span className="small">Remove {name.split(' ')[0]} from the trip? Their boat seat, tent spot, travel answers and jobs are cleared.</span>
       <button className="small danger" onClick={onRemove}>Remove</button>
       <button className="ghost small" onClick={() => setSure(false)}>Keep</button>
+    </span>
+  );
+}
+
+/** A small black crown after a trip leader's name (v0.205.4), in place of a "Trip leader" label. */
+function LeaderCrown() {
+  return (
+    <span className="rst-crown" title="Trip leader" role="img" aria-label="Trip leader">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 7.5l4.6 3.6L12 4.5l4.4 6.6L21 7.5l-1.9 10H4.9L3 7.5zM5 19h14v1.8H5z" /></svg>
     </span>
   );
 }
