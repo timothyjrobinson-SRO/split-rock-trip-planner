@@ -501,7 +501,7 @@ function fromFleet(fb: FleetBoat, ownerName: string): Partial<Draft> {
 }
 
 /** Add a boat (v0.32): who owns it and what it is, then simple checkboxes. Replaces "Are you bringing a boat?". */
-function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Draft | null) => void }) {
+function BoatDialog({ draft, setDraft, onRemove }: { draft: Draft | null; setDraft: (d: Draft | null) => void; onRemove?: (key: string) => void }) {
   const { people, store, setAns, ans, nameOf } = useBoats();
   const { meta: tripMeta } = useTripCtx();
   const [tried, setTried] = useState(false);
@@ -623,6 +623,8 @@ function BoatDialog({ draft, setDraft }: { draft: Draft | null; setDraft: (d: Dr
           </fieldset>
         )}
         {!ok && <p className={tried ? 'banner warn small' : 'muted small'}>{!d.owner ? 'Choose the boat owner' : 'Choose the type of boat'} to add it.</p>}
+        {/* v0.205.12: removing a boat lives here now, not as an ✕ on the list. */}
+        {d.editing && onRemove && <div className="boat-remove"><button type="button" className="text-btn danger" onClick={() => onRemove(d.editing!)}>Remove this boat</button></div>}
       </div>
     </Dialog>
   );
@@ -685,8 +687,7 @@ function BoatsList() {
                 )}
               </div>
               <div className="boatrow-acts">
-                <button className="icon-btn sm" aria-label={`Edit ${name}`} title="Edit" onClick={() => setDraft(draftFor(r))}><EditIcon /></button>
-                <button className="icon-btn sm" aria-label={`Remove ${name}`} title="Remove" onClick={() => setDel(r)}>✕</button>
+                <button className="icon-btn sm" aria-label={`Edit ${name}`} title="Edit (remove the boat from there too)" onClick={() => setDraft(draftFor(r))}><EditIcon /></button>
               </div>
             </li>
           );
@@ -694,7 +695,7 @@ function BoatsList() {
       </ul>
       <Lendable />
       <Comments thread="boats" label="Boat plan" />
-      <BoatDialog draft={draft} setDraft={setDraft} />
+      <BoatDialog draft={draft} setDraft={setDraft} onRemove={(key) => { const r = boatRecs.find((x) => x.key === key); setDraft(null); if (r) setDel(r); }} />
       <Dialog open={!!del} onClose={() => setDel(null)} title="Remove this boat?" actionLabel="Remove" action={() => { if (del) remove(del); setDel(null); }}>
         <p>{del ? `${nameOf(del.ownerId)}'s ${del.a.model || 'boat'}` : ''} comes off the boat plan, along with its repairs.</p>
       </Dialog>

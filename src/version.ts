@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.12',
+    date: '2027-01-02',
+    notes: ['Gear → Boats: each boat\'s box gives the name its full width (long names wrap instead of being cut off), the pencil sits in the bottom right corner, and the ✕ is gone. To take a boat off the trip, open it with the pencil and choose "Remove this boat" at the bottom; it still asks before removing.'],
+  },
+  {
     version: '0.205.11',
     date: '2027-01-02',
     notes: ['Roster widget: a paddler who\'s going gets the small green tick on their picture, like the faces on the to-do list, instead of a tick off to the side. Maybe, invited and not going keep their marks at the side.'],

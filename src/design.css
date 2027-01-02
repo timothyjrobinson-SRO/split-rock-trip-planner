@@ -4776,7 +4776,6 @@ html[data-mode=dark] .tabs button:not(.active), html[data-mode=dark] .tabs butto
   .boatlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
   .boatlist .boatrow { margin: 0; min-width: 0; padding: var(--sp-3); }
   .boatlist .boatrow-main { min-width: 0; }
-  .boatlist .boatrow-main strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .boatlist .boatrow-crew .crew-lbl { display: none; }
   .boatlist .boatrow-crew { flex-wrap: wrap; gap: 4px 10px; }
 }
@@ -4785,3 +4784,10 @@ html[data-mode=dark] .tabs button:not(.active), html[data-mode=dark] .tabs butto
 .tp-face.done::after { content: ''; position: absolute; right: -2px; bottom: -2px; width: 12px; height: 12px; border-radius: 50%; z-index: 1; box-shadow: 0 0 0 1.5px var(--surface-card);
   background: #15803d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2l2 2 4-4.4' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat; }
 .tile-people.dense .tp-face.done::after { width: 10px; height: 10px; background-size: 10px; }
+/* v0.205.12: boat boxes: the name gets the whole width (wrapping if it must), the pencil sits in the bottom right
+   corner, and removing a boat moved into its edit window. */
+.boatlist .boatrow { position: relative; display: block; }
+.boatlist .boatrow-main strong { display: block; overflow-wrap: anywhere; }
+.boatlist .boatrow-crew { padding-right: 34px; }
+.boatlist .boatrow-acts { position: absolute; right: 6px; bottom: 6px; }
+.boat-remove { border-top: 1px solid var(--outline-variant); margin-top: var(--sp-2); padding-top: var(--sp-3); }
