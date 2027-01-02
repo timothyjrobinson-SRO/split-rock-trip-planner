@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.8',
+    date: '2027-01-02',
+    notes: ['Trial look (?look=navy): at some window sizes the home page tiles vanished behind the background map and only came back on hover. They now always sit above it, on a slightly firmer background. The "days to go" words in the countdown read properly again.'],
+  },
+  {
     version: '0.205.7',
     date: '2027-01-02',
     notes: ['Trial look, off unless you open a trip\'s home page with ?look=navy on the end of the address (?look=plain turns it off): a navy band under the top bar that fades slowly into the page, the trip photo back in its rounded frame, and a background map with many more contour lines and no place names, roads or borders.'],
