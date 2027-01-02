@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.204.9',
+    date: '2027-01-01',
+    notes: ['Comments on About the trip, Water level, Emergency services, External route resources and Trip itinerary sit inside their card, with rounded corners, like the other cards.'],
+  },
+  {
     version: '0.204.8',
     date: '2027-01-01',
     notes: ['About the trip: a Trip notes section for anything else the crew should know.'],

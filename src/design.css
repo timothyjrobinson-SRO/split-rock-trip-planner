@@ -4678,3 +4678,8 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 /* v0.204.8: Trip notes, across the bottom of About the trip. */
 .tripnotes { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--outline-variant); overflow-wrap: anywhere; }
 .tripnotes .info-head { margin-bottom: 8px; }
+
+/* v0.204.9: comments fill their card edge to edge, like Safety on the river. These cards have 20px padding
+   (Water level 16px at the bottom), not the 24px (16px on phones) the shared rule expects. */
+.card.info-card > details.comments, .card.timeline-card > details.comments, .card.watercard > details.comments { margin-inline: -20px; margin-bottom: -20px; }
+.card.watercard > details.comments { margin-bottom: -16px; }
