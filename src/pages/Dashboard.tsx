@@ -516,6 +516,15 @@ function useHeroLook() {
   return { riverLine, defaultBanner, banner, cover, bannerImg: (th.bannerImg && imgUrl(th.bannerImg)) || '', wash: th.wash ?? th.autoWash ?? 0.6, pos: th.bannerPos };
 }
 
+/**
+ * Trial (v0.205.6): with the river map as the banner, the map becomes the background of the whole home
+ * page (laptops and tablets), a little darker, with the tiles slightly see-through over it.
+ */
+function TopoPage({ children }: { children: React.ReactNode }) {
+  useEffect(() => { document.body.classList.add('topo-page'); return () => document.body.classList.remove('topo-page'); }, []);
+  return <>{children}</>;
+}
+
 function Hero() {
   const { meta, store, tripId, people, river } = useTripCtx();
   const { setup } = useItin();
@@ -547,7 +556,7 @@ function Hero() {
   return (
     <section className={'dash-hero' + (src ? ' has-cover' : '') + (look.banner === 'map' ? ' has-topo' : '') + (look.banner === 'image' ? ' has-banner' : '') + (up.over ? ' dragover' : '')} {...(leader ? up.handlers : {})} tabIndex={leader ? 0 : undefined} aria-label="Trip summary">
       {/* Wide screens (v0.52): a soft, blurred copy of the trip photo behind the whole header. */}
-      {look.banner === 'map' ? <HeroTopo tripId={tripId} line={look.riverLine} />
+      {look.banner === 'map' ? <TopoPage><HeroTopo tripId={tripId} line={look.riverLine} /></TopoPage>
         : look.banner === 'image' ? <HeroImage src={look.bannerImg} wash={look.wash} pos={look.pos} />
         : look.banner === 'photo' && src ? <HeroBlur src={src} pos={look.pos} /> : null}
       <div className="hero-cover">

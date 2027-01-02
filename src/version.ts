@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.6',
+    date: '2027-01-02',
+    notes: ['Trial, on trips whose banner is the river map (laptops and tablets): the map is the background of the whole home page, a little darker, staying put as the page scrolls, and the tiles are slightly see-through over it.'],
+  },
+  {
     version: '0.205.5',
     date: '2027-01-02',
     notes: ['Roster: no "Member" label either. No crown means a member; leaders still have the pencil to change someone\'s role.'],

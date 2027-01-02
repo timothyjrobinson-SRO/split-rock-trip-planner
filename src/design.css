@@ -4715,3 +4715,16 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 .lib-of { font: 400 13px/18px var(--font-body); }
 /* v0.205.4: a black crown after a trip leader's name */
 .rst-crown { display: inline-flex; align-items: center; color: var(--on-surface); margin-left: -2px; }
+/* v0.205.6 trial: the river map behind the whole home page, a little darker, tiles slightly see-through */
+@media (min-width: 960px) {
+  body.topo-page main.page, body.topo-page .app { background: transparent !important; }
+  body.topo-page { background: color-mix(in srgb, #dcdbe8 var(--lk), var(--dk-base)) !important; }
+  body.topo-page .dash-hero .hero-topo { position: fixed; inset: 0; top: 0; bottom: 0; left: 0; width: 100vw; height: 100vh; transform: none; z-index: -1; background: transparent; }
+  body.topo-page .hero-topo > img, body.topo-page .hero-topo-map { inset: 0; top: 0; height: 100%; transform: none; filter: grayscale(1) contrast(.75) brightness(.98) blur(1px); }
+  body.topo-page .hero-topo::before { background: rgba(236, 236, 246, .12); }
+  body.topo-page .hero-topo::after { opacity: .62; }
+  body.topo-page .home2 .tile, body.topo-page .home2 .card { background: rgba(var(--wash-rgb), .84); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  body.topo-page .home-edit .text-btn { background: rgba(var(--wash-rgb), .8); border-radius: 999px; padding: 4px 12px; }
+  body.topo-page .dash-hero .hero-name { text-shadow: 0 0 18px rgba(255, 255, 255, .9); }
+  body.topo-page footer, body.topo-page .app-foot { background: rgba(var(--wash-rgb), .8); border-radius: 10px; }
+}
