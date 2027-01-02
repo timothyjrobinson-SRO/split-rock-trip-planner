@@ -4702,3 +4702,10 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
   .dash-hero.has-cover .hero-body { margin-left: calc(33.333vw - (50vw - 50%) + var(--sp-8)); padding-left: 0; }
   .dash-hero.has-cover .hero-cover > .menu-wrap, .dash-hero.has-cover .hero-cover .cover-edit { top: calc(40px + var(--sp-3)); }
 }
+/* v0.205.2: a thinner header band */
+@media (min-width: 840px) {
+  .dash-hero.has-cover { min-height: 270px; padding-top: var(--sp-3); padding-bottom: var(--sp-4); }
+  .dash-hero.has-cover .hero-body { padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
+  .dash-hero.has-cover .hero-name { margin: var(--sp-1) 0 var(--sp-2); font-size: clamp(32px, 4.6vw, 54px); }
+  .dash-hero.has-cover .hero-dates { margin-bottom: var(--sp-3); }
+}
