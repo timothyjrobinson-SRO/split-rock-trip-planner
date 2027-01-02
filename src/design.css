@@ -4693,3 +4693,12 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 .signin-email p { margin: 0; }
 .signin-code { font: 600 22px/1.2 var(--font-mono); letter-spacing: 6px; text-align: center; }
 .signin-back { justify-self: center; }
+/* v0.205.1: on laptops and tablets the trip photo fills the left third of the header, edge to edge
+   (from the screen's left edge, top to bottom of the header band); the name and details use the rest. */
+@media (min-width: 840px) {
+  .dash-hero.has-cover { position: relative; isolation: isolate; grid-template-columns: minmax(0, 1fr); min-height: 380px; align-items: center; }
+  .dash-hero.has-cover .hero-cover { position: absolute; top: -40px; bottom: 0; left: calc(50% - 50vw); width: 33.333vw; min-height: 0; margin: 0; border-radius: 0; box-shadow: none; aspect-ratio: auto; }
+  .dash-hero.has-cover .hero-cover img { border-radius: 0; }
+  .dash-hero.has-cover .hero-body { margin-left: calc(33.333vw - (50vw - 50%) + var(--sp-8)); padding-left: 0; }
+  .dash-hero.has-cover .hero-cover > .menu-wrap, .dash-hero.has-cover .hero-cover .cover-edit { top: calc(40px + var(--sp-3)); }
+}

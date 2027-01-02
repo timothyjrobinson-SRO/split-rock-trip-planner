@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.1',
+    date: '2027-01-01',
+    notes: ['Home page header on laptops and tablets: the trip photo fills the left third of the screen, edge to edge from the tabs to the bottom of the header, with the trip name and details beside it. Phones keep the photo on top.'],
+  },
+  {
     version: '0.205.0',
     date: '2027-01-01',
     notes: [
