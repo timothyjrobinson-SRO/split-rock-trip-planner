@@ -286,7 +286,7 @@ function NotifyForm({ id, p, set }: FormProps) {
     (document.activeElement as HTMLElement | null)?.blur();
     try {
       const r = await callSheet({ action: 'emailCode', profileId: id, key });
-      if (r.confirmed) { setStep('idle'); refresh(); setMsg('Confirmed: this is the address of the Google account you signed in with.'); }
+      if (r.confirmed) { setStep('idle'); refresh(); setMsg('Confirmed: this is the address of the account you signed in with.'); }
       else { setStep('code'); setMsg(`We sent a 6-digit code to ${r.to}. It works for 15 minutes.`); }
     }
     catch (e) { setStep('idle'); setMsg(String((e as Error).message || e)); }

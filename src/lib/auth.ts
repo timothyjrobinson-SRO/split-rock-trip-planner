@@ -18,7 +18,9 @@ import { myProfileId, newProfileId, profileKey, profileStore, setMyProfileId, ty
 
 export { authOn };
 
-export type Account = { email: string; name: string; givenName?: string; familyName?: string; picture?: string; profileId?: string };
+export type Account = { email: string; name: string; givenName?: string; familyName?: string; picture?: string; profileId?: string;
+  /** v0.205: how this account signs in: 'google', or 'email' (a code sent by email). */
+  via?: 'google' | 'email' };
 type ServerTrip = { id: string; name: string; dates?: string; role: string; cover?: string; riverId?: string; customRiver?: string };
 
 const ACCOUNT_KEY = 'srtp:account';
@@ -76,6 +78,20 @@ export async function renderGoogleButton(el: HTMLElement, onCredential: (cred: s
 export async function signIn(credential: string): Promise<Account> {
   const pid = myProfileId();
   const j = await callSheet({ action: 'signIn', credential, profileId: pid || undefined, profileKey: pid ? profileKey(pid) : undefined });
+  setAccount(j.account as Account, j.session);
+  await afterSignIn(j.account as Account);
+  return account()!;
+}
+
+/** Email sign-in, step 1 (v0.205): email a 6-digit code to this address. */
+export async function emailStart(email: string) {
+  await callSheet({ action: 'emailStart', email: email.trim() });
+}
+
+/** Email sign-in, step 2: the code from the email signs in (making the account the first time). */
+export async function emailVerify(email: string, code: string, name?: string): Promise<Account> {
+  const pid = myProfileId();
+  const j = await callSheet({ action: 'emailVerify', email: email.trim(), code, name: name?.trim() || undefined, profileId: pid || undefined, profileKey: pid ? profileKey(pid) : undefined });
   setAccount(j.account as Account, j.session);
   await afterSignIn(j.account as Account);
   return account()!;

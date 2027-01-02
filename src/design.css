@@ -4683,3 +4683,13 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
    (Water level 16px at the bottom), not the 24px (16px on phones) the shared rule expects. */
 .card.info-card > details.comments, .card.timeline-card > details.comments, .card.watercard > details.comments { margin-inline: -20px; margin-bottom: -20px; }
 .card.watercard > details.comments { margin-bottom: -16px; }
+/* v0.205: email sign-in */
+.signin-or { display: flex; align-items: center; gap: 12px; margin: 14px auto 10px; max-width: 320px; color: var(--on-surface-variant); font-size: 13px; }
+.signin-or::before, .signin-or::after { content: ''; flex: 1; height: 1px; background: var(--outline-variant); }
+.signin-email-btns { display: grid; justify-items: center; gap: 6px; }
+.signin-email-btns .outlined { min-width: 280px; }
+.signin-email { display: grid; gap: var(--sp-3); max-width: 360px; margin: 8px auto 0; text-align: left; }
+.signin-email h2 { margin: 0; font: 600 18px/24px var(--font-head); text-align: center; }
+.signin-email p { margin: 0; }
+.signin-code { font: 600 22px/1.2 var(--font-mono); letter-spacing: 6px; text-align: center; }
+.signin-back { justify-self: center; }

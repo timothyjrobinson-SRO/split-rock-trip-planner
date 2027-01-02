@@ -5,6 +5,16 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.0',
+    date: '2027-01-01',
+    notes: [
+      'Sign in without Google: "Create an account with email" on the sign-in page. People type their name and email, get a 6-digit code by email, and they\'re in. "Sign in with email" does the same on another device. Needs the new Code.gs.',
+      'Email accounts work like Google ones: trips, invites, join requests, roles, profiles, comments, the gear library link and the emails. If someone already has a Google account with that address, the code signs in to that same account (and the other way round), so nobody ends up with two.',
+      'Codes last 15 minutes, allow 5 tries, and at most 5 a day go to one address.',
+      'The account card says how the account signs in, and Google Drive features note that they need a Google account.',
+    ],
+  },
+  {
     version: '0.204.10',
     date: '2027-01-01',
     notes: ['About the trip: the paddling distance shows its unit beside the number, in miles for anyone who chose miles in their profile.'],

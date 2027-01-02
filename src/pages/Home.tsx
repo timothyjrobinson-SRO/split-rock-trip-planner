@@ -166,7 +166,7 @@ function AccountButton() {
       <button className="icon-btn acct-btn" aria-label={`Account: ${a.email}`} onClick={() => setOpen(true)}><Avatar name={a.name} photo={myPhoto || a.picture} size={36} /></button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Your account">
         <div className="pcard">
-          <div className="pcard-head"><Avatar name={a.name} photo={myPhoto || a.picture} size={56} /><div><h3>{a.name}</h3><p className="small muted">{a.email} · Google account</p></div></div>
+          <div className="pcard-head"><Avatar name={a.name} photo={myPhoto || a.picture} size={56} /><div><h3>{a.name}</h3><p className="small muted">{a.email} · {a.via === 'email' ? 'Signs in with an email code' : 'Google account'}</p></div></div>
           <div className="row wrap">
             <button className="tonal" onClick={() => { setOpen(false); go('profile'); }}>My paddler profile</button>
             <button className="text-btn" onClick={() => { setOpen(false); signOut(); }}>Sign out</button>

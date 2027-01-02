@@ -10,6 +10,7 @@
  */
 import { useState } from 'react';
 import { GOOGLE_API_KEY, GOOGLE_CLIENT_ID } from '../lib/store';
+import { account } from '../lib/auth';
 import { getToken } from '../lib/driveGear';
 
 export const drivePickAvailable = !!GOOGLE_CLIENT_ID && !!GOOGLE_API_KEY;
@@ -70,7 +71,7 @@ export function DriveButton({ onFiles, multiple, pdf, className = 'outlined smal
   const [busy, setBusy] = useState(false);
   if (!drivePickAvailable) return null;
   return (
-    <button type="button" className={className + ' drive-pick'} disabled={busy || disabled} onClick={async () => {
+    <button type="button" className={className + ' drive-pick'} disabled={busy || disabled} title={account()?.via === 'email' ? 'Needs a Google account' : undefined} onClick={async () => {
       setBusy(true);
       try { const f = await pickFromDrive({ multiple, pdf }); if (f.length) onFiles(f); }
       catch (e) { alert((e as Error).message); }

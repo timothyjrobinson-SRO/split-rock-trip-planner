@@ -53,7 +53,7 @@ export function LibraryCard() {
   if (authOn && !acct) body = <p className="muted">Sign in to see the library.</p>;
   else if (!lib.data && lib.loading) body = <div className="sro-loader" role="status" aria-label="Loading the library"><svg viewBox="0 0 132 44" aria-hidden="true"><path className="lw" d="M-4,12 q11,-8 22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0" /><path className="lw b" d="M-4,24 q11,-8 22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0" /><path className="lw c" d="M-4,36 q11,-8 22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0 t22,0" /></svg></div>;
   else if (!lib.data) body = <p className="muted">{lib.error || "The library couldn't be reached."} <button type="button" className="text-btn small" onClick={lib.reload}>Try again</button></p>;
-  else if (!lib.data.member) body = <p className="muted">The library is for its members. Your Google address ({acct?.email || 'this account'}) isn't a library member yet. Ask a member to nominate you, or open the library to see how to join.</p>;
+  else if (!lib.data.member) body = <p className="muted">The library is for its members. Your planner account's address ({acct?.email || 'this account'}) isn't a library member yet. Ask a member to nominate you, or open the library to see how to join.</p>;
   else if (!lib.data.active) body = <p className="muted">Your library membership isn't active right now. Open the library for details.</p>;
   else body = (
     <>

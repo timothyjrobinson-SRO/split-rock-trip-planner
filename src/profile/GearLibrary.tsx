@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { DriveButton } from '../components/DrivePick';
 import { cropImages } from '../components/Cropper';
 import { myProfileId, type Profile } from '../lib/profile';
+import { account } from '../lib/auth';
 import { connectDrive, disconnectDrive, driveAvailable, loadDrive, recreateDrive, saveDrive, uploadDrivePhoto, useDriveCache, useDriveStatus, useGearImg, hasToken, type DriveLink } from '../lib/driveGear';
 import { blobToDataUrl, isShared, shrinkImage, uid, uploadPhoto } from '../lib/store';
 import { Dialog } from '../components/m3';
@@ -900,7 +901,7 @@ function DriveBar({ p, pid, set, lib }: { p: Profile; pid: string | null; set: (
             <DriveIcon />
             <span>Host this data in your own Google Drive account.</span>
           </button>
-          <span className="gl-drivenote">It will still be accessible here, but will live in your account.</span>
+          <span className="gl-drivenote">It will still be accessible here, but will live in your account.{account()?.via === 'email' && ' This needs a Google account (you signed in to the planner with email).'}</span>
           </>
         )}
       </p>

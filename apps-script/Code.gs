@@ -197,7 +197,7 @@ function doPost(e) {
     if (body.action === 'push') return json_(push_(String(body.trip || ''), body.rows || [], body.keys || {}, body));
     if (body.action === 'upload') return json_(upload_(body));
     if (body.action === 'pull') return json_(pull_(String(body.trip || ''), String(body.since || ''), String(body.ids || ''), body.own || '', body));
-    var acts = { signIn: signIn_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_, fbList: fbList_, fbAdd: fbAdd_, fbVote: fbVote_, fbComment: fbComment_, fbImage: fbImage_, fbUpdate: fbUpdate_, fbBulk: fbBulk_, fbDelete: fbDelete_, fbSetDigest: fbSetDigest_, leaveTrip: leaveTrip_, boatShare: boatShare_, boatShares: boatShares_, fileData: fileData_, floatPlan: floatPlan_, library: library_, libraryPhoto: libraryPhoto_, libLink: libLink_ };
+    var acts = { signIn: signIn_, emailStart: emailStart_, emailVerify: emailVerify_, signOut: signOut_, linkProfile: linkProfile_, whoami: whoami_, access: access_, requestJoin: requestJoin_, crew: crew_, decide: decideInApp_, setRole: setRole_, makeInvite: makeInvite_, listInvites: listInvites_, revokeInvite: revokeInvite_, sendInvite: sendInvite_, fbList: fbList_, fbAdd: fbAdd_, fbVote: fbVote_, fbComment: fbComment_, fbImage: fbImage_, fbUpdate: fbUpdate_, fbBulk: fbBulk_, fbDelete: fbDelete_, fbSetDigest: fbSetDigest_, leaveTrip: leaveTrip_, boatShare: boatShare_, boatShares: boatShares_, fileData: fileData_, floatPlan: floatPlan_, library: library_, libraryPhoto: libraryPhoto_, libLink: libLink_ };
     if (acts[body.action]) return json_(acts[body.action](body));
     if (body.action === 'emailStatus') return json_(emailStatus_(body));
     if (body.action === 'emailCode') return json_(emailCode_(body));
@@ -890,7 +890,7 @@ function findAccount_(sub) {
   return null;
 }
 function accountOut_(a) {
-  return { email: a.email, name: a.name, givenName: a.given_name, familyName: a.family_name, picture: a.picture, profileId: a.profile_id };
+  return { email: a.email, name: a.name, givenName: a.given_name, familyName: a.family_name, picture: a.picture, profileId: a.profile_id, via: String(a.sub).indexOf('email:') === 0 ? 'email' : 'google' };
 }
 
 function signIn_(b) {
@@ -900,7 +900,9 @@ function signIn_(b) {
   lock.waitLock(20000);
   try {
     var now = new Date().toISOString();
-    var a = findAccount_(c.sub) || { sub: c.sub, created: now };
+    // v0.205: someone who first made an account with their email and later uses Google with the
+    // same address keeps that account (its trips, roles and profile).
+    var a = findAccount_(c.sub) || findAccount_('email:' + String(c.email || '').toLowerCase()) || { sub: c.sub, created: now };
     a.email = String(c.email || '').toLowerCase();
     a.name = c.name || a.name || a.email;
     a.given_name = c.given_name || '';
@@ -915,7 +917,87 @@ function signIn_(b) {
     }
     put_(ACCOUNTS, ACCOUNT_HEADERS, a);
     var token = newToken_();
-    put_(SESSIONS, SESSION_HEADERS, { fingerprint: hash_(token, 'session'), sub: c.sub, created: now, expires: new Date(Date.now() + SESSION_DAYS * 86400000).toISOString() });
+    put_(SESSIONS, SESSION_HEADERS, { fingerprint: hash_(token, 'session'), sub: a.sub, created: now, expires: new Date(Date.now() + SESSION_DAYS * 86400000).toISOString() });
+    return { ok: true, session: token, account: accountOut_(a) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ---------- Email sign-in (v0.205) ----------
+// For people without a Google account (or who'd rather not use it): they type their email, get a
+// 6-digit code by email, and type it in. The account works exactly like a Google one (trips, roles,
+// invites, profile); its id is "email:" plus the address. If a Google account already uses that
+// address, the code signs in to that account instead, so nobody ends up with two.
+// Codes last 15 minutes, allow 5 tries, and at most 5 are sent to one address a day.
+var EMAIL_CODES_PER_DAY = 5;
+
+function emailStart_(b) {
+  rateLimit_(2);
+  var email = cleanEmail_(b.email);
+  if (!EMAIL_RE.test(email)) throw new Error('Enter a valid email address');
+  var cache = CacheService.getScriptCache();
+  var key = 'EC' + hash_(email, 'emailsignin').slice(0, 40);
+  var day = 'ED' + key + new Date().toISOString().slice(0, 10);
+  var sent = Number(cache.get(day) || 0);
+  if (sent >= EMAIL_CODES_PER_DAY) throw new Error('Too many codes for this address today. Try again tomorrow.');
+  if (cache.get('EM' + key)) throw new Error('A code was just sent. Wait a minute before asking for another.');
+  if (MailApp.getRemainingDailyQuota() < 1) throw new Error('The planner has reached its email limit for today. Try again tomorrow, or sign in with Google.');
+  var code = String(Math.floor(100000 + Math.random() * 900000));
+  MailApp.sendEmail({
+    to: email,
+    subject: 'Your Split Rock Trip Planner sign-in code: ' + code,
+    body: 'Your sign-in code is ' + code + '.\n\nType it in the Trip Planner to sign in. It works for 15 minutes.\n\nIf you did not ask for this, ignore this email: nobody can sign in without the code.',
+    htmlBody: wrapEmail_('<p style="margin:0 0 12px">Your sign-in code is</p><p style="font:600 28px/1.2 monospace;letter-spacing:4px;margin:0 0 16px">' + code + '</p><p style="margin:0;color:#5f5f6e">Type it in the Trip Planner to sign in. It works for 15 minutes. If you did not ask for this, ignore this email: nobody can sign in without the code.</p>', ''),
+    name: 'Split Rock Trip Planner',
+  });
+  cache.put(key, JSON.stringify({ fp: hash_(email + ':' + code, 'emailcode'), tries: 0 }), 900);
+  cache.put('EM' + key, '1', 60);
+  cache.put(day, String(sent + 1), 86400);
+  return { ok: true };
+}
+
+function emailVerify_(b) {
+  rateLimit_(2);
+  var email = cleanEmail_(b.email);
+  var code = String(b.code || '').replace(/\D/g, '');
+  if (!EMAIL_RE.test(email) || code.length !== 6) throw new Error('Enter the 6-digit code from the email');
+  var cache = CacheService.getScriptCache();
+  var key = 'EC' + hash_(email, 'emailsignin').slice(0, 40);
+  var st = JSON.parse(cache.get(key) || 'null');
+  if (!st) throw new Error('That code has expired. Ask for a new one.');
+  if (st.fp !== hash_(email + ':' + code, 'emailcode')) {
+    st.tries = (st.tries || 0) + 1;
+    if (st.tries >= 5) { cache.remove(key); throw new Error('Too many wrong tries. Ask for a new code.'); }
+    cache.put(key, JSON.stringify(st), 900);
+    throw new Error('That code isn\'t right. Check the email and try again.');
+  }
+  cache.remove(key);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var now = new Date().toISOString();
+    var all = rows_(ACCOUNTS, ACCOUNT_HEADERS);
+    // A Google account with this address first (the same person), then an email account.
+    var a = all.filter(function (x) { return x.email === email && x.sub.indexOf('email:') !== 0; })[0]
+      || findAccount_('email:' + email)
+      || { sub: 'email:' + email, created: now, email: email, picture: '' };
+    if (!a.name) {
+      var nm = String(b.name || '').replace(/[<>]/g, '').trim().slice(0, 80);
+      a.name = nm || email.split('@')[0];
+      a.given_name = a.given_name || a.name.split(' ')[0];
+      a.family_name = a.family_name || a.name.split(' ').slice(1).join(' ');
+    }
+    a.last_seen = now;
+    var pid = String(b.profileId || '');
+    if (!a.profile_id && pid && ID_RE.test(pid)) {
+      var offered = {}; offered[pid] = String(b.profileKey || '');
+      if (checkKeys_(offered, true).ok[pid] && !profileTaken_(pid, a.sub)) a.profile_id = pid;
+    }
+    put_(ACCOUNTS, ACCOUNT_HEADERS, a);
+    // (Comment-summary emails: emailCode_ already skips the code when the account's email matches.)
+    var token = newToken_();
+    put_(SESSIONS, SESSION_HEADERS, { fingerprint: hash_(token, 'session'), sub: a.sub, created: now, expires: new Date(Date.now() + SESSION_DAYS * 86400000).toISOString() });
     return { ok: true, session: token, account: accountOut_(a) };
   } finally {
     lock.releaseLock();
