@@ -193,7 +193,7 @@ function RosterTile() {
       {/* v0.204.4: three columns on wide screens, and smaller (four columns) once the crew is big. */}
       <span className={'tile-people' + (sorted.length > 12 ? ' dense' : '')}>
         {sorted.slice(0, max).map((p) => (
-          <span key={p.id} className="tp-row"><Avatar name={p.name} photo={p.photo} size={sorted.length > 12 ? 22 : 28} /><span className="tp-name">{p.name}</span><span className={'tp-st st-' + st(p)} role="img" aria-label={st(p) === 'tbd' ? 'Not decided yet' : RS_TEXT[st(p) as keyof typeof RS_TEXT]} title={st(p) === 'tbd' ? 'Not decided yet' : RS_TEXT[st(p) as keyof typeof RS_TEXT]}>{({ yes: '✓', tbd: '?', invited: '✉', no: '✕' } as Record<string, string>)[st(p)] || '?'}</span></span>
+          <span key={p.id} className="tp-row">{/* v0.205.11: a confirmed paddler gets the green tick on their picture, like the to-do faces. */}<span className={'tp-face' + (st(p) === 'yes' ? ' done' : '')} role={st(p) === 'yes' ? 'img' : undefined} aria-label={st(p) === 'yes' ? `${p.name}: ${RS_TEXT.yes}` : undefined} title={st(p) === 'yes' ? RS_TEXT.yes : undefined}><Avatar name={p.name} photo={p.photo} size={sorted.length > 12 ? 22 : 28} /></span><span className="tp-name">{p.name}</span>{st(p) !== 'yes' && <span className={'tp-st st-' + st(p)} role="img" aria-label={st(p) === 'tbd' ? 'Not decided yet' : RS_TEXT[st(p) as keyof typeof RS_TEXT]} title={st(p) === 'tbd' ? 'Not decided yet' : RS_TEXT[st(p) as keyof typeof RS_TEXT]}>{({ yes: '✓', tbd: '?', invited: '✉', no: '✕' } as Record<string, string>)[st(p)] || '?'}</span>}</span>
         ))}
         {sorted.length > max && <span className="muted small tp-more">and {sorted.length - max} more</span>}
       </span>

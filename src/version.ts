@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.11',
+    date: '2027-01-02',
+    notes: ['Roster widget: a paddler who\'s going gets the small green tick on their picture, like the faces on the to-do list, instead of a tick off to the side. Maybe, invited and not going keep their marks at the side.'],
+  },
+  {
     version: '0.205.10',
     date: '2027-01-02',
     notes: ['Gear → Boats: the Boats card lists its boats in two columns on wider screens, so six boats fit without the card stretching well past the pack-space card beside it. The "Paddlers" word before the names is dropped there to make room.'],
