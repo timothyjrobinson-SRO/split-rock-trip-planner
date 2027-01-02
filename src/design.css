@@ -3034,7 +3034,7 @@ body:has(.floatpage) .fbfab { display: none; }
 /* v0.131: accommodations card: roomier form, a branded file picker, and "not needed". */
 .accomcard .resvcard.accom-form { padding: 18px 20px; margin: 12px 0 0; border-radius: 12px; }
 .accomcard .accom-form .card-actions { margin-top: 16px; }
-.accom-none { display: flex; align-items: center; gap: 8px; color: color-mix(in srgb, #1e7a46 var(--dk), #ECECF4); font-weight: 600; margin: 4px 0 0; }
+.accom-none { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--on-surface); font-weight: 400; margin: 4px 0 0; }
 .attach { display: grid; gap: 8px; margin-top: 12px; }
 .attach .attach-help { margin: 0; color: var(--on-surface-variant); }
 .resvcard .form label.attach-pick, label.attach-pick { display: inline-flex; flex-direction: row; align-items: center; justify-self: start; gap: 8px; cursor: pointer; }
@@ -4797,3 +4797,10 @@ button.rsvp-confirm:hover { background: var(--t2); color: #fff; }
 html[data-mode=dark] button.rsvp-confirm { border-color: color-mix(in srgb, var(--t2) 30%, #E4E5F2); color: color-mix(in srgb, var(--t2) 30%, #E4E5F2); }
 /* v0.205.15: a bit more room between cards on every page (the home page widgets keep their spacing). */
 main :is(div, section):has(> .card):not(.home2):not(.home2 *):not(.card):not(.card *) { row-gap: var(--sp-6); column-gap: var(--sp-6); }
+/* v0.205.18: a field's title is never smaller than what it labels, and it's bold. Titles over 16 px
+   content (details lists, form fields, checklists, timeline dates, meal lines) are 16 px semibold. */
+dl.facts dt, .info-dl dt, .pcard-list dt, .ps-dl dt, .setup-row dt, .debrief-entry dt, .fp-rows dt,
+.field-label, .form label > span:first-child, .bp-person .bp-when, .tl-date {
+  font-family: var(--font-body); font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: 0; text-transform: none;
+}
+.page h4, h4 { font-size: 16px; line-height: 22px; font-weight: 600; }
