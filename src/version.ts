@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.204.7',
+    date: '2027-01-01',
+    notes: ['Invite someone: more room around the fields, and the Make an invite link button lines up with its field.'],
+  },
+  {
     version: '0.204.6',
     date: '2027-01-01',
     notes: [

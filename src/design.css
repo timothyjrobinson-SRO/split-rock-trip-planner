@@ -4663,3 +4663,14 @@ tr.tb-flash > td { animation: tbRowFlash 1.4s ease-out; }
 .disc-li .disc-item { padding-right: 64px; }
 .disc-li .disc-chev { display: none; }
 .disc-li > .copylink { position: absolute; top: 12px; right: 10px; }
+
+/* v0.204.7: Invite someone. Field labels sit 8px above their box, so what comes before them needs room. */
+.invite-dlg { gap: 24px; }
+.invite-dlg .invites { margin-top: 0; padding-top: 24px; }
+.invites { display: grid; gap: 12px; }
+.invites .dc-head, .invites .dc-head h3, .invites > p { margin: 0; }
+.invites .invite-make, .invites .invite-made { margin: 12px 0 4px; }
+.invite-make { gap: 16px; align-items: center; flex-wrap: nowrap; }
+.invite-make .field { flex: 1; min-width: 0; margin: 0; }
+.invite-make > button { flex: none; min-height: 56px; padding: 0 24px; }
+@media (max-width: 599px) { .invite-make { align-items: stretch; } .invite-make .field { flex: none; } .invite-make > button { min-height: 48px; } }
