@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.14',
+    date: '2027-01-02',
+    notes: ['Trip header: shows up to 9 paddlers\' pictures before the "+ more" count (it was 6).'],
+  },
+  {
     version: '0.205.13',
     date: '2027-01-02',
     notes: ['Roster page: paddlers who aren\'t confirmed yet show a "Confirm" button instead of a question mark; tapping it confirms them straight away (your own, or anyone\'s for trip leaders). Once confirmed, the tick opens the usual choices to change it.', 'Fix: the trip\'s planner couldn\'t take back their own confirmation. Choosing TBD left the answer blank, and a blank answer counts the planner as confirmed, so it bounced back. TBD is now saved as its own answer.'],

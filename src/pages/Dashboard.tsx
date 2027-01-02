@@ -601,8 +601,8 @@ function Hero() {
             <div className={'countdown ' + cd.tone}><strong>{cd.big}</strong><span>{cd.unit}</span></div>
           ) : <span className={'tag ' + (cd.tone === 'muted' ? '' : 'ok')}>{cd.text}</span>}
           <button className="crew-stack" onClick={() => go(page(tripId, 'roster'))} aria-label={`${crew.length} paddlers. Open Crew.`}>
-            {crew.slice(0, 6).map((p) => <Avatar key={p.id} name={p.name} photo={p.photo} size={32} />)}
-            {crew.length > 6 && <span className="more">+{crew.length - 6}</span>}
+            {crew.slice(0, 9).map((p) => <Avatar key={p.id} name={p.name} photo={p.photo} size={32} />)}
+            {crew.length > 9 && <span className="more">+{crew.length - 9}</span>}
             <span className="crew-n">{crew.length} paddler{crew.length === 1 ? '' : 's'}</span>
           </button>
         </div>
