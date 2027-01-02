@@ -5,6 +5,11 @@
  */
 export const CHANGELOG: { version: string; date: string; notes: string[] }[] = [
   {
+    version: '0.205.16',
+    date: '2027-01-02',
+    notes: ['Trip header: the "7 paddlers" count beside the pictures is gone (the Roster widget still has the numbers). The pictures still open the roster.'],
+  },
+  {
     version: '0.205.15',
     date: '2027-01-02',
     notes: ['A bit more space between cards on every page (24 px, was 16). The home page widgets keep their spacing.'],
